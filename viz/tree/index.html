@@ -100,12 +100,17 @@
               <small class="muted" id="accTrainNote"></small>
             </div>
             <div>
-              <h3 data-i18n="accTest"></h3>
+              <h3 id="accTestTitle"></h3>
               <div class="big-number" id="accTest" style="margin-top:6px"></div>
               <small class="muted" id="accTestNote"></small>
             </div>
           </div>
           <div class="compare" id="lazyCmp"></div>
+          <!-- Экзамен (test) — один раз, после выбора глубины по validation (как на уроке 6) -->
+          <div id="examBox" hidden style="margin-top:12px">
+            <button type="button" id="examBtn" class="primary"></button>
+            <p class="note" id="examNote" role="status"></p>
+          </div>
         </div>
 
         <!-- Соревнование: 3 вопроса против модели -->
@@ -189,11 +194,19 @@
         no: 'НЕТ',
         nodeInfo: 'Gini {g} · {n} пинг.',
         hintBuild: 'Наведи на график и кликни (или проведи пальцем и отпусти): появится разрез. Он делит только ту область, в которую ты попал.',
-        hintModel: 'Модель сама перепробовала все возможные линии разреза и выбрала вопросы, после которых группы меньше всего перемешаны (Gini меньше).',
+        hintModel: 'Модель сама перепробовала все возможные линии разреза и выбрала вопросы, после которых группы меньше всего перемешаны (Gini меньше). Test закрыт: глубину выбирай по validation, как на уроке 6.',
         hintGame: 'У тебя 3 вопроса. Построй дерево, а потом сравни его с деревом модели на test-пингвинах.',
         hintMax: 'Разрезов уже {n} — это максимум. Отмени лишний или сбрось.',
         accTrain: 'Точность (accuracy) на train',
         accTest: 'Точность (accuracy) на test',
+        accVal: 'На validation (пробный экзамен)',
+        valNote: '{c} из {n}: дерево той же глубины учится на 204 пингвинах и отвечает на 69 отложенных',
+        cmpVal: 'Дерево на validation',
+        hiddenBuild: 'экзамен — в игре «3 вопроса»',
+        examBtn: 'Сдать экзамен с глубиной {d}',
+        examDone: 'Экзамен сдан с глубиной {d}: <b>{c} из {n}</b> ({p}%). Экзамен сдают один раз: менять глубину после него — значит подглядывать в test.',
+        examOther: 'Экзамен уже сдан с глубиной {d}. Для другой глубины test не открываем — выбирай по validation.',
+        examHint: 'Выбери глубину по validation, потом сдай экзамен — один раз.',
         cmpTrain: 'Дерево на train',
         cmpTest: 'Дерево на test',
         cmpLazy: '«Ленивая» модель: всегда {sp}',
@@ -225,9 +238,9 @@
           '<ul>' +
           '<li>Поставь первый разрез сам. Где Gini получается меньше: при вертикальном или горизонтальном разрезе? Найди место, где он минимальный.</li>' +
           '<li>Нажми «Пусть построит модель» с глубиной 1. Совпал ли её первый вопрос с твоим лучшим?</li>' +
-          '<li>Подвигай глубину от 1 до 6. Как меняются области на графике и точность на train и test?</li>' +
-          '<li>При какой глубине точность на test перестаёт расти? Вспомни урок 6: что происходит, когда дерево подстраивается под каждого пингвина?</li>' +
-          '<li>Сыграй «Соревнование». Удалось ли обыграть модель тремя вопросами?</li>' +
+          '<li>Подвигай глубину от 1 до 6. Как меняются области на графике и точность на train и на validation?</li>' +
+          '<li>При какой глубине точность на validation перестаёт расти? Выбери глубину по ней и только потом сдай экзамен — один раз. Вспомни урок 6: почему нельзя выбирать глубину по test?</li>' +
+          '<li>Сыграй «Игра: 3 вопроса». Удалось ли обыграть модель тремя вопросами?</li>' +
           '</ul>',
         mathTitle: 'Для любопытных: формула',
         mathBody:
@@ -345,17 +358,21 @@
     // sklearn хранит признаки дерева во float32. Округляем так же (Math.fround),
     // чтобы пороги и ответы совпадали с ноутбуком до последнего знака.
     var all = PENGUINS.rows.map(function (r) {
-      return { si: SPECIES.indexOf(r[0]), v: [Math.fround(r[2]), Math.fround(r[3])], test: r[6] === 1, pos: r[7] };
+      return { si: SPECIES.indexOf(r[0]), v: [Math.fround(r[2]), Math.fround(r[3])], test: r[6] === 1, pos: r[7], val: r[8] === 1, vpos: r[9] };
     });
     var byPos = function (a, b) { return a.pos - b.pos; };
     var train = all.filter(function (p) { return !p.test; }).sort(byPos);
     var test = all.filter(function (p) { return p.test; }).sort(byPos);
+    // Для честного выбора глубины train ещё раз делим, как на уроке 6: 204 «учёбы» + 69 validation
+    var byVal = function (a, b) { return a.vpos - b.vpos; };
+    var trSub = train.filter(function (p) { return !p.val; }).sort(byVal);
+    var valSet = train.filter(function (p) { return p.val; }).sort(byVal);
     // «Ленивая» модель — точка отсчёта: всегда самый частый вид в train (ничья — раньше по алфавиту, как в sklearn)
     var LZ = (function () {
       var c = [0, 0, 0]; train.forEach(function (p) { c[p.si]++; });
       var si = c.indexOf(Math.max.apply(null, c));
       var hit = function (p) { return p.si === si; };
-      return { sp: SPECIES[si], tr: train.filter(hit).length, te: test.filter(hit).length };
+      return { sp: SPECIES[si], tr: train.filter(hit).length, te: test.filter(hit).length, va: valSet.filter(hit).length };
     })();
 
     // ======================= Дерево: общие функции =======================
@@ -448,10 +465,14 @@
       return node;
     }
     // Деревья модели для глубины 1..6 строим один раз: дальше ползунок только переключает готовые
-    var MODEL = [];
+    var MODEL = [], VAL = [];
     for (var d = 1; d <= 6; d++) {
       MODEL[d] = cart(train, Object.assign({}, DOM), 0, d);
       annotate(MODEL[d], train, 0);
+      // Пробный экзамен: дерево той же глубины учится на 204 и отвечает на 69 отложенных
+      var mv = cart(trSub, Object.assign({}, DOM), 0, d);
+      annotate(mv, trSub, 0);
+      VAL[d] = correct(mv, valSet);
     }
 
     // ======================= Состояние =======================
@@ -461,13 +482,20 @@
       cuts: [],                             // узлы, которые разрезал ученик (для «Отменить»)
       preview: null,                        // {node, f, thr, l, r} — разрез под курсором
       hl: null,                             // узел дерева под мышью в списке вопросов
-      game: null                            // {done}
+      game: null,                           // {done}
+      exam: null                            // {depth, c} — экзамен в режиме модели (один раз)
     };
     annotate(state.user, train, 0);
 
     function curTree() { return state.mode === 'model' ? MODEL[state.depth] : state.user; }
     function cutLimit() { return state.mode === 'game' ? GAME_CUTS : MAX_CUTS; }
-    function testHidden() { return state.mode === 'game' && !state.game.done; }
+    // Test открыт только после экзамена: в игре — после сравнения, в режиме модели — для сданной глубины.
+    // Пока строишь сам, test закрыт: экзамен — в игре «3 вопроса»
+    function testHidden() {
+      if (state.mode === 'game') return !state.game.done;
+      if (state.mode === 'model') return !state.exam || state.exam.depth !== state.depth;
+      return true;
+    }
 
     // ======================= Рисование =======================
     var cv = document.getElementById('cv');
@@ -647,17 +675,25 @@
       }
 
       var ctr = correct(tree, train), cte = correct(tree, test);
+      var showVal = state.mode === 'model' && testHidden();
       document.getElementById('accTrain').textContent = pct(ctr, train.length);
       document.getElementById('accTrainNote').textContent = T('accNote', { c: ctr, n: train.length });
-      if (testHidden()) {
+      document.getElementById('accTestTitle').textContent = T(showVal ? 'accVal' : 'accTest');
+      if (showVal) {
+        document.getElementById('accTest').textContent = pct(VAL[state.depth], valSet.length);
+        document.getElementById('accTestNote').textContent = T('valNote', { c: VAL[state.depth], n: valSet.length });
+      } else if (testHidden()) {
         document.getElementById('accTest').textContent = T('hidden');
-        document.getElementById('accTestNote').textContent = T('hiddenNote');
+        document.getElementById('accTestNote').textContent = T(state.mode === 'build' ? 'hiddenBuild' : 'hiddenNote');
       } else {
         document.getElementById('accTest').textContent = pct(cte, test.length);
         document.getElementById('accTestNote').textContent = T('accNote', { c: cte, n: test.length });
       }
-      // Пока test спрятан — сравниваем на train, потом на test
-      MLViz.compare(document.getElementById('lazyCmp'), testHidden() ? [
+      // Точка отсчёта — на той же части данных, что модель: validation, train или test (после экзамена)
+      MLViz.compare(document.getElementById('lazyCmp'), showVal ? [
+        { label: T('cmpVal'), c: VAL[state.depth], n: valSet.length, main: true },
+        { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.va, n: valSet.length, lazy: true }
+      ] : testHidden() ? [
         { label: T('cmpTrain'), c: ctr, n: train.length, main: true },
         { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.tr, n: train.length, lazy: true }
       ] : [
@@ -673,6 +709,17 @@
       var st = document.getElementById('showTest');
       st.disabled = testHidden();
       document.getElementById('legTest').style.display = state.showTest && !testHidden() ? '' : 'none';
+
+      // Экзамен в режиме модели: кнопка до экзамена, после — итог и запрет «пересдачи» на другой глубине
+      var eb = document.getElementById('examBox'), btn = document.getElementById('examBtn'), en = document.getElementById('examNote');
+      eb.hidden = state.mode !== 'model';
+      if (state.mode === 'model') {
+        btn.textContent = T('examBtn', { d: state.depth });
+        btn.hidden = !!state.exam;
+        en.innerHTML = !state.exam ? T('examHint')
+          : state.exam.depth === state.depth ? T('examDone', { d: state.exam.depth, c: state.exam.c, n: test.length, p: Math.round(100 * state.exam.c / test.length) })
+          : T('examOther', { d: state.exam.depth });
+      }
 
       if (state.mode === 'game') {
         document.getElementById('cutsLeft').textContent = T('cutsLeft', { n: state.cuts.length });
@@ -803,6 +850,11 @@
     document.getElementById('modeModel').addEventListener('click', function () { setMode('model'); });
     document.getElementById('modeGame').addEventListener('click', function () { setMode('game'); });
     document.getElementById('compareBtn').addEventListener('click', compare);
+    document.getElementById('examBtn').addEventListener('click', function () {
+      if (state.exam) return;   // экзамен — один раз
+      state.exam = { depth: state.depth, c: correct(MODEL[state.depth], test) };
+      refresh();
+    });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 

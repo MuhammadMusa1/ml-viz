@@ -114,6 +114,10 @@
           </div>
           <div class="compare" id="lazyCmp"></div>
           <small class="muted" id="rangeNote" style="display:block; margin-top:8px"></small>
+          <p class="note" data-i18n="valNote"></p>
+          <!-- Экзамен (test) — один раз, после выбора числа деревьев по validation (как на уроке 6) -->
+          <button type="button" id="examBtn" class="primary" style="margin-top:8px"></button>
+          <p class="note" id="examNote" role="status"></p>
         </div>
       </aside>
     </div>
@@ -162,7 +166,7 @@
         nextTree: 'Следующее дерево',
         fewerVotes: 'Голосов за него меньше, чем за другой вид, но деревья за него увереннее — подробнее в «Для любопытных».',
         cvLabel: 'Пингвины: длина и глубина клюва, карта решений леса',
-        chartLabel: 'Точность каждого дерева на test и точность всего леса',
+        chartLabel: 'Пробный экзамен: точность каждого дерева и всего леса на validation',
         modeExplore: 'Исследуй',
         modeGame: 'Игра: угадай раньше леса',
         nLabel: 'Деревьев в лесу',
@@ -174,7 +178,7 @@
         legUnseen: 'дерево их не видело',
         legTree: 'одно дерево',
         legForest: 'весь лес',
-        chartHint: 'Каждая точка — точность одного дерева на test. Кликни по точке, чтобы посмотреть это дерево.',
+        chartHint: 'Пробный экзамен (validation): каждая точка — одно дерево «учебного» леса, линия — весь лес. Кликни по точке — на карте появится дерево с тем же номером.',
         votesTitle: 'Голоса деревьев',
         verdictForest: 'Лес отвечает: <b style="color:{c}">{sp}</b> · за него {v} из {n} деревьев',
         verdictTree: 'Дерево №{k} отвечает: <b style="color:{c}">{sp}</b>',
@@ -192,13 +196,17 @@
         gameOver: 'Итог: ты <b>{you}</b> · лес <b>{forest}</b> · дерево №{k} <b>{tree}</b> из 10. Разница в 1 пингвина — случайность.',
         finish: 'Итог',
         again: 'Сыграть ещё ↺',
-        accForest: 'Лес: точность (accuracy) на test',
-        accTreeTitle: 'Дерево №{k}: точность на test',
+        accForest: 'Лес: точность (accuracy) на validation',
+        accTreeTitle: 'Дерево №{k}: на validation',
+        valNote: 'Чтобы честно выбрать число деревьев, такой же лес учится на 204 пингвинах и проверяется на 69 отложенных (validation, «пробный экзамен»). Test — один раз, кнопкой «Сдать экзамен».',
+        examBtn: 'Сдать экзамен: лес из {n} деревьев',
+        examDone: 'Экзамен сдан: лес из {n} деревьев (учился на всех 273) — <b>{c} из {t}</b> ({p}%). Экзамен сдают один раз: менять число деревьев после него — значит подглядывать в test.',
+        examHint: 'Выбери число деревьев по validation, потом сдай экзамен — один раз.',
         cmpForest: 'Лес из {n} деревьев',
         cmpTree: 'Дерево № {k}',
         cmpLazy: '«Ленивая» модель: всегда {sp}',
         accNote: '{c} из {n}',
-        rangeNote: 'Отдельные деревья этого леса угадывают от {min} до {max} из {n}, в среднем {avg}.',
+        rangeNote: 'Отдельные деревья «учебного» леса угадывают на validation от {min} до {max} из {n}, в среднем {avg}.',
         howTitle: 'Как это работает',
         howBody:
           '<ol>' +
@@ -212,7 +220,8 @@
         tryBody:
           '<ul>' +
           '<li>Включи «Одно дерево» и полистай деревья №1, №2, №3… Почему у них разные карты, если учились они на одних и тех же пингвинах?</li>' +
-          '<li>Найди на нижнем графике самое слабое дерево. Насколько лес точнее его?</li>' +
+          '<li>Найди на нижнем графике самое слабое дерево. Насколько лес точнее его на validation?</li>' +
+          '<li>Выбери число деревьев по validation и сдай экзамен один раз. Почему число деревьев не выбирают по test (урок 6)?</li>' +
           '<li>Подвигай число деревьев от 1 до 100 в режиме «Весь лес». Как меняется карта и где она становится бледной?</li>' +
           '<li>Поставь пингвина на границу Adelie и Chinstrap. Как разделились голоса? А в середине облака Gentoo?</li>' +
           '<li>Сыграй 10 раундов «Игра: угадай раньше леса». Кто точнее: ты, лес или одно дерево?</li>' +
@@ -329,17 +338,21 @@
 
     // sklearn хранит признаки дерева во float32 — округляем так же, чтобы пороги совпадали до последнего знака
     var all = PENGUINS.rows.map(function (r) {
-      return { si: SPECIES.indexOf(r[0]), v: [Math.fround(r[2]), Math.fround(r[3])], test: r[6] === 1, pos: r[7] };
+      return { si: SPECIES.indexOf(r[0]), v: [Math.fround(r[2]), Math.fround(r[3])], test: r[6] === 1, pos: r[7], val: r[8] === 1, vpos: r[9] };
     });
     var byPos = function (a, b) { return a.pos - b.pos; };
     var train = all.filter(function (p) { return !p.test; }).sort(byPos);
     var test = all.filter(function (p) { return p.test; }).sort(byPos);
+    // Для честного выбора числа деревьев train ещё раз делим, как на уроке 6: 204 «учёбы» + 69 validation
+    var byVal = function (a, b) { return a.vpos - b.vpos; };
+    var trSub = train.filter(function (p) { return !p.val; }).sort(byVal);
+    var valSet = train.filter(function (p) { return p.val; }).sort(byVal);
     // «Ленивая» модель — точка отсчёта: всегда самый частый вид в train (ничья — раньше по алфавиту, как в sklearn)
     var LZ = (function () {
       var c = [0, 0, 0]; train.forEach(function (p) { c[p.si]++; });
       var si = c.indexOf(Math.max.apply(null, c));
       var hit = function (p) { return p.si === si; };
-      return { sp: SPECIES[si], tr: train.filter(hit).length, te: test.filter(hit).length };
+      return { sp: SPECIES[si], tr: train.filter(hit).length, te: test.filter(hit).length, va: valSet.filter(hit).length };
     })();
 
     // ======================= Генератор случайных чисел numpy =======================
@@ -462,8 +475,8 @@
 
     // ======================= Лес =======================
     // Зерно каждого дерева — следующее число генератора RandomState(42). Рюкзак дерева — 273 случайных номера.
-    var X = train.map(function (p) { return p.v; }), Y = train.map(function (p) { return p.si; });
-    var FOREST = (function () {
+    function makeForest(pts) {
+      var X = pts.map(function (p) { return p.v; }), Y = pts.map(function (p) { return p.si; });
       var rs = MT(42), seeds = [];
       for (var t = 0; t < NMAX; t++) seeds.push(rs.randint(0, 2147483647));
       return seeds.map(function (seed) {
@@ -471,26 +484,25 @@
         for (var i = 0; i < X.length; i++) w[b.randint(0, X.length)]++;
         return { w: w, nodes: buildTree(X, Y, w, seed) };
       });
-    })();
+    }
+    var FOREST = makeForest(train);     // как RandomForestClassifier(random_state=42).fit(X_train) — карта, игра, экзамен
+    var VFOREST = makeForest(trSub);    // тот же лес, но на 204 «учёбы» — для пробного экзамена (validation)
 
-    function treeProba(t, v) {
-      var nodes = FOREST[t].nodes, i = 0;
+    function treeProba(t, v, F) {
+      var nodes = (F || FOREST)[t].nodes, i = 0;
       while (nodes[i].f !== -1) i = v[nodes[i].f] <= nodes[i].thr ? nodes[i].l : nodes[i].r;
       var val = nodes[i].value, s = (val[0] + val[1]) + val[2];
       return [val[0] / s, val[1] / s, val[2] / s];
     }
     function argmax(p) { var b = 0; if (p[1] > p[b]) b = 1; if (p[2] > p[b]) b = 2; return b; }
     // Средние доли по первым n деревьям — так считает predict_proba леса
-    function forestProba(n, v) {
+    function forestProba(n, v, F) {
       var acc = [0, 0, 0];
-      for (var t = 0; t < n; t++) { var p = treeProba(t, v); acc[0] += p[0]; acc[1] += p[1]; acc[2] += p[2]; }
+      for (var t = 0; t < n; t++) { var p = treeProba(t, v, F); acc[0] += p[0]; acc[1] += p[1]; acc[2] += p[2]; }
       return [acc[0] / n, acc[1] / n, acc[2] / n];
     }
 
-    // Точность каждого дерева и леса из n деревьев на test — считаем один раз
-    var TREE_TEST = FOREST.map(function (_, t) {
-      return test.filter(function (p) { return argmax(treeProba(t, p.v)) === p.si; }).length;
-    });
+    // Точность леса из n деревьев на test — только для экзамена (считаем один раз)
     var forestAccCache = {};
     function forestTest(n) {
       if (forestAccCache[n] == null) {
@@ -498,9 +510,20 @@
       }
       return forestAccCache[n];
     }
+    // Пробный экзамен: каждое дерево и лес из n деревьев «учебного» леса на validation
+    var TREE_VAL = VFOREST.map(function (_, t) {
+      return valSet.filter(function (p) { return argmax(treeProba(t, p.v, VFOREST)) === p.si; }).length;
+    });
+    var forestValCache = {};
+    function forestVal(n) {
+      if (forestValCache[n] == null) {
+        forestValCache[n] = valSet.filter(function (p) { return argmax(forestProba(n, p.v, VFOREST)) === p.si; }).length;
+      }
+      return forestValCache[n];
+    }
 
     // ======================= Состояние =======================
-    var state = { mode: 'explore', n: 10, view: 'forest', k: 1, q: { x: 44, y: 18.2 }, game: null };
+    var state = { mode: 'explore', n: 10, view: 'forest', k: 1, q: { x: 44, y: 18.2 }, game: null, exam: null };
 
     // ======================= Карта решений =======================
     var cv = document.getElementById('cv');
@@ -585,7 +608,7 @@
     var CP;
     var cg, cx, cy, Y0 = 80;
     (function () {   // нижняя граница оси — чуть ниже самого слабого дерева
-      var m = Math.min.apply(null, TREE_TEST) / test.length * 100;
+      var m = Math.min.apply(null, TREE_VAL) / valSet.length * 100;
       Y0 = Math.max(0, Math.floor((m - 2) / 5) * 5);
     })();
 
@@ -598,7 +621,7 @@
 
     function drawChart() {
       cx = MLViz.scale(0.5, state.n + 0.5, CP.l, cg.w - CP.r);
-      var ctx = cg.ctx, n = test.length;
+      var ctx = cg.ctx, n = valSet.length;
       ctx.clearRect(0, 0, cg.w, cg.h);
       var stepK = state.n <= 12 ? 1 : state.n <= 30 ? 5 : 10, xt = [];
       for (var k = 1; k <= state.n; k++) if (k === 1 || k % stepK === 0) xt.push(k);
@@ -609,7 +632,7 @@
       });
 
       // Линия леса
-      var fy = cy(100 * forestTest(state.n) / n);
+      var fy = cy(100 * forestVal(state.n) / n);
       ctx.strokeStyle = C_FOREST; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(CP.l, fy); ctx.lineTo(cg.w - CP.r, fy); ctx.stroke();
 
@@ -617,7 +640,7 @@
       var r = Math.max(2.5, Math.min(6, (cg.w - CP.l - CP.r) / state.n / 2.6));
       for (var t = 1; t <= state.n; t++) {
         var sel = state.view === 'tree' && t === state.k;
-        ctx.beginPath(); ctx.arc(cx(t), cy(100 * TREE_TEST[t - 1] / n), sel ? r + 3 : r, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(cx(t), cy(100 * TREE_VAL[t - 1] / n), sel ? r + 3 : r, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(169,162,204,.85)'; ctx.fill();
         if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
       }
@@ -664,7 +687,7 @@
       document.getElementById('legBag').hidden = state.view !== 'tree';
       document.getElementById('legSize').hidden = state.view !== 'tree';
 
-      var n = test.length, fc = forestTest(state.n), tc = TREE_TEST[state.k - 1];
+      var n = valSet.length, fc = forestVal(state.n), tc = TREE_VAL[state.k - 1];
       document.getElementById('accForest').textContent = pct(fc, n);
       document.getElementById('accForestNote').textContent = T('accNote', { c: fc, n: n });
       document.getElementById('accTreeTitle').textContent = T('accTreeTitle', { k: state.k });
@@ -673,9 +696,16 @@
       MLViz.compare(document.getElementById('lazyCmp'), [
         { label: T('cmpForest', { n: state.n }), c: fc, n: n, main: true },
         { label: T('cmpTree', { k: state.k }), c: tc, n: n },
-        { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.te, n: n, lazy: true }
+        { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.va, n: n, lazy: true }
       ]);
-      var sub = TREE_TEST.slice(0, state.n);
+      // Экзамен: до него — кнопка, после — итог (менять число деревьев после экзамена уже нечестно)
+      var eb = document.getElementById('examBtn');
+      eb.textContent = T('examBtn', { n: state.n });
+      eb.hidden = !!state.exam;
+      document.getElementById('examNote').innerHTML = state.exam
+        ? T('examDone', { n: state.exam.n, c: state.exam.c, t: test.length, p: Math.round(100 * state.exam.c / test.length) })
+        : T('examHint');
+      var sub = TREE_VAL.slice(0, state.n);
       var avg = sub.reduce(function (s, x) { return s + x; }, 0) / sub.length;
       document.getElementById('rangeNote').textContent = T('rangeNote', {
         min: Math.min.apply(null, sub), max: Math.max.apply(null, sub), n: n, avg: avg.toFixed(1)
@@ -753,6 +783,11 @@
       };
       updateVotes(); draw();
     }
+    document.getElementById('examBtn').addEventListener('click', function () {
+      if (state.exam) return;   // экзамен — один раз
+      state.exam = { n: state.n, c: forestTest(state.n) };
+      refresh();
+    });
     cv.addEventListener('pointerdown', function (e) { dragging = true; cv.setPointerCapture(e.pointerId); moveQuery(e); });
     cv.addEventListener('pointermove', function (e) { if (dragging) moveQuery(e); });
     cv.addEventListener('pointerup', function () { dragging = false; });

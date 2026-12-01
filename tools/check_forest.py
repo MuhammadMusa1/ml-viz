@@ -33,3 +33,16 @@ for n in range(1, 101):
     row.append(f'{n}:{int((m.predict(X_test) == y_test).sum())}')
     if n % 10 == 0:
         print('  ' + ' '.join(row)); row = []
+
+# ---- Подбор числа деревьев честно (урок 9): лес учится на 204 «учёбы», проверка на 69 validation, как на уроке 6.
+# Test страница показывает только после «Сдать экзамен».
+X_tr, X_val, y_tr, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42)
+small = RandomForestClassifier(n_estimators=100, random_state=42).fit(X_tr, y_tr)
+y_val_idx = np.searchsorted(small.classes_, y_val)
+VAL_TREE = [int((t.predict(X_val.values) == y_val_idx).sum()) for t in small.estimators_]
+VAL_FOREST = {}
+for n in range(1, 101):
+    VAL_FOREST[n] = int((RandomForestClassifier(n_estimators=n, random_state=42).fit(X_tr, y_tr).predict(X_val) == y_val).sum())
+print(f'\nValidation (лес учится на {len(y_tr)}, проверка на {len(y_val)}):')
+print('  деревья: от {} до {}'.format(min(VAL_TREE), max(VAL_TREE)))
+print('  лес: ' + ' '.join(f'{n}:{VAL_FOREST[n]}' for n in (1, 2, 3, 5, 10, 20, 50, 100)))

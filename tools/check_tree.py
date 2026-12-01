@@ -23,3 +23,13 @@ for depth in range(1, 7):
     print(f'max_depth={depth}: train {tr}/{len(y_train)}, test {te}/{len(y_test)}, листьев {model.get_n_leaves()}')
     if depth <= 2:
         print(export_text(model, feature_names=list(X.columns), decimals=2))
+
+# ---- Подбор глубины честно (урок 7, режим «Пусть построит модель»): train ещё раз делим на «учёбу» и validation,
+# как на уроке 6. Дерево той же глубины учится на 204 и отвечает на 69 отложенных; test — только «Сдать экзамен».
+X_tr, X_val, y_tr, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42)
+VAL = {}
+print(f'\nValidation (дерево учится на {len(y_tr)}, проверка на {len(y_val)}):')
+for depth in range(1, 7):
+    m = DecisionTreeClassifier(criterion='gini', max_depth=depth, random_state=42).fit(X_tr, y_tr)
+    VAL[depth] = int((m.predict(X_val) == y_val).sum())
+    print(f'  max_depth={depth}: validation {VAL[depth]}/{len(y_val)}')
