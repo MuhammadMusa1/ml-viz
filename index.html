@@ -57,6 +57,8 @@
         allDone: 'Все игры курса доиграны до конца.',
         progressHint: 'Урок отмечается, когда доиграны игры на всех его страницах. Отметки хранятся только в этом браузере.',
         resetProgress: 'Сбросить отметки',
+        routeLine: '<b>Твой маршрут из теста:</b> следующий шаг — <a href="{h}">{l} · {t}</a> (пройдено {d} из {n}).',
+        routeDone: '<b>Маршрут из теста пройден.</b> Дальше — уроки по порядку.',
         proProgress: 'Профи: <b>{d} из {n}</b>',
         proProgressPlain: 'Профи: {d} из {n}',
         proHint: 'Раздел «Для профи» считается отдельно и в 24 урока не входит.',
@@ -66,7 +68,7 @@
         pyProgress: 'Python с нуля: <b>{d} из {n}</b>',
         pyProgressPlain: 'Python с нуля: {d} из {n}',
         pyHint: 'Раздел «Python с нуля» — для тех, кто ни разу не программировал, в 24 урока не входит.',
-        resetAsk: 'Сбросить все отметки о пройденных уроках в этом браузере?',
+        resetAsk: 'Сбросить все отметки о пройденных уроках и маршрут из теста в этом браузере?',
         footer: 'Данные: Palmer Penguins (Horst, Hill, Gorman, 2020). Работает офлайн: скачайте папку и откройте <code>index.html</code>.'
       },
       /* tg:start — перевод вставлен tools/i18n.js, не правьте руками */
@@ -149,6 +151,7 @@
           '<div class="fill" style="width:' + (100 * d / n) + '%"></div></div>' +
         '<p class="note">' + (next ? MLViz.t(STR, 'nextLine', { l: MLViz.lessonLabel(next), t: tx(next.title) }) : MLViz.t(STR, 'allDone')) + '</p>' +
         '<p class="note">' + MLViz.t(STR, 'progressHint') + '</p>' +
+        routeNote() +
         (PY.length ? sectionProgress(PY, 'pyProgress', 'pyProgressPlain', 'pyHint') : '') +
         (MATH.length ? sectionProgress(MATH, 'mathProgress', 'mathProgressPlain', 'mathHint') : '') +
         (PRO.length ? proProgress() : '') +
@@ -165,7 +168,9 @@
       var rb = document.getElementById('resetProgress');
       if (rb) rb.addEventListener('click', function () {
         if (!window.confirm(MLViz.t(STR, 'resetAsk'))) return;
-        MLViz.resetDone(); DONE = []; renderProgress(); renderCatalog();
+        MLViz.resetDone(); DONE = [];
+        try { localStorage.removeItem('mlviz.route'); } catch (e) {}   // общий компьютер: маршрут прошлого ученика тоже стираем
+        renderProgress(); renderCatalog();
       });
     }
     // Отдельные полосы разделов «Математика для ML» и «Для профи»: страница отмечается, когда доиграна её игра
@@ -177,6 +182,18 @@
         '<p class="note">' + MLViz.t(STR, kHint) + '</p></div>';
     }
     function proProgress() { return sectionProgress(PRO, 'proProgress', 'proProgressPlain', 'proHint'); }
+    // Маршрут из теста «С чего начать» (start/): следующий непройденный шаг — сначала «до урока 1», потом математика
+    function routeNote() {
+      var r = null;
+      try { r = JSON.parse(localStorage.getItem('mlviz.route') || 'null'); } catch (e) {}
+      if (!r || !r.now) return '';
+      var ids = r.now.concat(r.math || []).filter(function (id) { return ITEM[id]; });
+      if (!ids.length) return '';
+      var left = ids.filter(function (id) { return !isDone(id); });
+      if (!left.length) return '<p class="note">' + MLViz.t(STR, 'routeDone') + '</p>';
+      var it = ITEM[left[0]];
+      return '<p class="note">' + MLViz.t(STR, 'routeLine', { h: pageHref(it), l: MLViz.lessonLabel(it), t: tx(it.title), d: ids.length - left.length, n: ids.length }) + '</p>';
+    }
     var tx = function (o) { return (o && (o[L] || o.ru)) || ''; };
     // Номер на бирке: «№ 05», у урока из нескольких страниц — «№ 13.1»
     function numLabel(it) {
