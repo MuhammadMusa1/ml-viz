@@ -174,6 +174,10 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }   /* иначе display у кнопок перебивает атрибут hidden */
 html, body { margin: 0; }
+/* Липкая шапка не должна закрывать элемент с фокусом (WCAG 2.4.11): высоту шапки ставит core.js */
+html { scroll-padding-top: calc(var(--header-h, 72px) + 16px); }
+/* Подсказка в поле ввода — цвет из токенов (4.5:1 и выше), а не серый браузера */
+input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; }
 body {
   /* Ровный фон без цветного свечения: цвет на странице — только у данных на графиках */
   background-color: var(--bg);
@@ -678,7 +682,7 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
   border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 0; margin: 0; overflow-x: auto; }
 .pytask pre.code .ln { display: grid; grid-template-columns: 3.2em 1fr; min-height: 1.55em; white-space: pre; width: 100%; padding-right: 14px;
   font: inherit; color: inherit; text-align: left; background: transparent; border: 0; border-radius: 0; }
-.pytask pre.code .no { color: var(--n-500); text-align: right; padding-right: 1em; user-select: none; }
+.pytask pre.code .no { color: var(--n-400); text-align: right; padding-right: 1em; user-select: none; }
 .pytask pre.code button.ln { cursor: pointer; min-height: 44px; align-items: center; border-top: 1px solid rgba(255, 255, 255, .04); transition: background-color .15s; }
 .pytask pre.code button.ln:hover:not(:disabled) { background: var(--surface-2); }
 .pytask pre.code button.ln:disabled { cursor: default; opacity: 1; color: inherit; background: transparent; }

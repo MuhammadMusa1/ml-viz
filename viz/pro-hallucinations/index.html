@@ -284,10 +284,12 @@
       sc.docs.forEach(function (d, i) { var b = box('[' + (i + 1) + '] ' + d, 8, y); docs.push(b); y += b.h + 10; });
       mem = box(T('memory'), 8, y); y += mem.h + 10;
       var leftEnd = y, x2 = stacked ? 8 : w - 8 - colW, y2 = stacked ? leftEnd + 40 + head : head;
+      // В игре до ответа не показываем ни ✓/✕, ни подпись про опору — иначе ответ виден на схеме
+      var hideAns = state.mode === 'game' && state.game && !state.game.answered;
       a.forEach(function (s) {
-        var mark = s.refuse ? '✓ ' : s.ok ? '✓ ' : '✕ ';
+        var mark = hideAns ? '' : s.refuse ? '✓ ' : s.ok ? '✓ ' : '✕ ';
         var text = mark + s.t + (c.d.cite && s.cite && !s.refuse ? ' [' + s.cite + ']' : '');
-        var cap = s.gone ? T('capGone') : s.refuse ? T('capRefuse') : s.ok ? T('capOk', { src: '[' + (c.d.cite ? s.cite : srcOf(sc, s)) + ']' })
+        var cap = hideAns ? null : s.gone ? T('capGone') : s.refuse ? T('capRefuse') : s.ok ? T('capOk', { src: '[' + (c.d.cite ? s.cite : srcOf(sc, s)) + ']' })
           : c.d.cite && s.anyOk ? T('capBad', { src: '[' + s.cite + ']' }) : c.d.cite ? T('capFake', { n: s.cite }) : T('capBadAll');
         var b = box(text, x2, y2, cap); b.s = s; sents.push(b); y2 += b.h + 10;
       });

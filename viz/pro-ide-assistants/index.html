@@ -305,12 +305,12 @@
         ctx.fillStyle = MLViz.cssVar(i + 1 === hl ? '--accent-ink' : '--ink');
         ctx.font = MLPro.font(fs + 6, true); ctx.textAlign = 'center';
         ctx.fillText(String(i + 1), x + (sw - 4) / 2, y + 6);
-        ctx.font = MLPro.font(narrow ? fs - 1 : fs, true);
+        ctx.font = MLPro.font(narrow ? Math.max(13, fs - 1) : fs, true);   // на canvas не мельче 13 px
         var lines = MLPro.wrap(ctx, T((narrow ? 'sl' : 'lv') + (i + 1)), sw - 12);   // на телефоне — короткие подписи, полные — в панели
         lines.forEach(function (ln, k) { ctx.fillText(ln, x + (sw - 4) / 2, y + 6 + fs + 10 + k * lh); });
         // Какие инструменты умеют эту ступень — цифры-номера инструментов внизу ступени
         if (!narrow && state.mode === 'explore') {
-          ctx.font = MLPro.font(fs - 1);
+          ctx.font = MLPro.font(Math.max(13, fs - 1));
           var who = TOOLS.filter(function (t) { return t.lv.indexOf(i + 1) !== -1; }).length;
           ctx.fillText(T('lvWho', { n: who, m: TOOLS.length }), x + (sw - 4) / 2, base - lh - 2);
         }

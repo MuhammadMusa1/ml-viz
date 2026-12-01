@@ -420,6 +420,11 @@
       b.addEventListener('click', function () { setLang(b.dataset.lang); });
     });
     if (root) renderLessonExtras(root);
+    // Высота шапки → переменная CSS: при переходе по Tab браузер прокручивает так, чтобы липкая шапка
+    // не закрывала элемент с фокусом (scroll-padding-top в style.css). Шапка растёт на проекторе и при переносе строк
+    function headerH() { document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px'); }
+    headerH();
+    window.addEventListener('resize', headerH);
     // Раздел «Для профи» пока только на русском: на другом языке говорим об этом одной строкой под шапкой
     if (lang !== 'ru' && isProItem(currentItem()) && !document.getElementById('langNote')) {
       var ln = document.createElement('p');

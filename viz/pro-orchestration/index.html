@@ -126,12 +126,12 @@
         modeExplore: 'Исследуй', modeGame: 'Игра: цепочка или агент?',
         stepTitle: 'Шаг {i} из {n}', back: '‹ Шаг назад', fwd: 'Шаг вперёд ›', reset: 'В начало',
         failLabel: 'Справочник курсов не отвечает (сбой)',
-        failNote: 'Посмотри, что сделает цепочка, а что — агент, если один инструмент сломался.',
+        failNote: 'Посмотри, что сделает цепочка, а что — агент, если один инструмент сломался. Кто из них поступил правильно для банка?',
         chain: 'Цепочка', agent: 'Агент',
         rCalls: 'Вызовов модели', rTools: 'Вызовов инструментов', rCost: 'Стоимость, усл. ед.', rTime: 'Время, с', rPoints: 'Точек отказа', rRel: 'Шанс пройти без сбоя', rDone: 'Результат',
-        resOk: 'ответ готов', resFail: 'сбой', resWait: 'в работе',
+        resOk: 'ответ готов', resFail: 'сбой', resWait: 'в работе', resRisk: 'ответ, но курс не из системы',
         cmpNote: 'Счётчики растут по мере шагов. Точка отказа — каждый шаг, который может сломаться. Шанс без сбоя = произведение надёжностей шагов: модель 99%, инструмент 99.5%, код 99.9%.',
-        tLlm: 'LLM', tTool: 'инструмент', tCode: 'код', tFail: '✕ сбой', tWait: '…', tDone: 'готово',
+        tLlm: 'LLM', tTool: 'инструмент', tCode: 'код', tFail: '✕ сбой', tRisk: '! риск', tWait: '…', tDone: 'готово',
         // Шаги сценариев
         c_parse: 'Код достаёт числа из вопроса: {usd} USD и {tour} сомони',
         c_rate: 'Справочник курсов: USD → {rate}', c_rateFail: 'Справочник курсов: нет ответа',
@@ -139,7 +139,7 @@
         c_ans: 'Ответ: «{sum} сомони — на тур хватит, останется {rest}»', c_err: 'Ответ: «Сервис курсов недоступен, попробуйте позже»',
         a_t1: 'Думаю: нужен курс доллара. Попробую поиск', a_search1: 'Поиск «курс доллара» → «Курс смотрите в справочнике курсов»',
         a_t2: 'В документах курса нет. Вызову справочник курсов', a_rate: 'Справочник курсов: USD → {rate}', a_rateFail: 'Справочник курсов: нет ответа',
-        a_t2f: 'Справочник молчит. Поищу курс в свежих документах', a_search2: 'Поиск «курс USD сегодня» → «1 USD = {rate} сомони»',
+        a_t2f: 'Справочник молчит. Поищу курс в документах — но это не утверждённый источник', a_search2: 'Поиск «курс USD сегодня» → «1 USD = {rate} сомони» (документ мог устареть)',
         a_t3: 'Курс есть. Посчитаю сумму', a_mul: 'Калькулятор: {usd} × {rate} = {sum}',
         a_t4: 'Сравню с ценой тура', a_sub: 'Калькулятор: {sum} − {tour} = {rest}',
         a_ans: 'Ответ: «{sum} сомони — на тур хватит, останется {rest}»',
@@ -165,6 +165,7 @@
           '<li><b>Агент.</b> Модель в цикле решает: «какой инструмент вызвать?», смотрит результат и снова решает — пока не будет готов ответ. Каждое решение — ещё один вызов модели.</li>' +
           '<li><b>Инструменты</b> — обычные программы: поиск по документам, калькулятор, справочник курсов. Модель не считает «в уме» — она вызывает калькулятор.</li>' +
           '<li><b>Цена гибкости.</b> Больше вызовов модели → дороже, дольше и больше точек отказа. Зато агент может обойти сломанный инструмент.</li>' +
+          '<li><b>Но не для денег.</b> При сбое справочника агент нашёл курс в документе — а документ мог устареть, и клиент получит неверную сумму. Правило банка: деньги, курсы и лимиты — только из системного источника; нет источника — честный отказ или передача человеку. Здесь правильно поступила цепочка.</li>' +
           '</ol>',
         mcpTitle: 'MCP: розетка для инструментов',
         mcpLead: '<b>MCP (Model Context Protocol)</b> — открытый стандарт, как подключать инструменты и данные к модели. Аналогия — розетка: любой прибор со стандартной вилкой работает в любой розетке.',
@@ -184,7 +185,8 @@
           '<div class="tbl-wrap"><table class="ptab">' +
           '<thead><tr><th>Tool calling</th><th>MCP</th></tr></thead><tbody>' +
           '<tr><td>Возможность модели: в ответ на вопрос попросить вызвать инструмент с аргументами</td><td>Стандарт подключения: как описать инструменты и данные один раз, чтобы их видело любое совместимое приложение</td></tr>' +
-          '<tr><td>Внутри одного запроса к модели</td><td>Между приложением и внешними серверами инструментов</td></tr>' +
+          '<tr><td>Внутри диалога с моделью: модель просит вызов → программа выполняет → результат уходит модели (минимум два обращения)</td><td>Между приложением и внешними серверами инструментов</td></tr>' +
+          '<tr><td>Риск: модель попросит не тот инструмент или подставит чужие аргументы — поэтому всё проверяет программа</td><td>Риск: сторонний MCP-сервер — это чужой код: отравленные описания инструментов, утечка данных, слабая авторизация. Подключают только проверенные серверы</td></tr>' +
           '</tbody></table></div>' +
           '<p class="note">Главное для безопасности: модель только предлагает вызов, а решает и выполняет программа. Поэтому проверки и подтверждение человеком ставят именно там — между запросом модели и настоящим действием.</p>',
         tryTitle: 'Попробуй сам',
@@ -192,7 +194,7 @@
           '<ul>' +
           '<li>Пройди все шаги. Во сколько раз агент дороже цепочки на этом запросе? Почему?</li>' +
           '<li>Посчитай: если каждый вызов модели ошибается в 1% случаев, как меняется шанс без сбоя с ростом числа шагов?</li>' +
-          '<li>Включи «Справочник курсов не отвечает». Что случилось с цепочкой? Как агент выкрутился и сколько это стоило?</li>' +
+          '<li>Включи «Справочник курсов не отвечает». Что случилось с цепочкой? Как агент выкрутился, сколько это стоило и чем это опасно для клиента?</li>' +
           '<li>Как сделать цепочку устойчивой к этому сбою без агента? (Подсказка: запасной шаг.)</li>' +
           '<li>Какие инструменты ты бы НЕ дал агенту в банке без подтверждения человеком? Вспомни П6.</li>' +
           '</ul>',
@@ -201,11 +203,21 @@
           '<p>Если шаги независимы, шанс пройти без сбоя: <code>P = p₁ · p₂ · … · pₙ</code>. При 9 шагах по 99% это уже 0.99⁹ ≈ 91%.</p>' +
           '<p>Стоимость: <code>Σ (токены шага × цена токена)</code>, время: <code>Σ время шагов</code> (шаги агента идут последовательно).</p>' +
           '<p>Код ниже запускается в Colab: цепочка и простой «агент» со списком инструментов.</p>' +
-          '<pre class="pycode"><code>import numpy as np\n\n' +
+          '<pre class="pycode"><code>import ast\nimport operator\nimport numpy as np\n\n' +
           'RATES = {\'USD\': 10.92}            # выдуманный справочник курсов\n' +
+          'OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}\n\n' +
+          'def calc(expr):\n' +
+          '    # Только числа и + − × ÷. Текст от модели НИКОГДА не передают в eval, exec или командную строку\n' +
+          '    def ev(node):\n' +
+          '        if isinstance(node, ast.Constant) and type(node.value) in (int, float):\n' +
+          '            return node.value\n' +
+          '        if isinstance(node, ast.BinOp) and type(node.op) in OPS:\n' +
+          '            return OPS[type(node.op)](ev(node.left), ev(node.right))\n' +
+          '        raise ValueError(\'запрещённое выражение\')\n' +
+          '    return ev(ast.parse(expr, mode=\'eval\').body)\n\n' +
           'TOOLS = {                          # белый список инструментов агента\n' +
           '    \'rates\': lambda cur: RATES[cur],\n' +
-          '    \'calc\':  lambda expr: eval(expr, {\'__builtins__\': {}}),\n' +
+          '    \'calc\':  calc,\n' +
           '}\n\n' +
           'def chain(usd, tour):              # шаги известны заранее\n' +
           '    total = TOOLS[\'calc\'](f\'{usd} * {TOOLS["rates"]("USD")}\')\n' +
@@ -224,7 +236,11 @@
           'print(chain(250, 2700))\n' +
           'print(agent(250, 2700)[:2])\n' +
           'p = np.array([0.99] * 5 + [0.995] * 4)   # 5 вызовов модели и 4 инструмента\n' +
-          'print(\'шанс без сбоя:\', round(p.prod(), 3))</code></pre>',
+          'print(\'шанс без сбоя:\', round(p.prod(), 3))\n\n' +
+          'try:                               # «модель» подсунула чужой код вместо выражения\n' +
+          '    calc("__import__(\'os\').system(\'calc\')")\n' +
+          'except ValueError as e:\n' +
+          '    print(\'отклонено:\', e)</code></pre>',
         teacherTitle: 'Для учителя',
         teacherBody:
           '<p><b>Данные.</b> Один запрос и два сценария решения (цепочка и агент), со сбоем справочника и без. Шаги заданы сценарием, а курс, суммы, счётчики, стоимость, время и надёжность считаются в браузере на каждом шаге.</p>' +
@@ -253,7 +269,7 @@
     // Сценарии строятся из настоящих вызовов: курс, суммы и ветка при сбое не вписаны руками
     function scenario(who, broken) {
       var q = parse(T('request')), steps = [], rate, sum, rest;
-      function add(kind, key, vars, fail) { steps.push({ kind: kind, text: T(key, vars), fail: !!fail }); }
+      function add(kind, key, vars, fail, risk) { steps.push({ kind: kind, text: T(key, vars), fail: !!fail, risk: !!risk }); }
       var v = function () { return { usd: q.usd, tour: fmt(q.tour), rate: rate, sum: fmt(sum), rest: fmt(rest) }; };
       if (who === 'chain') {
         add('code', 'c_parse', { usd: q.usd, tour: fmt(q.tour) });
@@ -270,7 +286,8 @@
       rate = rates('USD', broken);
       if (rate == null) {
         add('tool', 'a_rateFail', {}, true);
-        add('llm', 'a_t2f', {}); rate = DATA.rate; add('tool', 'a_search2', { rate: rate });   // курс нашёлся в документе
+        // курс нашёлся в документе, но это не утверждённый источник — помечаем шаги как риск
+        add('llm', 'a_t2f', {}, false, true); rate = DATA.rate; add('tool', 'a_search2', { rate: rate }, false, true);
       } else add('tool', 'a_rate', { rate: rate });
       add('llm', 'a_t3', {}); sum = calc(q.usd, '*', rate); add('tool', 'a_mul', v());
       add('llm', 'a_t4', {}); rest = calc(sum, '-', q.tour); add('tool', 'a_sub', v());
@@ -286,6 +303,7 @@
         if (st.kind === 'tool') { s.tools++; s.cost += DATA.toolCost; }
         s.cost += k.tokens * DATA.price; s.ms += k.ms; s.points++; s.rel *= k.rel;
         if (st.fail) s.failed = true;
+        if (st.risk) s.risky = true;
       });
       return s;
     }
@@ -341,11 +359,11 @@
             return;
           }
           ctx.fillStyle = b.st.kind === 'llm' ? paper : paper2; ctx.fill();
-          if (b.st.fail) { ctx.setLineDash([6, 4]); ctx.strokeStyle = MLViz.cssVar('--c-odd'); ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); }
+          if (b.st.fail || b.st.risk) { ctx.setLineDash([6, 4]); ctx.strokeStyle = MLViz.cssVar('--c-odd'); ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); }
           else if (current) { ctx.strokeStyle = MLViz.cssVar('--n-200'); ctx.lineWidth = 4; ctx.stroke(); }
           else if (b.st.kind === 'code') { ctx.strokeStyle = MLViz.cssVar('--n-500'); ctx.lineWidth = 2; ctx.stroke(); }
           ctx.fillStyle = ink; ctx.font = MLPro.font(fs, true);
-          ctx.fillText((i + 1) + '. ' + T(b.st.kind === 'llm' ? 'tLlm' : b.st.kind === 'tool' ? 'tTool' : 'tCode') + (b.st.fail ? '  ' + T('tFail') : ''), b.x + 8, b.y + 7);
+          ctx.fillText((i + 1) + '. ' + T(b.st.kind === 'llm' ? 'tLlm' : b.st.kind === 'tool' ? 'tTool' : 'tCode') + (b.st.fail ? '  ' + T('tFail') : b.st.risk ? '  ' + T('tRisk') : ''), b.x + 8, b.y + 7);
           ctx.font = MLPro.font(fs);
           b.lines.forEach(function (l, k) { ctx.fillText(l, b.x + 8, b.y + 7 + (k + 1) * LAY.lh); });
         });
@@ -365,7 +383,7 @@
       el('fail').checked = state.broken;
       var rows = ['chain', 'agent'].map(function (k) {
         var steps = LAY.S[k], t = totals(steps, state.step), done = state.step >= steps.length;
-        return { t: t, res: !done ? T('resWait') : t.failed && k === 'chain' ? T('resFail') : T('resOk') };
+        return { t: t, res: !done ? T('resWait') : t.failed && k === 'chain' ? T('resFail') : t.risky ? T('resRisk') : T('resOk') };
       });
       var r = function (label, f) { return '<tr><td>' + label + '</td><td class="n">' + f(rows[0]) + '</td><td class="n">' + f(rows[1]) + '</td></tr>'; };
       el('cmp').innerHTML = '<thead><tr><th></th><th class="n">' + T('chain') + '</th><th class="n">' + T('agent') + '</th></tr></thead><tbody>' +

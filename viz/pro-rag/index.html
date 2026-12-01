@@ -198,7 +198,7 @@
           '<li><b>Ищем.</b> Векторный поиск сравнивает смысл вопроса и чанка (как в П1). BM25 ищет совпадающие слова и коды. Гибридный складывает обе оценки (каждую сначала приводим к шкале 0…1).</li>' +
           '<li><b>Собираем промпт.</b> Инструкция + top-k чанков с номерами [1], [2]… + вопрос. Чем больше k и размер чанка, тем длиннее и дороже промпт.</li>' +
           '<li><b>Модель отвечает со ссылками.</b> Ссылка [n] показывает, из какого чанка взят факт, — так ответ можно проверить.</li>' +
-          '<li><b>Меряем.</b> На golden set (10 вопросов с известным местом ответа) считаем recall@k и MRR. Меняем настройки — смотрим, стало ли лучше.</li>' +
+          '<li><b>Меряем.</b> На golden set (10 вопросов с известным местом ответа) считаем recall@k и MRR. Меняем настройки — смотрим, стало ли лучше. Честно — как с train и test: на одной части golden set подбирают, на отложенной проверяют. На 10 вопросах один вопрос — это 10%, разница в 1 вопрос — шум.</li>' +
           '</ol>',
         moreTitle: 'Размер чанка, гибридный поиск и реранкинг',
         moreBody:
@@ -225,7 +225,7 @@
           '<li>Поставь размер чанка 100. Почему recall упал, хотя чанков стало больше? Найди на карте ответ, разрезанный границей.</li>' +
           '<li>Подними перекрытие с 0 до 50% при размере 150. Что стало с recall и с числом символов в промпте?</li>' +
           '<li>Поставь размер 800 и k = 5. Recall отличный — но какую часть документа мы теперь отправляем модели? Чем это плохо?</li>' +
-          '<li>Подбери настройки, при которых гибридный поиск даёт recall@3 = 100% и промпт короче 1000 символов.</li>' +
+          '<li>Подбери настройки, при которых гибридный поиск даёт recall@3 = 100% и промпт короче 1000 символов. А теперь подумай: ты подбирал и проверял на одних и тех же 10 вопросах — честная ли это оценка? (Подсказка: урок 6.)</li>' +
           '</ul>',
         mathTitle: 'Для любопытных: формула',
         mathBody:
@@ -485,7 +485,9 @@
       MLViz.setPressed(el('search'), function (b) { return b.dataset.s === state.search; });
       el('qSel').value = String(state.q);
       var m = metrics(c.size, c.ov / 100, c.search, c.k);
-      el('kpis').innerHTML =
+      // В игре до ответа прячем всё, что выдаёт место нужного чанка: метрики, выдачу, golden set
+      var hide = state.mode === 'game' && state.game && !state.game.answered;
+      el('kpis').innerHTML = hide ? '' :
         kpi(T('kRecall', { k: c.k }), MLPro.pct(m.recall), T('baseRandom', { v: MLPro.pct(m.rnd) })) +
         kpi(T('kMrr', { k: c.k }), MLPro.fix(m.mrr, 2), T('baseRandom', { v: MLPro.fix(m.rndMrr, 2) })) +
         kpi(T('kPrompt'), m.chars, T('baseAll', { v: DOC.length }));
@@ -493,7 +495,6 @@
 
       var r = retrieve(c.size, c.ov / 100, c.search, c.q), top = r.order.slice(0, c.k);
       el('foundTitle').textContent = T('foundTitle', { k: c.k, n: r.ch.length });
-      var hide = state.mode === 'game' && state.game && !state.game.answered;
       el('found').innerHTML = hide ? '' : top.map(function (ci, j) {
         var rel = r.rel.indexOf(ci) !== -1;
         var score = c.search === 'hyb' ? T('foundScoreHyb', { s: MLPro.fix(r.sc[ci], 2), b: MLPro.fix(r.bs[ci], 1) }) : T('foundScoreVec', { s: MLPro.fix(r.cs[ci], 2) });
@@ -510,7 +511,10 @@
       // Golden set: место нужного чанка у обоих видов поиска при текущей нарезке и k
       el('golden').innerHTML = '<thead><tr><th>' + T('thQ') + '</th><th class="n">' + T('thVec') + '</th><th class="n">' + T('thHyb') + '</th></tr></thead><tbody>' +
         QS.map(function (q, qi) {
-          var cell = function (mode) { var x = retrieve(c.size, c.ov / 100, mode, qi); return x.first >= 0 && x.first < c.k ? T('rankOf', { r: x.first + 1 }) : T('rankNo'); };
+          var cell = function (mode) {
+            if (hide) return '?';
+            var x = retrieve(c.size, c.ov / 100, mode, qi); return x.first >= 0 && x.first < c.k ? T('rankOf', { r: x.first + 1 }) : T('rankNo');
+          };
           return '<tr class="' + (qi === c.q ? 'sel' : '') + '"><td><button type="button" class="qbtn" data-q="' + qi + '" aria-pressed="' + (qi === c.q) + '">' + esc(q[0]) + '</button></td>' +
             '<td class="n">' + cell('vec') + '</td><td class="n">' + cell('hyb') + '</td></tr>';
         }).join('') + '</tbody>';

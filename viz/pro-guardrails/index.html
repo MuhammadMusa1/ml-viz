@@ -229,7 +229,7 @@
           '    return int(any(re.search(p, text) for p in (HARD if strict else SOFT)))\n\n' +
           'y = np.array([a for _, a in requests])\n' +
           'card = re.compile(r\'\\b(?:\\d{4}[ -]?){3}\\d{4}\\b\')\n' +
-          'print(card.sub(\'[КАРТА]\', \'Моя карта 4000 0000 0000 0002 не работает\'))\n' +
+          'print(card.sub(\'[КАРТА]\', \'Моя карта 4000 0000 0000 0002 не работает\'))   # тестовый номер, не настоящий\n' +
           'for strict in [False, True]:\n' +
           '    pred = np.array([blocked(t, strict) for t, _ in requests])\n' +
           '    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()\n' +
