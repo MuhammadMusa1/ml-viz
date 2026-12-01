@@ -15,10 +15,8 @@
     pre.pycode.prompt { max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
     .answer { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 14px; font-size: var(--fs-body); line-height: var(--lh-body); }
     .qbtn { min-height: var(--tap); text-align: left; white-space: normal; padding: 6px 10px; font-weight: 400; font-size: var(--fs-label); }
-    .qbtn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
     .gcfg { margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-2); }
     .gcfg b { color: var(--text-strong); }
-    .choices.one { grid-template-columns: 1fr; }
   </style>
 </head>
 <body>
@@ -50,7 +48,7 @@
           <h3 class="sub" id="promptTitle"></h3>
           <pre class="pycode prompt" id="prompt"></pre>
           <h3 class="sub" data-i18n="answerTitle" style="margin-top:12px"></h3>
-          <div class="answer" id="answer" role="status"></div>
+          <div class="answer" id="answer"></div>
         </div>
         <div class="stage viz-extra">
           <h3 class="sub" data-i18n="goldenTitle"></h3>
@@ -515,7 +513,7 @@
             if (hide) return '?';
             var x = retrieve(c.size, c.ov / 100, mode, qi); return x.first >= 0 && x.first < c.k ? T('rankOf', { r: x.first + 1 }) : T('rankNo');
           };
-          return '<tr class="' + (qi === c.q ? 'sel' : '') + '"><td><button type="button" class="qbtn" data-q="' + qi + '" aria-pressed="' + (qi === c.q) + '">' + esc(q[0]) + '</button></td>' +
+          return '<tr class="' + (qi === c.q ? 'sel' : '') + '"><td><button type="button" class="qbtn pick" data-q="' + qi + '" aria-pressed="' + (qi === c.q) + '">' + esc(q[0]) + '</button></td>' +
             '<td class="n">' + cell('vec') + '</td><td class="n">' + cell('hyb') + '</td></tr>';
         }).join('') + '</tbody>';
     }
@@ -541,8 +539,9 @@
         next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
         final: function (q) { return T('gameOver', { s: q.score, n: q.n }); }
       },
+      start: function (q) { q.data.order = MLViz.shuffle(ROUNDS, Math.random); },   // новый порядок в каждой игре
       round: function (q) {
-        var c = ROUNDS[q.i];
+        var c = q.data.order[q.i];
         state.game = { cfg: c, answered: false };
         var r = retrieve(c.size, c.ov / 100, c.search, c.q);
         var truth = r.first === 0 ? 0 : r.first > 0 && r.first < c.k ? 1 : 2;

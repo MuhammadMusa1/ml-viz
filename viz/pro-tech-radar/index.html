@@ -372,7 +372,7 @@
       var fills = ['--surface-3', '--surface-2', '--surface-1', '--n-950'];
       for (var k = 3; k >= 0; k--) {
         ctx.beginPath(); ctx.arc(cx, cy, R * EDGE[k + 1], 0, 2 * Math.PI);
-        ctx.fillStyle = MLViz.cssVar(fills[k]) || '#222'; ctx.fill();
+        ctx.fillStyle = MLViz.cssVar(fills[k]); ctx.fill();
         ctx.strokeStyle = MLViz.cssVar('--line-strong'); ctx.lineWidth = 1; ctx.stroke();
       }
       ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();

@@ -31,6 +31,22 @@
           <button type="button" id="modeGame" data-i18n="modeGame"></button>
         </div>
 
+        <!-- Режим «Угадай раньше модели» — сразу под режимами: на телефоне вопрос и кнопки идут прямо под графиком -->
+        <div id="gamePanel" hidden>
+          <h3 id="gameStep"></h3>
+          <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
+          <div class="row" id="guessBtns" style="margin-top:8px">
+            <button type="button" data-sp="Adelie">Adelie</button>
+            <button type="button" data-sp="Chinstrap">Chinstrap</button>
+            <button type="button" data-sp="Gentoo">Gentoo</button>
+          </div>
+          <p id="gameResult" role="status" style="margin:10px 0 0"></p>
+          <button type="button" id="nextBtn" class="primary" hidden></button>
+          <div class="row" style="margin-top:12px; justify-content:space-between">
+            <div><div class="big-number" id="scoreYou">0</div><small data-i18n="you"></small></div>
+            <div><div class="big-number" id="scoreModel">0</div><small data-i18n="model"></small></div>
+          </div>
+
         <div>
           <h3><span data-i18n="kLabel"></span> = <span id="kVal"></span></h3>
           <input type="range" id="k" min="1" max="25" step="1" value="5" aria-label="K">
@@ -61,21 +77,6 @@
           <p style="margin:10px 0 0"><span data-i18n="verdict"></span> <b id="pred"></b></p>
         </div>
 
-        <!-- Режим «Угадай раньше модели» -->
-        <div id="gamePanel" hidden>
-          <h3 id="gameStep"></h3>
-          <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
-          <div class="row" id="guessBtns" style="margin-top:8px">
-            <button type="button" data-sp="Adelie">Adelie</button>
-            <button type="button" data-sp="Chinstrap">Chinstrap</button>
-            <button type="button" data-sp="Gentoo">Gentoo</button>
-          </div>
-          <p id="gameResult" role="status" style="margin:10px 0 0"></p>
-          <button type="button" id="nextBtn" class="primary" hidden></button>
-          <div class="row" style="margin-top:12px; justify-content:space-between">
-            <div><div class="big-number" id="scoreYou">0</div><small data-i18n="you"></small></div>
-            <div><div class="big-number" id="scoreModel">0</div><small data-i18n="model"></small></div>
-          </div>
         </div>
 
       </aside>

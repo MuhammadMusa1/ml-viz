@@ -16,8 +16,6 @@
     .sents .gone .t { text-decoration: line-through; color: var(--text-muted); }
     .sents .cap { display: block; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-2); margin-top: 2px; }
     .sents .ic2 { font-weight: 700; margin-right: 6px; }
-    .choices.one { grid-template-columns: 1fr; }
-    .choices.one button { text-align: left; }
   </style>
 </head>
 <body>
@@ -394,8 +392,9 @@
         next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
         final: function (q) { return T('gameOver', { s: q.score, n: q.n }); }
       },
+      start: function (q) { q.data.order = MLViz.shuffle(ROUNDS, Math.random); },   // новый порядок в каждой игре
       round: function (q) {
-        var c = ROUNDS[q.i], a = answer(c.sc, c.d).filter(function (s) { return !s.gone; });
+        var c = q.data.order[q.i], a = answer(c.sc, c.d).filter(function (s) { return !s.gone; });
         state.game = { cfg: c, answered: false };
         var bad = a.map(function (s, i) { return s.ok ? -1 : i; }).filter(function (i) { return i >= 0; });
         var labels = a.map(function (s) { return esc(s.t) + (c.d.cite && s.cite && !s.refuse ? ' [' + s.cite + ']' : ''); }).concat([T('gameNone')]);

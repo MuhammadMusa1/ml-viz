@@ -172,6 +172,7 @@
         f_other: 'другое слово',
         gameStep: 'Раунд {i} из {n} · счёт {s}',
         gameAsk: 'На какое слово сильнее всего смотрит «<b>{w}</b>»?',
+        gameAskCausal: 'На какое слово сильнее всего смотрит «<b>{w}</b>», если смотреть <b>только назад</b>, как GPT?',
         gameRight: '<b>✓ Верно!</b> {p} внимания — на «{to}».',
         gameWrong: '<b>✕ Сильнее всего — на «{to}»: {p}.</b>',
         next: 'Следующий раунд',
@@ -324,7 +325,7 @@
       var gm = state.game;
       var s = gm ? gm.s : state.s, tokens = SENTS[s].tokens;
       return { s: s, tokens: tokens, sel: gm ? gm.w : state.sel,
-               A: attention(tokens, gm ? 1 : state.sharp, gm ? false : state.causal), hide: gm && !gm.answered };
+               A: attention(tokens, gm ? 1 : state.sharp, gm ? !!gm.causal : state.causal), hide: gm && !gm.answered };
     }
 
     // ======================= Рисунок: два столбика слов и линии =======================
@@ -499,19 +500,22 @@
     // ======================= Игра «Куда смотрит слово» (общий компонент MLViz.quiz) =======================
     var GAME = ATTN_DATA.game;
     var quiz = MLViz.quiz({
-      box: el('gamePanel'), rounds: GAME.length,
+      box: el('gamePanel'), rounds: 10,
       text: {
         step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n, s: q.score }); },
         next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
         final: function (q) { return T('final', { s: q.score, n: q.n }); }
       },
+      // 10 случайных раундов из списка: в повторной игре порядок и набор другие, ответ не вспоминается по номеру
+      start: function (q) { q.data.order = MLViz.shuffle(GAME, Math.random).slice(0, 10); },
       round: function (q) {
-        var r = GAME[q.i];
-        // state.game — какое предложение и слово показать; до ответа линии и расчёт скрыты
-        state.game = { s: SENTS.map(function (s) { return s.id; }).indexOf(r[0]), w: r[1], answered: false };
+        var r = q.data.order[q.i];
+        // state.game — какое предложение и слово показать; до ответа линии и расчёт скрыты.
+        // Третий элемент раунда — «смотреть только назад», как GPT
+        state.game = { s: SENTS.map(function (s) { return s.id; }).indexOf(r[0]), w: r[1], causal: !!r[2], answered: false };
         var tokens = SENTS[state.game.s].tokens;
-        var row = attention(tokens, 1, false)[state.game.w], best = argmax(row.w);
-        el('gameAsk').innerHTML = T('gameAsk', { w: tokens[state.game.w].t });
+        var row = attention(tokens, 1, state.game.causal)[state.game.w], best = argmax(row.w);
+        el('gameAsk').innerHTML = T(state.game.causal ? 'gameAskCausal' : 'gameAsk', { w: tokens[state.game.w].t });
         // Равные по силе слова тоже засчитываем
         q.choices(el('choices'), tokens.map(function (t) { return t.t; }),
           function (k) { return Math.abs(row.w[k] - row.w[best]) < 1e-9; },

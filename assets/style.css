@@ -307,7 +307,7 @@ button.primary:disabled { background: var(--disabled-bg); color: var(--disabled-
 .seg button[aria-pressed="true"] { background: var(--surface-3); border-color: transparent; color: var(--text-strong); box-shadow: inset 0 -3px 0 var(--accent); }
 .seg.modes { display: flex; flex-wrap: nowrap; }
 .seg.modes button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.25; padding: 8px 8px; }
-.note { color: var(--muted); font-size: 14px; margin: 4px 0 0; line-height: 1.45; }
+.note { color: var(--muted); font-size: var(--fs-label); margin: 4px 0 0; line-height: 1.45; }
 button:focus-visible, .btn:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 
 /* Ползунок: толстая дорожка и крупный бегунок — удобно пальцем и видно на проекторе.
@@ -409,7 +409,7 @@ a.card:hover { background: var(--surface-2); border-color: var(--line-strong); }
 /* По умолчанию палец на графике листает страницу. Класс .drag — только у графиков, где что-то тянут */
 .stage canvas { display: block; width: 100%; border-radius: 10px; cursor: pointer; touch-action: pan-y; }
 .stage canvas.drag { cursor: crosshair; touch-action: none; }
-.stage .hint { color: var(--muted); font-size: 14px; padding: 6px 4px 2px; }
+.stage .hint { color: var(--muted); font-size: var(--fs-label); padding: 6px 4px 2px; }
 .panel {
   background: var(--surface-2);
   border: 1px solid var(--line); border-radius: var(--r-l); padding: 20px;
@@ -421,7 +421,7 @@ a.card:hover { background: var(--surface-2); border-color: var(--line-strong); }
 .big-number { font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-strong); }
 .legend i.dash { background: transparent; border: 1.5px dashed var(--muted); }
 .legend i.ring { background: transparent; border: 2px solid var(--muted); }
-.legend { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.legend { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: var(--fs-label); color: var(--muted); }
 .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 
 /* Подзаголовок блока под графиком — как заголовки панели */
@@ -627,8 +627,8 @@ button.term:active:not(:disabled) { transform: none; }
 .projector .kpi b { font-size: 44px; }
 .projector .kpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 /* Бирка (номер источника [1], уровень защиты): нейтральная рамка, моноширинный шрифт */
-.tag { display: inline-block; padding: 0 6px; border: 1.5px solid var(--control-line); border-radius: var(--r-xs);
-  font-family: var(--font-code); font-size: .85em; font-weight: 700; color: var(--text-strong); line-height: 1.5; white-space: nowrap; }
+.tag { display: inline-block; padding: 0 6px; font-size: max(.85em, var(--fs-label)); border: 1.5px solid var(--control-line); border-radius: var(--r-xs);
+  font-family: var(--font-code); font-weight: 700; color: var(--text-strong); line-height: 1.5; white-space: nowrap; }
 /* Рабочий код Python в «Для любопытных» (вставляется в Colab целиком) */
 pre.pycode { background: var(--n-950); border: 1px solid var(--line); border-radius: var(--r-m); padding: 14px 16px; margin: 12px 0;
   overflow-x: auto; font-family: var(--font-code); font-size: var(--fs-code); line-height: var(--lh-code); color: var(--text); white-space: pre; }
@@ -750,3 +750,21 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .offline-plan p { margin: 0 0 var(--s-2); }
 .offline-plan ul { margin: 0; padding-left: 22px; }
 .offline-plan li { margin: 6px 0; }
+
+/* ---------- Доступность и единый вид (ревью 3, шаг 4) ---------- */
+/* Рамка полей ввода и списков в панели — 3:1 и выше к фону панели (WCAG 1.4.11) */
+.panel select, .panel input[type="text"], .panel input[type="search"], .panel input[type="number"] { border-color: var(--n-400); }
+/* «Выбрано» в списках и таблицах — как выбранный пункт .seg (светлее + полоса снизу), а не как «верный ответ» */
+.pick[aria-pressed="true"] { background: var(--surface-3); border-color: transparent; color: var(--text-strong); box-shadow: inset 0 -3px 0 var(--accent); font-weight: 700; }
+/* Варианты ответа в одну колонку (длинные фразы) */
+.choices.one { grid-template-columns: 1fr; }
+.choices.one button { text-align: left; }
+/* Текст только для программ экранного доступа: то, что на странице видно лишь на графике */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Кольцо фокуса у строк кода «найди ошибку» — внутрь: снаружи его обрезает прокрутка блока кода */
+.pytask pre.code button.ln:focus-visible { outline-offset: -3px; }
+/* Шапка урока до 900 px (планшет, масштаб 200%): без «Учебник / Все уроки», чтобы «‹ Урок N · Урок N ›» вставали в строку.
+   Учебник — кнопкой «Глава N» на странице, на главную ведёт пингвин */
+@media (max-width: 900px) { .in-lesson .all-link, .in-lesson .book-link { display: none; } }
+/* Сенсорный экран: переключатель языка и логотип — цели не меньше 44 px */
+@media (pointer: coarse) { .lang-switch button { min-height: var(--tap); } .brand { min-height: var(--tap); } }

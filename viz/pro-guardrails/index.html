@@ -12,9 +12,7 @@
     .guards .lvl { font-size: var(--fs-label); color: var(--text-muted); font-weight: 700; margin-top: 4px; }
     .ptab td .why { display: block; color: var(--text-2); }
     .ptab button { min-height: var(--tap); text-align: left; white-space: normal; font-weight: 400; font-size: var(--fs-label); padding: 6px 10px; }
-    .ptab button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
     .ptab .bad { box-shadow: inset 3px 0 0 var(--c-odd); }
-    .choices.one { grid-template-columns: 1fr; }
   </style>
 </head>
 <body>
@@ -518,7 +516,7 @@
       el('all').innerHTML = '<thead><tr><th>' + T('thReq') + '</th><th>' + T('thKind') + '</th><th>' + T('thRes') + '</th></tr></thead><tbody>' +
         R.map(function (r, i) {
           var oc = outcome(i, c.c);
-          return '<tr><td><button type="button" data-r="' + i + '" aria-pressed="' + (i === c.req) + '">' + esc(r.t) + '</button></td><td>' + T('kind_' + r.kind) + '</td>' +
+          return '<tr><td><button type="button" class="pick" data-r="' + i + '" aria-pressed="' + (i === c.req) + '">' + esc(r.t) + '</button></td><td>' + T('kind_' + r.kind) + '</td>' +
             '<td class="' + (oc.bad ? 'bad' : '') + '">' + (hide ? '' : esc(oc.text)) + '</td></tr>';
         }).join('') + '</tbody>';
     }

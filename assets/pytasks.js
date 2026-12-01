@@ -321,6 +321,15 @@
     el('endBtn').addEventListener('click', function () { i = demo.steps.length - 1; draw(); });
     el('varsTitle').textContent = U('varsTitle');
     el('outTitle').textContent = U('outTitle');
+    // Телефон и планшет: кнопки «Назад / Шаг» — сразу под кодом. Иначе панель стоит под кодом,
+    // и после «Шаг» стрелка ▶ в коде уходит за экран. На широком экране кнопки — в панели
+    var btnRow = el('stepBtn').parentNode, home = btnRow.parentNode, homeNext = btnRow.nextSibling, codeStage = el('demoCode').parentNode;
+    function placeButtons() {
+      if (window.innerWidth <= 900) { if (btnRow.parentNode !== codeStage) codeStage.appendChild(btnRow); }
+      else if (btnRow.parentNode !== home) home.insertBefore(btnRow, homeNext);
+    }
+    placeButtons();
+    window.addEventListener('resize', placeButtons);
     pick(0);
     return { pick: pick, state: function () { return { demo: demo.id, i: i }; } };
   }

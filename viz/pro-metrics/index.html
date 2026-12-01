@@ -12,8 +12,6 @@
     .ptab .mark { font-weight: 700; }
     .ptab tr.dis td { background: var(--surface-1); }
     .ptab tr.dis td:first-child { box-shadow: inset 3px 0 0 var(--c-odd); }
-    .choices.one { grid-template-columns: 1fr; }
-    .choices.one button { text-align: left; }
     .sit { margin: 8px 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-strong); }
   </style>
 </head>
@@ -31,6 +29,7 @@
       <div class="viz-main">
         <div class="stage">
           <canvas id="cv"></canvas>
+          <div class="sr-only"><table id="srCm"></table></div>
           <div class="legend" style="padding:8px 4px 0" data-i18n-html="cmLegend"></div>
           <div class="hint" id="hint"></div>
         </div>
@@ -348,8 +347,16 @@
       ga = MLViz.fitCanvas(av, aRows * (afs * 1.6 + aCh * 2 + 24) / aw);
       draw();
     }
+    // Числа матрицы — ещё и таблицей для программ экранного доступа (на графике они только картинкой)
+    function srMatrix(m) {
+      var cols = SP.concat([T('abstain')]);
+      el('srCm').innerHTML = '<caption>' + T('cvLabel') + '</caption><tr><th>' + T('truth') + ' / ' + T('pred') + '</th>' +
+        cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' +
+        SP.map(function (s, r) { return '<tr><th>' + s + '</th>' + m.cm[r].map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr>'; }).join('');
+    }
     function drawCM() {
       var ctx = g.ctx, fs = MLPro.fs(g), m = metricsAt(state.th);
+      srMatrix(m);
       ctx.clearRect(0, 0, g.w, g.h);
       ctx.font = MLPro.font(fs, true);
       var lw = Math.max.apply(null, SP.map(function (s) { return ctx.measureText(s).width; })) + 24;

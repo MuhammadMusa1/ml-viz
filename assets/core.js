@@ -636,6 +636,12 @@
     function showStep() { step.textContent = o.text.step(q); }
     function begin() {
       q.answered = false;
+      // Телефон и планшет: панель стоит под графиком, к новому раунду график уже уехал вверх.
+      // Возвращаем его в начало экрана (отступ под шапку даёт scroll-padding-top)
+      if (q.i > 0 && window.innerWidth <= 900) {
+        var stage = document.querySelector('main .viz-layout .stage');
+        if (stage) stage.scrollIntoView({ block: 'start' });
+      }
       choiceBox = null;   // клавиши 1–9 — только для вариантов этого раунда
       result.innerHTML = '';
       next.hidden = true;
@@ -663,9 +669,13 @@
         if (o.text.finishTitle) step.textContent = o.text.finishTitle;
         next.textContent = o.text.again;
         if (o.onEnd) o.onEnd(q);
+        next.focus({ preventScroll: true });
         return;
       }
       next.textContent = q.i === q.n - 1 ? o.text.finish : o.text.next;
+      // Нажатые варианты стали disabled — фокус переносим на «Дальше», иначе он падает на body
+      // и программа экранного доступа теряет место (WCAG 2.4.3)
+      next.focus({ preventScroll: true });
     };
     // Кнопки-варианты ответа: верные отмечаются ✓, выбранный неверный — ✕ (классы right / wrong из style.css)
     q.choices = function (container, labels, isRight, onPick) {

@@ -18,7 +18,6 @@
     .mcp ul { margin: 4px 0 0; padding-left: 18px; }
     @media (max-width: 700px) { .mcp { grid-template-columns: 1fr; } .mcp .arr { transform: rotate(90deg); } }
     .takeaway { background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-m); padding: 14px 18px; font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text-strong); }
-    .choices.one { grid-template-columns: 1fr; }
     .sit { margin: 8px 0 0; color: var(--text-strong); }
   </style>
 </head>
@@ -35,6 +34,7 @@
         <div class="stage">
           <p class="reqline" id="reqLine"></p>
           <canvas id="cv"></canvas>
+          <ol class="sr-only" id="srSteps"></ol>
           <div class="legend" style="padding:8px 4px 0" data-i18n-html="legend"></div>
           <div class="hint" id="hint"></div>
         </div>
@@ -143,6 +143,7 @@
         a_t3: 'Курс есть. Посчитаю сумму', a_mul: 'Калькулятор: {usd} × {rate} = {sum}',
         a_t4: 'Сравню с ценой тура', a_sub: 'Калькулятор: {sum} − {tour} = {rest}',
         a_ans: 'Ответ: «{sum} сомони — на тур хватит, останется {rest}»',
+        srStep: '{lane}, шаг {i}: {kind}. {text}',
         hintExplore: 'Нажимай «Шаг вперёд»: слева идёт цепочка, справа — агент, оба решают один и тот же запрос. Таблица в панели считает вызовы, стоимость и время.',
         hintGame: 'В игре схема не меняется: читай задачу банка и решай, что лучше — цепочка или агент.',
         gameAsk: 'Что здесь лучше?',
@@ -339,7 +340,20 @@
       g = MLViz.fitCanvas(cv, LAY.h / w);
       draw();
     }
+    // То же, что на графике, — текстом для программ экранного доступа (WCAG 1.1.1): только пройденные шаги
+    function srSteps() {
+      var items = [];
+      LAY.lanes.forEach(function (ln) {
+        ln.boxes.forEach(function (b, i) {
+          if (i >= state.step) return;
+          var kind = T(b.st.kind === 'llm' ? 'tLlm' : b.st.kind === 'tool' ? 'tTool' : 'tCode') + (b.st.fail ? ' ' + T('tFail') : b.st.risk ? ' ' + T('tRisk') : '');
+          items.push('<li>' + T('srStep', { lane: T(ln.key), i: i + 1, kind: kind, text: b.st.text }) + '</li>');
+        });
+      });
+      el('srSteps').innerHTML = items.join('');
+    }
     function draw() {
+      srSteps();
       var ctx = g.ctx, fs = LAY.fs, paper = MLViz.cssVar('--paper'), paper2 = MLViz.cssVar('--paper-2'), ink = MLViz.cssVar('--ink');
       ctx.clearRect(0, 0, g.w, g.h);
       LAY.lanes.forEach(function (ln) {

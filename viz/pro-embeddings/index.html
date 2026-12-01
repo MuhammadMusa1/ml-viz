@@ -19,8 +19,6 @@
     .shape.s0 { border-radius: 50%; background: var(--n-300); }
     .shape.s1 { width: 0; height: 0; border: 7px solid transparent; border-bottom: 12px solid var(--n-300); border-top: 0; }
     .shape.s2 { background: transparent; }
-    .choices.one { grid-template-columns: 1fr; }
-    .choices.one button { text-align: left; }
   </style>
 </head>
 <body>
@@ -440,7 +438,7 @@
       },
       start: function (q) {
         // Порядок вариантов перемешиваем: верный ответ не должен угадываться по месту
-        q.data.r = ROUNDS.map(function (r) { return { q: r.q, opts: MLViz.shuffle(r.opts, Math.random), note: r.note }; });
+        q.data.r = MLViz.shuffle(ROUNDS, Math.random).map(function (r) { return { q: r.q, opts: MLViz.shuffle(r.opts, Math.random), note: r.note }; });
       },
       round: function (q) {
         var cur = q.data.r[q.i], qv = embed(cur.q).v;

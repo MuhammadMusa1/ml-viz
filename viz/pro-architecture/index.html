@@ -13,9 +13,6 @@
     .info .name { font-size: var(--fs-h3); line-height: var(--lh-h3); color: var(--text-strong); margin: 0; }
     .blocks { display: flex; flex-wrap: wrap; gap: 6px; }
     .blocks button { font-size: var(--fs-label); padding: 6px 10px; font-weight: 400; }
-    .blocks button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
-    .choices.one { grid-template-columns: 1fr; }
-    .choices.one button { text-align: left; }
   </style>
 </head>
 <body>
@@ -50,7 +47,7 @@
           <p class="note" id="stageNote"></p>
           <h3 data-i18n="blocksTitle" style="margin-top:12px"></h3>
           <div class="blocks" id="blocks" style="margin-top:6px"></div>
-          <div class="info divider" id="info" role="region" aria-live="polite" style="margin-top:12px"></div>
+          <div class="info divider" id="info" role="region" style="margin-top:12px"></div>
         </div>
 
         <div id="gamePanel" class="game-box" hidden>
@@ -355,7 +352,7 @@
     function updatePanel() {
       MLViz.setPressed(el('stageSeg'), function (b) { return b.dataset.v === state.stage; });
       el('stageNote').textContent = T(state.stage === 'proto' ? 'protoNote' : 'prodNote');
-      el('blocks').innerHTML = ORDER.map(function (id) { return '<button type="button" data-b="' + id + '" aria-pressed="' + (id === state.sel) + '">' + esc(T('b_' + id)) + '</button>'; }).join('');
+      el('blocks').innerHTML = ORDER.map(function (id) { return '<button type="button" class="pick" data-b="' + id + '" aria-pressed="' + (id === state.sel) + '">' + esc(T('b_' + id)) + '</button>'; }).join('');
       el('info').innerHTML = info(state.sel);
     }
     function refresh() { updatePanel(); draw(); }

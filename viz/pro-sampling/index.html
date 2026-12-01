@@ -11,7 +11,6 @@
     .draws { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
     .draws li { font-size: var(--fs-label); line-height: var(--lh-label); padding: 2px 8px; border: 1.5px solid var(--control-line); border-radius: var(--r-xs); }
     .draws li.bad { border-style: dashed; color: var(--text-2); }
-    .choices.one { grid-template-columns: 1fr; }
   </style>
 </head>
 <body>
@@ -38,7 +37,7 @@
         <div class="stage viz-extra">
           <h3 class="sub" id="histTitle"></h3>
           <canvas id="hist"></canvas>
-          <ol class="draws" id="draws" aria-live="polite"></ol>
+          <ol class="draws" id="draws"></ol>
         </div>
       </div>
 
@@ -348,8 +347,9 @@
         next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
         final: function (q) { return T('gameOver', { s: q.score, n: q.n }); }
       },
+      start: function (q) { q.data.order = MLViz.shuffle(ROUNDS, Math.random); },   // новый порядок в каждой игре
       round: function (q) {
-        var c = ROUNDS[q.i];
+        var c = q.data.order[q.i];
         state.game = { cfg: c, answered: false };
         var v = rightChance(probs(c.ctx, c.t, c.p), c.ctx), truth = bucket(v);
         el('gameCfg').innerHTML = T('gameCfg', { c: esc(T('ctx' + c.ctx)), t: MLPro.fix(c.t, 1), p: MLPro.fix(c.p, 1) });
