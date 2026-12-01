@@ -744,3 +744,9 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .py-out.empty { color: var(--text-muted); font-family: var(--font); white-space: normal; }
 .py-game { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
 .py-game > h2 { margin: 0 0 4px; }
+
+/* «Если в классе нет интернета» в «Для учителя» (вставляет core.js) */
+.offline-plan { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.offline-plan p { margin: 0 0 var(--s-2); }
+.offline-plan ul { margin: 0; padding-left: 22px; }
+.offline-plan li { margin: 6px 0; }

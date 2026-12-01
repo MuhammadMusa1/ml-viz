@@ -55,7 +55,7 @@
     if (root === document && lang !== 'ru' && dict[lang] && dict[lang].title) {
       document.title = (dict[lang].title + ' · ' + t(UI, 'brand')).replace(/<[^>]+>/g, '');
     }
-    if (root === document) decorateTerms();
+    if (root === document) { decorateTerms(); markColab(); }
   }
 
   function setLang(l) {
@@ -71,6 +71,12 @@
           nextTitle: 'Что дальше', nextGo: 'Дальше: {l} · {t} ›', toHome: 'На главную ›',
           doneYes: '✓ Урок пройден: ты доиграл игру до конца. Отметка видна на главной.',
           doneNo: 'Доиграй игру на этой странице до конца — и урок отметится как пройденный на главной.',
+          needNet: '(нужен интернет)', nbFile: 'Файл ноутбука (.ipynb)',
+          offTitle: 'Если в классе нет интернета.', offLead: 'Интерактив на этой странице работает с флешки. Для практики:',
+          offJupyter: 'Скачайте ноутбук кнопкой «Файл ноутбука (.ipynb)» и откройте в Jupyter или VS Code — если на компьютерах заранее установлены Python и библиотеки (pandas, scikit-learn, matplotlib).',
+          offCsv: 'Этот ноутбук скачивает таблицу пингвинов по ссылке. Положите рядом с ноутбуком файл <code>data/penguins.csv</code> с флешки и в ячейке с адресом прочитайте таблицу из файла: <code>pd.read_csv("penguins.csv")</code>.',
+          offNeeds: 'Этому ноутбуку ещё нужно: {x}.',
+          offNoPython: 'Если Python не установлен — разберите код вместе с классом по главе учебника (она открывается с флешки), а запуск перенесите на дом или на урок с интернетом.',
           book: 'Учебник', readChapter: 'Глава {n} учебника', colab: 'Открыть ноутбук в Colab', warmup: 'Python-разминка к уроку',
           bookLinksTitle: 'К этой главе', vizLink: 'Интерактив: {l} · {t}', copy: 'Скопировать', copied: 'Скопировано ✓',
           projector: 'Проектор', projectorTip: 'Режим проектора: всё крупнее и контрастнее', less: 'Меньше', more: 'Больше', roadmap: 'Что учить дальше: дорога в ML-инженеры ›',
@@ -199,7 +205,7 @@
         if (it.lesson === n) links.push('<a class="btn" href="../../viz/' + it.id + '/index.html">' + icon('flask') + t(UI, 'vizLink', { l: lessonLabel(it), t: tx(it.title) }) + '</a>');
       });
       var c = colabUrl(n);
-      if (c) links.push('<a class="btn" href="' + c + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + '</a>');
+      if (c) links.push('<a class="btn" href="' + c + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + ' ' + t(UI, 'needNet') + '</a>' + notebookFile('../../', n));
       if (links.length) box.innerHTML = '<div class="book-links"><span class="sub">' + t(UI, 'bookLinksTitle') + '</span><div class="row">' + links.join('') + '</div></div>';
     }
     // Кнопка «Скопировать» у каждого блока кода: код из книги вставляют в Colab
@@ -253,7 +259,7 @@
       '<div class="row next-row"><div class="row">' +
         // Главы учебника и ноутбуки Colab — к урокам 1–24; у урока 0 (подготовка) их нет
         (it.lesson >= 1 ? '<a class="btn" href="' + chapterUrl(root, it.lesson) + '">' + icon('book') + t(UI, 'readChapter', { n: it.lesson }) + '</a>' : '') +
-        (it.lesson >= 1 && colabUrl(it.lesson) ? '<a class="btn" href="' + colabUrl(it.lesson) + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + '</a>' : '') +
+        (it.lesson >= 1 && colabUrl(it.lesson) ? '<a class="btn" href="' + colabUrl(it.lesson) + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + ' ' + t(UI, 'needNet') + '</a>' + notebookFile(root, it.lesson) : '') +
         (hasWarmup(it.lesson) ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + it.lesson + '">' + icon('code') + t(UI, 'warmup') + '</a>' : '') +
         mathLinks(it, root) +
       '</div>' + (next
@@ -269,7 +275,31 @@
     main.appendChild(br);
     updateDoneNote();
     var cl = document.getElementById('colabLink');
-    if (cl && it.lesson >= 1 && colabUrl(it.lesson)) { cl.href = colabUrl(it.lesson); cl.hidden = false; }
+    if (cl && it.lesson >= 1 && colabUrl(it.lesson)) {
+      cl.href = colabUrl(it.lesson); cl.hidden = false;
+      markColab();
+      cl.insertAdjacentHTML('afterend', notebookFile(root, it.lesson));
+      // Класс без интернета: что делать с практикой (общий план + особенности ноутбука этого урока)
+      var td = cl.closest('details');
+      if (td) td.insertAdjacentHTML('beforeend', offlinePlan(it.lesson));
+    }
+  }
+  // Кнопка Colab в «Для учителя»: страница ставит её текст из своего STR, пометку дописываем после этого
+  function markColab() {
+    var cl = document.getElementById('colabLink'), m = t(UI, 'needNet');
+    if (cl && !cl.hidden && cl.textContent.indexOf(m) === -1) cl.textContent += ' ' + m;
+  }
+  // Ноутбук лежит на флешке рядом с сайтом: notebooks/chNN.ipynb
+  function notebookFile(root, n) {
+    return '<a class="btn" href="' + root + 'notebooks/ch' + pad2(n) + '.ipynb" download>' + icon('code') + t(UI, 'nbFile') + '</a>';
+  }
+  function offlinePlan(n) {
+    var o = (window.COURSE && window.COURSE.offline) || {}, extra = '';
+    if (o.csv && o.csv.indexOf(n) !== -1) extra += '<li>' + t(UI, 'offCsv') + '</li>';
+    if (o.needs && o.needs[n]) extra += '<li>' + t(UI, 'offNeeds', { x: o.needs[n] }) + '</li>';
+    if (o.tips && o.tips[n]) extra += '<li>' + o.tips[n] + '</li>';
+    return '<div class="offline-plan"><p><b>' + t(UI, 'offTitle') + '</b> ' + t(UI, 'offLead') + '</p><ul>' +
+      '<li>' + t(UI, 'offJupyter') + '</li>' + extra + '<li>' + t(UI, 'offNoPython') + '</li></ul></div>';
   }
 
   // ---------- Словарь терминов ----------
