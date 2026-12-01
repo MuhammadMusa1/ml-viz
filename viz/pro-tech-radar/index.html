@@ -366,18 +366,23 @@
       var ctx = g.ctx, fs = MLPro.fs(g), c = cur(), hide = state.mode === 'game' && state.game && !state.game.answered;
       ctx.clearRect(0, 0, g.w, g.h);
       var top = fs * 2.2, cx = g.w / 2, cy = top + (g.h - top * 2) / 2, R = Math.min(g.w / 2 - 8, (g.h - top * 2) / 2);
-      // Кольца: Adopt внутри, Hold снаружи. Заливка — ступени поверхности, без цветов видов и частей данных
+      // Кольца: Adopt внутри, Hold снаружи. Внутреннее кольцо шире (как на настоящих техрадарах):
+      // в нём должны поместиться и точки, и подпись. Заливка — ступени поверхности, без цветов видов и частей данных
+      var EDGE = [0, 0.4, 0.62, 0.82, 1];
       var fills = ['--surface-3', '--surface-2', '--surface-1', '--n-950'];
       for (var k = 3; k >= 0; k--) {
-        ctx.beginPath(); ctx.arc(cx, cy, R * (k + 1) / 4, 0, 2 * Math.PI);
+        ctx.beginPath(); ctx.arc(cx, cy, R * EDGE[k + 1], 0, 2 * Math.PI);
         ctx.fillStyle = MLViz.cssVar(fills[k]) || '#222'; ctx.fill();
         ctx.strokeStyle = MLViz.cssVar('--line-strong'); ctx.lineWidth = 1; ctx.stroke();
       }
       ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
-      // Подписи колец — по верхней оси
-      RINGS.forEach(function (r, k) {
-        MLPro.label(ctx, T('r_' + r), cx, cy - R * (k + 0.5) / 4, { size: fs - 1, align: 'center' });
+      // Подписи колец — по верхней оси, посередине своего кольца. Их места запоминаем: точки обходят этот коридор
+      var ringR = RINGS.map(function (r, k) { return R * (EDGE[k] + EDGE[k + 1]) / 2; });
+      var labelBox = RINGS.map(function (r, k) {
+        var sz = MLPro.labelSize(ctx, T('r_' + r), fs - 1);
+        return { x: cx - sz.w / 2, y: cy - ringR[k] - sz.h / 2, w: sz.w, h: sz.h };
       });
+      labelBox.forEach(function (b, k) { MLPro.label(ctx, T('r_' + RINGS[k]), cx, b.y + b.h / 2, { size: fs - 1, align: 'center' }); });
       // Названия секторов — в углах
       var qpos = [[0, 0, 'left', 'top'], [g.w, 0, 'right', 'top'], [0, g.h, 'left', 'bottom'], [g.w, g.h, 'right', 'bottom']];
       ctx.font = MLPro.font(fs, true); ctx.fillStyle = MLViz.cssVar('--text-strong');
@@ -385,19 +390,47 @@
         var p = qpos[i]; ctx.textAlign = p[2]; ctx.textBaseline = p[3];
         ctx.fillText(T('q_' + q), p[0] + (p[2] === 'left' ? 4 : -4), p[1] + (p[3] === 'top' ? 4 : -4));
       });
-      // Точки: угол — внутри своего сектора, радиус — середина кольца
+      // Точки: угол — внутри своего сектора, радиус — середина кольца.
+      // Верхние секторы граничат с осью подписей: допустимый угол сужаем так, чтобы точка не заходила на подпись
       var quadAng = [[-Math.PI, -Math.PI / 2], [-Math.PI / 2, 0], [Math.PI / 2, Math.PI], [0, Math.PI / 2]];
       DOTS = [];
       var rad = Math.max(13, fs);
+      function hits(d, boxes) {   // круг точки пересекает прямоугольник подписи?
+        return boxes.some(function (b) {
+          var nx = Math.max(b.x, Math.min(d.x, b.x + b.w)), ny = Math.max(b.y, Math.min(d.y, b.y + b.h));
+          return Math.hypot(d.x - nx, d.y - ny) < d.r + 3;
+        });
+      }
       TOOLS.forEach(function (t, i) {
         var qi = DATA.quads.indexOf(t.quad), mates = TOOLS.filter(function (x) { return x.quad === t.quad; }), j = mates.indexOf(t);
-        var a = quadAng[qi], ang = a[0] + (a[1] - a[0]) * (j + 1) / (mates.length + 1);
         var hidden = hide && i === c.sel;
         var ring = hidden ? null : evaluate(i, c.sel === i ? c.n : state.mode === 'game' ? 20 : state.n, c.w).ring;
-        var rr = ring ? R * (RINGS.indexOf(ring) + 0.5) / 4 : R * 0.5;
-        var x = cx + rr * Math.cos(ang), y = cy + rr * Math.sin(ang);
-        if (hidden) { x = cx; y = cy; }
-        DOTS.push({ x: x, y: y, r: rad, i: i });
+        var k = ring ? RINGS.indexOf(ring) : 1, rr = ringR[k];
+        var a0 = quadAng[qi][0], a1 = quadAng[qi][1];
+        if (qi < 2) {   // отступ от вертикальной оси: полуширина подписи + радиус точки
+          var pad = Math.asin(Math.min(1, (labelBox[k].w / 2 + rad + 4) / rr));
+          if (qi === 0) a1 = Math.max(a0 + 0.05, a1 - pad); else a0 = Math.min(a1 - 0.05, a0 + pad);
+        }
+        var ang = a0 + (a1 - a0) * (j + 1) / (mates.length + 1);
+        var d = { x: cx + rr * Math.cos(ang), y: cy + rr * Math.sin(ang), r: rad, i: i, ang: ang, rr: rr, k: k, a0: a0, a1: a1 };
+        if (hidden) { d.x = cx; d.y = cy + ringR[0] * 0.35; }
+        DOTS.push(d);
+      });
+      // Если точки всё же легли друг на друга или на подпись — сдвигаем по своему кольцу, не выходя из сектора
+      for (var pass = 0; pass < 40; pass++) {
+        var moved = false;
+        DOTS.forEach(function (d, a) {
+          if (hide && d.i === c.sel) return;
+          var clash = hits(d, labelBox) || DOTS.some(function (e, b) { return b < a && Math.hypot(d.x - e.x, d.y - e.y) < d.r + e.r + 3; });
+          if (!clash) return;
+          var step = (d.r * 2.2) / d.rr, dir = d.ang + step <= d.a1 ? 1 : -1;
+          d.ang = Math.max(d.a0, Math.min(d.a1, d.ang + dir * step));
+          d.x = cx + d.rr * Math.cos(d.ang); d.y = cy + d.rr * Math.sin(d.ang); moved = true;
+        });
+        if (!moved) break;
+      }
+      TOOLS.forEach(function (t, i) {
+        var d = DOTS[i], x = d.x, y = d.y, hidden = hide && i === c.sel;
         if (state.mode === 'game' && i !== c.sel) return;   // в игре на радаре только инструмент раунда
         ctx.beginPath(); ctx.arc(x, y, rad, 0, 2 * Math.PI);
         ctx.fillStyle = i === c.sel ? MLViz.cssVar('--accent') : MLViz.cssVar('--paper'); ctx.fill();
