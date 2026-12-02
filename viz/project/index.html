@@ -498,7 +498,7 @@
       MLViz.drawAxes(ctx, { w: gb.w, h: gb.h, pad: PB, sx: function (v) { return v; }, sy: y, xTicks: [], yTicks: [0, 0.25, 0.5, 0.75, 1],
         xLabel: '', yLabel: '', yFmt: function (v) { return Math.round(v * 100) + '%'; } });
       barHit = [];
-      ctx.font = fs + 'px Calibri, system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textAlign = 'center';
       for (var i = 0; i < 5; i++) {
         var bx = x0 + i * w, bw = w * 0.3, sel = state.mode === 'explore' && i === state.fold;
         if (sel) { ctx.strokeStyle = C_VAL; ctx.lineWidth = 2; ctx.strokeRect(bx + 4, PB.t - 4, w - 8, gb.h - PB.b - PB.t + 8); }

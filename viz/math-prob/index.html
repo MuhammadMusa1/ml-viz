@@ -40,7 +40,7 @@
           <div id="counts"></div>
           <div class="btn-row">
             <button type="button" class="primary" id="draw1" data-i18n="draw1"></button>
-            <button type="button" class="primary" id="draw100" data-i18n="draw100"></button>
+            <button type="button" id="draw100" data-i18n="draw100"></button>
             <button type="button" id="resetBtn" data-i18n="reset"></button>
           </div>
           <p class="note" id="drawNote"></p>
@@ -191,7 +191,7 @@
       g = MLViz.fitCanvas(cv, w < 560 ? 1.1 : 0.5);
       draw();
     }
-    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Calibri, system-ui, sans-serif'); }
+    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, system-ui, sans-serif'); }
     function draw() {
       var ctx = g.ctx, fs = MLViz.fontPx(g.w), narrow = g.w < 560;
       ctx.clearRect(0, 0, g.w, g.h);

@@ -10,17 +10,15 @@
   <header id="site-header"></header>
 
   <main class="wrap">
+    <p class="eyebrow" data-i18n="eyebrow"></p>
     <div class="home-hero">
       <div>
-        <p class="eyebrow" data-i18n="eyebrow"></p>
         <h1 data-i18n="title"></h1>
         <p class="lead" data-i18n="lead"></p>
-        <!-- «Продолжить: Урок N» вставляет скрипт — первая страница, где игра ещё не доиграна -->
+        <!-- Главная кнопка одна: «Продолжить: Урок N» (вставляет скрипт). Учебник и разминки — в шапке -->
         <div class="row home-actions" id="homeActions">
-          <a class="btn" href="start/index.html" id="startBtn"><span data-i18n="startLink"></span></a>
-          <a class="btn" href="book/index.html" id="bookBtn"><span data-i18n="bookLink"></span></a>
-          <a class="btn" href="warmup/index.html" id="warmupBtn"><span data-i18n="warmupLink"></span></a>
-          <a class="btn" href="roadmap/index.html" id="roadmapBtn"><span data-i18n="roadmapLink"></span></a>
+          <a class="btn ghost" href="start/index.html" id="startBtn"><span data-i18n="startLink"></span></a>
+          <a class="btn ghost" href="roadmap/index.html" id="roadmapBtn"><span data-i18n="roadmapLink"></span></a>
         </div>
       </div>
       <!-- Прогресс ученика: сколько уроков доиграно до конца (хранится только в этом браузере) -->
@@ -47,7 +45,8 @@
         warmupLink: 'Python-разминки',
         roadmapLink: 'Дорога в ML-инженеры',
         done: 'Пройден',
-        current: 'Дальше',
+        current: 'Продолжить',
+        pagesN: '· {n} страницы',
         progress: 'Пройдено уроков: <b>{d} из {n}</b>',
         progressTitle: 'Пройдено уроков',
         progressCount: '<b>{d}</b> из {n}',
@@ -163,7 +162,7 @@
         var a = document.createElement('a');
         a.className = 'btn primary'; a.id = 'continueBtn'; a.href = pageHref(next);
         a.innerHTML = MLViz.icon('arrow') + MLViz.t(STR, mainDone() ? 'continue' : 'start', { l: MLViz.lessonLabel(next) });
-        document.getElementById('homeActions').insertBefore(a, document.getElementById('bookBtn'));
+        document.getElementById('homeActions').insertBefore(a, document.getElementById('startBtn'));
       }
       var rb = document.getElementById('resetProgress');
       if (rb) rb.addEventListener('click', function () {
@@ -202,32 +201,108 @@
       // «№» — обычным шрифтом: в Consolas этого знака нет, и он рисуется как «IF»
       return '<span class="no">№</span>' + n + (p.m > 1 ? '.' + p.k : '');
     }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+    // Ширина карточек без «сирот» в последнем ряду (сетка из 12 колонок):
+    // 4 → 4 в ряд, 6 → 3×2, 8 → 4×2, 5 → 3 + 2 растянутые, 7 → 3 + 2 + 2
+    function spans(n) {
+      if (n <= 4) return Array(n).fill(n === 4 ? 3 : n === 2 ? 6 : 4);
+      if (n % 4 === 0) return Array(n).fill(3);
+      var s = Array(n).fill(4), r = n % 3;
+      if (r === 2) { s[n - 1] = s[n - 2] = 6; }
+      if (r === 1) { for (var i = n - 4; i < n; i++) s[i] = 6; }
+      return s;
+    }
+    // Одна карточка на урок: у урока из нескольких страниц (13, 17) внизу строка «13.1 13.2 · 2 страницы».
+    // Метки только три: «Пройден», «Продолжить», «Скоро»; открытый урок — без метки
+    function card(group, next, span) {
+      var it = group[0], ready = group.every(function (g) { return g.status === 'ready'; });
+      var done = ready && group.every(function (g) { return isDone(g.id); });
+      var cur = !done && next && group.some(function (g) { return g.id === next.id; });
+      // Карточка ведёт на первую недоигранную страницу урока
+      var target = group.filter(function (g) { return !isDone(g.id); })[0] || it;
+      var status = !ready ? MLViz.icon('clock') + MLViz.t(STR, 'planned')
+        : done ? MLViz.icon('check') + MLViz.t(STR, 'done')
+        : cur ? MLViz.icon('arrow') + MLViz.t(STR, 'current') : '';
+      var num = group.length > 1 ? numLabel(it).replace(/\.\d+$/, '') : numLabel(it);
+      var pages = group.length > 1
+        ? '<div class="card-meta"><span class="pages">' + group.map(function (g) {
+            var p = MLViz.lessonPart(g);
+            return '<a href="' + pageHref(g) + '" class="' + (isDone(g.id) ? 'on' : '') + '" aria-label="' + esc(MLViz.lessonLabel(g)) + '">' + p.n + '.' + p.k + '</a>';
+          }).join('') + '</span><span>' + MLViz.t(STR, 'pagesN', { n: group.length }) + '</span></div>'
+        : '';
+      var cls = 'card s' + span + (ready ? '' : ' planned') + (done ? ' done' : '') + (cur ? ' current' : '');
+      var title = tx(it.title), tip = esc(tx(it.analogy).replace(/<[^>]+>/g, ''));
+      var top = '<div class="card-top"><span class="num">' + num + '</span>' + (status ? '<span class="status">' + status + '</span>' : '') + '</div>';
+      if (!ready) return '<div class="' + cls + '" aria-disabled="true">' + top + '<h3>' + title + '</h3></div>';
+      // Ссылка растянута на всю карточку (::after), а кнопки страниц лежат поверх неё — без вложенных ссылок
+      return '<div class="' + cls + '" title="' + tip + '">' + top +
+        '<h3><a class="card-link" href="' + pageHref(target) + '">' + title + '</a></h3>' + pages + '</div>';
+    }
+    // Фаза: «Фаза 1 · Данные» → маленькая подпись «Фаза 1» и заголовок «Данные»
+    function phaseParts(ph) {
+      var full = tx(ph.phase), main = !(ph.pro != null || ph.math || ph.py), k = full.indexOf(' · ');
+      return main && k > 0 ? { n: full.slice(0, k), t: full.slice(k + 3) } : { n: '', t: full };
+    }
+    var OPEN = {};   // какие свёрнутые фазы ученик раскрыл (до перезагрузки страницы)
     function renderCatalog() {
       var next = nextItem();
-      var html = CATALOG.map(function (ph) {
-        var cards = ph.items.map(function (it) {
-          var ready = it.status === 'ready', done = ready && isDone(it.id), cur = next && next.id === it.id;
-          var status = !ready ? MLViz.t(STR, 'planned')
-            : done ? '✓ ' + MLViz.t(STR, 'done')
-            : cur ? MLViz.icon('arrow') + MLViz.t(STR, 'current') : '';
-          return '<' + (ready ? 'a' : 'div') + ' class="card ' + it.status + (done ? ' done' : '') + (cur ? ' current' : '') + '"' +
-            (ready ? ' href="' + pageHref(it) + '"' : '') + ' aria-label="' + MLViz.lessonLabel(it) + ' · ' + tx(it.title).replace(/"/g, '&quot;') + '">' +
-            '<div class="card-top"><span class="num">' + numLabel(it) + '</span>' + (status ? '<span class="status">' + status + '</span>' : '') + '</div>' +
-            '<h3>' + tx(it.title) + '</h3>' +
-            '<div class="analogy">' + tx(it.analogy) + '</div>' +
-          '</' + (ready ? 'a' : 'div') + '>';
-        }).join('');
-        return '<section class="phase"' + (ph.pro ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : '') + '><div class="phase-head"><h2>' + tx(ph.phase) + '</h2>' +
+      var html = CATALOG.map(function (ph, pi) {
+        // Группируем страницы по уроку: у разделов (профи, математика, Python) каждая страница — своя карточка
+        var groups = [], byL = {};
+        ph.items.forEach(function (it) {
+          var key = it.lesson != null && !(MLViz.isProItem(it) || MLViz.isMathItem(it) || MLViz.isPyItem(it)) ? 'L' + it.lesson : it.id;
+          if (!byL[key]) { byL[key] = []; groups.push(byL[key]); }
+          byL[key].push(it);
+        });
+        var sp = spans(groups.length);
+        var cards = groups.map(function (g, i) { return card(g, next, sp[i]); }).join('');
+        var P = phaseParts(ph), id = 'ph' + pi;
+        var nDone = groups.filter(function (g) { return g.every(function (x) { return x.status === 'ready' && isDone(x.id); }); }).length;
+        var anchor = ph.pro != null ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : '';
+        // Пройденная фаза сворачивается в одну строку; нажатие (или Enter) раскрывает её
+        if (nDone === groups.length) {
+          var open = !!OPEN[id];
+          return '<section class="phase collapsed"' + anchor + '><h2 class="phase-h"><button type="button" class="phase-row" aria-expanded="' + open + '" aria-controls="' + id + '" data-ph="' + id + '">' +
+            (P.n ? '<span class="phase-n">' + P.n + '</span>' : '') + '<span class="phase-t">' + P.t + '</span>' +
+            '<span class="phase-done">' + nDone + '/' + groups.length + ' ' + MLViz.icon('check') + '</span>' +
+            '<span class="phase-chev">' + MLViz.icon('chevron') + '</span></button></h2>' +
+            '<div class="grid" id="' + id + '"' + (open ? '' : ' hidden') + '>' + cards + '</div></section>';
+        }
+        var now = next && ph.items.indexOf(next) !== -1;   // фаза, где следующий урок (на проекторе — сразу под приветствием)
+        return '<section class="phase' + (now ? ' now' : '') + '"' + anchor + '><div class="phase-head">' + (P.n ? '<span class="phase-n">' + P.n + '</span>' : '') + '<h2>' + P.t + '</h2>' +
           (tx(ph.weeks) ? '<span class="weeks">' + tx(ph.weeks) + '</span>' : '') + '</div>' +
           (ph.note ? '<p class="phase-note">' + tx(ph.note) + '</p>' : '') +
-          '<div class="grid">' + cards + '</div></section>';
+          '<div class="grid" id="' + id + '">' + cards + '</div></section>';
       }).join('');
-      document.getElementById('catalog').innerHTML = html;
+      var box = document.getElementById('catalog');
+      box.innerHTML = html; moved = false;
+      fitNow();
+      box.querySelectorAll('.phase-row').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var open = b.getAttribute('aria-expanded') !== 'true';
+          OPEN[b.dataset.ph] = open;
+          b.setAttribute('aria-expanded', open);
+          document.getElementById(b.dataset.ph).hidden = !open;
+        });
+      });
     }
+    // Проектор: карточки текущей фазы занимают экран до низа — класс видит урок, а не прокрутку
+    // Текущая фаза переносится в начало каталога (в разметке, а не CSS order — чтобы и Tab шёл в том же порядке)
+    var nowHome = null, moved = false;
+    function fitNow() {
+      var box = document.getElementById('catalog'), ph = box.querySelector('.phase.now');
+      if (!ph) return;
+      var g = ph.querySelector('.grid'), on = MLViz.isProjector() && window.innerWidth > 900;
+      g.style.minHeight = '';
+      if (on && !moved && box.firstChild !== ph) { nowHome = ph.nextSibling; moved = true; box.insertBefore(ph, box.firstChild); }
+      if (!on && moved) { box.insertBefore(ph, nowHome); moved = false; }
+      if (!on) return;
+      var top = g.getBoundingClientRect().top + window.scrollY;
+      g.style.minHeight = Math.max(0, window.innerHeight - top - 40) + 'px';
+    }
+    window.addEventListener('resize', fitNow);
     // Значки у кнопок учебника и разминок
     document.getElementById('startBtn').insertAdjacentHTML('afterbegin', MLViz.icon('flask'));
-    document.getElementById('bookBtn').insertAdjacentHTML('afterbegin', MLViz.icon('book'));
-    document.getElementById('warmupBtn').insertAdjacentHTML('afterbegin', MLViz.icon('code'));
     document.getElementById('roadmapBtn').insertAdjacentHTML('afterbegin', MLViz.icon('map'));
     renderProgress();
     renderCatalog();

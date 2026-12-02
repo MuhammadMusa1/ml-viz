@@ -185,7 +185,7 @@
       g = MLViz.fitCanvas(cv, w < 560 ? 1.0 : 0.82);
       draw();
     }
-    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Calibri, system-ui, sans-serif'); }
+    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, system-ui, sans-serif'); }
     function arrow(ctx, from, to, color, width, dashed) {
       var x0 = S.sx(from[0]), y0 = S.sy(from[1]), x1 = S.sx(to[0]), y1 = S.sy(to[1]), ang = Math.atan2(y1 - y0, x1 - x0), hs = 12;
       ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;

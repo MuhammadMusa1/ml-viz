@@ -173,7 +173,7 @@
     ];
     function pct(k, n) { return 100 * k / n; }
     function fmt(x, d) { return (+x).toFixed(d); }   // точка, как во всех числах курса и в Python
-    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Calibri, system-ui, sans-serif'); }
+    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, system-ui, sans-serif'); }
     // Ответ и неверные варианты: типичные ошибки — перепутать часть и остаток, забыть умножить на 100
     function options(q) {
       if (q.t === 'cmp') return { right: pct(q.a, q.an) > pct(q.b, q.bn) ? 0 : 1, labels: [T('cmpA'), T('cmpB')] };

@@ -299,7 +299,7 @@
           ctx.fillRect(x0 + k * cw + 2, top, cw - 4, h);
         }
         // Подпись критерия под его клетками
-        ctx.fillStyle = '#C9C3E6'; ctx.font = Math.max(13, fs - 2) + 'px Calibri, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = '#C9C3E6'; ctx.font = Math.max(13, fs - 2) + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         var mid = x0 + (k - c[1] / 2) * cw;
         ctx.fillText(marks[i] + '/' + c[1], mid, top + h + 8);
         if (g.w > 520) ctx.fillText(T(c[0]), mid, top + h + 8 + fs + 4);
@@ -309,11 +309,11 @@
         var x = x0 + p[0] * cw;
         ctx.strokeStyle = '#EEEAFB'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(x, top - 8); ctx.lineTo(x, top + h + 4); ctx.stroke();
-        ctx.fillStyle = '#EEEAFB'; ctx.font = 'bold ' + Math.max(13, fs - 1) + 'px Calibri, system-ui, sans-serif';
+        ctx.fillStyle = '#EEEAFB'; ctx.font = 'bold ' + Math.max(13, fs - 1) + 'px Lato, Calibri, system-ui, sans-serif';
         ctx.textAlign = p[0] === 10 ? 'right' : 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(T(p[1]), p[0] === 10 ? x + 4 : x, top - 10);
       });
-      ctx.fillStyle = '#EEEAFB'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = 'bold ' + (fs + 4) + 'px Calibri, system-ui, sans-serif';
+      ctx.fillStyle = '#EEEAFB'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = 'bold ' + (fs + 4) + 'px Lato, Calibri, system-ui, sans-serif';
       ctx.fillText(T('totalOf', { t: total() }), x0, 0);
     }
 

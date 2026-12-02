@@ -37,6 +37,14 @@
     window.dispatchEvent(new Event('resize'));
   }
 
+  // Встроенный Lato грузится не сразу (font-display: swap). Canvas, нарисованный до загрузки, остался бы
+  // с запасным шрифтом — поэтому, когда шрифты готовы, ещё раз шлём resize и графики перерисовываются.
+  if (document.fonts && document.fonts.load) {
+    Promise.all([document.fonts.load('16px Lato'), document.fonts.load('bold 16px Lato')])
+      .then(function (f) { if (f[0].length || f[1].length) window.dispatchEvent(new Event('resize')); })
+      .catch(function () { /* шрифт не загрузился — остаётся запасной из стека */ });
+  }
+
   // t(STR, 'key', {n: 5}) -> строка на текущем языке, с запасным русским вариантом и подстановкой {n}
   function t(dict, key, vars) {
     var s = (dict[lang] && dict[lang][key]) || (dict.ru && dict.ru[key]) || key;
@@ -68,15 +76,20 @@
     ru: { all: 'Все уроки', brand: 'Лаборатория <b>ML</b>', lesson: 'Урок {n}', lessonShort: 'Урок {n} ({k}/{m})',
           lessonPart: 'Урок {n} · часть {k} из {m}', prev: 'Предыдущий урок: {t}', next: 'Следующий урок: {t}', home: 'Лаборатория ML — на главную',
           mythsTitle: 'Типичные ошибки новичка', mythSeems: 'Кажется:', mythTruth: 'На самом деле:',
+          howLink: 'Как это работает',
           nextTitle: 'Что дальше', nextGo: 'Дальше: {l} · {t} ›', toHome: 'На главную ›',
           doneYes: '✓ Урок пройден: ты доиграл игру до конца. Отметка видна на главной.',
           doneNo: 'Доиграй игру на этой странице до конца — и урок отметится как пройденный на главной.',
+          cardTitle: 'Карточка урока · 45 минут', cardNote: 'Откройте до урока, а не на проекторе: здесь ответы на вопросы классу.',
+          cardIdea: 'Главная мысль', cardPlan: 'План урока', cardMin: 'Минуты', cardDo: 'Что делаем', cardQA: 'Вопросы классу — с ответами',
+          cardPit: 'Где ученики ошибаются', cardWrap: 'Выходной вопрос', cardHome: 'Дома',
           needNet: '(нужен интернет)', nbFile: 'Файл ноутбука (.ipynb)',
           offTitle: 'Если в классе нет интернета.', offLead: 'Интерактив на этой странице работает с флешки. Для практики:',
           offJupyter: 'Скачайте ноутбук кнопкой «Файл ноутбука (.ipynb)» и откройте в Jupyter или VS Code — если на компьютерах заранее установлены Python и библиотеки (pandas, scikit-learn, matplotlib).',
           offCsv: 'Этот ноутбук скачивает таблицу пингвинов по ссылке. Положите рядом с ноутбуком файл <code>data/penguins.csv</code> с флешки и в ячейке с адресом прочитайте таблицу из файла: <code>pd.read_csv("penguins.csv")</code>.',
           offNeeds: 'Этому ноутбуку ещё нужно: {x}.',
           offNoPython: 'Если Python не установлен — разберите код вместе с классом по главе учебника (она открывается с флешки), а запуск перенесите на дом или на урок с интернетом.',
+          menuOpen: 'Открыть меню', menuClose: 'Закрыть меню', menu: 'Меню', langLabel: 'Язык', warmups: 'Python-разминки', projExit: 'Выйти из проектора', brandPlain: 'Лаборатория ML',
           book: 'Учебник', readChapter: 'Глава {n} учебника', colab: 'Открыть ноутбук в Colab', warmup: 'Python-разминка к уроку',
           bookLinksTitle: 'К этой главе', vizLink: 'Интерактив: {l} · {t}', copy: 'Скопировать', copied: 'Скопировано ✓',
           projector: 'Проектор', projectorTip: 'Режим проектора: всё крупнее и контрастнее', less: 'Меньше', more: 'Больше', roadmap: 'Что учить дальше: дорога в ML-инженеры ›',
@@ -183,7 +196,16 @@
     external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     flask: '<path d="M10 2v7.5L4.5 19A2 2 0 0 0 6.2 22h11.6a2 2 0 0 0 1.7-3L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
     arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    back: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
+    retry: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
     monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+    menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
+    close: '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    check: '<path d="M5 12.5 9.5 17 19 7"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>',
+    home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
     map: '<path d="M14.1 5.9 9 3.3a2 2 0 0 0-1.8 0L3.6 5.1A1 1 0 0 0 3 6v13.4a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l5.1 2.6a2 2 0 0 0 1.8 0l3.6-1.8a1 1 0 0 0 .6-.9V4.9a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0z"/><path d="M15 5.8v15"/><path d="M9 3.2v15"/>'
   };
   function icon(name) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
@@ -230,6 +252,14 @@
   // ---------- «Типичные ошибки новичка» и «Что дальше» ----------
   // Тексты лежат в catalog.js (myths, bridge), а не в каждой странице: так их удобно писать и переводить одним списком.
   // Ошибки встают перед «Для любопытных», «Что дальше» — в самый конец страницы.
+  // Полоса проектора: бирка (урок, задание) и строка рядом. Без бирки — просто «Лаборатория ML»
+  function setBar(tag, text) {
+    var tg = document.getElementById('pbarTag'), tt = document.getElementById('pbarText');
+    if (!tg) return;
+    tg.hidden = !tag; tg.textContent = tag || '';
+    tt.textContent = text != null ? text : t(UI, 'brandPlain');
+    tt.classList.toggle('plain', !tag);
+  }
   function renderLessonExtras(root) {
     var id = pageId(), main = document.querySelector('main');
     if (!id || !main) return;
@@ -238,7 +268,9 @@
     var it = ready[i], next = ready[i + 1];
     // «Урок 5 · Классические алгоритмы» — из каталога, чтобы номер и фаза не расходились со страницами
     var eb = main.querySelector('.eyebrow');
-    if (eb) eb.textContent = isProItem(it) ? t(UI, 'proEyebrow', { n: pad2(it.pro) }) : isMathItem(it) ? t(UI, 'mathEyebrow', { n: pad2(it.math) }) : isPyItem(it) ? t(UI, 'pyEyebrow', { n: pad2(it.py) }) : lessonLabel(it) + ' · ' + phaseName(it);
+    var lbl = isProItem(it) ? t(UI, 'proEyebrow', { n: pad2(it.pro) }) : isMathItem(it) ? t(UI, 'mathEyebrow', { n: pad2(it.math) }) : isPyItem(it) ? t(UI, 'pyEyebrow', { n: pad2(it.py) }) : lessonLabel(it) + ' · ' + phaseName(it);
+    setBar(lbl, tx(it.title));
+    if (eb) eb.textContent = lbl;
     // Перевода мифов может не быть (пары из undefined) — тогда показываем русские
     var myths = it.myths && it.myths[lang] && it.myths[lang][0] && it.myths[lang][0][0] ? it.myths[lang] : it.myths && it.myths.ru;
     if (myths && myths.length) {
@@ -274,6 +306,7 @@
       '<p class="note" id="doneNote"></p>';
     main.appendChild(br);
     updateDoneNote();
+    lessonCard(main, it);
     var cl = document.getElementById('colabLink');
     if (cl && it.lesson >= 1 && colabUrl(it.lesson)) {
       cl.href = colabUrl(it.lesson); cl.hidden = false;
@@ -283,6 +316,23 @@
       var td = cl.closest('details');
       if (td) td.insertAdjacentHTML('beforeend', offlinePlan(it.lesson));
     }
+  }
+  // Карточка урока на 45 минут (поле card в catalog.js) — сверху блока «Для учителя»:
+  // главная мысль, план по минутам, вопросы классу с ответами, типичные ошибки, выходной вопрос и задание домой
+  function lessonCard(main, it) {
+    var c = it.card && (it.card[lang] || it.card.ru);
+    var sum = main.querySelector('details.box summary[data-i18n="teacherTitle"]');
+    if (!c || !sum || main.querySelector('.lesson-card')) return;
+    var html = '<div class="lesson-card"><h3>' + t(UI, 'cardTitle') + '</h3><p class="note">' + t(UI, 'cardNote') + '</p>' +
+      '<p><b>' + t(UI, 'cardIdea') + ':</b> ' + c.idea + '</p>' +
+      '<p class="sub">' + t(UI, 'cardPlan') + '</p><div class="tbl-wrap"><table class="ptab"><thead><tr><th class="n">' + t(UI, 'cardMin') + '</th><th>' + t(UI, 'cardDo') + '</th></tr></thead><tbody>' +
+        c.plan.map(function (p) { return '<tr><td class="n">' + p[0] + '</td><td>' + p[1] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<p class="sub">' + t(UI, 'cardQA') + '</p><ol class="card-qa">' +
+        c.qa.map(function (q) { return '<li><b>' + q[0] + '</b><br>' + q[1] + '</li>'; }).join('') + '</ol>' +
+      '<p class="sub">' + t(UI, 'cardPit') + '</p><ul>' + c.pitfalls.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<p><b>' + t(UI, 'cardWrap') + ':</b> ' + c.wrap + '</p>' +
+      '<p><b>' + t(UI, 'cardHome') + ':</b> ' + c.home + '</p></div>';
+    sum.insertAdjacentHTML('afterend', html);
   }
   // Кнопка Colab в «Для учителя»: страница ставит её текст из своего STR, пометку дописываем после этого
   function markColab() {
@@ -404,9 +454,9 @@
   var LOGO_SVG =
     '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">' +
       '<rect x="1" y="1" width="30" height="30" rx="9" fill="#261F4A" stroke="#3A3168"/>' +
-      '<ellipse cx="16" cy="17.2" rx="8.6" ry="10.2" fill="#0F0C22" stroke="#A78BFA" stroke-width="1.3"/>' +
-      '<path d="M8.2 17 Q5.6 20.5 7.4 24.2" fill="none" stroke="#A78BFA" stroke-width="1.3" stroke-linecap="round"/>' +
-      '<path d="M23.8 17 Q26.4 20.5 24.6 24.2" fill="none" stroke="#A78BFA" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<ellipse cx="16" cy="17.2" rx="8.6" ry="10.2" fill="#0F0C22" stroke="#818CF8" stroke-width="1.3"/>' +
+      '<path d="M8.2 17 Q5.6 20.5 7.4 24.2" fill="none" stroke="#818CF8" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<path d="M23.8 17 Q26.4 20.5 24.6 24.2" fill="none" stroke="#818CF8" stroke-width="1.3" stroke-linecap="round"/>' +
       '<ellipse cx="16" cy="20.3" rx="5.6" ry="6.6" fill="#EEEAFB"/>' +
       '<circle cx="13.2" cy="12.4" r="1.55" fill="#EEEAFB"/><circle cx="13.5" cy="12.6" r=".75" fill="#0F0C22"/>' +
       '<circle cx="18.8" cy="12.4" r="1.55" fill="#EEEAFB"/><circle cx="18.5" cy="12.6" r=".75" fill="#0F0C22"/>' +
@@ -436,19 +486,57 @@
     setFavicon();
     // На странице урока в шапке ещё кнопки «‹ Урок N · Урок N ›»: на телефоне там остаётся только пингвин
     h.className = 'site-header' + (root ? ' sub-page' : '') + (pageId() ? ' in-lesson' : '');
+    // Меню телефона (≤ 600 px): шапка в одну строку «логотип + бургер», остальное — в выпадающем списке.
+    // Пункты те же, что в шапке: учебник, разминки, все уроки, соседние уроки, язык (и проектор, если он включён — чтобы выключить)
+    function mItem(href, ic, label, cls) {
+      return '<a class="mitem' + (cls ? ' ' + cls : '') + '" href="' + href + '">' + icon(ic) + '<span>' + label + '</span>' +
+        '<span class="mchev">' + icon('chevron') + '</span></a>';
+    }
+    var lnav = root ? lessonNav(root) : '';
+    var menu =
+      '<div class="mmenu" id="mmenu" role="navigation" aria-label="' + attr(t(UI, 'menu')) + '" hidden>' +
+        (lnav ? '<div class="mrow mlessons">' + lnav + '</div>' : '') +
+        mItem(root + 'book/index.html', 'book', t(UI, 'book')) +
+        mItem(root + 'warmup/index.html', 'code', t(UI, 'warmups')) +
+        (root ? mItem(root + 'index.html', 'home', t(UI, 'all')) : '') +
+        '<button type="button" class="mitem proj-btn" aria-pressed="' + isProjector() + '">' + icon('monitor') + '<span>' + t(UI, 'projector') + '</span></button>' +
+        (langBtns ? '<div class="mrow"><span class="mlabel">' + icon('globe') + t(UI, 'langLabel') + '</span>' + langBtns + '</div>' : '') +
+      '</div>';
     h.innerHTML =
       '<div class="wrap">' +
         '<a class="brand" href="' + root + 'index.html" aria-label="' + t(UI, 'home') + '">' + LOGO + '<span>' + t(UI, 'brand') + '</span></a>' +
         '<nav><a class="book-link" href="' + root + 'book/index.html">' + t(UI, 'book') + '</a>' +
-          (root ? '<a class="all-link" href="' + root + 'index.html">' + t(UI, 'all') + '</a>' + lessonNav(root) : '') + '</nav>' +
+          '<a class="warmup-link" href="' + root + 'warmup/index.html">' + t(UI, 'warmups') + '</a>' +
+          (root ? '<a class="all-link" href="' + root + 'index.html">' + t(UI, 'all') + '</a>' + lnav : '') + '</nav>' +
         '<button type="button" class="proj-btn" aria-pressed="' + isProjector() + '" title="' + t(UI, 'projectorTip') + '">' +
           icon('monitor') + '<span>' + t(UI, 'projector') + '</span></button>' +
         langBtns +
-      '</div>';
-    h.querySelector('.proj-btn').addEventListener('click', function () { setProjector(!isProjector()); });
+        '<button type="button" class="burger" aria-expanded="false" aria-controls="mmenu" aria-label="' + attr(t(UI, 'menuOpen')) + '">' +
+          '<span class="i-open">' + icon('menu') + '</span><span class="i-close">' + icon('close') + '</span></button>' +
+      '</div>' + menu +
+      // Проектор: вместо шапки — одна полоса «бирка урока · ‹ › · Выйти из проектора». Класс видит урок, а не меню сайта
+      '<div class="pbar"><div class="wrap">' +
+        '<a class="pbar-home" href="' + root + 'index.html" aria-label="' + attr(t(UI, 'home')) + '">' + LOGO + '</a>' +
+        '<span class="pbar-tag" id="pbarTag" hidden></span><span class="pbar-text" id="pbarText">' + t(UI, 'brandPlain') + '</span>' +
+        '<span class="pbar-space"></span>' + (lnav ? '<nav class="pbar-nav">' + lnav + '</nav>' : '') +
+        '<button type="button" class="proj-exit">' + icon('close') + '<span>' + t(UI, 'projExit') + '</span></button>' +
+      '</div></div>';
+    // После переключения фокус — на кнопке, которая осталась видна (полоса проектора ↔ шапка)
+    h.querySelectorAll('.proj-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        setProjector(!isProjector());
+        if (isProjector()) h.querySelector('.proj-exit').focus();
+      });
+    });
+    h.querySelector('.proj-exit').addEventListener('click', function () {
+      setProjector(false);
+      var pb = h.querySelector('.wrap > .proj-btn');
+      if (pb && pb.offsetParent) pb.focus(); else h.querySelector('.burger').focus();
+    });
     h.querySelectorAll('[data-lang]').forEach(function (b) {
       b.addEventListener('click', function () { setLang(b.dataset.lang); });
     });
+    initMenu(h);
     if (root) renderLessonExtras(root);
     // Высота шапки → переменная CSS: при переходе по Tab браузер прокручивает так, чтобы липкая шапка
     // не закрывала элемент с фокусом (scroll-padding-top в style.css). Шапка растёт на проекторе и при переносе строк
@@ -463,6 +551,26 @@
       h.parentNode.insertBefore(ln, h.nextSibling);
     }
     addSteppers();
+  }
+
+  // Бургер: открывает меню поверх страницы. Закрывается крестиком, Esc, нажатием на пункт,
+  // кликом мимо меню и при расширении окна (на широком экране меню не нужно — всё в шапке)
+  function initMenu(h) {
+    var btn = h.querySelector('.burger'), m = h.querySelector('.mmenu');
+    if (!btn || !m) return;
+    function set(open, focusBack) {
+      m.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', t(UI, open ? 'menuClose' : 'menuOpen'));
+      h.classList.toggle('menu-open', open);
+      if (open) { var f = m.querySelector('a, button'); if (f) f.focus(); }
+      else if (focusBack) btn.focus();
+    }
+    btn.addEventListener('click', function () { set(m.hidden, false); });
+    m.addEventListener('click', function (e) { if (e.target.closest('a')) set(false, false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) set(false, true); });
+    document.addEventListener('click', function (e) { if (!m.hidden && !h.contains(e.target)) set(false, false); });
+    window.addEventListener('resize', function () { if (!m.hidden && window.innerWidth > 600) set(false, false); });
   }
 
   // Кнопки «−» и «+» рядом с каждым ползунком страницы: шаг ползунка, событие input — как при движении мышью
@@ -504,6 +612,21 @@
     var dpr = window.devicePixelRatio || 1, z = zoom();
     var w = canvas.parentElement.clientWidth - 20; // минус padding .stage
     var h = Math.round(w * aspect);
+    // data-fill: на проекторе график занимает всю высоту экрана под полосой (точечные графики с осями — им
+    // всё равно, какая пропорция). Не выше 0.9 ширины, чтобы на узком окне не вытягивался в столб
+    if (canvas.hasAttribute('data-fill') && isProjector() && window.innerWidth > 900) {
+      // Сколько места в блоке графика занимает всё, кроме самого canvas: отступы, легенда, подсказка
+      var stage = canvas.parentElement, cs = getComputedStyle(stage);
+      var rest = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      Array.prototype.forEach.call(stage.children, function (c) {
+        if (c === canvas) return;
+        var ccs = getComputedStyle(c);
+        if (ccs.display === 'none' || ccs.position === 'absolute' || ccs.position === 'fixed') return;
+        rest += c.getBoundingClientRect().height + parseFloat(ccs.marginTop) + parseFloat(ccs.marginBottom);
+      });
+      var hh = parseFloat(document.documentElement.style.getPropertyValue('--header-h')) || 80;
+      h = Math.round(Math.max(h, Math.min(window.innerHeight - hh - rest - 24, w * 0.9)));
+    }
     canvas.style.height = h + 'px';
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -563,7 +686,7 @@
     var fx = o.xFmt || String, fy = o.yFmt || String;
     ctx.save();
     ctx.strokeStyle = 'rgba(169,162,204,.16)'; ctx.fillStyle = '#C9C3E6'; ctx.lineWidth = 1;
-    ctx.font = fs + 'px Calibri, system-ui, sans-serif';
+    ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     o.xTicks.forEach(function (x) {
       if (o.xGrid !== false) { ctx.beginPath(); ctx.moveTo(o.sx(x), pad.t); ctx.lineTo(o.sx(x), o.h - pad.b); ctx.stroke(); }
@@ -575,7 +698,7 @@
       ctx.fillText(fy(y), pad.l - 8, o.sy(y));
     });
     // Названия осей — ярче и жирнее делений, чтобы их было видно с задней парты
-    ctx.fillStyle = '#EEEAFB'; ctx.font = 'bold ' + fs + 'px Calibri, system-ui, sans-serif';
+    ctx.fillStyle = '#EEEAFB'; ctx.font = 'bold ' + fs + 'px Lato, Calibri, system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.fillText(o.xLabel, (pad.l + o.w - pad.r) / 2, o.h - 2);
     ctx.translate(fs * 0.75, (pad.t + o.h - pad.b) / 2); ctx.rotate(-Math.PI / 2);
@@ -630,11 +753,50 @@
     var step = part('gameStep', 'h3', true), result = part('gameResult', 'p'), next = part('nextBtn', 'button');
     result.setAttribute('role', 'status');
     next.type = 'button'; next.classList.add('primary');
+    // Полоса прогресса раундов под биркой «Раунд i из n» (у игры-экзамена из одного раунда её нет)
+    var bar = document.createElement('div');
+    bar.className = 'game-progress'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<span></span>';
+    step.insertAdjacentElement('afterend', bar);
+    var win = null;   // итог игры — отдельный блок над графиком (дизайн-система v2)
     var q = { i: 0, n: 0, score: 0, over: false, answered: false, data: {} };
 
     function total() { return typeof o.rounds === 'function' ? o.rounds(q) : o.rounds; }
-    function showStep() { step.textContent = o.text.step(q); }
+    function showStep() {
+      step.textContent = o.text.step(q);
+      bar.hidden = q.n < 2;
+      bar.firstChild.style.width = (100 * Math.min(q.i + 1, q.n) / Math.max(q.n, 1)) + '%';
+    }
+    // Итог: блок на всю ширину перед .viz-layout — счёт, вывод, «Сыграть ещё» (главная) и «Как это работает».
+    // В панели в это время остаётся только заголовок «Итог»: главная кнопка на экране одна
+    function showWin() {
+      var host = box.closest('.viz-layout') || box;
+      var how = document.querySelector('main .section');
+      if (how && !how.id) how.id = 'how';
+      win = document.createElement('section');
+      win.className = 'game-win'; win.setAttribute('role', 'status'); win.tabIndex = -1;
+      // o.text.actions(q) — свои кнопки итога вместо «Сыграть ещё / Как это работает» ('' — кнопки уже внутри final).
+      // Кнопка с классом again (если есть) начинает игру заново
+      var acts = o.text.actions ? o.text.actions(q)
+        : '<button type="button" class="primary again">' + icon('arrow') + o.text.again + '</button>' +
+          (how ? '<a class="btn" href="#' + how.id + '">' + t(UI, 'howLink') + '</a>' : '');
+      win.innerHTML = '<p class="game-win-label">' + (o.text.finishTitle || '') + '</p>' +
+        '<div class="game-win-body">' + o.text.final(q) + '</div>' +
+        (acts ? '<div class="row game-win-actions">' + acts + '</div>' : '');
+      // Без .viz-layout (разминки, «Python с нуля») итог встаёт в начало блока игры — там его стили
+      if (host === box) box.insertBefore(win, box.firstChild); else host.parentNode.insertBefore(win, host);
+      // Через #nextBtn: страницы вешают на него свои действия при новой игре
+      var again = win.querySelector('.again');
+      if (again) again.addEventListener('click', function () { next.click(); });
+      result.innerHTML = ''; next.hidden = true;
+      win.scrollIntoView({ block: 'start' });
+      win.focus({ preventScroll: true });
+    }
+    // Ученик ушёл в «Исследуй» — итог игры над графиком больше не нужен
+    document.addEventListener('click', function (e) {
+      if (win && e.target.closest && e.target.closest('.seg.modes')) { win.remove(); win = null; }
+    });
     function begin() {
+      if (win) { win.remove(); win = null; }
       q.answered = false;
       // Телефон и планшет: панель стоит под графиком, к новому раунду график уже уехал вверх.
       // Возвращаем его в начало экрана (отступ под шапку даёт scroll-padding-top)
@@ -714,15 +876,16 @@
       q.over = true;
       markDone(pageId());   // доиграл до конца — урок пройден
       step.textContent = o.text.finishTitle;
-      result.innerHTML = o.text.final(q);
+      bar.firstChild.style.width = '100%';
       next.textContent = o.text.again;
+      showWin();   // до onEnd: страница может искать кнопки внутри итога
       if (o.onEnd) o.onEnd(q);
     });
     return q;
   }
 
   window.MLViz = {
-    lang: lang, t: t, applyI18n: applyI18n, renderHeader: renderHeader, lessonLabel: lessonLabel, icon: icon, lessonPart: lessonPart, doneList: doneList, resetDone: resetDone, renderBook: renderBook,
+    lang: lang, t: t, applyI18n: applyI18n, renderHeader: renderHeader, setBar: setBar, lessonLabel: lessonLabel, icon: icon, lessonPart: lessonPart, doneList: doneList, resetDone: resetDone, renderBook: renderBook,
     isPro: function () { return isProItem(currentItem()); }, isProItem: isProItem, isMathItem: isMathItem, isPyItem: isPyItem, addSteppers: addSteppers, pad2: pad2,
     fitCanvas: fitCanvas, scale: scale, pointer: pointer, rng: rng, shuffle: shuffle, cssVar: cssVar,
     fontPx: fontPx, isProjector: isProjector, zoom: zoom, range: range, drawAxes: drawAxes, plotPad: plotPad, setPressed: setPressed, compare: compare, quiz: quiz

@@ -19,7 +19,7 @@
         <div class="stage">
           <canvas id="cv"></canvas>
           <div class="row" style="margin-top:8px; justify-content:center">
-            <button type="button" id="startBtn" class="primary"></button>
+            <button type="button" id="startBtn"></button>
             <button type="button" id="nextPart" data-i18n="nextPart"></button>
             <button type="button" id="resetBtn" data-i18n="reset"></button>
           </div>
@@ -319,16 +319,16 @@
         if (fill > 0) { ctx.strokeStyle = '#EEEAFB'; ctx.beginPath(); ctx.arc(cx, cy, R, a0 + 0.02, a0 + 2 * Math.PI * fill / TOTAL - 0.02); ctx.stroke(); }
         // Подпись части у кольца
         var am = (a0 + a1) / 2, lr = R;
-        ctx.save(); ctx.fillStyle = i === cur ? '#EEEAFB' : '#C9C3E6'; ctx.font = (i === cur ? 'bold ' : '') + Math.max(13, fs - 2) + 'px Calibri, system-ui, sans-serif';
+        ctx.save(); ctx.fillStyle = i === cur ? '#EEEAFB' : '#C9C3E6'; ctx.font = (i === cur ? 'bold ' : '') + Math.max(13, fs - 2) + 'px Lato, Calibri, system-ui, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         if (g.w > 480) ctx.fillText(T(p[0]), cx + Math.cos(am) * (lr - 34), cy + Math.sin(am) * (lr - 34));
         ctx.restore();
       });
       var left = Math.ceil(TOTAL - timer.used), mm = Math.floor(left / 60), ss = left % 60;
       ctx.fillStyle = '#EEEAFB'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = 'bold ' + Math.round(R * 0.36) + 'px Calibri, system-ui, sans-serif';
+      ctx.font = 'bold ' + Math.round(R * 0.36) + 'px Lato, Calibri, system-ui, sans-serif';
       ctx.fillText(mm + ':' + (ss < 10 ? '0' : '') + ss, cx, cy - fs * 0.5);
-      ctx.font = 'bold ' + (fs + 2) + 'px Calibri, system-ui, sans-serif';
+      ctx.font = 'bold ' + (fs + 2) + 'px Lato, Calibri, system-ui, sans-serif';
       ctx.fillText(timer.used >= TOTAL ? T('done') : T(PARTS[cur][0]), cx, cy + R * 0.28);
     }
     el('startBtn').addEventListener('click', function () {

@@ -351,18 +351,18 @@
       ctx.clearRect(0, 0, g.w, g.h);
       var run = state.mode === 'explore' ? state.run : (state.game && state.game.done ? state.game.auto : null);
       if (!run) {
-        ctx.fillStyle = '#C9C3E6'; ctx.font = fs + 'px Calibri, system-ui, sans-serif';
+        ctx.fillStyle = '#C9C3E6'; ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(T('hintEmpty'), g.w / 2, g.h / 2);
         return;
       }
       var rows = rank(run.rows.slice(0, run.shown)), sx = MLViz.scale(0, 1, x0, x1);
       var yourKey = state.mode === 'game' && state.game.best ? key(state.game.best.cfg) : null;
-      ctx.font = fs + 'px Calibri, system-ui, sans-serif'; ctx.textBaseline = 'top';
+      ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textBaseline = 'top';
       rows.forEach(function (r, i) {
         var y = top + i * rh, win = run.done && i === 0;
         ctx.fillStyle = win ? '#EEEAFB' : '#C9C3E6'; ctx.textAlign = 'left';
-        ctx.font = (win ? 'bold ' : '') + fs + 'px Calibri, system-ui, sans-serif';
+        ctx.font = (win ? 'bold ' : '') + fs + 'px Lato, Calibri, system-ui, sans-serif';
         ctx.fillText((i + 1) + '. ' + name(r.cfg), x0, y);
         ctx.fillStyle = win ? C_TEXT : C_MUTED;
         ctx.fillRect(x0, y + fs + 4, sx(r.cv) - x0, 8);
@@ -381,7 +381,7 @@
         ctx.beginPath(); ctx.moveTo(bx, yb); ctx.lineTo(bx, yb + 14); ctx.stroke();
       }
       ctx.fillStyle = C_TEXT; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.font = fs + 'px Calibri, system-ui, sans-serif';
+      ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif';
       ctx.fillText('baseline ' + pct(BASE) + '%', bx, top + Math.max(1, rows.length) * rh + 4);
     }
     var C_TEXT = MLViz.cssVar('--text'), C_MUTED = MLViz.cssVar('--muted'), C_VAL = MLViz.cssVar('--c-val');

@@ -6,35 +6,49 @@
   <title>Python-разминка · Лаборатория ML</title>
   <link rel="stylesheet" href="../assets/style.css">
   <style>
-    /* Только для этой страницы: задание, код с номерами строк и подсветкой, сборка программы, итог */
-    .lesson-picks { display: flex; flex-wrap: wrap; gap: 8px; }
-    .lesson-picks button { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-code); font-size: var(--fs-label); padding: 6px 12px 6px 10px; border-radius: var(--r-s); }
-    .lesson-picks button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; }
+    /* Только для этой страницы. Два экрана: «Все разминки» (без ?lesson) и задания урока (?lesson=N) */
+    .lesson-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .lesson-picks button { font-family: var(--font-code); font-size: var(--fs-label); min-height: 44px; padding: 0 14px; }
     .lesson-picks button[aria-pressed="true"] { background: var(--surface-3); border-color: var(--accent); }
-    /* Телефон: 24 урока в несколько рядов съедали весь экран — одна строка с прокруткой пальцем */
+    /* Телефон: 24 урока в несколько рядов съедали весь экран — одна строка с прокруткой пальцем,
+       край затухает: видно, что дальше есть ещё */
     @media (max-width: 600px) {
-      .lesson-picks { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+      .lesson-picks { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity;
+        -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
       .lesson-picks button { flex: none; scroll-snap-align: center; }
     }
-    .warm { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .warm-pick { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+    .warm-pick h2 { margin: 0; }
+    .warm-pick .note { margin: 0; }
+    .warm-start { min-height: var(--btn-h-lg); padding: 0 24px; font-size: var(--fs-body); }
+    @media (max-width: 600px) { .warm-start { width: 100%; justify-content: center; } }
+    .back-link { margin: 4px 0 20px -12px; border-color: transparent; }
   </style>
 </head>
 <body>
   <header id="site-header"></header>
 
   <main class="wrap">
-    <p class="eyebrow" data-i18n="eyebrow"></p>
-    <h1 data-i18n="title"></h1>
-    <div class="analogy-box" data-i18n-html="analogy"></div>
-
-    <div style="margin-top:24px">
-      <p class="sub" data-i18n="pick"></p>
+    <!-- Экран «Все разминки»: выбор урока -->
+    <div id="startView" hidden>
+      <h1 data-i18n="title"></h1>
+      <p class="lead" data-i18n="lead"></p>
+      <div class="analogy-box" data-i18n-html="analogy"></div>
+      <p class="sub" style="margin-top:24px" data-i18n="pick"></p>
       <div class="lesson-picks" id="lessonSeg"></div>
-      <p class="note" id="lessonInfo" style="margin-top:12px"></p>
+      <div class="warm-pick">
+        <h2 id="pickTitle"></h2>
+        <p class="note" id="lessonInfo"></p>
+        <ol class="warm-types" id="taskTypes"></ol>
+        <a class="btn primary warm-start" id="startBtn"></a>
+      </div>
     </div>
 
-    <div class="warm pytask" id="game">
-      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+    <!-- Экран заданий урока: ?lesson=N (на него ведёт ссылка со страницы урока) -->
+    <div id="gameView" hidden>
+    <a class="btn back-link" href="index.html" id="backLink"></a>
+    <div class="pytask" id="game">
+      <div class="task-head"><h3 id="gameStep"></h3><h1 id="ask"></h1></div>
       <p class="task-hint" id="hint"></p>
       <div class="task-grid" id="taskGrid">
         <pre class="code" id="code"></pre>
@@ -42,6 +56,7 @@
       </div>
       <div id="gameResult"></div>
       <button type="button" id="nextBtn" hidden></button>
+    </div>
     </div>
 
     <section class="section">
@@ -65,14 +80,20 @@
     // Сами программы и ответы — в data/warmup.js (их считает настоящий Python: tools/build_warmup.py).
     var STR = {
       ru: {
-        title: 'Python-разминка перед уроком',
-        eyebrow: 'Python-разминка',
+        title: 'Python-разминки',
+        lead: 'Четыре коротких задания к каждому уроку — минут на пять.',
         analogy: '<b>Как разминка перед футболом:</b> 5 минут — и голова готова к уроку. Здесь только тот Python, который понадобится сегодня: прочитай код, угадай, что он сделает, найди ошибку, собери программу из кусочков.',
-        pick: 'Разминка к уроку',
+        pick: 'Выбери урок',
         lessonBtn: 'Урок {n}',
         lessonPick: '№ {n}',
+        pickTitle: 'Разминка к уроку {n}',
         lessonInfo: '<b>{l} · {t}.</b> Сегодня пригодится: {topics}.',
         toLesson: 'Открыть урок ›',
+        typeCount: '{n} {w}',
+        task1: 'задание', task2: 'задания', task5: 'заданий',
+        start: 'Начать разминку',
+        allWarmups: 'Все разминки',
+        subtitle: 'Python-разминка · Урок {n}',
         finishTitle: 'Итог разминки',
         finalAll: 'Отлично — ты готов к уроку!',
         finalSome: 'Неплохо. Перед уроком повтори темы, где ошибся.',
@@ -281,48 +302,81 @@
       (window.CATALOG || []).forEach(function (ph) { ph.items.forEach(function (x) { if (!it && x.lesson === n) it = x; }); });
       return it;
     }
-    // ---------- Выбор урока: ?lesson=N в адресе (на него ведёт ссылка со страницы урока) ----------
-    var lesson = +new URLSearchParams(location.search).get('lesson');
-    if (LESSONS.indexOf(lesson) === -1) lesson = LESSONS[0];
-
-    LESSONS.forEach(function (n) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.dataset.n = n;
-      b.setAttribute('aria-label', T('lessonBtn', { n: n }));
-      b.textContent = T('lessonPick', { n: (n < 10 ? '0' : '') + n });
-      b.addEventListener('click', function () { pickLesson(n); });
-      el('lessonSeg').appendChild(b);
-    });
-    function pickLesson(n) {
-      lesson = n;
-      MLViz.setPressed(el('lessonSeg'), function (b) { return +b.dataset.n === n; });
-      // В строке с прокруткой (телефон) выбранный урок должен быть виден, а не за краем экрана
-      var picked = el('lessonSeg').querySelector('[aria-pressed="true"]'), row = el('lessonSeg');
-      if (picked && row.scrollWidth > row.clientWidth) row.scrollLeft = picked.offsetLeft - (row.clientWidth - picked.offsetWidth) / 2;
+    function topicsOf(list) {
+      var seen = [];
+      list.forEach(function (t) { if (seen.indexOf(t.topic) === -1) seen.push(t.topic); });
+      return seen.map(function (k) { return T('topic_' + k); }).join(', ');
+    }
+    function readyLink(n) {
       var it = lessonItem(n);
-      el('lessonInfo').innerHTML = T('lessonInfo', {
-        l: it ? MLViz.lessonLabel(it) : T('lessonBtn', { n: n }),
-        t: it ? esc(it.title[MLViz.lang] || it.title.ru) : '',
-        topics: game.topicsOf(W[n])
-      }) + (it && it.status === 'ready' ? ' <a href="../viz/' + it.id + '/index.html">' + T('toLesson') + '</a>' : '');
-      // Адрес запоминает урок: перезагрузка и переключатель языка остаются на нём
-      var u = new URL(location.href); u.searchParams.set('lesson', n);
-      try { history.replaceState(null, '', u.toString()); } catch (e) {}
+      return it && it.status === 'ready' ? '../viz/' + it.id + '/index.html' : '';
+    }
+    function tasksWord(n) {
+      var m10 = n % 10, m100 = n % 100;
+      return T(m10 === 1 && m100 !== 11 ? 'task1' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'task2' : 'task5');
+    }
+    // Последний выбранный урок помнит браузер: «Все разминки» открываются на нём
+    function remember(n) { try { localStorage.setItem('mlviz.warmup', n); } catch (e) {} }
+    function remembered() { try { return +localStorage.getItem('mlviz.warmup'); } catch (e) { return 0; } }
+
+    var lesson = +new URLSearchParams(location.search).get('lesson');
+
+    if (LESSONS.indexOf(lesson) === -1) {
+      // ---------- Экран «Все разминки»: выбрать урок → «Начать разминку» (?lesson=N) ----------
+      el('startView').hidden = false;
+      lesson = LESSONS.indexOf(remembered()) !== -1 ? remembered() : LESSONS[0];
+      LESSONS.forEach(function (n) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.dataset.n = n;
+        b.setAttribute('aria-label', T('lessonBtn', { n: n }));
+        b.textContent = T('lessonPick', { n: MLViz.pad2(n) });
+        b.addEventListener('click', function () { pickLesson(n); });
+        el('lessonSeg').appendChild(b);
+      });
+      var pickLesson = function (n) {
+        lesson = n; remember(n);
+        MLViz.setPressed(el('lessonSeg'), function (b) { return +b.dataset.n === n; });
+        // В строке с прокруткой (телефон) выбранный урок должен быть виден, а не за краем экрана
+        var picked = el('lessonSeg').querySelector('[aria-pressed="true"]'), row = el('lessonSeg');
+        if (picked && row.scrollWidth > row.clientWidth) row.scrollLeft = picked.offsetLeft - (row.clientWidth - picked.offsetWidth) / 2;
+        var it = lessonItem(n), href = readyLink(n);
+        el('pickTitle').textContent = T('pickTitle', { n: n });
+        el('lessonInfo').innerHTML = T('lessonInfo', {
+          l: it ? MLViz.lessonLabel(it) : T('lessonBtn', { n: n }),
+          t: it ? esc(it.title[MLViz.lang] || it.title.ru) : '',
+          topics: topicsOf(W[n])
+        }) + (href ? ' <a href="' + href + '">' + T('toLesson') + '</a>' : '');
+        // Что будет в разминке: виды заданий по порядку, номер в кружке
+        var kinds = [];
+        W[n].forEach(function (t) {
+          var last = kinds[kinds.length - 1];
+          if (last && last.type === t.type) last.n++; else kinds.push({ type: t.type, n: 1 });
+        });
+        el('taskTypes').innerHTML = kinds.map(function (k, i) {
+          return '<li><span class="n">' + (i + 1) + '</span><div><b>' + MLViz.t(MLPyTasks.UI, k.type === 'out' ? 'askOut' : k.type === 'bug' ? 'askBug' : 'askParsons') +
+            '</b><small>' + T('typeCount', { n: k.n, w: tasksWord(k.n) }) + '</small></div></li>';
+        }).join('');
+        el('startBtn').href = 'index.html?lesson=' + n;
+      };
+      el('startBtn').innerHTML = MLViz.icon('arrow') + T('start');
+      pickLesson(lesson);
+    } else {
+      // ---------- Экран заданий: общий движок assets/pytasks.js ----------
+      el('gameView').hidden = false;
+      remember(lesson);
+      el('backLink').innerHTML = MLViz.icon('back') + T('allWarmups');
+      var game = MLPyTasks.game({
+        T: T, rand: rand, finishTitle: T('finishTitle'),
+        list: function () { return W[lesson]; },
+        subtitle: function () { return T('subtitle', { n: lesson }); },
+        finalMsg: function (q) { return q.score === q.n ? T('finalAll') : q.score >= q.n / 2 ? T('finalSome') : T('finalFew'); },
+        finalLink: function () {
+          var href = readyLink(lesson);
+          return href ? { href: href, text: T('toLessonN', { n: lesson }) } : null;
+        }
+      });
       game.start();
     }
-
-    // ---------- Задания: общий движок assets/pytasks.js ----------
-    var game = MLPyTasks.game({
-      T: T, rand: rand, finishTitle: T('finishTitle'),
-      list: function () { return W[lesson]; },
-      finalMsg: function (q) { return q.score === q.n ? T('finalAll') : q.score >= q.n / 2 ? T('finalSome') : T('finalFew'); },
-      finalLinks: function () {
-        var it = lessonItem(lesson);
-        return it && it.status === 'ready' ? '<a class="btn" href="../viz/' + it.id + '/index.html">' + T('toLessonN', { n: lesson }) + '</a>' : '';
-      }
-    });
-
-    pickLesson(lesson);
   </script>
 </body>
 </html>

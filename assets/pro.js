@@ -15,7 +15,7 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   // ---------- Canvas ----------
-  function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Calibri, system-ui, sans-serif'); }
+  function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, system-ui, sans-serif'); }
   // Размер подписи на графике: не мельче 13 px (правило курса), на проекторе растёт вместе с графиком
   function fs(g) { return MLViz.fontPx(g.w); }
   function rr(ctx, x, y, w, h, r) {   // скруглённый прямоугольник без ctx.roundRect (его нет в старых браузерах)

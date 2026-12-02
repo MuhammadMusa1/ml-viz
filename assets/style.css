@@ -1,10 +1,20 @@
 /* Лаборатория ML — общие стили.
    Палитра курса: тёмный индиго + фиолетовый / циан / бирюзовый.
-   Шрифты системные (Calibri / Consolas с запасными) — никаких CDN, всё работает офлайн.
+   Шрифты встроены (assets/fonts, лицензия OFL): Lato 2 и JetBrains Mono — без CDN, работает с file://.
 
-   Токены дизайн-системы v1 (Claude Design): нейтрали «ночные чернила», бумага журнала, шкалы
+   Токены дизайн-системы v2 (Claude Design): нейтрали «ночные чернила», бумага журнала, шкалы
    шрифта / отступов / радиусов, режим проектора. Старые имена (--bg-2, --card, --muted…) ниже
    ссылаются на новые токены: страницы и canvas читают их через MLViz.cssVar, переписывать их не нужно. */
+
+/* Lato 2.015: латиница, кириллица и таджикские ӣ ӯ қ ҳ ҷ ғ (Lato с Google Fonts кириллицы не содержит — не подменять).
+   JetBrains Mono: латиница + кириллица; таджикских букв в нём нет → в коде их берёт Consolas из стека. */
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/lato-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/lato-bold.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/lato-normal-italic.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/jetbrains-mono-latin-700.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-cyrillic-400.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/jetbrains-mono-cyrillic-700.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
 
 :root {
   /* ---------- Нейтрали: «ночные чернила» (лёгкий фиолетовый подтон) ---------- */
@@ -26,16 +36,27 @@
   --paper-2: #E9E2D0;
   --ink: #1A1530;
 
-  /* ---------- Акцент интерфейса: тёплый белый (бумага журнала) ----------
-     Не цветной: все яркие оттенки заняты видами пингвинов и частями данных.
-     Акцент — это ЗАЛИВКА (главная кнопка, прогресс, выбранное) с тёмным текстом. Как цвет слов он почти
-     не отличается от обычного текста (1.25:1), поэтому выделять им текст нельзя — только вес или подчёркивание. */
-  --accent: #F5F0E4;
-  --accent-hover: #FFFCF5;
-  --accent-press: #E9E2D0;
-  --accent-ink: #1A1530;      /* текст на акценте: 15.5:1 */
-  --accent-text: #F5F0E4;     /* акцент на тёмном фоне (рамка, галочка): 15.8:1 */
-  --accent-soft: rgba(245, 240, 228, .12);
+  /* ---------- Единственный акцент интерфейса: бирюзовый ----------
+     Основная кнопка, прогресс, выбранное, «верно». Фиолетовый и циан заняты видами пингвинов. */
+  --accent: #2DD4BF;
+  --accent-hover: #5EEAD4;
+  --accent-press: #14B8A6;
+  --accent-ink: #06231F;      /* текст на акценте: 8.9:1 */
+  --accent-text: #5EEAD4;     /* акцент как текст / ссылка на тёмном: 12:1 */
+  --accent-soft: rgba(45, 212, 191, .14);
+
+  /* ---------- Бренд: только логотип (индиго, не совпадает ни с одним цветом данных) ---------- */
+  --brand: #818CF8;
+
+  /* ---------- Смысловые цвета данных (НЕ для интерфейса) ---------- */
+  --sp-adelie: #A78BFA;     --sp-adelie-ink: #5B3FC4;     /* ink — текст на бумаге */
+  --sp-chinstrap: #22D3EE;  --sp-chinstrap-ink: #0B6A82;
+  --sp-gentoo: #FBBF24;     --sp-gentoo-ink: #92400E;
+  --split-train: #F472B6;
+  --split-val: #4ADE80;
+  --split-test: #FFFFFF;    /* рисуется кольцом */
+  --num-negative: #FB923C;
+  --data-suspect: #FB7185;  /* выброс, пропуск */
 
   /* ---------- Роли ---------- */
   --surface-1: var(--n-850);
@@ -48,17 +69,17 @@
   --text-2: var(--n-300);
   --text-muted: var(--n-400);
 
-  /* ---------- Типографика: размер / межстрочный. Calibri мелкий — базовый текст 18 px ---------- */
-  --fs-display: 44px; --lh-display: 48px;
-  --fs-h1: 36px;      --lh-h1: 42px;
-  --fs-h2: 28px;      --lh-h2: 34px;
-  --fs-h3: 22px;      --lh-h3: 28px;
-  --fs-lead: 21px;    --lh-lead: 30px;
-  --fs-body: 18px;    --lh-body: 28px;
-  --fs-small: 16px;   --lh-small: 24px;
-  --fs-label: 15px;   --lh-label: 20px;   /* минимум для интерфейса */
-  --fs-metric: 64px;  --lh-metric: 64px;
-  --fs-code: 16px;    --lh-code: 26px;
+  /* ---------- Типографика: размер / межстрочный. Lato шире Calibri на ~8% — шкала ×0.93, переносы как в v1 ---------- */
+  --fs-display: 41px; --lh-display: 48px;
+  --fs-h1: 34px;      --lh-h1: 40px;
+  --fs-h2: 26px;      --lh-h2: 32px;
+  --fs-h3: 21px;      --lh-h3: 28px;
+  --fs-lead: 20px;    --lh-lead: 30px;
+  --fs-body: 17px;    --lh-body: 28px;
+  --fs-small: 15px;   --lh-small: 24px;
+  --fs-label: 14px;   --lh-label: 20px;   /* минимум для интерфейса */
+  --fs-metric: 60px;  --lh-metric: 64px;
+  --fs-code: 15px;    --lh-code: 24px;
   --fs-plot: 14px;    /* подписи на canvas, минимум 13 */
 
   /* ---------- Отступы: сетка 4 px ---------- */
@@ -84,6 +105,8 @@
 
   /* ---------- Состояния ---------- */
   --focus-ring: 0 0 0 3px var(--bg), 0 0 0 6px var(--paper);
+  --state-correct: var(--accent);
+  --state-wrong-line: var(--n-300);   /* пунктир + значок ✕, без красного */
   --disabled-bg: var(--n-750);
   --disabled-text: var(--n-400);
 
@@ -112,39 +135,39 @@
   --red: #F87171;
   --green: #4ADE80;
   /* Цвета трёх видов пингвинов — одинаковые на всех страницах */
-  --adelie: #A78BFA;
-  --chinstrap: #22D3EE;
-  --gentoo: #FBBF24;
+  --adelie: var(--sp-adelie);
+  --chinstrap: var(--sp-chinstrap);
+  --gentoo: var(--sp-gentoo);
   --grad: linear-gradient(135deg, #A78BFA 0%, #22D3EE 100%);
   /* Цвета частей данных — НЕ совпадают с цветами видов, чтобы «train» не путали с «Chinstrap» */
-  --c-train: #F472B6;
-  --c-val: #4ADE80;
-  --c-test: #EEEAFB;
+  --c-train: var(--split-train);
+  --c-val: var(--split-val);
+  --c-test: var(--split-test);
   /* Смысловые цвета, тоже не из цветов видов: отрицательные числа и «подозрительное / необычное» */
-  --c-neg: #FB923C;
-  --c-odd: #F43F5E;
+  --c-neg: var(--num-negative);
+  --c-odd: var(--data-suspect);
   --radius: var(--r-l);
   --radius-sm: var(--r-m);
   --shadow: var(--e-2);
-  /* Carlito — бесплатная копия Calibri с теми же размерами (Linux в школах) */
-  --font: Calibri, Carlito, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-  --font-code: Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", "Courier New", monospace;
+  /* Lato и JetBrains Mono встроены (@font-face выше); дальше — запасные, если файл шрифта не загрузился */
+  --font: "Lato", Carlito, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-code: "JetBrains Mono", Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", "Courier New", monospace;
   --mono: var(--font-code);
 }
 
 /* Режим проектора: крупнее и на ступень светлее (тусклый проектор, последняя парта).
    Включается классом .projector на <html> — переключатель появится на этапе 4. */
 .projector {
-  --fs-display: 64px; --lh-display: 68px;
-  --fs-h1: 52px;      --lh-h1: 58px;
-  --fs-h2: 40px;      --lh-h2: 46px;
-  --fs-h3: 30px;      --lh-h3: 36px;
-  --fs-lead: 30px;    --lh-lead: 40px;
-  --fs-body: 26px;    --lh-body: 36px;
-  --fs-small: 22px;   --lh-small: 30px;
-  --fs-label: 20px;   --lh-label: 26px;
-  --fs-metric: 104px; --lh-metric: 104px;
-  --fs-code: 24px;    --lh-code: 36px;
+  --fs-display: 60px; --lh-display: 68px;
+  --fs-h1: 48px;      --lh-h1: 56px;
+  --fs-h2: 37px;      --lh-h2: 44px;
+  --fs-h3: 28px;      --lh-h3: 36px;
+  --fs-lead: 28px;    --lh-lead: 40px;
+  --fs-body: 24px;    --lh-body: 36px;
+  --fs-small: 20px;   --lh-small: 28px;
+  --fs-label: 19px;   --lh-label: 24px;
+  --fs-metric: 96px;  --lh-metric: 100px;
+  --fs-code: 22px;    --lh-code: 36px;
   --fs-plot: 20px;
   --text: var(--n-100);
   --text-2: var(--n-200);
@@ -160,14 +183,15 @@
 /* Телефон: шрифты на ступень меньше (кроме режима проектора) */
 @media (max-width: 600px) {
   :root:not(.projector) {
-    --fs-display: 32px; --lh-display: 38px;
-    --fs-h1: 28px;      --lh-h1: 34px;
-    --fs-h2: 24px;      --lh-h2: 30px;
-    --fs-h3: 20px;      --lh-h3: 26px;
-    --fs-lead: 19px;    --lh-lead: 28px;
-    --fs-body: 17px;    --lh-body: 26px;
-    --fs-metric: 52px;  --lh-metric: 52px;
-    --fs-code: 15px;    --lh-code: 24px;
+    --fs-display: 30px; --lh-display: 36px;
+    --fs-h1: 26px;      --lh-h1: 32px;
+    --fs-h2: 22px;      --lh-h2: 28px;
+    --fs-h3: 19px;      --lh-h3: 24px;
+    --fs-lead: 18px;    --lh-lead: 28px;
+    --fs-body: 16px;    --lh-body: 24px;
+    --fs-metric: 48px;  --lh-metric: 52px;
+    --fs-code: 14px;    --lh-code: 24px;
+    --plot-dot-r: 5px;
   }
 }
 
@@ -189,7 +213,7 @@ body {
 /* Ссылка — светлая и подчёркнутая: голубой занят видом Chinstrap */
 a { color: var(--text-strong); text-decoration-color: var(--n-400); text-underline-offset: 4px; }
 a:hover { text-decoration-color: var(--text-strong); }
-::selection { background: rgba(245, 240, 228, .3); }
+::selection { background: rgba(45, 212, 191, .3); }
 code, kbd { font-family: var(--mono); font-size: .9em; background: var(--n-950); border: 1px solid var(--line); padding: 1px 6px; border-radius: var(--r-xs); }
 /* Иконки — линии в цвет текста (рисует core.js) */
 .ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
@@ -222,8 +246,39 @@ code, kbd { font-family: var(--mono); font-size: .9em; background: var(--n-950);
 .proj-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .proj-btn[aria-pressed="true"]:hover { background: var(--accent-hover); }
 @media (max-width: 900px) { .proj-btn span { display: none; } .proj-btn { padding: 0 10px; } }
-/* На телефоне проектор не нужен — кнопку прячем, но оставляем, если режим включён (чтобы его можно было выключить) */
-@media (max-width: 600px) { .proj-btn[aria-pressed="false"] { display: none; } }
+/* ---------- Меню телефона: шапка «логотип + бургер», остальное в выпадающем списке ---------- */
+.burger, .mmenu { display: none; }
+@media (max-width: 600px) {
+  .site-header { position: sticky; }
+  .site-header .wrap > nav, .site-header .wrap > .proj-btn, .site-header .wrap > .lang-switch { display: none; }
+  .site-header .wrap { justify-content: space-between; min-height: 60px; }
+  .burger { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); min-height: var(--tap); padding: 0; margin-left: auto;
+    border: 1.5px solid var(--control-line); border-radius: var(--r-m); background: transparent; color: var(--text-strong); }
+  .burger .ic { width: 22px; height: 22px; vertical-align: 0; }
+  .menu-open .burger { border-color: var(--accent); }
+  .burger span { display: inline-flex; }
+  .burger .i-close, .menu-open .burger .i-open { display: none; }
+  .menu-open .burger .i-close { display: inline-flex; }
+  .mmenu:not([hidden]) { display: flex; flex-direction: column; position: absolute; left: 0; right: 0; top: 100%;
+    max-height: calc(100vh - 60px); overflow-y: auto; padding: var(--s-2) var(--s-4) var(--s-4);
+    background: var(--surface-1); border-bottom: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+  .mmenu .mitem { display: flex; align-items: center; gap: 14px; min-height: 56px; width: 100%; padding: 0 var(--s-2);
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent;
+    color: var(--text-strong); font-size: var(--fs-body); font-weight: 700; text-decoration: none; text-align: left; }
+  .mmenu .mitem:hover { background: var(--surface-2); }
+  .mmenu .mitem .ic { width: 22px; height: 22px; }
+  .mmenu .mchev { margin-left: auto; color: var(--n-400); display: inline-flex; }
+  /* Проектор на телефоне не нужен: пункт виден, только если режим включён — чтобы его можно было выключить */
+  .mmenu .proj-btn[aria-pressed="false"] { display: none; }
+  .mmenu .proj-btn[aria-pressed="true"] { background: transparent; color: var(--text-strong); box-shadow: inset 3px 0 0 var(--accent); }
+  .mmenu .mrow { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 64px; padding: 0 var(--s-2); }
+  .mmenu .mlabel { display: inline-flex; align-items: center; gap: 14px; font-weight: 700; color: var(--text-strong); }
+  .mmenu .mlabel .ic { width: 22px; height: 22px; }
+  .mmenu .mlessons { justify-content: flex-start; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .mmenu .lesson-step { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 14px; border: 1px solid var(--control-line);
+    border-radius: var(--r-s); color: var(--text-strong); font-weight: 700; text-decoration: none; }
+  .mmenu .lang-switch button { min-height: var(--tap); padding: 0 16px; }
+}
 
 /* ---------- Режим проектора: шире колонка, крупнее подписи, кнопки и цифры ---------- */
 .projector .wrap { max-width: 1760px; padding: 0 48px; }
@@ -238,13 +293,40 @@ code, kbd { font-family: var(--mono); font-size: .9em; background: var(--n-950);
   .projector .proj-btn span { display: none; }   /* на телефоне в шапке только значок */
   .projector .proj-btn, .projector .lang-switch button { padding: 8px 10px; }
   .projector .brand > span { display: none; }   /* как без проектора: на телефоне от названия остаётся логотип */
-  .projector .site-header .wrap { flex-wrap: wrap; row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+  .projector .site-header > .wrap { flex-wrap: wrap; row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
 }
-.projector .site-header .wrap { min-height: 80px; }
-.projector .brand { font-size: 26px; }
+.projector .site-header > .wrap { min-height: 80px; }
+.projector .brand { font-size: 28px; }
 .projector .brand .logo { width: 44px; height: 44px; }
 .projector .site-header nav a { font-size: var(--fs-small); }
 .projector .lang-switch button, .projector .proj-btn { min-height: 48px; font-size: var(--fs-label); }
+/* Полоса проектора вместо шапки: бирка урока (или задания), соседние уроки и «Выйти из проектора».
+   Меню сайта, язык и ссылки классу на экране не нужны — учитель выходит из проектора, чтобы до них дойти */
+.pbar { display: none; }
+.projector .site-header > .wrap, .projector .site-header > .mmenu { display: none; }
+.projector .pbar { display: block; }
+.pbar .wrap { display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; min-height: 80px; }
+.pbar-home { display: flex; flex: none; border-radius: var(--r-s); }
+.pbar-home .logo { width: 44px; height: 44px; }
+.pbar-tag { display: block; min-width: 0; padding: 6px 14px 6px 12px; border-radius: var(--r-xs);
+  background: var(--paper); color: var(--ink); font-weight: 700; font-size: var(--fs-small); line-height: var(--lh-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbar-tag::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; vertical-align: -1px; box-sizing: border-box; border-radius: 50%; border: 2px solid currentColor; }
+.pbar-text { min-width: 0; color: var(--text-2); font-size: var(--fs-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbar-text.plain { color: var(--text-strong); font-weight: 700; font-size: var(--fs-h3); }
+.pbar-space { flex: 1; }
+.pbar-nav { display: flex; gap: 8px; flex: none; }
+.pbar-nav a { display: inline-flex; align-items: center; min-height: 56px; padding: 0 16px; border: 1.5px solid var(--control-line); border-radius: var(--r-m);
+  color: var(--text-strong); text-decoration: none; font-weight: 700; font-size: var(--fs-label); }
+.pbar-nav a:hover { background: var(--surface-2); border-color: var(--n-400); }
+.pbar-nav a.all-link, .pbar-nav a:not(.lesson-step) { display: none; }   /* только «‹ Урок N» и «Урок N ›» */
+.proj-exit { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+/* Бирка урока уже в полосе — над заголовком страницы её не повторяем */
+.projector .site-header.in-lesson ~ main > .eyebrow { display: none; }
+/* График на всю высоту (canvas с data-fill, см. fitCanvas): подсказка под ним заполняется после отрисовки —
+   заранее держим под неё две строки, иначе низ блока уезжает за экран */
+@media (min-width: 901px) { .projector .viz-layout .stage .hint { min-height: calc(var(--lh-small) * 2 + 8px); line-height: var(--lh-small); } }
+@media (max-width: 900px) { .pbar-nav, .pbar-text:not(.plain) { display: none; } }
+@media (max-width: 600px) { .pbar .wrap { gap: 12px; min-height: 64px; } .proj-exit span { display: none; } .proj-exit { padding: 0 14px; } }
 /* Две колонки и широкие поля — только на широком экране: на телефоне панель 440 px сжимала график до нуля */
 @media (min-width: 901px) {
   .projector .viz-layout { grid-template-columns: minmax(0, 1fr) 440px; gap: 32px; }
@@ -256,7 +338,12 @@ code, kbd { font-family: var(--mono); font-size: .9em; background: var(--n-950);
 .projector label.toggle input { width: 28px; height: 28px; }
 .projector .bar { grid-template-columns: 130px 1fr 44px; font-size: var(--fs-label); }
 .projector .bar .track { height: 16px; }
-.projector .card h3 { font-size: 28px; line-height: 34px; }
+.projector .card h3 { font-size: 26px; line-height: 32px; }
+/* Главная на проекторе: текущая фаза — сразу под приветствием, карточки делят высоту экрана поровну (min-height ставит index.html) */
+/* Прогресс на проекторе — как в макете: счёт, полоса и следующий урок. Разделы, пояснения и «Сбросить» — без проектора */
+.projector .progress-card .pro-progress, .projector .progress-card .reset, .projector .progress-card .note + .note { display: none; }
+.projector .phase.now .grid { grid-auto-rows: 1fr; }
+.projector .phase.now .card { display: flex; flex-direction: column; justify-content: space-between; }
 .projector .card .num { height: 36px; font-size: 18px; }
 .projector .term-pop { font-size: 22px; max-width: min(520px, calc(100vw - 16px)); }
 .projector .term-pop b { font-size: 24px; }
@@ -343,24 +430,54 @@ button .key { display: inline-block; margin-left: 10px; padding: 0 6px; border: 
 .compare-row .fill { height: 100%; border-radius: 10px; background: var(--n-400); transition: width .25s; }
 .compare-row.main .fill { background: var(--accent); }
 .compare-row.lazy span { color: var(--text-muted); }
-.compare-row.lazy .fill { background: var(--n-600); }
+.compare-row.lazy .fill { background: var(--n-500); }   /* «ленивая» модель — нейтральная, не цвет данных */
 .projector .compare-row .track { height: 14px; }
 
 /* ---------- Главная: каталог уроков ---------- */
-.phase { margin-top: 48px; }
-.phase-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.phase-head h2 { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); }
+.phase { margin-top: 40px; }
+.phase-head { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
+.phase-head h2 { margin: 0; font-size: var(--fs-h2); line-height: var(--lh-h2); }
 .phase-head .weeks { margin-left: auto; color: var(--text-muted); font-size: var(--fs-label); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+.phase-n { font-family: var(--font-code); font-size: var(--fs-small); color: var(--text-muted); white-space: nowrap; }
+/* Пройденная фаза — одна строка-кнопка «Фаза 1 · Данные · 5/5 ✓ ›», раскрывается по нажатию */
+.phase-h { margin: 0; font-size: inherit; line-height: inherit; }
+.phase-row { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; width: 100%; min-height: 60px; padding: 10px var(--s-5);
+  border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface-1); color: var(--text); text-align: left; font-weight: 400; }
+.phase-row:hover:not(:disabled) { background: var(--surface-2); border-color: var(--line-strong); }
+.phase-row .phase-t { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; color: var(--text-strong); }
+.phase-row .phase-done { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--accent-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.phase-row .phase-chev { display: inline-flex; color: var(--text-2); transition: transform .2s; }
+.phase-row[aria-expanded="true"] .phase-chev { transform: rotate(90deg); }
+/* Сетка из 12 колонок: ширину карточек считает index.html (s3 / s4 / s6), чтобы в последнем ряду не было «сирот» */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-4); }
+.grid > .s3 { grid-column: span 3; } .grid > .s4 { grid-column: span 4; } .grid > .s6 { grid-column: span 6; }
+/* Средний экран: две колонки; нечётная последняя карточка — на всю ширину */
+@media (max-width: 900px) {
+  .grid > .card { grid-column: span 6; }
+  .grid > .card:last-child:nth-child(odd) { grid-column: span 12; }
+}
 /* Карточка: спокойная поверхность. Наведение — ступень светлее, без прыжков и цветных полос */
 .card {
-  position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 156px;
+  position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 140px;
   background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-m);
-  padding: 20px; color: var(--text); text-decoration: none;
+  padding: 18px 18px 16px; color: var(--text); text-decoration: none;
   transition: background-color .15s, border-color .15s;
 }
-a.card:hover { background: var(--surface-2); border-color: var(--line-strong); }
-.card h3 { font-size: 20px; line-height: 25px; margin: 0; color: var(--text-strong); }
+a.card:hover, .card:has(.card-link:hover) { background: var(--surface-2); border-color: var(--line-strong); }
+.card h3 { font-size: 19px; line-height: 24px; margin: 0; color: var(--text-strong); }
+/* Ссылка урока растянута на всю карточку; кнопки страниц (13.1, 13.2) лежат поверх неё */
+.card-link { color: inherit; text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card-link:focus-visible { outline: none; }
+.card:has(.card-link:focus-visible) { box-shadow: var(--focus-ring); }
+.card.done h3 { color: var(--text); }
+.card .status .ic { width: 18px; height: 18px; }
+.card-meta { margin-top: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-label); color: var(--text-muted); }
+.card .pages { display: inline-flex; gap: 6px; position: relative; z-index: 1; }
+.card .pages a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 32px; padding: 0 8px;
+  border-radius: var(--r-s); border: 1px solid var(--control-line); font-family: var(--font-code); font-size: 13px; color: var(--text); text-decoration: none; }
+.card .pages a:hover { background: var(--surface-3); }
+.card .pages a.on { border-color: var(--accent); }
 .card .meta { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-label); color: var(--text-muted); font-weight: 700; }
 .card .analogy { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -376,15 +493,34 @@ a.card:hover { background: var(--surface-2); border-color: var(--line-strong); }
 .card.done .status { color: var(--accent-text); }
 /* Урок, который идёт следующим: рамка акцента */
 .card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.card.current .num { border-color: var(--accent); }
+.card.current .num { border-color: var(--accent); color: var(--accent-text); }
+.card.current .status { color: var(--accent-text); }
 .card.planned { background: transparent; border-style: dashed; border-color: var(--line-strong); }
-.card.planned h3 { color: var(--text-muted); }
+.card.planned h3, .card.planned .status { color: var(--text-muted); }
 
-/* Шапка главной: слева заголовок и действия, справа — карточка прогресса */
-.home-hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: end; }
-.home-actions { margin-top: 24px; gap: 12px; }
+/* Шапка главной: слева заголовок и одна главная кнопка, справа — карточка прогресса (по верху заголовка) */
+.home-hero { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 48px; align-items: start; }
+.home-hero h1 { margin-top: 0; font-size: var(--fs-display); line-height: var(--lh-display); }
+.home-actions { margin-top: 24px; gap: 12px; align-items: center; }
+.home-actions .btn.primary { min-height: var(--btn-h-lg); padding: 0 24px; font-size: var(--fs-body); }
+/* Второстепенные ссылки героя — тихие, без рамки: главная кнопка на экране одна */
+.home-actions .btn.ghost { background: transparent; border-color: transparent; color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--n-400); text-underline-offset: 4px; }
+.home-actions .btn.ghost:hover { background: var(--surface-2); }
 @media (max-width: 900px) { .home-hero { grid-template-columns: 1fr; gap: 24px; } }
-@media (max-width: 520px) { .home-actions .btn { width: 100%; justify-content: center; } }
+@media (max-width: 520px) { .home-actions .btn.primary { width: 100%; justify-content: center; } }
+
+/* Телефон: компактные карточки — бирка слева, название справа, одна колонка */
+@media (max-width: 600px) {
+  .grid { gap: 10px; }
+  .grid > .card, .grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .card { min-height: 0; padding: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+  .card .card-top { display: contents; }
+  .card .num { grid-row: 1 / span 3; grid-column: 1; }
+  .card h3 { grid-column: 2; grid-row: 1; font-size: 17px; line-height: 22px; }
+  .card .status { grid-column: 2; grid-row: 2; }
+  .card .card-meta { grid-column: 2; grid-row: 3; margin-top: 4px; }
+  .phase { margin-top: 28px; }
+}
 
 /* ---------- Страница визуализации ---------- */
 .analogy-box {
@@ -429,11 +565,41 @@ a.card:hover { background: var(--surface-2); border-color: var(--line-strong); }
 /* Разделитель внутри панели */
 .divider { border-top: 1px solid var(--line); padding-top: 12px; }
 .game-box { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+/* Подпись к графику на бумаге журнала. На большом экране её рисует canvas в свободном месте поля,
+   на телефоне (≤ 600 px) — строка над графиком: в маленьком поле этикетка закрыла бы точки */
+.plot-label { display: none; }
+@media (max-width: 600px) {
+  .plot-label:not([hidden]) { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 12px;
+    border-radius: 6px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .plot-label i { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid var(--ink); }
+}
+/* ---------- Игра (MLViz.quiz), дизайн-система v2 ---------- */
+/* «Раунд 3 из 10» — бирка на бумаге журнала (бирка только у урока, раунда и задания) */
+#gameStep { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 2px 12px 2px 10px; border-radius: var(--r-xs);
+  background: var(--paper); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 700; }
+#gameStep::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; }
+#gameStep:empty { display: none; }
+.game-progress { height: 8px; margin: 10px 0 12px; border-radius: var(--r-pill); background: var(--n-750); overflow: hidden; }
+.game-progress > span { display: block; height: 100%; background: var(--accent); border-radius: var(--r-pill); transition: width .25s; }
+.projector .game-progress { height: 14px; }
+/* Итог игры — отдельный блок на всю ширину над графиком; единственное место «богатства» кроме графика */
+.game-win { margin: 0 0 var(--s-6); padding: var(--s-8); border-radius: var(--r-l); background: var(--surface-2);
+  border: 1px solid var(--line); box-shadow: var(--e-2); scroll-margin-top: calc(var(--header-h, 72px) + 16px); }
+.game-win:focus { outline: none; }
+.game-win-label { margin: 0 0 var(--s-2); color: var(--accent-text); font-size: var(--fs-label); font-weight: 700; text-transform: none; }
+.game-win-body { font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text); }
+.game-win-body b { color: var(--text-strong); }
+.game-win-actions { margin-top: var(--s-5); gap: 12px; }
+.game-win-actions .primary { min-height: var(--btn-h-lg); padding: 0 24px; }
+@media (max-width: 600px) { .game-win { padding: var(--s-5); } .game-win-actions .primary { width: 100%; justify-content: center; } }
+/* В разминках итог живёт внутри блока игры: свой фон у .final, рамка блока не нужна */
+.pytask .game-win { padding: 0; background: transparent; border: 0; box-shadow: none; }
+.pytask .game-win-body { font-size: inherit; line-height: inherit; }
 /* Дополнительные блоки не должны распирать страницу на телефоне */
 .viz-extra { min-width: 0; }
 /* Широкая таблица прокручивается внутри своей рамки, а не двигает страницу */
 .tbl-wrap { overflow: auto; width: 0; min-width: 100%; border-radius: var(--r-m); border: 1px solid var(--line); }
-.panel select { font: inherit; font-size: 15px; color: var(--text); background: var(--bg-2); border: 1px solid var(--line);
+.panel select { font: inherit; font-size: var(--fs-small); color: var(--text); background: var(--bg-2); border: 1px solid var(--line);
                 border-radius: 8px; padding: 8px 6px; min-height: 44px; min-width: 0; }
 /* Ответы в играх: верный и неверный отмечены не только цветом, но и значком */
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
@@ -446,9 +612,14 @@ button.wrong::before { content: "✕"; color: var(--text-2); display: inline-blo
 button.right:disabled, button.wrong:disabled { opacity: 1; cursor: default; }
 /* Остальные варианты после ответа — просто приглушены, без серой заливки */
 .choices button:disabled:not(.right):not(.wrong) { background: transparent; border-color: var(--line); color: var(--text-muted); cursor: default; }
+/* «Выбран, ещё не проверен» (там, где ответ подтверждают кнопкой «Проверить»): мягкий акцент + рамка 2 px.
+   Отличается от «верно» отсутствием ✓ — галочку и слово ставит только проверка */
+button.is-selected { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--text-strong); }
+button.is-selected:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent-hover); }
+button.is-selected .key { border-color: var(--accent); color: var(--accent-text); }
 
 .bars { display: flex; flex-direction: column; gap: 8px; }
-.bar { display: grid; grid-template-columns: 82px 1fr 28px; gap: 8px; align-items: center; font-size: 14px; }
+.bar { display: grid; grid-template-columns: 82px 1fr 28px; gap: 8px; align-items: center; font-size: var(--fs-label); }
 .bar .track { height: 12px; background: var(--n-950); border-radius: 6px; overflow: hidden; }
 .bar .fill { height: 100%; border-radius: 6px; transition: width .25s; }
 
@@ -456,12 +627,28 @@ button.right:disabled, button.wrong:disabled { opacity: 1; cursor: default; }
 .section { margin-top: 36px; max-width: 900px; }
 main { counter-reset: sec; }
 .section { counter-increment: sec; }
-.section h2 { display: flex; align-items: center; gap: 12px; }
-/* Номер раздела — бирка «§ N», как пункт в журнале наблюдений */
+.section h2 { display: flex; align-items: center; gap: var(--s-3); }
+/* Номер раздела — номер в кружке (дизайн-система v2). Бирка остаётся только у урока, раунда и задания */
 .section h2::before {
-  content: "§ " counter(sec); flex: none; font-family: var(--font-code); font-size: var(--fs-label); font-weight: 700;
-  color: var(--text-2); border: 1.5px solid var(--control-line); border-radius: var(--r-xs); padding: 1px 8px;
+  content: counter(sec); flex: none; width: 36px; height: 36px; border-radius: 50%; box-sizing: border-box;
+  display: inline-grid; place-items: center; border: 2px solid var(--control-line);
+  font-family: var(--font); font-size: 16px; line-height: 1; font-weight: 700; color: var(--text-strong);
 }
+.projector .section h2::before { width: 52px; height: 52px; font-size: 24px; border-width: 3px; }
+/* «Попробуй сам»: каждый вопрос — карточка с номером в кружке */
+.section [data-i18n-html="tryBody"] > ul, .section [data-i18n-html="tryBody"] > ol { list-style: none; counter-reset: q; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--s-3); }
+.section [data-i18n-html="tryBody"] > ul > li, .section [data-i18n-html="tryBody"] > ol > li {
+  counter-increment: q; position: relative; margin: 0; min-height: 68px;
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--s-4) + 36px + var(--s-3));
+  border-radius: var(--r-m); background: var(--surface-1); box-shadow: var(--e-1);
+}
+.section [data-i18n-html="tryBody"] > ul > li::before, .section [data-i18n-html="tryBody"] > ol > li::before {
+  content: counter(q); position: absolute; left: var(--s-4); top: var(--s-4); width: 36px; height: 36px; box-sizing: border-box;
+  border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--control-line);
+  font-size: 16px; line-height: 1; font-weight: 700; color: var(--text-strong);
+}
+.projector .section [data-i18n-html="tryBody"] > ul > li, .projector .section [data-i18n-html="tryBody"] > ol > li { padding-left: calc(var(--s-4) + 52px + var(--s-3)); min-height: 84px; }
+.projector .section [data-i18n-html="tryBody"] > ul > li::before, .projector .section [data-i18n-html="tryBody"] > ol > li::before { width: 52px; height: 52px; font-size: 24px; border-width: 3px; }
 .section ul { padding-left: 22px; }
 .section li { margin: 8px 0; }
 .section li::marker { color: var(--n-400); }
@@ -474,8 +661,10 @@ main { counter-reset: sec; }
 .section ol li::before {
   content: counter(step); position: absolute; left: 0; top: 0;
   width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-  border: 2px solid var(--control-line); color: var(--text-strong); font-weight: 700; font-size: 18px;
+  border: 2px solid var(--control-line); color: var(--text-strong); font-weight: 700; font-size: 17px; line-height: 1;
 }
+.projector .section ol li { padding-left: 72px; min-height: 52px; }
+.projector .section ol li::before { width: 52px; height: 52px; font-size: 24px; border-width: 3px; }
 
 details.box { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-m); padding: 0 20px; margin-top: 12px; max-width: 900px; transition: border-color .15s; }
 details.box:hover { border-color: var(--line-strong); }
@@ -487,7 +676,7 @@ details.box[open] { padding-bottom: 20px; }
 details.box > div { color: var(--text); }
 .lesson-links { display: flex; gap: 10px; flex-wrap: wrap; }
 
-.site-footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); margin-top: 64px; padding: 24px 0 40px; }
+.site-footer { color: var(--muted); font-size: var(--fs-small); border-top: 1px solid var(--line); margin-top: 64px; padding: 24px 0 40px; }
 
 /* Под палец: цели касания не меньше 44 px */
 @media (max-width: 900px), (pointer: coarse) {
@@ -498,13 +687,13 @@ details.box > div { color: var(--text); }
 @media (max-width: 520px) {
   .wrap { padding: 0 16px; }
   .brand { font-size: 16px; }
-  .sub-page .brand > span { display: none; }   /* на странице урока — только пингвин, чтобы влезли «‹ Урок N · Урок N ›» */
+  /* Название сайта видно и на страницах уроков: кнопки «‹ Урок N · Урок N ›» на телефоне живут в меню */
   .in-lesson .all-link { display: none; }        /* на главную ведёт пингвин — место отдаём кнопкам уроков */
   .site-header .wrap { gap: 8px; }
   .brand { gap: 6px; }
   .brand .logo { width: 30px; height: 30px; }
   .site-header nav { gap: 2px; }
-  .site-header nav a { padding: 0 6px; font-size: 15px; }
+  .site-header nav a { padding: 0 6px; font-size: var(--fs-small); }
   .lang-switch { padding: 2px; gap: 2px; }
   .lang-switch button { padding: 0 9px; }
   .big-number { font-size: 32px; }
@@ -585,7 +774,7 @@ button.term:active:not(:disabled) { transform: none; }
 .callout.warn { border-left-color: var(--c-neg); }
 .callout.info { border-left-color: var(--cyan); }
 .callout.star { border-left-color: var(--amber); }
-.book-table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.book-table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
 .book-table th, .book-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
 .book-table th { background: var(--card-2); }
 .book-links { margin: 6px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(38, 31, 74, .55); max-width: 820px; }
@@ -666,12 +855,22 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 }
 
 /* ---------- Задания с кодом Python (assets/pytasks.js): разминки и «Python с нуля» ---------- */
-.pytask .task-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+/* Шапка задания: [бирка «Задание 3 из 8»][полоса прогресса] → вопрос → «Python-разминка · Урок 5».
+   Индикатор один: бирка и полоса, без отдельного счётчика */
+.pytask .task-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.pytask .task-head[hidden] { display: none; }
+.pytask .task-tagrow { display: flex; align-items: center; gap: 16px; width: 100%; }
+.pytask .task-tagrow .game-progress { flex: 1; max-width: 360px; margin: 0; }
+@media (max-width: 600px) { .pytask .task-tagrow .game-progress { max-width: none; } }
 /* «Задание 3 из 8» — бирка журнала, как бирка урока */
-.pytask .task-head #gameStep { display: inline-flex; align-items: center; gap: 8px; margin: 0; background: var(--paper); color: var(--ink);
-  border-radius: var(--r-xs); padding: 5px 12px 5px 10px; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 700; }
+.pytask .task-head #gameStep { display: inline-flex; align-items: center; gap: 8px; margin: 0; background: var(--paper); color: var(--ink); flex: none;
+  border-radius: var(--r-xs); padding: 5px 12px 5px 10px; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 700; }
 .pytask .task-head #gameStep::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
-.pytask .task-head #ask { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); }
+.pytask .task-head #ask { margin: 0; font-size: var(--fs-h2); line-height: var(--lh-h2); }
+.pytask .task-head #ask:empty { display: none; }
+/* «Python с нуля»: над игрой уже есть заголовок раздела — вопрос на ступень меньше */
+.py-game .task-head #ask { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+.pytask .task-sub { margin: 0; color: var(--text-muted); font-size: var(--fs-small); }
 .pytask .task-hint { color: var(--text-2); margin: 8px 0 0; }
 .pytask .task-hint:empty { display: none; }
 .pytask .task-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 20px; }
@@ -693,8 +892,22 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .pytask .tok-k { color: #C4B5FD; } .pytask .tok-s { color: #F5D0A9; } .pytask .tok-n { color: #FDBA74; } .pytask .tok-c { color: var(--n-400); } .pytask .tok-f { color: #A5F3FC; }
 /* Ответы */
 .pytask .choices.mono button { font-family: var(--font-code); font-weight: 400; font-size: calc(var(--fs-code) + 1px); text-align: left; display: flex; align-items: center; }
-.pytask .choices.mono button .key { margin-left: auto; }
-.pytask #answer .row { margin-top: 12px; }
+.pytask .choices.mono button .key, .pytask .choices.mono button .mark { margin-left: auto; }
+.pytask .choices.mono { gap: 12px; margin-top: 0; }
+.pytask .choices.mono button { min-height: 56px; padding: 10px 16px; gap: 12px; }
+.pytask .choices.mono button .lbl { min-width: 0; overflow-wrap: anywhere; }
+/* «Правильно» / «Твой ответ» — словом, а не только цветом; зачёркивание варианта на подпись не переходит */
+.pytask .choices.mono button .mark { display: inline-block; flex: none; font-family: var(--font); font-weight: 700; font-size: var(--fs-label); text-decoration: none; }
+.pytask .choices.mono button.right .mark { color: var(--accent-text); }
+.pytask .choices.mono button.wrong .lbl { text-decoration: line-through; }
+.pytask .choices.mono button.wrong { text-decoration: none; }
+.pytask .choices.mono button.right::before, .pytask .choices.mono button.wrong::before { content: none; }
+.pytask .choices.mono button .mark { display: inline-flex; align-items: center; gap: 6px; }
+.pytask #answer .row { margin-top: 16px; gap: 12px; }
+.pytask #answer .row[hidden] { display: none; }
+.pytask #checkBtn { min-height: var(--btn-h-lg); padding: 0 28px; font-size: var(--fs-body); }
+.pytask .keys-note { margin: 10px 0 0; }
+@media (max-width: 600px) { .pytask .out-answer .choices.mono { grid-template-columns: minmax(0, 1fr); } .pytask #checkBtn { width: 100%; } }
 .pytask .parsons .lines { display: flex; flex-direction: column; gap: 8px; }
 .pytask .parsons .lines button { font-family: var(--font-code); font-weight: 400; font-size: calc(var(--fs-code) + 1px); white-space: pre-wrap; text-align: left; width: 100%; }
 /* Вердикт после ответа */
@@ -705,19 +918,42 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .pytask .verdict.no .mark { border: 2px dashed var(--n-300); color: var(--text-2); }
 .pytask .verdict b.v { display: block; color: var(--text-strong); font-size: var(--fs-h3); line-height: var(--lh-h3); margin-bottom: 4px; }
 .pytask .verdict pre.code { margin-top: 10px; font-size: var(--fs-code); }
-.pytask #nextBtn { margin-top: 16px; }
+.pytask #nextBtn { margin-top: 16px; min-height: var(--btn-h-lg); padding: 0 28px; font-size: var(--fs-body); }
 /* Итог */
 .pytask .final { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; margin-top: 20px; padding: 24px; border-radius: var(--r-l); background: var(--surface-2); border: 1px solid var(--line); }
 @media (max-width: 900px) { .pytask .final { grid-template-columns: minmax(0, 1fr); } }
 .pytask .final .score { font-size: var(--fs-h2); color: var(--text-2); font-weight: 700; margin: 8px 0; font-variant-numeric: tabular-nums; }
 .pytask .final .score b { font-size: 72px; line-height: 1; color: var(--text-strong); }
 .projector .pytask .final .score b { font-size: 104px; }
-.pytask .final .row { margin-top: 16px; gap: 12px; }
-.pytask .repeat-list { list-style: none; padding: 0; margin: 8px 0 12px; display: flex; flex-direction: column; gap: 8px; }
-.pytask .repeat-list li { display: flex; gap: 12px; align-items: baseline; padding: 12px 16px; border-radius: var(--r-m); background: var(--surface-1); border: 1px solid var(--line); }
-.pytask .repeat-list .n { flex: none; font-family: var(--font-code); font-size: var(--fs-label); color: var(--text-2); border: 1.5px solid var(--control-line); border-radius: var(--r-xs); padding: 0 6px; }
-.pytask .repeat-list b { color: var(--text-strong); }
-.pytask .repeat-list small { display: block; color: var(--text-muted); font-size: var(--fs-label); }
+/* Разминка на проекторе: бирка задания и подпись урока — в полосе проектора; код 34 px, варианты 44 px в столбик */
+.projector .pytask.has-bar .task-tagrow, .projector .pytask.has-bar .task-sub, .projector #gameView > .back-link { display: none; }
+.projector .pytask pre.code { font-size: 34px; line-height: 1.6; padding: 24px 0; }
+.projector .pytask pre.code button.ln, .projector .pytask pre.code .ln.slot { min-height: 64px; }
+.projector .pytask .choices.mono { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.projector .pytask .choices.mono button { font-size: 44px; line-height: 1.2; min-height: 96px; padding: 12px 28px; }
+.projector .pytask .choices.mono button .key { display: inline-grid; place-items: center; min-width: 48px; height: 48px; font-size: 26px; }
+.projector .pytask .parsons .lines button { font-size: 30px; min-height: 72px; }
+@media (min-width: 901px) { .projector .pytask .task-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; } }
+.pytask .final .final-msg { margin: 0 0 6px; color: var(--text); font-size: var(--fs-lead); line-height: var(--lh-lead); }
+.pytask .final .note { margin: 0; }
+/* Кнопки итога — в одну строку и одной высоты: главная (ошибки ещё раз / к уроку) и обычная */
+.pytask .final .final-actions { margin-top: 20px; gap: 12px; flex-wrap: nowrap; align-items: stretch; }
+.pytask .final .final-actions > * { min-height: var(--btn-h-lg); padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 600px) { .pytask .final .final-actions { flex-direction: column; } .pytask .final .final-actions > * { justify-content: center; } }
+.pytask .repeat-title { margin: 0 0 4px; font-size: var(--fs-h3); line-height: var(--lh-h3); }
+/* «Итог разминки» — бирка на бумаге, как «Задание 3 из 8» */
+.pytask .game-win-label { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: var(--r-xs);
+  background: var(--paper); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); }
+.pytask .game-win-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
+.pytask .repeat-list, .warm-types { list-style: none; padding: 0; margin: 8px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.pytask .repeat-list li, .warm-types li { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: var(--r-m); background: var(--surface-1); border: 1px solid var(--line); }
+.warm-types { margin: 0; width: 100%; max-width: 560px; }
+/* «Повтори» и виды заданий — номер в кружке, как у разделов (бирка только у задания) */
+.pytask .repeat-list .n, .warm-types .n { flex: none; width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--control-line); font-size: 15px; line-height: 1; font-weight: 700; color: var(--text-strong); }
+.projector .pytask .repeat-list .n, .projector .warm-types .n { width: 52px; height: 52px; font-size: 22px; border-width: 3px; }
+.pytask .repeat-list b, .warm-types b { color: var(--text-strong); }
+.pytask .repeat-list small, .warm-types small { display: block; color: var(--text-muted); font-size: var(--fs-label); }
 
 /* ---------- Пошаговый показ программы («Python с нуля», viz/py-*) ---------- */
 /* min-width: 0 — иначе длинная строка кода растягивает колонку сетки и всю страницу на телефоне */
@@ -765,6 +1001,15 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .pytask pre.code button.ln:focus-visible { outline-offset: -3px; }
 /* Шапка урока до 900 px (планшет, масштаб 200%): без «Учебник / Все уроки», чтобы «‹ Урок N · Урок N ›» вставали в строку.
    Учебник — кнопкой «Глава N» на странице, на главную ведёт пингвин */
-@media (max-width: 900px) { .in-lesson .all-link, .in-lesson .book-link { display: none; } }
+@media (max-width: 900px) { .in-lesson .all-link, .in-lesson .book-link, .in-lesson .warmup-link { display: none; } }
 /* Сенсорный экран: переключатель языка и логотип — цели не меньше 44 px */
 @media (pointer: coarse) { .lang-switch button { min-height: var(--tap); } .brand { min-height: var(--tap); } }
+
+/* Карточка урока на 45 минут — сверху «Для учителя» (вставляет core.js из поля card в catalog.js) */
+.lesson-card { margin: 4px 0 var(--s-5); padding: var(--s-4) var(--s-5); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-m); }
+.lesson-card h3 { margin: 0 0 var(--s-1); }
+.lesson-card p { margin: var(--s-2) 0; }
+.lesson-card .sub { margin-top: var(--s-4); }
+.lesson-card ul, .lesson-card ol.card-qa { margin: var(--s-1) 0; padding-left: 22px; }
+.lesson-card li { margin: 6px 0; }
+.lesson-card .ptab td.n { white-space: nowrap; }

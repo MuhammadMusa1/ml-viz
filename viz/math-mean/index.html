@@ -202,7 +202,7 @@
       g = MLViz.fitCanvas(cv, w < 560 ? 0.75 : 0.42);
       draw();
     }
-    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Calibri, system-ui, sans-serif'); }
+    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, system-ui, sans-serif'); }
     // Точки по оси x, по вертикали — раскладка без наложений (как «рой»): каждая следующая точка в своей полосе — выше
     function draw() {
       var ctx = g.ctx, fs = MLViz.fontPx(g.w), pad = MLViz.plotPad(g.w, 0);

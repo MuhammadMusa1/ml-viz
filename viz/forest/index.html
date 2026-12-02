@@ -26,7 +26,7 @@
     <div class="viz-layout">
       <div class="viz-main">
         <div class="stage">
-          <canvas id="cv" class="drag"></canvas>
+          <canvas id="cv" data-fill class="drag"></canvas>
           <div class="legend" style="padding:8px 4px 0">
             <span><i style="background:var(--adelie)"></i>Adelie</span>
             <span><i style="background:var(--chinstrap)"></i>Chinstrap</span>
@@ -598,7 +598,7 @@
       ctx.fillStyle = hiddenAnswer ? '#ffffff' : state.mode === 'game' ? COLORS[gm.cur.si] : COLORS[argmax(pr)];
       ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
       if (hiddenAnswer) {
-        ctx.fillStyle = '#17132E'; ctx.font = 'bold 13px Calibri, system-ui, sans-serif';
+        ctx.fillStyle = '#17132E'; ctx.font = 'bold 13px Lato, Calibri, system-ui, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', sx(q.x), sy(q.y) + 1);
       }
     }
@@ -701,7 +701,7 @@
       // Экзамен: до него — кнопка, после — итог (менять число деревьев после экзамена уже нечестно)
       var eb = document.getElementById('examBtn');
       eb.textContent = T('examBtn', { n: state.n });
-      eb.hidden = !!state.exam;
+      eb.hidden = !!state.exam || state.mode === 'game';   // в игре главная кнопка одна — «Дальше» раунда
       document.getElementById('examNote').innerHTML = state.exam
         ? T('examDone', { n: state.exam.n, c: state.exam.c, t: test.length, p: Math.round(100 * state.exam.c / test.length) })
         : T('examHint');
@@ -760,6 +760,7 @@
       state.mode = m;
       MLViz.setPressed(document.getElementById('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
       document.getElementById('gamePanel').hidden = m !== 'game';
+      document.getElementById('examBtn').hidden = m === 'game' || !!state.exam;   // в игре главная кнопка одна — «Дальше»
       document.getElementById('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
       cv.style.cursor = m === 'explore' ? 'crosshair' : 'default';
       if (m === 'game') quiz.start(); else { state.game = null; refresh(); }

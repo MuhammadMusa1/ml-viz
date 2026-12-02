@@ -366,7 +366,7 @@
       ctx.clearRect(0, 0, g.w, g.h);
       MLViz.drawAxes(ctx, { w: g.w, h: g.h, pad: PAD, sx: function (v) { return v; }, sy: y, xTicks: [], yTicks: [0, 0.25, 0.5, 0.75, 1],
         xLabel: '', yLabel: '', yFmt: function (v) { return Math.round(v * 100) + '%'; } });
-      ctx.font = fs + 'px Calibri, system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textAlign = 'center';
       for (var i = 0; i < 5; i++) {
         var x = PAD.l + i * w, bw = w * 0.32;
         [[A[i], '#A9A2CC', 0.14], [B[i], '#EEEAFB', 0.54]].forEach(function (s) {

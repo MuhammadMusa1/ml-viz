@@ -402,7 +402,7 @@
     function drawGallery() {
       var ctx = gg.ctx, fs = MLViz.fontPx(gg.w), rows = active(), rh = (gg.h - 8) / rows.length, t = Math.min(rh - fs - 10, 46);
       ctx.clearRect(0, 0, gg.w, gg.h);
-      ctx.font = 'bold ' + fs + 'px Calibri, system-ui, sans-serif'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+      ctx.font = 'bold ' + fs + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
       rows.forEach(function (c, ci) {
         var y = 4 + ci * rh, per = Math.max(1, Math.floor(gg.w / (t + 4)));
         ctx.fillStyle = ci === state.cur && state.mode === 'explore' ? '#EEEAFB' : '#C9C3E6';

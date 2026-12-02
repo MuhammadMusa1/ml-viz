@@ -195,7 +195,7 @@
     }
     // Подпись — тёмный текст на бумаге (правило курса: на canvas тёмное на светлом)
     function label(ctx, text, x, y, fs, align) {
-      ctx.font = 'bold ' + fs + 'px ' + (MLViz.cssVar('--font') || 'Calibri, sans-serif');
+      ctx.font = 'bold ' + fs + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, sans-serif');
       var w = ctx.measureText(text).width + 12, h = fs * 1.5, bx = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
       ctx.fillStyle = MLViz.cssVar('--paper'); ctx.fillRect(bx, y - h / 2, w, h);
       ctx.fillStyle = MLViz.cssVar('--ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, bx + 6, y + 1);
@@ -205,7 +205,7 @@
       ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
       ctx.fillStyle = star ? MLViz.cssVar('--accent') : MLViz.cssVar('--paper'); ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = MLViz.cssVar('--ink'); ctx.stroke();
-      ctx.fillStyle = MLViz.cssVar(star ? '--accent-ink' : '--ink'); ctx.font = 'bold ' + fs + 'px ' + (MLViz.cssVar('--font') || 'Calibri, sans-serif');
+      ctx.fillStyle = MLViz.cssVar(star ? '--accent-ink' : '--ink'); ctx.font = 'bold ' + fs + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, sans-serif');
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, x, y + 1);
     }
     function drawGame(ctx, fs) {

@@ -213,7 +213,7 @@
       g = MLViz.fitCanvas(cv, w < 560 ? 0.95 : 0.62);
       draw();
     }
-    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Calibri, system-ui, sans-serif'); }
+    function font(px, bold) { return (bold ? 'bold ' : '') + px + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, system-ui, sans-serif'); }
     function draw() {
       var ctx = g.ctx, fs = MLViz.fontPx(g.w), view = state.mode === 'game' ? 'grid' : state.view, V = VIEW[view];
       ctx.clearRect(0, 0, g.w, g.h);

@@ -18,9 +18,10 @@
   var UI = {
     ru: {
       codeAria: 'Код программы с номерами строк',
-      step: 'Задание {i} из {n}', next: 'Дальше', finish: 'Итог', finishTitle: 'Итог', again: 'Сыграть ещё ↺',
+      step: 'Задание {i} из {n}', next: 'Дальше', finish: 'Итог', finishTitle: 'Итог', again: 'Сыграть ещё',
       askOut: 'Что выведет программа?', askBug: 'В какой строке ошибка?', askParsons: 'Собери программу',
-      hintOut: 'Сначала подумай, потом нажимай.', keysHint: 'Можно клавишами 1–{n}.',
+      hintOut: 'Сначала подумай, потом выбирай.', keysOut: 'Можно нажать A–{last} на клавиатуре, Enter — проверить.',
+      markRight: 'Правильно', markYours: 'Твой ответ', hintVote: 'Голосуйте руками: {l}?', or: 'или',
       hintBug: 'Python остановится на одной из строк. Нажми на неё прямо в коде — или «Ошибки нет».',
       hintParsons: '{g} Нажимай строки по порядку.',
       answerLabel: 'Выбери ответ', bugLabel: 'Или', errChoice: 'Ошибка — программа не запустится',
@@ -82,10 +83,12 @@
   // o.list()         — все задания текущего набора (урока или страницы)
   // o.rand           — генератор случайных чисел (MLViz.rng)
   // o.finalMsg(q)    — фраза под счётом в итоге
-  // o.finalLinks(q)  — html кнопок в итоге (например, «К уроку 5»), по желанию
+  // o.finalLink()    — { href, text } ссылки в итоге (например, «К уроку 5») или null, по желанию
+  // o.subtitle()     — строка под вопросом («Python-разминка · Урок 5»), по желанию
   // o.finishTitle    — заголовок итога, по желанию
   function game(o) {
     var T = o.T, rand = o.rand, retryIdx = null, pendingRetry = false;
+    var pick = null;   // «Что выведет?» текущего задания: выбор клавишами A–D, Enter — проверить
     el('code').setAttribute('aria-label', U('codeAria'));
     function tasks() {
       var all = o.list();
@@ -96,26 +99,75 @@
       list.forEach(function (t) { if (seen.indexOf(t.topic) === -1) seen.push(t.topic); });
       return seen.map(function (k) { return T('topic_' + k); }).join(', ');
     }
-    function layout() { el('taskGrid').classList.remove('wide'); el('code').hidden = false; }
+    function layout() { el('taskGrid').classList.remove('wide'); el('code').hidden = false; pick = null; }
 
-    // «Что выведет?»: код слева, варианты справа (клавиши 1–4 добавляет MLViz.quiz)
+    // «Что выведет?»: код слева, варианты справа. Сначала выбор (рамка .is-selected), потом «Проверить» —
+    // ответ не засчитывается от случайного касания. Клавиши: A–D выбрать, Enter проверить
+    var LETTERS = 'ABCDEFGHI';
     function roundOut(q, t) {
       layout();
       el('ask').textContent = U('askOut');
-      // Про клавиши говорим только там, где есть клавиатура
-      el('hint').textContent = U('hintOut') + (window.matchMedia('(pointer: coarse)').matches ? '' : ' ' + U('keysHint', { n: t.choices.length }));
       el('answerLabel').textContent = U('answerLabel');
       el('code').innerHTML = codeHtml(t.code);
       var opts = MLViz.shuffle(t.choices.map(function (c, k) { return { v: c, ok: k === 0 }; }), rand);
       var box = el('answer');
-      box.className = 'choices mono';
-      q.choices(box, opts.map(function (x) {
-        return x.v === '!err' ? esc(U('errChoice')) : esc(x.v).replace(/\n/g, '<br>');
-      }), function (k) { return opts[k].ok; }, function (k, ok) {
+      box.className = 'out-answer';
+      // Про клавиши говорим только там, где есть клавиатура
+      var keys = !window.matchMedia('(pointer: coarse)').matches;
+      // На проекторе отвечает класс: «Голосуйте руками: A, B, C или D?», учитель выбирает вариант большинства
+      var ls = LETTERS.slice(0, opts.length).split('');
+      el('hint').textContent = MLViz.isProjector() ? U('hintVote', { l: ls.slice(0, -1).join(', ') + ' ' + U('or') + ' ' + ls[ls.length - 1] }) : U('hintOut');
+      box.innerHTML = '<div class="choices mono"></div>' +
+        '<div class="row check-row"><button type="button" class="primary" id="checkBtn" disabled>' + U('check') + '</button></div>' +
+        (keys ? '<p class="note keys-note">' + U('keysOut', { last: LETTERS[opts.length - 1] }) + '</p>' : '');
+      var list = box.firstChild, checkBtn = el('checkBtn'), picked = -1, done = false;
+      var btns = opts.map(function (x, k) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.innerHTML = '<span class="lbl">' + (x.v === '!err' ? esc(U('errChoice')) : esc(x.v).replace(/\n/g, '<br>')) + '</span>' +
+          '<span class="key" aria-hidden="true">' + LETTERS[k] + '</span>';
+        b.addEventListener('click', function () { select(k); });
+        list.appendChild(b);
+        return b;
+      });
+      function select(k) {
+        if (done) return;
+        picked = k;
+        btns.forEach(function (b, j) { b.classList.toggle('is-selected', j === k); b.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
+        checkBtn.disabled = false;
+      }
+      function check() {
+        if (done || picked < 0) return;
+        done = true;
+        var ok = opts[picked].ok;
+        btns.forEach(function (b, j) {
+          b.disabled = true; b.classList.remove('is-selected'); b.removeAttribute('aria-pressed');
+          var m = opts[j].ok ? 'markRight' : j === picked ? 'markYours' : '';
+          if (!m) return;
+          b.classList.add(opts[j].ok ? 'right' : 'wrong');
+          b.querySelector('.key').outerHTML = '<span class="mark">' + MLViz.icon(opts[j].ok ? 'check' : 'close') + U(m) + '</span>';
+        });
+        checkBtn.parentNode.hidden = true;   // после ответа главная кнопка — «Дальше»
+        var kn = box.querySelector('.keys-note'); if (kn) kn.hidden = true;
         q.data.res[q.i] = ok;
         q.answer(ok ? 1 : 0, verdict(ok, T('x_' + t.id)));
-      });
+      }
+      checkBtn.addEventListener('click', check);
+      pick = { select: select, check: check, n: opts.length, btns: btns, done: function () { return done; } };
     }
+    document.addEventListener('keydown', function (e) {
+      if (!pick || pick.done() || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '') || !el('game').offsetParent) return;
+      if (e.key === 'Enter') {
+        // Enter на «Дальше» или ссылке работает как обычно; на варианте или вне кнопок — проверить
+        if (e.target.closest && e.target.closest('a, button') && pick.btns.indexOf(e.target) === -1) return;
+        e.preventDefault(); pick.check(); return;
+      }
+      // По коду клавиши, а не по букве: на русской раскладке A — это «ф»
+      var k = /^Key[A-I]$/.test(e.code) ? LETTERS.indexOf(e.code.slice(3)) : '123456789'.indexOf(e.key);
+      if (k < 0 || k >= pick.n) return;
+      e.preventDefault(); pick.select(k);
+    });
     // «В какой строке ошибка?»: строки кода — сами кнопки
     function roundBug(q, t) {
       layout();
@@ -168,7 +220,7 @@
       var box = el('answer');
       box.className = 'parsons';
       box.innerHTML = '<div class="lines" id="pool"></div>' +
-        '<div class="row"><button type="button" id="undoBtn">' + U('undo') + '</button>' +
+        '<div class="row check-row"><button type="button" id="undoBtn">' + U('undo') + '</button>' +
         '<button type="button" class="primary" id="checkBtn" disabled>' + U('check') + '</button></div>';
       function draw() {
         var code = el('code'), pEl = el('pool');
@@ -193,6 +245,7 @@
         });
         el('checkBtn').disabled = done || built.length < n;
         el('undoBtn').disabled = done || !built.length;
+        el('checkBtn').parentNode.hidden = done;   // после ответа главная кнопка — «Дальше»
       }
       el('undoBtn').addEventListener('click', function () { built.pop(); draw(); });
       el('checkBtn').addEventListener('click', function () {
@@ -205,27 +258,34 @@
       draw();
     }
 
-    // Итог: счёт, «Повтори» с заданиями, где ошибся, и «Пройти ошибки ещё раз»
+    // Итог: счёт, «Повтори» с заданиями, где ошибся, и кнопки. Главная кнопка одна:
+    // есть ошибки — «Пройти ошибки ещё раз», нет — «К уроку N» (или «Сыграть ещё», если урока нет)
     function finalHtml(q) {
       var list = tasks(), all = o.list(), missed = [], good = [];
       var items = list.map(function (t, i) {
         if (q.data.res[i]) { good.push(t); return ''; }
         missed.push(i);
-        return '<li><span class="n">' + MLViz.pad2(missed.length) + '</span><div><b>' + T('topic_' + t.topic) + '</b>' +
+        return '<li><span class="n">' + missed.length + '</span><div><b>' + T('topic_' + t.topic) + '</b>' +
           '<small>' + U('repeatItem', { i: i + 1 }) + ' · ' + U(t.type === 'out' ? 'askOut' : t.type === 'bug' ? 'askBug' : 'askParsons') + '</small></div></li>';
       }).join('');
       q.data.missed = missed.map(function (i) { return all.indexOf(list[i]); });
       // «Верно» — только темы, где не было ни одной ошибки (иначе тема окажется и в «Повтори», и в «Верно»)
       var missedTopics = missed.map(function (i) { return list[i].topic; });
       var goodOnly = good.filter(function (t) { return missedTopics.indexOf(t.topic) === -1; });
-      return '<div class="final"><div>' +
-          '<div class="score">' + U('finalScore', { s: q.score, n: q.n }) + '</div><p>' + o.finalMsg(q) + '</p>' +
-          '<div class="row">' + (missed.length ? '<button type="button" class="btn" id="retryBtn">' + U('retry') + '</button>' : '') +
-          (o.finalLinks ? o.finalLinks(q) : '') + '</div>' +
-        '</div><div>' +
-          (missed.length ? '<p class="sub">' + U('repeatTitle') + '</p><ul class="repeat-list">' + items + '</ul>' : '') +
+      var link = o.finalLink ? o.finalLink(q) : null;
+      var linkHtml = function (cls) { return '<a class="btn' + cls + '" href="' + link.href + '">' + esc(link.text) + '</a>'; };
+      var again = function (cls) { return '<button type="button" class="again' + cls + '">' + MLViz.icon('retry') + U('again') + '</button>'; };
+      var acts = missed.length
+        ? '<button type="button" class="primary" id="retryBtn">' + MLViz.icon('retry') + U('retry') + '</button>' + (link ? linkHtml('') : again(''))
+        : link ? linkHtml(' primary') + again('') : again(' primary');
+      return '<div class="final"><div class="final-main">' +
+          '<div class="score">' + U('finalScore', { s: q.score, n: q.n }) + '</div><p class="final-msg">' + o.finalMsg(q) + '</p>' +
+          (o.subtitle ? '<p class="note">' + o.subtitle() + '</p>' : '') +
+          '<div class="row final-actions">' + acts + '</div>' +
+        '</div>' + (missed.length || goodOnly.length ? '<div>' +
+          (missed.length ? '<h3 class="repeat-title">' + U('repeatTitle') + '</h3><ol class="repeat-list">' + items + '</ol>' : '') +
           (goodOnly.length ? '<p class="note">' + U('okTopics', { t: topicsOf(goodOnly) }) + '</p>' : '') +
-        '</div></div>';
+        '</div>' : '') + '</div>';
     }
 
     var g = MLViz.quiz({
@@ -234,7 +294,8 @@
       text: {
         step: function (q) { return U('step', { i: q.i + 1, n: q.n }); },
         next: U('next'), finish: U('finish'), again: U('again'), finishTitle: o.finishTitle || U('finishTitle'),
-        final: finalHtml
+        final: finalHtml,
+        actions: function () { return ''; }   // кнопки итога — внутри finalHtml, рядом со счётом
       },
       start: function (q) {
         if (!pendingRetry) retryIdx = null;
@@ -243,12 +304,17 @@
       },
       round: function (q) {
         var t = tasks()[q.i];
+        // Проектор: «Задание 3 из 8» и «Python-разминка · Урок 5» — в полосе вместо шапки
+        if (o.subtitle) MLViz.setBar(U('step', { i: q.i + 1, n: q.n }), o.subtitle());
         if (t.type === 'out') roundOut(q, t);
         else if (t.type === 'bug') roundBug(q, t);
         else roundParsons(q, t);
       },
       onEnd: function (q) {
-        el('ask').textContent = ''; el('hint').textContent = '';
+        pick = null;
+        if (o.subtitle) MLViz.setBar(o.finishTitle || U('finishTitle'), o.subtitle());
+        // В итоге остаётся только блок итога: бирка «Итог» в нём, повторять её в шапке задания не нужно
+        head.hidden = true; el('hint').textContent = '';
         el('taskGrid').hidden = true;
         var rb = el('retryBtn');
         if (rb) rb.addEventListener('click', function () {
@@ -257,10 +323,23 @@
         });
       }
     });
-    // Новый раунд или новая игра — сетка задания снова видна
-    el('nextBtn').addEventListener('click', function () { el('taskGrid').hidden = false; }, true);
+    // Шапка задания: бирка «Задание 3 из 8» и полоса прогресса в одной строке, под ними вопрос и подпись
+    var head = el('ask').parentNode, tagRow = document.createElement('div');
+    tagRow.className = 'task-tagrow';
+    head.insertBefore(tagRow, head.firstChild);
+    tagRow.appendChild(el('gameStep'));
+    tagRow.appendChild(head.querySelector('.game-progress'));
+    if (o.subtitle) {
+      el('game').classList.add('has-bar');
+      var sub = document.createElement('p');
+      sub.className = 'task-sub'; sub.textContent = o.subtitle();
+      head.appendChild(sub);
+    }
+    function show() { head.hidden = false; el('taskGrid').hidden = false; }
+    // Новый раунд или новая игра — шапка и сетка задания снова видны
+    el('nextBtn').addEventListener('click', show, true);
     var start0 = g.start;
-    g.start = function () { el('taskGrid').hidden = false; start0(); };
+    g.start = function () { show(); start0(); };
     g.topicsOf = topicsOf;
     return g;
   }

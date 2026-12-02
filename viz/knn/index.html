@@ -16,7 +16,9 @@
 
     <div class="viz-layout">
       <div class="stage">
-        <canvas id="cv" class="drag"></canvas>
+        <!-- Подпись голосования: на телефоне — над графиком (в поле мало места), на большом экране её рисует canvas -->
+        <p class="plot-label" id="plotLabel" aria-hidden="true"><i></i><span></span></p>
+        <canvas id="cv" data-fill class="drag"></canvas>
         <div class="legend" style="padding:8px 4px 0">
           <span><i style="background:var(--adelie)"></i>Adelie</span>
           <span><i style="background:var(--chinstrap)"></i>Chinstrap</span>
@@ -46,6 +48,7 @@
             <div><div class="big-number" id="scoreYou">0</div><small data-i18n="you"></small></div>
             <div><div class="big-number" id="scoreModel">0</div><small data-i18n="model"></small></div>
           </div>
+        </div>
 
         <div>
           <h3><span data-i18n="kLabel"></span> = <span id="kVal"></span></h3>
@@ -75,8 +78,6 @@
           <h3 data-i18n="votes"></h3>
           <div class="bars" id="bars"></div>
           <p style="margin:10px 0 0"><span data-i18n="verdict"></span> <b id="pred"></b></p>
-        </div>
-
         </div>
 
       </aside>
@@ -150,6 +151,7 @@
         accTitle: 'Точность (accuracy) на новых пингвинах',
         cmpModel: 'Модель KNN, K = {k}',
         cmpLazy: '«Ленивая» модель: всегда {sp}',
+        plotLabel: '{sp} — {c} из {k} соседей',
         accNote: 'Модель угадала {c} из {n} пингвинов, которых не видела при обучении. Точность (accuracy) — доля верных ответов.',
         howTitle: 'Как это работает',
         howBody:
@@ -338,7 +340,8 @@
     function drawAxes(ctx) {
       MLViz.drawAxes(ctx, {
         w: g.w, h: g.h, pad: PAD, sx: sx, sy: sy,
-        xTicks: MLViz.range(35, 60, 5), yTicks: MLViz.range(14, 21, 1),
+        // На телефоне деления реже (34, 42, 50, 58): иначе подписи слипаются
+        xTicks: window.innerWidth <= 600 ? MLViz.range(34, 58, 8) : MLViz.range(35, 60, 5), yTicks: MLViz.range(14, 21, 1),
         xLabel: T('axisX'), yLabel: T('axisY')
       });
     }
@@ -383,10 +386,48 @@
         var gm = state.game;
         dot(ctx, q, 10, gm.answered ? COLORS[q.sp] : '#ffffff', '#ffffff');
         if (!gm.answered) {
-          ctx.fillStyle = '#17132E'; ctx.font = 'bold 13px Calibri, system-ui, sans-serif';
+          ctx.fillStyle = '#17132E'; ctx.font = 'bold 13px Lato, Calibri, system-ui, sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', sx(q.x), sy(q.y) + 1);
         }
       }
+      plotLabel(ctx, q, showNb ? nb : null);
+    }
+
+    // Подпись «Gentoo — 3 из 5 соседей»: бумажная этикетка в свободном месте поля (под ней нет ни одной точки),
+    // соединённая с пингвином выноской. На телефоне (≤ 600 px) — строкой над графиком
+    function plotLabel(ctx, q, nb) {
+      var box = document.getElementById('plotLabel');
+      if (!nb) { box.hidden = true; return; }
+      var v = vote(nb), text = T('plotLabel', { sp: v.pred, c: v.counts[v.pred], k: nb.length });
+      box.hidden = false;
+      box.querySelector('i').style.background = COLORS[v.pred];
+      box.querySelector('span').textContent = text;
+      if (window.innerWidth <= 600) return;
+      var fs = MLViz.fontPx(g.w);
+      ctx.font = 'bold ' + fs + 'px ' + (MLViz.cssVar('--font') || 'Lato, Calibri, sans-serif');
+      var w = Math.ceil(ctx.measureText(text).width) + 20, h = fs + 14;
+      var qx = sx(q.x), qy = sy(q.y), x0 = PAD.l + 6, y0 = PAD.t + 6, x1 = g.w - PAD.r - w - 6, y1 = g.h - PAD.b - h - 6;
+      var pts = train.map(function (p) { return [sx(p.x), sy(p.y)]; }).concat(nb.map(function (n) { return [sx(n.p.x), sy(n.p.y)]; }));
+      // Перебираем места сеткой: сначала без точек под этикеткой, среди них — ближе к пингвину (но не на нём)
+      var best = null;
+      for (var x = x0; x <= x1; x += 12) for (var y = y0; y <= y1; y += 12) {
+        var hit = 0;
+        for (var i = 0; i < pts.length; i++) {
+          if (pts[i][0] > x - 6 && pts[i][0] < x + w + 6 && pts[i][1] > y - 6 && pts[i][1] < y + h + 6) hit++;
+        }
+        var cx = Math.max(x, Math.min(qx, x + w)), cy = Math.max(y, Math.min(qy, y + h));
+        var d = Math.hypot(cx - qx, cy - qy);
+        if (d < 40) continue;   // не накрывать пингвина и линии к ближайшим соседям
+        var cost = hit * 10000 + d;
+        if (!best || cost < best.cost) best = { x: x, y: y, cx: cx, cy: cy, cost: cost };
+      }
+      if (!best) return;
+      ctx.strokeStyle = MLViz.cssVar('--n-100'); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(best.cx, best.cy); ctx.stroke();
+      ctx.fillStyle = MLViz.cssVar('--paper');
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(best.x, best.y, w, h, 6) : ctx.rect(best.x, best.y, w, h); ctx.fill();
+      ctx.fillStyle = MLViz.cssVar('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, best.x + w / 2, best.y + h / 2 + 1);
     }
 
     // ======================= Панель =======================

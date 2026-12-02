@@ -25,7 +25,7 @@
         <div class="stage">
           <canvas id="cv"></canvas>
           <div class="row" style="margin-top:8px; justify-content:center">
-            <button type="button" id="startBtn" class="primary"></button>
+            <button type="button" id="startBtn"></button>
             <button type="button" id="resetBtn" data-i18n="reset"></button>
           </div>
           <div class="hint" id="hint"></div>
@@ -337,9 +337,9 @@
       });
       var sec = Math.ceil(timer.left), mm = Math.floor(sec / 60), ss = sec % 60;
       ctx.fillStyle = '#EEEAFB'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = 'bold ' + Math.round(R * 0.42) + 'px Calibri, system-ui, sans-serif';
+      ctx.font = 'bold ' + Math.round(R * 0.42) + 'px Lato, Calibri, system-ui, sans-serif';
       ctx.fillText(mm + ':' + (ss < 10 ? '0' : '') + ss, cx, cy - fs * 0.4);
-      ctx.font = 'bold ' + (fs + 2) + 'px Calibri, system-ui, sans-serif';
+      ctx.font = 'bold ' + (fs + 2) + 'px Lato, Calibri, system-ui, sans-serif';
       ctx.fillText(timer.left <= 0 ? T('done') : T(PARTS[cur][0]), cx, cy + R * 0.32);
     }
     el('startBtn').addEventListener('click', function () {
