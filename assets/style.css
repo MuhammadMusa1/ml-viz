@@ -519,6 +519,8 @@ a.card:hover, .card:has(.card-link:hover) { background: var(--surface-2); border
   .card h3 { grid-column: 2; grid-row: 1; font-size: 17px; line-height: 22px; }
   .card .status { grid-column: 2; grid-row: 2; }
   .card .card-meta { grid-column: 2; grid-row: 3; margin-top: 4px; }
+  /* Карточки книг (book/) без бирки-номера: подпись, название и описание — на всю ширину */
+  .card > .meta, .card > .meta ~ h3, .card > .analogy { grid-column: 1 / -1; grid-row: auto; }
   .phase { margin-top: 28px; }
 }
 
