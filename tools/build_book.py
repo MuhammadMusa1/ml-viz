@@ -414,6 +414,19 @@ def short(title):
     return m.group(1) if m else (title if len(title) < 28 else title[:26] + '…')
 
 
+# Ноутбуки из zip читают пингвинов из seaborn-data: строки те же, но в другом порядке, чем у load_penguins(),
+# на котором стоят сайт и tools/check_*.py. train_test_split выбирает строки по номерам, поэтому в Colab
+# в test попадали бы другие пингвины и числа расходились бы с сайтом. Подменяем ссылку на data/penguins.csv
+# этого репозитория (его пишет tools/export_penguins.py в порядке load_penguins(), столбцы те же).
+SEABORN_CSV = 'https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv'
+COURSE_CSV = 'https://raw.githubusercontent.com/MuhammadMusa1/ml-viz/main/data/penguins.csv'
+
+
+def fix_notebook(data):
+    text = data.decode('utf-8')
+    return text.replace(SEABORN_CSV, COURSE_CSV).encode('utf-8')
+
+
 def copy_notebooks(zip_path):
     """Ноутбуки к главам 1–33 → notebooks/chNN.ipynb (латинские имена: их проще открыть в Colab по ссылке)."""
     out = os.path.join(ROOT, 'notebooks')
@@ -430,7 +443,7 @@ def copy_notebooks(zip_path):
         m = re.search(r'Глава_(\d+)_.*\.ipynb$', name)
         if m:
             with open(os.path.join(out, 'ch%02d.ipynb' % int(m.group(1))), 'wb') as f:
-                f.write(z.read(zi))
+                f.write(fix_notebook(z.read(zi)))
             n += 1
     print('notebooks: %d' % n)
 
@@ -459,7 +472,11 @@ if __name__ == '__main__':
     ap.add_argument('--ml2', default=DEFAULT_ML2)
     ap.add_argument('--notebooks', default=DEFAULT_NB)
     ap.add_argument('--python', default=DEFAULT_PY)
+    ap.add_argument('--only-notebooks', action='store_true', help='только notebooks/ (книги Word не нужны)')
     a = ap.parse_args()
+    if a.only_notebooks:
+        copy_notebooks(a.notebooks)
+        raise SystemExit
     build_book('ml', a.ml, 'Машинное обучение для начинающих')
     build_book('ml2', a.ml2, 'Машинное обучение. Уровень 2')
     copy_notebooks(a.notebooks)

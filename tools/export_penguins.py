@@ -44,3 +44,13 @@ window.PENGUINS = {{
 out = Path(__file__).resolve().parent.parent / 'data' / 'penguins.js'
 out.write_text(js, encoding='utf-8')
 print(f'Записано {len(rows)} строк в {out}')
+
+# Тот же датасет для ноутбуков Colab: все 344 строки в порядке load_penguins() и те же 7 столбцов,
+# что у seaborn-data/penguins.csv (без year). Порядок важен: train_test_split берёт строки по номерам,
+# и только в этом порядке в Colab в test попадают те же пингвины, что на сайте.
+# Ноутбуки читают его с GitHub (ссылку подставляет tools/build_book.py).
+csv = out.with_name('penguins.csv')
+full = load_penguins().drop(columns=['year'])
+full = full.astype({'flipper_length_mm': 'Int64', 'body_mass_g': 'Int64'})   # целые, как в исходной таблице (181, а не 181.0)
+full.to_csv(csv, index=False, lineterminator='\n')
+print(f'Записано 344 строки в {csv}')
