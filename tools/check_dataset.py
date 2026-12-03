@@ -20,3 +20,11 @@ for col in ['bill_length_mm', 'bill_depth_mm', 'flipper_length_mm', 'body_mass_g
     print(f'{col}: min {s.min():g}, max {s.max():g}, mean {s.mean():.1f}')
 X, y = df.drop(columns=['species', 'year']), df['species']   # год измерения на странице не показываем
 print(f'X: {X.shape}, y: {y.shape}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('строк в исходной таблице', raw.shape[0], 344)
+expect('строк после drop(sex) и dropna', df.shape[0], 342)
+expect('виды Adelie / Chinstrap / Gentoo', tuple(int(v) for v in df['species'].value_counts().sort_index()), (151, 68, 123))
+expect('острова Biscoe / Dream / Torgersen', tuple(int(v) for v in df['island'].value_counts().sort_index()), (167, 124, 51))
+done()

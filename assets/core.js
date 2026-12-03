@@ -394,6 +394,8 @@
       // поэтому и основу слова берём русскую при любом языке
       var proPage = isProItem(currentItem());
       if (g.pro && !proPage) return;
+      // nopro — простое определение для уроков; в разделе «Для профи» у того же слова свой, более строгий термин
+      if (g.nopro && proPage) return;
       var stem = lang === 'ru' || proPage ? g.re : g['re_' + lang];
       if (!stem) return;
       var re = new RegExp('(^|[^\\p{L}\\p{N}_])(' + stem + ')(?![\\p{L}\\p{N}_])', 'iu');

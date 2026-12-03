@@ -22,6 +22,7 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_
 X_tr, X_val, y_tr, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42)
 
 val_correct = {}
+TR_TE = {}
 print(f'  K  train/{len(y_train)}  validation/{len(y_val)}  test/{len(y_test)}')
 for k in range(1, 51):
     model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
@@ -31,9 +32,18 @@ for k in range(1, 51):
     small = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)).fit(X_tr, y_tr)
     va = int((small.predict(X_val) == y_val).sum())
     val_correct[k] = va
+    TR_TE[k] = (tr, te)
     print(f' {k:2d}  {tr:9d}  {va:14d}  {te:7d}')
 
 best_k = max(val_correct, key=val_correct.get)   # при равенстве — меньшее K, как на странице
 print(f'Лучшее K по validation: {best_k} ({val_correct[best_k]}/{len(y_val)})')
 print(f'Ленивая модель (всегда самый частый вид train): '
       f'{int((y_test == y_train.mode()[0]).sum())}/{len(y_test)} на test')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('K = 1: train / test', TR_TE[1], (273, 63))
+expect('лучшее K по validation', (best_k, val_correct[best_k]), (5, 67))
+expect('K = 5 на test', TR_TE[5][1], 64)
+expect('«ленивая» на test', int((y_test == y_train.mode()[0]).sum()), 35)
+done()

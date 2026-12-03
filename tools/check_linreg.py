@@ -23,3 +23,12 @@ print(f'масса = {model.coef_[0]:.4f} * крыло {model.intercept_:+.4f}')
 print(f'train: MAE = {mean_absolute_error(y_train, pred):.2f}  MSE = {mse:.2f}  '
       f'RMSE = {mse ** 0.5:.2f}  R2 = {r2_score(y_train, pred):.4f}')
 print(f'test:  R2 = {r2_score(y_test, model.predict(X_test)):.4f}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('наклон прямой', round(model.coef_[0], 2), 49.85)
+expect('сдвиг прямой', round(model.intercept_, 1), -5816.9)
+expect('MAE на train', round(mean_absolute_error(y_train, pred), 2), 318.89)
+expect('R² на train', round(r2_score(y_train, pred), 4), 0.7554)
+expect('R² на test', round(r2_score(y_test, model.predict(X_test)), 4), 0.7753)
+done()

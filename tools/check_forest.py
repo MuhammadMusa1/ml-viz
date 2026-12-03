@@ -46,3 +46,11 @@ for n in range(1, 101):
 print(f'\nValidation (лес учится на {len(y_tr)}, проверка на {len(y_val)}):')
 print('  деревья: от {} до {}'.format(min(VAL_TREE), max(VAL_TREE)))
 print('  лес: ' + ' '.join(f'{n}:{VAL_FOREST[n]}' for n in (1, 2, 3, 5, 10, 20, 50, 100)))
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('отдельные деревья: от / до / среднее', (min(per_tree), max(per_tree), round(float(np.mean(per_tree)), 1)), (59, 68, 64.5))
+expect('лес из 100 деревьев на test', int((full.predict(X_test) == y_test).sum()), 66)
+expect('validation: лес 1 / 10 / 100 деревьев', (VAL_FOREST[1], VAL_FOREST[10], VAL_FOREST[100]), (66, 68, 68))
+expect('validation: отдельные деревья от / до', (min(VAL_TREE), max(VAL_TREE)), (58, 68))
+done()

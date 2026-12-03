@@ -48,3 +48,10 @@ for f in FEATURES:
             else:
                 rule = f'{"больше" if right_gentoo else "меньше"} {t.threshold[0]:g}'
         print(f'  n={n:3d}: {rule:22s} {correct}/{len(y_test)}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('«ленивая» (всегда «не Gentoo»)', int((~y_test).sum()), 46)
+m = DecisionTreeClassifier(max_depth=1).fit(X_train[['flipper_length_mm']], y_train)
+expect('крыло, все 273 примера: порог и верных', (m.tree_.threshold[0], int((m.predict(X_test[['flipper_length_mm']]) == y_test).sum())), (207.5, 68))
+done()

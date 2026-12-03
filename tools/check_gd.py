@@ -37,6 +37,7 @@ print(f'Дно (sklearn): w = {W:.2f}, b = {B:.2f}, ошибка = {L_MIN:.3f}, 
 print(f'Старт w = -1, b = 3: ошибка {loss(-1, 3):.3f}')
 print(f'Ленивая модель (всегда «нет»): train {int((y_train == 0).sum())}/{len(z)}, test {int((y_test == 0).sum())}/{len(z_test)}')
 
+REACH = {}
 for lr in [0.1, 0.3, 1, 3, 10, 30, 60]:
     w, b, reached, marks = -1.0, 3.0, None, []
     for step in range(1, 101):
@@ -46,4 +47,13 @@ for lr in [0.1, 0.3, 1, 3, 10, 30, 60]:
             marks.append(f'{step}: w={w:.2f} b={b:.2f} L={loss(w, b):.3f}')
         if reached is None and loss(w, b) <= L_MIN + 0.01:
             reached = step
+    REACH[lr] = reached
     print(f'lr {lr:>4}: до дна {reached if reached else "не дошёл за 100"} шагов | ' + ' | '.join(marks))
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('дно: w, b, ошибка', (round(W, 2), round(B, 2), round(L_MIN, 3)), (5.19, -1.54, 0.162))
+expect('дно: train / test', (int(((W * z + B > 0) == y_train).sum()), int(((W * z_test + B > 0) == y_test).sum())), (252, 61))
+expect('«ленивая» train / test', (int((y_train == 0).sum()), int((y_test == 0).sum())), (173, 46))
+expect('шагов до дна при шаге 0.1 … 60', [REACH[lr] for lr in [0.1, 0.3, 1, 3, 10, 30, 60]], [None, None, 69, 22, 2, 30, 39])
+done()

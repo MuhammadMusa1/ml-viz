@@ -47,3 +47,16 @@ words = [t['t'] for t in data['sentences'][0]['tokens']]
 for sharp in (1, 2, 0.5):
     row = attention(X, sharp)[5]
     print(f'«он» при резкости {sharp}: ' + ', '.join(f'{w} {pct(p)}' for w, p in zip(words, row)))
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+S = data['sentences']
+def look(si, wi, sharp=1.0):
+    X = np.array([t['x'] for t in S[si]['tokens']], dtype=float)
+    A = attention(X, sharp)[wi]
+    return S[si]['tokens'][int(np.argmax(A))]['t'], pct(A.max())
+expect('«он был голоден»: «он»', look(0, 5), ('Пингвин', '43%'))
+expect('«он» при резкости 2', look(0, 5, 2)[1], '77%')
+expect('«она была вкусной»: «она»', look(1, 5), ('рыбу', '47%'))
+expect('хитрое предложение: «она»', look(3, 6), ('девочке', '34%'))
+done()

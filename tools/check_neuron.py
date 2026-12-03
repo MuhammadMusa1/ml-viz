@@ -22,9 +22,11 @@ scaler = StandardScaler().fit(X_train)
 Z_train, Z_test = scaler.transform(X_train), scaler.transform(X_test)
 
 print('Ручные веса (w1, w2, b): верных на train / test')
+HAND = {}
 for w1, w2, b in [(1, 0, 0), (0, 0, 0), (1, 1, -1), (2, 1.5, -2), (-1, 0.5, 0.3)]:
     s_tr = Z_train @ [w1, w2] + b
     s_te = Z_test @ [w1, w2] + b
+    HAND[w1, w2, b] = (int(((s_tr > 0) == y_train).sum()), int(((s_te > 0) == y_test).sum()))
     print(f'  ({w1}, {w2}, {b}): {int(((s_tr > 0) == y_train).sum())}/{len(y_train)}'
           f'  {int(((s_te > 0) == y_test).sum())}/{len(y_test)}')
 
@@ -35,3 +37,12 @@ print(f'  train {int((model.predict(Z_train) == y_train).sum())}/{len(y_train)},
       f'test {int((model.predict(Z_test) == y_test).sum())}/{len(y_test)}')
 print(f'Ленивая модель (всегда «нет»): train {int((~y_train).sum())}/{len(y_train)}, '
       f'test {int((~y_test).sum())}/{len(y_test)}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('веса 0, 0, 0 (как «ленивая»)', HAND[0, 0, 0], (216, 58))
+expect('веса 1, 1, −1 (обгоняют sklearn на train)', HAND[1, 1, -1], (241, 58))
+expect('веса sklearn w1, w2, b', (round(w[0], 2), round(w[1], 2), round(model.intercept_[0], 2)), (1.71, 1.46, -2.08))
+expect('sklearn train / test', (int((model.predict(Z_train) == y_train).sum()), int((model.predict(Z_test) == y_test).sum())), (239, 62))
+expect('«ленивая» train / test', (int((~y_train).sum()), int((~y_test).sum())), (216, 58))
+done()

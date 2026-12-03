@@ -42,3 +42,13 @@ for c in cols:
 filled['sex'] = filled['sex'].fillna(filled['sex'].mode()[0])
 print('3) fillna (числа — средним, sex — самым частым):', filled.shape,
       f"среднее длины клюва {filled['bill_length_mm'].mean():.2f}, sex заполнен значением {raw['sex'].mode()[0]}")
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('dropna() / drop(sex).dropna() / fillna, строк', (raw.dropna().shape[0], raw.drop(columns=['sex']).dropna().shape[0], filled.shape[0]), (333, 342, 344))
+expect('строк с пропуском', int(raw.isna().any(axis=1).sum()), 11)
+h = df['bill_length_mm'].head(10)
+hg = pd.concat([h, pd.Series([df['bill_length_mm'].iloc[0] * 10])], ignore_index=True)
+expect('первые 10, длина клюва + великан: среднее', (round(h.mean(), 1), round(hg.mean(), 1)), (38.7, 70.7))
+expect('первые 10, длина клюва + великан: медиана', (round(h.median(), 2), round(hg.median(), 2)), (39.15, 39.2))
+done()

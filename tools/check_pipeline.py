@@ -60,3 +60,15 @@ print('Дерево: max_depth  без масштаба  с масштабом')
 for d in range(1, 7):
     print(f'        {d}  {val_score(DecisionTreeClassifier(max_depth=d, random_state=42)):12d}  '
           f'{val_score(make_pipeline(StandardScaler(), DecisionTreeClassifier(max_depth=d, random_state=42))):11d}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('std массы и длины клюва по train', (round(sc.scale_[1]), round(sc.scale_[0], 1)), (813, 5.5))
+expect('средняя масса: train / все', (round(sc.mean_[1]), round(leak.mean_[1])), (4208, 4202))
+raw5 = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)
+pipe5 = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5)).fit(X_train, y_train)
+expect('K = 5 на test: без масштаба / с масштабом', (score(raw5), score(pipe5)), (54, 64))
+expect('validation: KNN с масштабом K = 5 / дерево глубины 2',
+       (val_score(make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))),
+        val_score(DecisionTreeClassifier(max_depth=2, random_state=42))), (67, 63))
+done()

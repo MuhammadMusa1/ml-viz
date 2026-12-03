@@ -59,3 +59,14 @@ a = min((t for t in val if val[t][3] >= need), key=lambda t: (val[t][1], t))
 b = max((t for t in val if val[t][1] <= 5), key=lambda t: (val[t][3], -t))
 print(f'Задание 1 (recall >= 90%, меньше ложных тревог): t = {a}')
 print(f'Задание 2 (не больше 5 ложных тревог, больше найденных): t = {b}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+def cm(votes, truth, t):
+    return tuple(int(v) for v in confusion_matrix(truth, (votes >= t).astype(int), labels=[0, 1]).ravel())
+expect('Chinstrap в test / validation', (int(y_test.sum()), int(y_val.sum())), (11, 14))
+expect('test, порог 1: TN FP FN TP', cm(votes_test, y_test, 1), (25, 33, 0, 11))
+expect('test, порог 7: TN FP FN TP', cm(votes_test, y_test, 7), (56, 2, 7, 4))
+expect('«ленивая»: верных из 69', int((lazy == y_test).sum()), 58)
+expect('пороги заданий игры', (a, b), (2, 4))
+done()

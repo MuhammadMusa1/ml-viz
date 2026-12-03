@@ -55,12 +55,13 @@ def board(pairs):
     rows.sort(key=lambda r: -round(100 * r[1], 1))
     for i, (name, cv, t) in enumerate(rows, 1):
         print(f'  {i:2d}. {name:10s} CV {100 * cv:.1f}%  test {t}')
+    return rows
 
 
 print('Обычный AutoML (16 настроек):')
-board(['01', '02'])
+BOARD = board(['01', '02'])
 print('С утечкой (длина клюва + номер вида):')
-board(['leak'])
+LEAK = board(['leak'])
 
 unstable = []
 for name, make in candidates('leak'):
@@ -72,3 +73,12 @@ for name, make in candidates('leak'):
     if len(res) > 1:
         unstable.append(name)
 print('Неустойчивые настройки с утечкой:', unstable or 'нет')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+top = BOARD[0]
+expect('победитель AutoML', (top[0], round(100 * top[1], 1), top[2]), ('01 knn3', 96.7, 68))
+expect('ручная модель урока 12 (KNN, K = 5)', round(100 * dict((n, c) for n, c, _ in BOARD)['01 knn5'], 1), 96.3)
+expect('деревья глубины 1 внизу', sorted(round(100 * c, 1) for n, c, _ in BOARD if n.endswith('tree1')), [74.7, 78.0])
+expect('с утечкой 100%: вариантов', sum(round(100 * c, 1) == 100.0 for _, c, _ in LEAK), 7)
+done()

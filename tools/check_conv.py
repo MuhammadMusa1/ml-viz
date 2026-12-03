@@ -30,11 +30,20 @@ def fmt(v):
     return f'{v:.2f}'.rstrip('0').rstrip('.')
 
 
+OUT = {}
 for sh in shapes:
     img = np.array([[1.0 if ch == '#' else 0.0 for ch in row] for row in sh['rows']])
     for name, k in KERNELS.items():
         out = np.round(correlate2d(img, k, mode='valid'), 9)   # 14×14 → 12×12
+        OUT[sh['id'], name] = out
         r1, c1 = np.unravel_index(np.argmax(out), out.shape)
         r2, c2 = np.unravel_index(np.argmin(out), out.shape)
         print(f'{sh["id"]:6s} {name:10s} max {fmt(out[r1, c1])} ({r1 + 1},{c1 + 1})  '
               f'min {fmt(out[r2, c2])} ({r2 + 1},{c2 + 1})  клетка (9,5) = {fmt(out[8, 4])}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('семёрка, вертикальные края: max / min', (OUT['seven', 'vertical'].max(), OUT['seven', 'vertical'].min()), (3, -3))
+expect('семёрка, размытие: max (8 из 9 светлых)', round(OUT['seven', 'blur'].max(), 2), 0.89)
+expect('размер карты', OUT['seven', 'vertical'].shape, (12, 12))
+done()

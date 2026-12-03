@@ -85,3 +85,12 @@ for sample in ['Пингвины учатся плавать, а модели у
     for limit in (0, 20, len(merges)):
         toks = encode(sample, merges, limit)
         print(f'{limit:3d} слияний: {len(toks):2d} токенов | ' + ' '.join(toks))
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+names = [a + b for (a, b), _ in merges]
+expect('слияний всего', len(merges), 133)
+expect('«▁пингвин» стал токеном на слиянии', names.index(SPACE + 'пингвин') + 1, 20)
+sample = 'Пингвины учатся плавать, а модели учатся на примерах.'
+expect('токенов при 0 / 20 / 133 слияниях', tuple(len(encode(sample, merges, n)) for n in (0, 20, len(merges))), (54, 36, 20))
+done()

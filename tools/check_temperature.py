@@ -76,3 +76,14 @@ for s in corpus['starts']:
 for T in (1, 2, 3):
     for seed in (1, 2, 3):
         print(f'T = {T}, бросок {seed}: {generate("пингвин", T, seed)}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+def share(T, w):
+    return round(100 * dist('пингвин', T)[vocab.index(w)], 1)
+expect('после «пингвин», T = 1: «любит» / «ест»', (share(1, 'любит'), share(1, 'ест')), (28.4, 14.2))
+expect('после «пингвин», T = 3: «любит»', share(3, 'любит'), 11.7)
+expect('T = 0 с «пингвин»', generate('пингвин', 0, 1), 'пингвин любит рыбу .')
+expect('T = 1, бросок 2 (галлюцинация)', generate('пингвин', 1, 2), 'пингвин отлично плавает в доме .')
+expect('слов в тексте / словарь', (len(tokens), len(vocab)), (169, 51))
+done()

@@ -44,3 +44,10 @@ for k, i in enumerate(D['errIndex']):
 # Самый частый ответ среди 300 — точка отсчёта «ленивой» модели
 vals, cnt = np.unique(y, return_counts=True)
 print(f'«Ленивая» модель (всегда цифра {vals[cnt.argmax()]}): {cnt.max()} из {len(y)}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('угадано из 300', int((pred == y).sum()), 297)
+expect('«ленивая»: цифра и сколько угадала', (int(vals[cnt.argmax()]), int(cnt.max())), (1, 41))
+expect('первая в галерее ошибок: X_test[2654], 6 → 1', (D['errIndex'][0], D['errLabels'][0], int(pe[0].argmax())), (2654, 6, 1))
+done()

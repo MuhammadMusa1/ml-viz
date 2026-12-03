@@ -54,3 +54,15 @@ print(f'Карта сохраняет {vals[:2].sum() / vals.sum():.0%} разб
 for w in ['король', 'пингвин', 'торт', 'ракета']:
     i = words.index(w)
     print(f'  {w}: ({xy[i, 0]:.2f}, {xy[i, 1]:.2f})')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('соседи «пингвина»', [(n, round(100 * s)) for n, s in neighbors(words.index('пингвин'))],
+       [('дельфин', 97), ('акула', 95), ('собака', 95), ('рыба', 90), ('лодка', 79)])
+v = V[words.index('король')] - V[words.index('мужчина')] + V[words.index('женщина')]
+s = cos_to(v)
+skip = {words.index(w) for w in ('король', 'мужчина', 'женщина')}
+j = min((j for j in range(len(words)) if j not in skip), key=lambda j: (-round(s[j], 9), j))
+expect('король − мужчина + женщина', (words[j], round(100 * s[j])), ('королева', 100))
+expect('карта сохраняет разброса, %', round(100 * vals[:2].sum() / vals.sum()), 57)
+done()

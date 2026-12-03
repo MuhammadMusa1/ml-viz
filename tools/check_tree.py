@@ -15,11 +15,13 @@ X = df[['bill_length_mm', 'bill_depth_mm']]
 y = df['species']
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
+TT = {}
 for depth in range(1, 7):
     model = DecisionTreeClassifier(criterion='gini', max_depth=depth, random_state=42)
     model.fit(X_train, y_train)
     tr = int((model.predict(X_train) == y_train).sum())
     te = int((model.predict(X_test) == y_test).sum())
+    TT[depth] = (tr, te)
     print(f'max_depth={depth}: train {tr}/{len(y_train)}, test {te}/{len(y_test)}, листьев {model.get_n_leaves()}')
     if depth <= 2:
         print(export_text(model, feature_names=list(X.columns), decimals=2))
@@ -33,3 +35,10 @@ for depth in range(1, 7):
     m = DecisionTreeClassifier(criterion='gini', max_depth=depth, random_state=42).fit(X_tr, y_tr)
     VAL[depth] = int((m.predict(X_val) == y_val).sum())
     print(f'  max_depth={depth}: validation {VAL[depth]}/{len(y_val)}')
+
+# ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
+from expect import expect, done
+expect('train / test при глубине 1…6', [TT[d] for d in range(1, 7)],
+       [(206, 53), (256, 64), (256, 64), (268, 67), (269, 67), (271, 67)])
+expect('validation при глубине 1…6', [VAL[d] for d in range(1, 7)], [52, 63, 63, 63, 66, 66])
+done()
