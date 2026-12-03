@@ -341,7 +341,7 @@ code, kbd { font-family: var(--mono); font-size: .9em; background: var(--n-950);
 .projector .card h3 { font-size: 26px; line-height: 32px; }
 /* Главная на проекторе: текущая фаза — сразу под приветствием, карточки делят высоту экрана поровну (min-height ставит index.html) */
 /* Прогресс на проекторе — как в макете: счёт, полоса и следующий урок. Разделы, пояснения и «Сбросить» — без проектора */
-.projector .progress-card .pro-progress, .projector .progress-card .reset, .projector .progress-card .note + .note { display: none; }
+.projector .progress-card .sections, .projector .progress-card .reset, .projector .progress-card .note + .note { display: none; }
 .projector .phase.now .grid { grid-auto-rows: 1fr; }
 .projector .phase.now .card { display: flex; flex-direction: column; justify-content: space-between; }
 .projector .card .num { height: 36px; font-size: 18px; }
@@ -794,10 +794,12 @@ button.term:active:not(:disabled) { transform: none; }
 .lang-note .wrap { display: block; }
 /* Главная: строка под заголовком фазы и отдельная полоса прогресса раздела */
 .phase-note { margin: 12px 0 0; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.pro-progress { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.progress-card .sections { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.progress-card .sections .note { margin-top: 8px; font-size: var(--fs-label); }
+.pro-progress { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 4px 0; }
 .pro-progress .head { font-weight: 700; color: var(--text-2); font-size: var(--fs-small); }
-.pro-progress .head b { color: var(--text-strong); }
-.pro-progress .track { height: 8px; }
+.pro-progress .head b { color: var(--text-strong); white-space: nowrap; }
+.progress-card .pro-progress .track { height: 8px; margin: 0; }
 /* «Упрощённая модель»: честная пометка там, где числа смоделированы */
 .sim-note { margin: 0; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: var(--r-s);
   color: var(--text-2); font-size: var(--fs-label); line-height: var(--lh-label); }

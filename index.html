@@ -67,6 +67,7 @@
         pyProgress: 'Python с нуля: <b>{d} из {n}</b>',
         pyProgressPlain: 'Python с нуля: {d} из {n}',
         pyHint: 'Раздел «Python с нуля» — для тех, кто ни разу не программировал, в 24 урока не входит.',
+        extraHint: 'Это отдельные разделы, в 24 урока они не входят.',
         resetAsk: 'Сбросить все отметки о пройденных уроках и маршрут из теста в этом браузере?',
         footer: 'Данные: Palmer Penguins (Horst, Hill, Gorman, 2020). Работает офлайн: скачайте папку и откройте <code>index.html</code>.'
       },
@@ -151,9 +152,11 @@
         '<p class="note">' + (next ? MLViz.t(STR, 'nextLine', { l: MLViz.lessonLabel(next), t: tx(next.title) }) : MLViz.t(STR, 'allDone')) + '</p>' +
         '<p class="note">' + MLViz.t(STR, 'progressHint') + '</p>' +
         routeNote() +
-        (PY.length ? sectionProgress(PY, 'pyProgress', 'pyProgressPlain', 'pyHint') : '') +
-        (MATH.length ? sectionProgress(MATH, 'mathProgress', 'mathProgressPlain', 'mathHint') : '') +
-        (PRO.length ? proProgress() : '') +
+        ((PY.length || MATH.length || PRO.length) ? '<div class="sections">' +
+          (PY.length ? sectionProgress(PY, 'pyProgress', 'pyProgressPlain', 'pyHint') : '') +
+          (MATH.length ? sectionProgress(MATH, 'mathProgress', 'mathProgressPlain', 'mathHint') : '') +
+          (PRO.length ? proProgress() : '') +
+          '<p class="note">' + MLViz.t(STR, 'extraHint') + '</p></div>' : '') +
         (DONE.length ? '<button type="button" class="reset" id="resetProgress">' + MLViz.t(STR, 'resetProgress') + '</button>' : '');
       // Главное действие — продолжить с того места, где остановился
       var old = document.getElementById('continueBtn');
@@ -175,10 +178,10 @@
     // Отдельные полосы разделов «Математика для ML» и «Для профи»: страница отмечается, когда доиграна её игра
     function sectionProgress(ids, kTitle, kPlain, kHint) {
       var n = ids.length, d = ids.filter(isDone).length;
-      return '<div class="pro-progress"><div class="head"><span>' + MLViz.t(STR, kTitle, { d: d, n: n }) + '</span></div>' +
+      // Одна строка на раздел: «Python с нуля: 0 из 6» и короткая полоса; пояснение раздела — во всплывающей подсказке
+      return '<div class="pro-progress" title="' + MLViz.t(STR, kHint) + '"><span class="head">' + MLViz.t(STR, kTitle, { d: d, n: n }) + '</span>' +
         '<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' +
-        MLViz.t(STR, kPlain, { d: d, n: n }) + '"><div class="fill" style="width:' + (100 * d / n) + '%"></div></div>' +
-        '<p class="note">' + MLViz.t(STR, kHint) + '</p></div>';
+        MLViz.t(STR, kPlain, { d: d, n: n }) + '"><div class="fill" style="width:' + (100 * d / n) + '%"></div></div></div>';
     }
     function proProgress() { return sectionProgress(PRO, 'proProgress', 'proProgressPlain', 'proHint'); }
     // Маршрут из теста «С чего начать» (start/): следующий непройденный шаг — сначала «до урока 1», потом математика
