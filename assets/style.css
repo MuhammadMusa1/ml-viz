@@ -987,6 +987,11 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .py-out { font-family: var(--font-code); font-size: calc(var(--fs-code) + 1px); line-height: 1.5; white-space: pre; overflow-x: auto; color: var(--n-100);
   background: var(--n-950); border: 1px solid var(--line); border-radius: var(--r-m); padding: 10px 14px; margin: 6px 0 0; min-height: 3em; }
 .py-out.empty { color: var(--text-muted); font-family: var(--font); white-space: normal; }
+/* Папка программы (Py 08 «Файлы и пути» и следующие страницы с файлами): карточка на файл, подпапка — списком имён */
+.py-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 8px; }
+.py-files .file { min-width: 0; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface-1); }
+.py-files .fname { font-family: var(--font-code); color: var(--text-2); font-size: var(--fs-label); }
+.py-files pre { margin: 6px 0 0; font-family: var(--font-code); font-size: var(--fs-code); line-height: 1.5; white-space: pre; overflow-x: auto; color: var(--n-100); }
 .py-game { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
 .py-game > h2 { margin: 0 0 4px; }
 

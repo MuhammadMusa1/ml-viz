@@ -48,7 +48,9 @@
       pyFew: 'Ничего страшного: вернись к примерам выше, пошагай каждый и угадывай следующую строку, прежде чем нажать «Шаг».',
       type_int: 'целое число', type_float: 'дробное число', type_str: 'текст (строка)', type_list: 'список', type_bool: 'да / нет',
       type_NoneType: 'пусто (None)', type_dict: 'словарь', type_function: 'функция', type_DataFrame: 'таблица: строк × столбцов',
-      type_Series: 'столбец: сколько значений', type_tuple: 'кортеж'
+      type_Series: 'столбец: сколько значений', type_tuple: 'кортеж', type_file: 'открытый файл', type_Path: 'путь к файлу (Path)',
+      filesTitle: 'Папка программы', filesNote: 'Эти файлы лежат рядом с программой — так же, как файл рядом с ноутбуком в Colab. Примеры и задания читают их.',
+      fileFolder: 'папка {name}', fileImage: 'картинка'
     }
   };
   function U(k, v) { return MLViz.t(UI, k, v); }
@@ -413,7 +415,27 @@
     return { pick: pick, state: function () { return { demo: demo.id, i: i }; } };
   }
 
+  // Папка программы (страница «Файлы и пути»): файлы в корне — карточкой с содержимым,
+  // подпапка — одной карточкой со списком имён (картинки пустые, их содержимое не показываем)
+  function filesBox(files) {
+    var root = [], dirs = {};
+    files.forEach(function (f) {
+      var k = f[0].indexOf('/');
+      if (k < 0) root.push(f);
+      else (dirs[f[0].slice(0, k)] = dirs[f[0].slice(0, k)] || []).push([f[0].slice(k + 1), f[1]]);
+    });
+    el('filesTitle').textContent = U('filesTitle');
+    el('filesNote').textContent = U('filesNote');
+    el('files').innerHTML = root.map(function (f) {
+      return '<div class="file"><span class="fname">' + esc(f[0]) + '</span><pre>' + esc(f[1].replace(/\n$/, '')) + '</pre></div>';
+    }).join('') + Object.keys(dirs).map(function (d) {
+      return '<div class="file"><span class="fname">' + U('fileFolder', { name: esc(d + '/') }) + '</span><pre>' +
+        dirs[d].map(function (f) { return esc(f[0]) + (f[1] == null ? '   # ' + U('fileImage') : ''); }).join('\n') + '</pre></div>';
+    }).join('');
+  }
+
   // Страница раздела «Python с нуля»: пошаговые примеры + игра из 8 заданий. Данные — window.PYSTART[id страницы]
+
   function pystart(STR) {
     MLViz.renderHeader('../../');
     MLViz.applyI18n(STR);
@@ -423,6 +445,7 @@
     // Подписи кнопок и игры — общие для всех страниц раздела
     [['demoTitle', 'demoTitle'], ['backBtn', 'back'], ['stepBtn', 'stepBtn'], ['resetBtn', 'reset'], ['endBtn', 'end'],
       ['gameTitle', 'gameTitle'], ['gameRules', 'gameRules'], ['panelNote', 'panelNote']].forEach(function (x) { el(x[0]).textContent = U(x[1]); });
+    if (data.files && el('files')) filesBox(data.files);
     var st = stepper({ T: T, demos: data.demos });
     var g = game({
       T: T, rand: MLViz.rng(Date.now()), finishTitle: U('pyFinish'),

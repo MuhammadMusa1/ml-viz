@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Файлы и пути · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <!-- Файлы рядом с программой: их читают и примеры, и задания игры (заполняет pytasks.js из data/pystart.js) -->
+    <div class="stage" style="margin-top:16px">
+      <h2 class="h3" id="filesTitle"></h2>
+      <p class="note" id="filesNote"></p>
+      <div class="py-files" id="files"></div>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/pystart.js"></script>
+  <script>
+    // Тексты страницы. Сами программы, файлы папки, шаги и ответы — в data/pystart.js (их записал настоящий Python: tools/build_pystart.py).
+    // ex_<id> — подпись примера, exb_<id> — кнопка примера, x_<id> — объяснение после ответа, g_<id> — условие «Собери программу».
+    // Подписи кнопок, игры, итога и папки — общие для раздела, в assets/pytasks.js.
+    var STR = {
+      ru: {
+        title: "Файлы и пути",
+        analogy: "<b>Файл — как тетрадь в ящике стола.</b> Чтобы её взять, нужно знать, в каком она ящике и как подписана: это <b>путь</b> — <code>photos/cat1.jpg</code>. Программа открывает файл, читает или пишет, и закрывает. Так в ML берут таблицы, настройки и папки с картинками.",
+        exb_f8x: "Текст",
+        ex_f8x: "<code>with open(...) as f</code> открывает файл и сам закрывает его, когда блок кончился. <code>f.read()</code> читает весь текст, <code>splitlines()</code> режет его на строки. Режим <code>\"w\"</code> — запись: файла result.txt не было, Python его создал.",
+        exb_f8y: "CSV и JSON",
+        ex_f8y: "Таблицу читает pandas: <code>pd.read_csv</code> — и в <code>df</code> 4 строки и 3 столбца. Настройки лежат в JSON: <code>json.load(f)</code> читает файл сразу в словарь (а <code>json.loads</code> из Py 07 — из строки).",
+        exb_f8z: "Папка",
+        ex_f8z: "<code>Path(\"photos\")</code> — путь к папке. <code>glob(\"*.jpg\")</code> находит все файлы, имя которых кончается на .jpg: readme.txt не попал. <code>sorted</code> — чтобы порядок был одинаковым на любом компьютере. <code>p.name</code> — имя файла, <code>p.stem</code> — имя без расширения.",
+        topic_text: "текстовый файл: open и read",
+        topic_csv: "таблица из файла: read_csv",
+        topic_json: "JSON из файла: json.load",
+        topic_write: "запись: режим \"w\"",
+        topic_path: "папки и пути: pathlib",
+        x_f8a: "В notes.txt три строки, <code>readlines()</code> даёт список из трёх строк. Посмотри на файл в «Папке программы».",
+        x_f8b: "Номер строки таблицы — с нуля, как в списке: строка 0 — Torgersen, строка 1 — Biscoe.",
+        x_f8c: "<code>json.load</code> прочитал файл в словарь, <code>cfg[\"k\"]</code> — число 5, а не текст. 5 × 2 = 10.",
+        x_f8d: "Режим <code>\"w\"</code> каждый раз стирает файл и пишет заново: остаётся последнее — «два». Чтобы дописать в конец, нужен режим <code>\"a\"</code>.",
+        x_f8e: "<code>*.jpg</code> — «любое имя, а в конце .jpg». В папке три картинки и readme.txt — его шаблон не берёт.",
+        x_f8f: "Файл называется penguins.csv, а в строке 2 написано penguin.csv — такого файла нет (FileNotFoundError). Одна буква в пути — и программа остановилась.",
+        x_f8g: "<code>f.read()</code> даёт строку, а не словарь. У строки нет ключей, только номера символов — Python останавливается на строке 3 (TypeError).",
+        g_f8h: "Прочитай настройки из config.json и напечатай, какая модель там записана. Должно получиться knn.",
+        x_f8h: "Сначала <code>import json</code>, потом <code>with open</code>, внутри него (с отступом) — <code>json.load</code>, и только потом — <code>print</code>.",
+        howBody: "<ol><li><b>Путь</b> — адрес файла от папки, где запущена программа: <code>notes.txt</code> лежит рядом, <code>photos/cat1.jpg</code> — в папке photos. Ошибка в одной букве — FileNotFoundError.</li><li><b>Открыть и закрыть</b>: <code>with open(путь, encoding=\"utf-8\") as f:</code> — внутри блока файл открыт, после — закрыт сам. <code>encoding=\"utf-8\"</code> нужен, чтобы русские буквы прочитались и в Colab, и на Windows.</li><li><b>Прочитать</b>: <code>f.read()</code> — весь текст одной строкой, <code>f.readlines()</code> — список строк. <b>Записать</b>: режим <code>\"w\"</code> (стирает и пишет заново) или <code>\"a\"</code> (дописывает в конец), потом <code>f.write(текст)</code>.</li><li><b>Таблица и настройки</b>: <code>pd.read_csv(путь)</code> — сразу таблица pandas, <code>json.load(f)</code> — сразу словарь.</li><li><b>Папка</b>: <code>Path(\"photos\").glob(\"*.jpg\")</code> находит все подходящие файлы; у каждого есть <code>.name</code>, <code>.stem</code>, <code>.suffix</code>.</li></ol>",
+        mlBody: "<ul><li>Все ноутбуки с пингвинами начинают с <code>pd.read_csv(url)</code> — таблица по ссылке. Без интернета учитель кладёт рядом файл penguins.csv, и строка становится <code>pd.read_csv(\"penguins.csv\")</code> — это путь.</li><li>Урок 16: свои фото раскладывают по папкам — папка на класс. Перебрать картинки — как в примере «Папка».</li><li>Уроки 20 и 22: приложение — это файлы <code>app.py</code> и <code>requirements.txt</code>; запуск — <code>pip install -r requirements.txt</code> и <code>python app.py</code>.</li><li>Раздел «Для профи»: документы для поиска (RAG) читают из папки, настройки модели хранят в JSON.</li></ul>",
+        tryBody: "<ol><li>В примере «Текст» что напечатает <code>print(lines[0])</code> и почему не «Урок 10»?</li><li>Что будет, если в примере «Текст» убрать <code>encoding=\"utf-8\"</code> и запустить на Windows? А в Colab?</li><li>Как в примере «Папка» найти только readme.txt — какой шаблон написать в <code>glob</code>?</li><li>Как изменить задание 4 игры, чтобы в файле осталось «раздва»?</li><li>Создай в Thonny или Colab файл <code>me.txt</code> с тремя строками про себя, потом прочитай его и напечатай вторую строку.</li></ol>",
+        teacherBody: "<p><b>Главная мысль.</b> Программа берёт данные из файлов по пути: открыть → прочитать или записать → закрыть; таблицу и JSON готовые функции читают сразу в таблицу и словарь.</p>" +
+          "<p><b>Данные.</b> Папка программы с четырьмя файлами и подпапкой photos (её содержимое показано на странице), три пошаговых примера (текст, CSV и JSON, папка) и 8 заданий. Перед каждым запуском папка создаётся заново, программы выполнял настоящий Python — шаги и ответы не написаны руками.</p>" +
+          "<p><b>Как использовать.</b> Перед уроком 16 или перед уроками 20–22, когда ученики собирают свой проект. Полезно и в классе без интернета: ноутбукам курса тогда нужен файл penguins.csv рядом, и ученик должен понимать, что такое путь. Покажите на компьютере учителя настоящую папку с файлами и путь к ней в проводнике.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Зачем <code>with</code>, если можно просто <code>open</code>?</b><br><code>with</code> закрывает файл сам, даже если внутри случилась ошибка. Незакрытый файл может не дописаться на диск, а на Windows его нельзя удалить или переименовать, пока программа работает. <span class=\"err\">Ошибаются: думают, что файл закрывается, как только строка с <code>open</code> выполнилась.</span></li>" +
+          "<li><b>Почему программа не находит файл, который точно есть?</b><br>Путь считается от папки, где запущена программа (в Colab — <code>/content</code>), а не от места, где лежит файл. Проверка: <code>import os; print(os.getcwd(), os.listdir())</code>. <span class=\"err\">Ошибаются: ищут ошибку в коде, а файл просто загружен в другую папку или назван иначе (penguin.csv вместо penguins.csv).</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>Что напечатает <code>print(lines[0])</code>?</b><br>«Урок 8: прямая» — первая строка файла: номера с нуля. В примере печатается <code>lines[-1]</code> — последняя, поэтому там «Урок 10: конвейер». <span class=\"err\">Ошибаются: путают <code>[0]</code> и <code>[-1]</code>.</span></li>" +
+          "<li><b>Без <code>encoding=\"utf-8\"</code></b><br>На Windows Python по умолчанию читает файл в другой кодировке, и русские буквы превращаются в «кракозябры» или программа падает с UnicodeDecodeError. В Colab (Linux) кодировка по умолчанию — utf-8, всё прочитается. Поэтому пишем <code>encoding</code> всегда. <span class=\"err\">Ошибаются: «у меня в Colab работало» — и удивляются ошибке на школьном компьютере.</span></li>" +
+          "<li><b>Шаблон для readme.txt</b><br><code>glob(\"*.txt\")</code> — все файлы, которые кончаются на .txt; в этой папке это только readme.txt. Можно и точное имя: <code>glob(\"readme.txt\")</code>. <span class=\"err\">Ошибаются: пишут <code>\"txt\"</code> без звёздочки и точки — тогда ищется файл с именем ровно «txt».</span></li>" +
+          "<li><b>Чтобы осталось «раздва»</b><br>Во втором <code>open</code> поменять режим <code>\"w\"</code> на <code>\"a\"</code> — дописать в конец. Между словами не будет пробела: <code>write</code> пишет ровно то, что ему дали. <span class=\"err\">Ошибаются: ждут, что <code>write</code> сам добавит пробел или перенос строки.</span></li>" +
+          "<li><b>Свой файл me.txt</b><br>Записать: <code>with open(\"me.txt\", \"w\", encoding=\"utf-8\") as f: f.write(\"Аня\\n8 класс\\nфизика\\n\")</code>. Прочитать: <code>with open(\"me.txt\", encoding=\"utf-8\") as f: lines = f.readlines()</code>, затем <code>print(lines[1].strip())</code> — «8 класс». Ответ у каждого свой. <span class=\"err\">Ошибаются: забывают <code>\\n</code> между строками — тогда весь текст оказывается одной строкой.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Thonny (работает без интернета: файлы лежат рядом с программой на компьютере) или Colab (файлы загружают кнопкой «Файлы» слева). Порядок «предскажи → запусти → измени».</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Файлы папки, шаги примеров и ответы заданий пишет <code>tools/build_pystart.py</code> (поле <code>files</code> страницы): перед каждым запуском создаёт временную папку с этими файлами и выполняет программу в ней. Пути печатаются через <code>.name</code> / <code>.stem</code>, папки сортируются — вывод одинаков на Windows и в Colab. Страница закрывает пункт H2 ревью (REVIEW3.md, часть 3).</p></details>",
+        howTitle: "Как это работает",
+        mlTitle: "Где это встретится в ML",
+        tryTitle: "Попробуй сам",
+        teacherTitle: "Для учителя",
+        footer: "Раздел «Python с нуля». Шаги примеров и ответы заданий записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

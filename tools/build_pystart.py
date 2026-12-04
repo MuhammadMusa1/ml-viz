@@ -5,6 +5,7 @@
     Страница показывает это кнопками «Шаг» / «Назад» — как отладчик, но без установки программ.
   • Задания (out / bug / parsons): вывод, строку ошибки и все верные порядки строк считает build() из build_warmup.py.
 Руками пишутся только неверные варианты — скрипт проверяет, что они действительно неверные.
+  • files страницы (Py 08) — папка программы: перед каждым запуском создаётся заново во временной папке.
 
 Запуск:  pip install pandas   (для страницы py-pandas)
          python tools/build_pystart.py
@@ -15,8 +16,11 @@ import contextlib
 import io
 import json
 import os
+import pathlib
 import re
+import shutil
 import sys
+import tempfile
 import types
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -484,12 +488,97 @@ p = json.loads(text)
 print(p["species"])
 '''),
         ]),
+    # ---------- Py 08: файлы и пути ----------
+    # files — папка программы: перед каждым запуском build создаёт эти файлы заново (None — картинка, пустой файл)
+    'py-files': dict(
+        files={
+            'penguins.csv': 'species,island,mass\nAdelie,Torgersen,3750\nGentoo,Biscoe,5000\nChinstrap,Dream,3500\nAdelie,Dream,3400\n',
+            'config.json': '{\n  "model": "knn",\n  "k": 5,\n  "scale": true\n}\n',
+            'notes.txt': 'Урок 8: прямая\nУрок 9: лес\nУрок 10: конвейер\n',
+            'photos/cat1.jpg': None, 'photos/cat2.jpg': None, 'photos/dog1.jpg': None,
+            'photos/readme.txt': 'Фото для урока 16\n',
+        },
+        demos=[
+            dict(id='f8x', code='''
+with open("notes.txt", encoding="utf-8") as f:
+    text = f.read()
+lines = text.splitlines()
+print(len(lines))
+print(lines[-1])
+with open("result.txt", "w", encoding="utf-8") as f:
+    f.write("готово")
+'''),
+            dict(id='f8y', code='''
+import json
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+print(len(df), df["mass"].mean())
+with open("config.json", encoding="utf-8") as f:
+    cfg = json.load(f)
+print(cfg["model"], cfg["k"])
+'''),
+            dict(id='f8z', code='''
+from pathlib import Path
+folder = Path("photos")
+pics = sorted(folder.glob("*.jpg"))
+print(len(pics))
+for p in pics:
+    print(p.name, p.stem.startswith("cat"))
+'''),
+        ],
+        tasks=[
+            dict(id='f8a', type='out', topic='text', code='''
+with open("notes.txt", encoding="utf-8") as f:
+    lines = f.readlines()
+print(len(lines))
+''', wrong=['1', '4', '!err']),
+            dict(id='f8b', type='out', topic='csv', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+print(df["island"][1])
+''', wrong=['Torgersen', 'island', '!err']),
+            dict(id='f8c', type='out', topic='json', code='''
+import json
+with open("config.json", encoding="utf-8") as f:
+    cfg = json.load(f)
+print(cfg["k"] * 2)
+''', wrong=['55', 'k * 2', '!err']),
+            dict(id='f8d', type='out', topic='write', code='''
+with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("раз")
+with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("два")
+with open("log.txt", encoding="utf-8") as f:
+    print(f.read())
+''', wrong=['раз', 'раздва', 'раз\nдва']),
+            dict(id='f8e', type='out', topic='path', code='''
+from pathlib import Path
+pics = sorted(Path("photos").glob("*.jpg"))
+print(len(pics))
+''', wrong=['4', '0', '!err']),
+            dict(id='f8f', type='bug', topic='csv', code='''
+import pandas as pd
+df = pd.read_csv("penguin.csv")
+print(len(df))
+'''),
+            dict(id='f8g', type='bug', topic='text', code='''
+with open("notes.txt", encoding="utf-8") as f:
+    text = f.read()
+print(text["Урок 8"])
+'''),
+            dict(id='f8h', type='parsons', topic='json', code='''
+import json
+with open("config.json", encoding="utf-8") as f:
+    cfg = json.load(f)
+print(cfg["model"])
+'''),
+        ]),
 }
 
 
 def value(v):
     """(показ, тип) для переменной; None — не показывать (модули)."""
-    if isinstance(v, types.ModuleType):
+    if isinstance(v, (types.ModuleType, type)):   # модули и классы (from pathlib import Path) — не данные программы
         return None
     if isinstance(v, types.FunctionType):
         return ['', 'function']
@@ -498,7 +587,11 @@ def value(v):
         return [f'{v.shape[0]} × {v.shape[1]}', 'DataFrame']
     if t == 'Series':
         return [str(len(v)), 'Series']
-    r = repr(v)
+    if isinstance(v, io.TextIOWrapper):
+        return [repr(v.name), 'file']
+    if isinstance(v, pathlib.PurePath):
+        return [f"Path('{v.as_posix()}')", 'Path']
+    r = re.sub(r"(?:Windows|Posix)Path\('([^']*)'\)", lambda m: "Path('" + m.group(1).replace('\\', '/') + "')", repr(v))
     lim = 90 if isinstance(v, (dict, str)) else 40   # словарь и JSON-строку видно целиком, коробка сама переносит
     return [r if len(r) <= lim else r[:lim - 3] + '…', t]
 
@@ -552,14 +645,36 @@ def trace(src):
     return steps
 
 
+def in_folder(files, fn, *args):
+    """Запускает fn в новой временной папке с файлами страницы — как папка рядом с ноутбуком в Colab.
+    Папка создаётся заново на каждый запуск, чтобы запись файла в одном задании не влияла на другое."""
+    if not files:
+        return fn(*args)
+    old, tmp = os.getcwd(), tempfile.mkdtemp(prefix='pystart_')
+    try:
+        for name, text in files.items():
+            path = os.path.join(tmp, *name.split('/'))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(text or '')
+        os.chdir(tmp)
+        return fn(*args)
+    finally:
+        os.chdir(old)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     data = {}
     for page, spec in PAGES.items():
+        files = spec.get('files')
         demos = []
         for d in spec['demos']:
             code = d['code'].strip('\n')
-            demos.append(dict(id=d['id'], code=code, steps=trace(code)))
-        data[page] = dict(demos=demos, tasks=[build(t) for t in spec['tasks']])
+            demos.append(dict(id=d['id'], code=code, steps=in_folder(files, trace, code)))
+        data[page] = dict(demos=demos, tasks=[in_folder(files, build, t) for t in spec['tasks']])
+        if files:
+            data[page]['files'] = [[name, text] for name, text in files.items()]
 
     ids = [d['id'] for s in PAGES.values() for d in s['demos'] + s['tasks']]
     assert len(ids) == len(set(ids)), 'повтор id'
