@@ -282,6 +282,8 @@ code, kbd { font-family: var(--mono); font-size: .9em; background: var(--n-950);
 
 /* ---------- Режим проектора: шире колонка, крупнее подписи, кнопки и цифры ---------- */
 .projector .wrap { max-width: 1760px; padding: 0 48px; }
+/* Ответы для учителя не показываем классу: в проекторе блок «Для учителя» скрыт (C12) */
+.projector details.teacher { display: none; }
 @media (max-width: 900px) {
   .projector .wrap { padding: 0 16px; }
   /* Проектор на узком экране: крупный шрифт не должен распирать страницу вбок */

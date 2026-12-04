@@ -482,6 +482,10 @@
   function renderHeader(root) {
     var h = document.getElementById('site-header');
     if (!h) return;
+    // «Для учителя» с ответами на вопросы прячем в режиме проектора, чтобы класс их не увидел (REVIEW3 C12)
+    Array.prototype.forEach.call(document.querySelectorAll('summary[data-i18n="teacherTitle"]'), function (sm) {
+      var d = sm.closest('details'); if (d) d.classList.add('teacher');
+    });
     var langBtns = LANGS.length > 1
       ? '<div class="lang-switch">' + LANGS.map(function (l) {
           return '<button type="button" data-lang="' + l + '" aria-pressed="' + (l === lang) + '">' + LANG_NAMES[l] + '</button>';
