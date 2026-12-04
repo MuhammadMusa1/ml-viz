@@ -112,7 +112,7 @@
         cvLabel: 'Рейтинг моделей, которые перебрал AutoML: средняя точность по кросс-валидации.',
         legWin: 'победитель', legOther: 'остальные модели', legBase: 'baseline',
         modeExplore: 'Исследуй',
-        modeGame: 'Игра: обгони AutoML',
+        modeGame: 'Игра: не хуже AutoML',
         run: 'Запустить AutoML',
         rerun: 'Запустить ещё раз',
         leakLabel: 'Добавить столбец «номер вида в базе»',
@@ -135,7 +135,6 @@
         tryLine: '{model}: <b>{cv}%</b>',
         exam: 'Сдать экзамен лучшей попыткой',
         gameLine: 'Твоя лучшая попытка — {you}: на test <b>{yt} из 69</b>.<br>AutoML выбрал {auto}: на test <b>{at} из 69</b>.<br>{verdict}',
-        vWin: 'Ты обогнал AutoML!',
         vTie: 'Ничья: разница в 0–1 пингвина из 69 — это случайность. Ты справился не хуже автопилота за 3 попытки вместо 16.',
         vLose: 'AutoML оказался точнее — он перебрал все 16 вариантов.',
         again: 'Сыграть ещё ↺',
@@ -154,7 +153,7 @@
           '<li>Запусти AutoML. Насколько победитель лучше baseline? А насколько лучше модели из урока 12 (KNN, K = 5, длина и глубина клюва)?</li>' +
           '<li>Какие модели в самом низу рейтинга? Почему они проигрывают?</li>' +
           '<li>Включи столбец «номер вида в базе» и запусти снова. Чему ты поверил бы, а чему нет?</li>' +
-          '<li>Сыграй «Игра: обгони AutoML». Удалось за 3 попытки найти модель не хуже?</li>' +
+          '<li>Сыграй «Игра: не хуже AutoML». Удалось за 3 попытки найти модель не хуже?</li>' +
           '<li>Если AutoML почти всегда не хуже ручной работы, зачем вообще учиться делать модели руками?</li>' +
           '</ul>',
         mathTitle: 'Для любопытных: формула',
@@ -446,7 +445,7 @@
       var yt = testOf(gm.best.cfg), at = testOf(win.cfg), d = yt - at;
       gm.done = true;
       quiz.answer(d >= -1 ? 1 : 0, T('gameLine', { you: name(gm.best.cfg), yt: yt, auto: name(win.cfg), at: at,
-        verdict: T(Math.abs(d) <= 1 ? 'vTie' : d > 0 ? 'vWin' : 'vLose') }));
+        verdict: T(d >= -1 ? 'vTie' : 'vLose') }));   // обогнать нельзя: AutoML перебирает те же 16 вариантов, его выбор — 68 из 69, максимум на test (tools/check_automl.py)
       refresh();
     });
     el('pairBtns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { pick.pair = +b.dataset.p; refresh(); } });

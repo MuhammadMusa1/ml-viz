@@ -97,6 +97,7 @@
         readout: '<span>x = <b>{x}</b></span><span>ошибка = <b>{f}</b></span><span>наклон = <b>{s}</b></span><span>следующий x = {x} − {lr} · ({s}) = <b>{nx}</b></span>',
         lrSmall: 'Маленький шаг: спуск надёжный, но медленный.',
         lrGood: 'Хороший шаг: до дна — за несколько шагов.',
+        lrSwing: 'Большой шаг: точка перепрыгивает дно и качается со склона на склон. До дна дойдёт, но медленно.',
         lrBig: 'Шаг почти 1: точка прыгает с одного склона на другой.',
         lrHuge: 'Слишком большой шаг: каждый прыжок уносит всё дальше от дна — спуск «разлетается».',
         xAx: 'x', yAx: 'ошибка',
@@ -226,7 +227,7 @@
       var x = state.path[state.path.length - 1], s = slope(x);
       el('xVal').textContent = num(state.x0); el('lrVal').textContent = num(state.lr);
       el('readout').innerHTML = T('readout', { x: num(x), f: num(f(x)), s: num(s), lr: num(state.lr), nx: num(stepFrom(x, state.lr)) });
-      el('lrNote').textContent = T(state.lr < 0.25 ? 'lrSmall' : state.lr < 0.95 ? 'lrGood' : state.lr < 1.05 ? 'lrBig' : 'lrHuge');
+      el('lrNote').textContent = T(state.lr < 0.25 ? 'lrSmall' : state.lr < 0.75 ? 'lrGood' : state.lr < 0.95 ? 'lrSwing' : state.lr < 1.05 ? 'lrBig' : 'lrHuge');
       // Улетевшую точку дальше не двигаем: она уже вне графика
       el('stepBtn').disabled = Math.abs(x - 3) > 30;
       draw();
