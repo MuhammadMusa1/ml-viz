@@ -14,6 +14,7 @@
 """
 import ast
 import contextlib
+import inspect
 import io
 import json
 import os
@@ -691,13 +692,149 @@ except ValueError:
 print(n * 2)
 '''),
         ]),
+    # ---------- Py 10: классы ----------
+    'py-class': dict(
+        demos=[
+            dict(id='c10x', code='''
+class Penguin:
+    def __init__(self, name, mass):
+        self.name = name
+        self.mass = mass
+
+    def grow(self, grams):
+        self.mass = self.mass + grams
+
+pin = Penguin("Пин", 3700)
+pon = Penguin("Пон", 4100)
+pin.grow(300)
+print(pin.name, pin.mass)
+print(pon.name, pon.mass)
+'''),
+            dict(id='c10y', code='''
+class Lazy:
+    def fit(self, y):
+        self.answer = max(y, key=y.count)
+
+    def predict(self, n):
+        return [self.answer] * n
+
+model = Lazy()
+model.fit(["Adelie", "Gentoo", "Adelie"])
+print(model.answer)
+print(model.predict(2))
+'''),
+            dict(id='c10z', code='''
+from sklearn.dummy import DummyClassifier
+X = [[1], [2], [3]]
+y = ["Adelie", "Gentoo", "Adelie"]
+model = DummyClassifier(strategy="most_frequent")
+model.fit(X, y)
+print(model.predict([[5], [6]]))
+'''),
+        ],
+        tasks=[
+            dict(id='k10a', type='out', topic='init', code='''
+class Box:
+    def __init__(self, n):
+        self.n = n
+
+b = Box(5)
+print(b.n + 1)
+''', wrong=['5', 'n + 1', '!err']),
+            dict(id='k10b', type='out', topic='object', code='''
+class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def add(self):
+        self.count = self.count + 1
+
+a = Counter()
+b = Counter()
+a.add()
+a.add()
+b.add()
+print(a.count, b.count)
+''', wrong=['3 3', '2 2', '1 1']),
+            dict(id='k10c', type='out', topic='method', code='''
+class Penguin:
+    def __init__(self, mass):
+        self.mass = mass
+
+    def heavy(self):
+        return self.mass > 4500
+
+p = Penguin(5000)
+print(p.heavy())
+''', wrong=['False', '5000', '!err']),
+            dict(id='k10d', type='out', topic='object', code='''
+class Model:
+    def __init__(self, k):
+        self.k = k
+
+    def describe(self):
+        return "KNN, K = " + str(self.k)
+
+m = Model(5)
+m.k = 7
+print(m.describe())
+''', wrong=['KNN, K = 5', 'KNN, K = k', '!err']),
+            dict(id='k10e', type='out', topic='fitpredict', code='''
+class Lazy:
+    def fit(self, y):
+        self.answer = max(y, key=y.count)
+
+    def predict(self, n):
+        return [self.answer] * n
+
+m = Lazy()
+m.fit(["Gentoo", "Adelie", "Gentoo"])
+print(m.predict(1))
+''', wrong=["['Adelie']", 'Gentoo', "['Gentoo', 'Adelie', 'Gentoo']"]),
+            dict(id='k10f', type='bug', topic='method', code='''
+class Penguin:
+    def __init__(self, mass):
+        self.mass = mass
+
+    def show():
+        print(self.mass)
+
+p = Penguin(3700)
+p.show()
+'''),
+            dict(id='k10g', type='bug', topic='fitpredict', code='''
+class Lazy:
+    def fit(self, y):
+        self.answer = y[0]
+
+    def predict(self):
+        return self.answer
+
+m = Lazy()
+print(m.predict())
+'''),
+            dict(id='k10h', type='parsons', topic='init', code='''
+class Dog:
+    def __init__(self, name):
+        self.name = name
+d = Dog("Рекс")
+print(d.name)
+'''),
+        ]),
 }
 
 
 def value(v):
     """(показ, тип) для переменной; None — не показывать (модули)."""
-    if isinstance(v, (types.ModuleType, type)):   # модули и классы (from pathlib import Path) — не данные программы
+    if isinstance(v, type):                        # свой класс (Py 10) — «чертёж»; чужой (from pathlib import Path) — не показываем
+        return ['', 'class'] if v.__module__ == '__demo__' else None
+    if isinstance(v, types.ModuleType):
         return None
+    if type(v).__module__ == '__demo__':          # объект своего класса: имя класса и атрибуты, без адреса в памяти
+        attrs = ', '.join(k + '=' + (value(x) or [repr(x)])[0] for k, x in vars(v).items())
+        return [f'{type(v).__name__}({attrs})', 'object']
+    if type(v).__module__.startswith('sklearn'):  # модель sklearn: её repr — как строка создания
+        return [repr(v), 'object']
     if isinstance(v, types.FunctionType):
         return ['', 'function']
     t = type(v).__name__
@@ -746,8 +883,12 @@ def trace(src):
     def tr(frame, event, arg):
         if frame.f_code.co_filename != '<demo>':
             return None                      # внутрь pandas и встроенных функций не заходим
+        if event == 'call' and frame.f_code.co_name != '<module>' and not frame.f_code.co_flags & inspect.CO_OPTIMIZED:
+            return None                      # тело class: Python только запоминает методы — шагать по нему незачем
         if event == 'line' and frame.f_lineno in starts:
             step(frame)
+        elif event == 'return' and frame.f_code.co_name == '__init__':
+            pass                             # __init__ всегда возвращает None — отдельный шаг «вернула None» только путает
         elif event == 'return' and frame.f_code.co_name != '<module>':
             r = value(arg)
             step(frame, ret=r[0] if r and r[1] != 'function' else repr(arg))
