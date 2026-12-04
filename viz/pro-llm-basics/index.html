@@ -9,7 +9,7 @@
     .feature { font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text-strong); margin: 0 0 8px; }
     .layer-info { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-label); line-height: var(--lh-label); }
     .layer-info b { color: var(--text-strong); }
-    .layer-info h3 { margin: 0; }
+    .layer-info h2, .layer-info h3 { margin: 0; }
     #layerSel button { text-align: left; }
     .gen-line { font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text-strong); min-height: 2.4em; margin: 0 0 8px; overflow-wrap: anywhere; }
     .gen-line .last { background: var(--accent); color: var(--accent-ink); border-radius: var(--r-xs); padding: 0 6px; }
@@ -38,7 +38,7 @@
           <div class="hint" id="hint"></div>
         </div>
         <div class="stage viz-extra">
-          <h3 class="sub" data-i18n="genTitle"></h3>
+          <h2 class="h3 sub" data-i18n="genTitle"></h2>
           <p class="note" data-i18n="genLead"></p>
           <div class="seg wrapping" id="starts" style="margin:8px 0"></div>
           <p class="gen-line" id="genLine" aria-live="polite"></p>
@@ -49,7 +49,7 @@
             <button type="button" id="sampleBtn" data-i18n="sample"></button>
             <button type="button" id="resetBtn" data-i18n="reset"></button>
           </div>
-          <h3><span data-i18n="tLabel"></span>: <span id="tVal"></span></h3>
+          <h2 class="h3"><span data-i18n="tLabel"></span>: <span id="tVal"></span></h2>
           <input type="range" id="temp" min="0" max="2" step="0.1" value="1">
           <p class="note" data-i18n="genNote"></p>
         </div>
@@ -62,13 +62,13 @@
         </div>
 
         <div id="explorePanel">
-          <h3 data-i18n="layerTitle"></h3>
+          <h2 data-i18n="layerTitle"></h2>
           <div class="seg wrapping" id="layerSel" style="margin-top:8px"></div>
           <div class="layer-info" id="layerInfo"></div>
         </div>
 
         <div id="gamePanel" class="game-box" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameItem"></p>
           <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
           <div class="choices one" id="gameChoices"></div>
@@ -188,7 +188,7 @@
           '<ol>' +
           '<li><b>Токены.</b> Текст режется на куски — токены: слова и части слов. Каждый токен получает номер из словаря (урок 17, «Токенизатор»).</li>' +
           '<li><b>Эмбеддинги.</b> Номер превращается в вектор — список чисел, где близкие по смыслу токены лежат рядом (урок 17 и П1).</li>' +
-          '<li><b>Слои трансформера.</b> Вектор проходит через десятки одинаковых слоёв. В каждом attention решает, на какие слова текста смотреть (урок 17, «Attention»), а полносвязная часть добавляет выученные знания.</li>' +
+          '<li><b>Слои трансформера.</b> Вектор проходит через десятки слоёв. Устроены они одинаково, но веса у каждого свои. В каждом attention решает, на какие слова текста смотреть (урок 17, «Attention»), а полносвязная часть добавляет выученные знания.</li>' +
           '<li><b>Вероятности.</b> На выходе — число (логит) для каждого токена словаря. Softmax с температурой превращает их в вероятности (П3).</li>' +
           '<li><b>Один токен — и снова.</b> Выбираем токен, дописываем в конец и запускаем всё заново. Ответ из 300 токенов — это 300 таких проходов. Именно это делает автодополнитель выше, только вероятности он берёт из счётчиков.</li>' +
           '</ol>',
@@ -197,7 +197,7 @@
           '<ol>' +
           '<li><b>Предобучение (pre-training).</b> Модель угадывает следующий токен на триллионах токенов текста: книги, сайты, код. Так она выучивает язык и факты. Это самый дорогой этап: тысячи GPU на недели и месяцы.</li>' +
           '<li><b>Дообучение на инструкциях (SFT).</b> На примерах «вопрос → хороший ответ» модель учится быть помощником, а не просто продолжать любой текст.</li>' +
-          '<li><b>Обучение на предпочтениях (RLHF).</b> Люди или другая модель сравнивают пары ответов, и модель учится давать тот, что лучше: полезнее, честнее, безопаснее.</li>' +
+          '<li><b>Обучение на предпочтениях.</b> Сравнивают пары ответов, и модель учится давать тот, что лучше: полезнее, честнее, безопаснее. Если сравнивают люди — это RLHF, если другая модель — RLAIF. Часто вместо обучения с подкреплением берут более простой метод DPO: он учится прямо на парах «лучше — хуже».</li>' +
           '<li><b>Обучение рассуждать.</b> «Думающие» (reasoning) модели дополнительно учат решать задачи по шагам и проверять себя — на задачах, где ответ можно проверить: математика, код.</li>' +
           '</ol>' +
           '<p>После обучения знания модели <b>заморожены на дату</b> (knowledge cutoff). Новые тарифы банка она не знает и сама в интернет не ходит — свежие данные ей дают через RAG (П2) или инструменты (П7).</p>',
@@ -225,7 +225,7 @@
           '<li><b>Encoder (как BERT)</b> — читает текст целиком, но не пишет. На нём делают классификаторы и эмбеддинги.</li>' +
           '<li><b>Encoder-decoder (как T5)</b> — читает и пишет; раньше популярен для перевода и пересказа.</li>' +
           '<li><b>Mixture of Experts (MoE)</b> — внутри много «экспертов», на каждый токен работают лишь некоторые. Параметров много, а считать на токен дешевле.</li>' +
-          '<li><b>Размер</b> пишут в миллиардах параметров: 7B, 14B, 70B. Память ≈ параметры × байт на параметр: 14B в 16 битах ≈ 28 ГБ, после квантизации до 4 бит ≈ 7 ГБ (плюс память на контекст). Поэтому qwen2.5:14b в 4 битах помещается на обычный сервер, но на CPU отвечает медленно.</li>' +
+          '<li><b>Размер</b> пишут в миллиардах параметров: 7B, 14B, 70B. Память ≈ параметры × байт на параметр: 14B в 16 битах ≈ 28 ГБ, после квантизации до 4 бит ≈ 7 ГБ. Это в теории: на практике часть весов хранят точнее, и файл весит 8–9 ГБ, плюс память на контекст. Поэтому qwen2.5:14b в 4 битах помещается на обычный сервер, но на CPU отвечает медленно.</li>' +
           '</ul>',
         famTitle: 'Семейства моделей (на ноябрь 2026)',
         famBody:
@@ -236,7 +236,7 @@
           '<tr><td>Alibaba</td><td>Qwen</td><td>Много открытых версий; старшие — только по API</td></tr>' +
           '<tr><td>DeepSeek</td><td>DeepSeek</td><td>Открытые веса</td></tr>' +
           '<tr><td>Mistral AI</td><td>Mistral</td><td>Открытые и закрытые версии</td></tr>' +
-          '<tr><td>Meta</td><td>Llama</td><td>Открытые веса (последний открытый выпуск — Llama 4)</td></tr>' +
+          '<tr><td>Meta</td><td>Llama</td><td>Открытые веса (например, Llama 4)</td></tr>' +
           '<tr><td>Moonshot AI</td><td>Kimi</td><td>Открытые веса</td></tr>' +
           '</tbody></table></div>' +
           '<p class="note">Версии выходят каждые несколько месяцев, поэтому номера здесь не пишем. Перед выбором смотрите страницу производителя и сравнивайте модели на своём golden set (П5), а не по общим рейтингам.</p>',
@@ -396,7 +396,7 @@
     function updatePanel() {
       var id = LAYERS[state.layer];
       MLViz.setPressed(el('layerSel'), function (b) { return +b.dataset.i === state.layer; });
-      el('layerInfo').innerHTML = '<h3>' + T('l_' + id) + '</h3>' +
+      el('layerInfo').innerHTML = '<h2 class="h3">' + T('l_' + id) + '</h2>' +
         '<div><b>' + T('kWhat') + ':</b> ' + T('d_' + id) + '</div>' +
         '<div><b>' + T('kData') + ':</b> ' + T('t_' + id) + '</div>' +
         '<div><b>' + T('kEx') + ':</b> ' + T('e_' + id) + '</div>';

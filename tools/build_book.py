@@ -33,6 +33,14 @@ DEFAULT_PY = os.path.join(SRC, 'python', 'Uchebnik_Python_full.html')
 
 PHASE_RE = re.compile(r'^(ФАЗА|ЧАСТЬ)\s+\d+$')
 CALLOUT_KIND = [('💡', 'analogy'), ('⚠', 'warn'), ('🎯', 'goal'), ('ℹ', 'info'), ('⭐', 'star'), ('💬', 'talk')]
+# Эмодзи в заголовках врезок и «Вопросах для обсуждения» (💡 ⚠ 🎯 ℹ ⭐ 💬 🔵 🟢): по дизайн-системе их на сайте нет (REVIEW3 C13).
+# Вид врезки определяем по эмодзи ДО чистки (CALLOUT_KIND), потом убираем их из готового HTML — кроме кода в <pre>.
+EMOJI_RE = re.compile('[  ]*[🌀-🫿☀-➿⭐ℹ]️?')
+
+
+def strip_emoji(page):
+    parts = re.split(r'(<pre>.*?</pre>)', page, flags=re.S)
+    return ''.join(x if x.startswith('<pre>') else EMOJI_RE.sub('', x) for x in parts)
 
 
 def esc(s):
@@ -371,9 +379,9 @@ def build_book(key, path, book_title):
         ph = pg['phase']
         eyebrow = 'Учебник' + (' · %s · %s' % (ph['label'], esc(ph['name'])) if ph else '')
         with open(os.path.join(out_dir, pg['slug'] + '.html'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write(PAGE.format(title=esc(pg['title']), book=esc(book_title), key=key, eyebrow=eyebrow,
+            f.write(strip_emoji(PAGE.format(title=esc(pg['title']), book=esc(book_title), key=key, eyebrow=eyebrow,
                                 chapter_attr=(' data-chapter="%d"' % pg['chapter']) if pg['chapter'] else '',
-                                body='\n'.join('      ' + b for b in pg['body']), prev=prev, next=nxt))
+                                body='\n'.join('      ' + b for b in pg['body']), prev=prev, next=nxt)))
     # Оглавление: вступление → фазы с главами → приложения
     toc, last_phase, opened = [], None, False
 

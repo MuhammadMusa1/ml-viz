@@ -35,7 +35,7 @@
 
         <!-- Режим «Угадай раньше модели» — сразу под режимами: на телефоне вопрос и кнопки идут прямо под графиком -->
         <div id="gamePanel" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
           <div class="row" id="guessBtns" style="margin-top:8px">
             <button type="button" data-sp="Adelie">Adelie</button>
@@ -51,13 +51,13 @@
         </div>
 
         <div>
-          <h3><span data-i18n="kLabel"></span> = <span id="kVal"></span></h3>
+          <h2><span data-i18n="kLabel"></span> = <span id="kVal"></span></h2>
           <input type="range" id="k" min="1" max="25" step="1" value="5" aria-label="K">
         </div>
 
         <!-- Точность сразу под K: главный итог виден на проекторе без прокрутки -->
         <div>
-          <h3 data-i18n="accTitle"></h3>
+          <h2 data-i18n="accTitle"></h2>
           <div class="big-number" id="acc"></div>
           <small style="color:var(--muted)" id="accNote"></small>
           <!-- Рядом с точностью — точка отсчёта: «ленивая» модель (правило курса) -->
@@ -75,7 +75,7 @@
 
         <!-- Режим «Исследуй» -->
         <div id="explorePanel">
-          <h3 data-i18n="votes"></h3>
+          <h2 data-i18n="votes"></h2>
           <div class="bars" id="bars"></div>
           <p style="margin:10px 0 0"><span data-i18n="verdict"></span> <b id="pred"></b></p>
         </div>

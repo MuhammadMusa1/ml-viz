@@ -56,13 +56,13 @@
         </div>
 
         <div class="stage viz-extra" style="padding:14px" id="vecBox">
-          <h3 class="sub" id="vecTitle"></h3>
+          <h2 class="h3 sub" id="vecTitle"></h2>
           <p class="note" data-i18n="vecNote" style="margin-bottom:10px"></p>
           <div class="vec" id="vec"></div>
         </div>
 
         <div class="stage viz-extra" style="padding:14px" id="anaBox">
-          <h3 class="sub" data-i18n="anaTableTitle"></h3>
+          <h2 class="h3 sub" data-i18n="anaTableTitle"></h2>
           <p class="note" data-i18n="anaTableNote" style="margin-bottom:10px"></p>
           <div style="overflow-x:auto; width:0; min-width:100%"><table class="atab" id="anaTable"></table></div>
         </div>
@@ -76,7 +76,7 @@
 
         <!-- Игра «Угадай соседа» -->
         <div id="gamePanel" hidden style="border-bottom:1px solid var(--line); padding-bottom:12px">
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameAsk"></p>
           <div class="choices" id="choices"></div>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>
@@ -85,14 +85,14 @@
 
         <div id="exploreBox">
           <div>
-            <h3 data-i18n="wordLabel"></h3>
+            <h2 data-i18n="wordLabel"></h2>
             <div class="row" style="margin-top:6px"><select id="word" aria-label=""></select></div>
             <ul class="nb" id="nb"></ul>
             <p class="note" data-i18n="nbNote"></p>
           </div>
 
           <div style="border-top:1px solid var(--line); padding-top:12px; margin-top:12px">
-            <h3 data-i18n="anaLabel"></h3>
+            <h2 data-i18n="anaLabel"></h2>
             <div class="ana">
               <select id="anaA"></select><b>−</b><select id="anaB"></select><b>+</b><select id="anaC"></select>
             </div>
@@ -103,7 +103,7 @@
         </div>
 
         <div style="border-top:1px solid var(--line); padding-top:12px">
-          <h3 data-i18n="mapTitle"></h3>
+          <h2 data-i18n="mapTitle"></h2>
           <p class="note" id="mapNote"></p>
         </div>
       </aside>
@@ -167,6 +167,7 @@
         f_fast: 'быстрое',
         hintExplore: 'Кликни по слову на карте или выбери его в списке справа. Линии ведут к пяти самым похожим словам.',
         hintGame: 'Какое слово ближе всего к выделенному? Смотри не только на карту: она сплющена из 11 чисел в 2.',
+        hintNarrow: 'На узком экране подписаны только нужные слова. Коснись точки, чтобы узнать слово.',
         wordLabel: 'Слово и его соседи',
         nbNote: 'Похожесть — насколько совпадают направления векторов (косинус). 100% — анкеты «смотрят» в одну сторону. Это число от 0 до 1, для удобства — в процентах.',
         vecTitle: 'Анкета слова «{w}» и его ближайшего соседа «{n}»',
@@ -407,6 +408,7 @@
 
     // ======================= Карта =======================
     var cv = document.getElementById('cv'), g, PAD, sx, sy;
+    var narrow = false;   // узкий экран: подписываем только важные слова, иначе подписи налезают
     var DOM = (function () {
       var xs = WORDS.map(function (w) { return w.xy[0]; }), ys = WORDS.map(function (w) { return w.xy[1]; });
       var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
@@ -419,6 +421,8 @@
       PAD = { l: 34, r: 12, t: 12, b: 34 };
       sx = MLViz.scale(DOM.x0, DOM.x1, PAD.l, g.w - PAD.r);
       sy = MLViz.scale(DOM.y0, DOM.y1, g.h - PAD.b, PAD.t);
+      narrow = g.w < 520;
+      if (state.mode) setHint();
       draw();
     }
 
@@ -477,8 +481,12 @@
       // Подписи без наложений: важные слова первыми, каждой ищем свободное место рядом с точкой
       var order = WORDS.map(function (w, j) { return j; });
       var isHot = function (j) { return j === focus || marked[j] || j === ana; };
+      // на узком экране остальные слова — точки без подписи; слова аналогии подписываем, к ним идут стрелки
+      if (narrow) order = order.filter(function (j) { return isHot(j) || (!gm && state.ana.indexOf(j) >= 0); });
       order.sort(function (a, b) { return (isHot(b) ? 1 : 0) - (isHot(a) ? 1 : 0) || a - b; });
       var placed = [], lh = fs + 3;
+      // на узком экране подписи обходят и точки других слов (иначе «лодка» ложится на соседнюю точку)
+      if (narrow) WORDS.forEach(function (w) { placed.push({ x: sx(w.xy[0]) - 6, y: sy(w.xy[1]) - 6, w: 12, h: 12 }); });
       var spots = [[1, 0], [1, -1], [1, 1], [-1, 0], [1, -2], [1, 2], [-1, -1], [-1, 1], [1, -3], [1, 3], [-1, -2], [-1, 2]];
       ctx.textBaseline = 'middle';
       order.forEach(function (j) {
@@ -601,11 +609,16 @@
       onEnd: function () { el('gameAsk').innerHTML = ''; el('choices').innerHTML = ''; }
     });
 
+    function setHint() {
+      var m = state.mode;
+      el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame') + (narrow && m === 'explore' ? ' ' + T('hintNarrow') : '');
+    }
+
     function setMode(m) {
       state.mode = m;
       MLViz.setPressed(el('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
       el('gamePanel').hidden = m !== 'game';
-      el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
+      setHint();
       if (m === 'game') quiz.start();
       else { state.game = null; refresh(); }
     }

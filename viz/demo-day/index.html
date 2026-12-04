@@ -32,14 +32,14 @@
         <div id="explorePanel" style="display:flex; flex-direction:column; gap:12px">
           <div id="criteria" style="display:flex; flex-direction:column; gap:12px"></div>
           <div class="divider">
-            <h3 data-i18n="totalTitle"></h3>
+            <h2 data-i18n="totalTitle"></h2>
             <div class="big-number" id="total" style="margin-top:6px"></div>
             <p id="award" style="margin:6px 0 0"></p>
           </div>
         </div>
 
         <div id="gamePanel" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameCase"></p>
           <div class="choices" id="choiceBtns" style="grid-template-columns:1fr"></div>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>
@@ -278,7 +278,7 @@
     el('criteria').innerHTML = CRIT.map(function (c, i) {
       var btns = '';
       for (var v = 0; v <= c[1]; v++) btns += '<button type="button" data-c="' + i + '" data-v="' + v + '" aria-label="' + T('critAria', { c: T(c[0]), v: v }) + '">' + v + '</button>';
-      return '<div><h3>' + T(c[0]) + ' · 0–' + c[1] + '</h3><p class="note" style="margin:2px 0 6px">' + T(c[0] + 'n') + '</p><div class="seg" data-c="' + i + '">' + btns + '</div></div>';
+      return '<div><h2>' + T(c[0]) + ' · 0–' + c[1] + '</h2><p class="note" style="margin:2px 0 6px">' + T(c[0] + 'n') + '</p><div class="seg" data-c="' + i + '">' + btns + '</div></div>';
     }).join('');
     function total() { return marks.reduce(function (s, m) { return s + m; }, 0); }
     function updatePanel() {

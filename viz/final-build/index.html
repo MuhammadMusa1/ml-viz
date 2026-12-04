@@ -54,21 +54,21 @@
 
         <div id="explorePanel" style="display:flex; flex-direction:column; gap:12px">
           <div>
-            <h3 data-i18n="vA"></h3>
+            <h2 data-i18n="vA"></h2>
             <select id="selA" style="margin-top:6px"></select>
           </div>
           <div>
-            <h3 data-i18n="vB"></h3>
+            <h2 data-i18n="vB"></h2>
             <select id="selB" style="margin-top:6px"></select>
           </div>
           <div class="divider">
-            <h3 data-i18n="verdictTitle"></h3>
+            <h2 data-i18n="verdictTitle"></h2>
             <p id="verdict" style="margin:6px 0 0"></p>
           </div>
         </div>
 
         <div id="gamePanel" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameCase"></p>
           <div class="choices" id="choiceBtns"></div>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>
@@ -122,7 +122,7 @@
         vA: 'Версия A — было', vB: 'Версия B — стало',
         verdictTitle: 'Вывод',
         vBetter: '<b>Похоже на настоящее улучшение:</b> B лучше в {w} из 5 проверок, в среднем {d}. Можно оставлять B — и в конце один раз проверить на test.',
-        vNoise: '<b>Похоже на шум:</b> за все 5 проверок разница — {n} из 273 пингвинов (в среднем {d}), и B лучше только в {w} из 5 проверок. Не называй это победой.',
+        vNoise: '<b>Похоже на шум:</b> в сумме за 5 проверок разница — {n} из 273 пингвинов (в среднем {d}). Это сумма: плюсы одних проверок и минусы других складываются. B лучше только в {w} из 5 проверок. Не называй это победой.',
         vWorse: '<b>Стало хуже:</b> B уступает A в среднем {d}. Возвращайся к версии A.',
         vLeak: '<b>Тревога!</b> {v} даёт {cv}% — так не бывает в настоящих задачах. Ищи утечку: столбец «номер вида» — это сам ответ.',
         // Версии модели — проверенные настройки уроков 12 и 19 (tools/check_project.py, tools/check_automl.py)
@@ -397,7 +397,8 @@
       var leak = [state.a, state.b].filter(function (i) { return mean(folds(i)) > 0.995; })[0];
       var html = d < -0.01 ? T('vWorse', { d: sign }) : wins === 5 && d > 0.01 ? T('vBetter', { w: wins, d: sign })
         : T('vNoise', { d: sign, w: wins, n: Math.abs(B.reduce(function (s, b, i) { return s + Math.round((b - A[i]) * parts[i].val.length); }, 0)) });
-      if (leak !== undefined) html = T('vLeak', { v: T('m' + leak), cv: pct(mean(folds(leak))) }) + '<br>' + html;
+      // с утечкой сравнивать версии бессмысленно: показываем только тревогу, без вердикта «шум / лучше / хуже»
+      if (leak !== undefined) html = T('vLeak', { v: T('m' + leak), cv: pct(mean(folds(leak))) });
       el('verdict').innerHTML = html;
       el('selA').value = state.a; el('selB').value = state.b;
     }

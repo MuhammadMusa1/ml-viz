@@ -353,6 +353,8 @@ h1, h2, h3 { color: var(--text-strong); }
 h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); margin: 14px 0 12px; }
 h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); margin: 40px 0 16px; }
 h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); margin: 0 0 8px; }
+/* Заголовок уровня 2 с видом h3 (G12): подписи над графиком и в области игры идут сразу после h1 */
+h2.h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); margin: 0 0 8px; }
 .lead { color: var(--muted); font-size: var(--fs-lead); line-height: var(--lh-lead); max-width: 760px; margin: 0; }
 .eyebrow {
   /* Бирка полевого журнала — фирменная деталь курса: бумага, кружок «наблюдения», обычный регистр */
@@ -554,7 +556,7 @@ a.card:hover, .card:has(.card-link:hover) { background: var(--surface-2); border
   display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
 }
 @media (min-width: 901px) { .panel { position: sticky; top: 76px; } }
-.panel h3 { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-2); font-weight: 700; margin: 0; }
+.panel h2, .panel h3 { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-2); font-weight: 700; margin: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .big-number { font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-strong); }
 .legend i.dash { background: transparent; border: 1.5px dashed var(--muted); }
@@ -707,7 +709,7 @@ details.box > div { color: var(--text); }
 
 /* Компьютер и проектор: пояснения и подписи крупнее, чтобы их было видно с задней парты */
 @media (min-width: 901px) {
-  .note, .stage .hint, .legend, .panel h3, .sub { font-size: var(--fs-label); }
+  .note, .stage .hint, .legend, .panel h2, .panel h3, .sub { font-size: var(--fs-label); }
 }
 /* Проектор: мелкие подписи и таблицы в панелях страниц — не меньше размера подписи (20 px).
    max(…, 1em) не уменьшает то, что уже крупнее (числа в спанах внутри крупных блоков) */

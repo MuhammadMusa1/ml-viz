@@ -54,7 +54,7 @@ prep = ColumnTransformer([
 model = Pipeline([("prep", prep),
                   ("clf", RandomForestClassifier(random_state=42))])
 model.fit(X_train, y_train)</code></pre>
-      <aside class="callout goal"><p class="callout-title">Золотые правила sklearn  🎯</p><p>Всегда ставь random_state для повторяемости.</p><p>Обучай только на train, проверяй на test.</p><p>Всегда сравнивай с baseline (DummyClassifier).</p><p>Держи предобработку в Pipeline — защита от утечки данных.</p><p>Для надёжной оценки используй cross_val_score, а не один split.</p></aside>
+      <aside class="callout goal"><p class="callout-title">Золотые правила sklearn</p><p>Всегда ставь random_state для повторяемости.</p><p>Обучай только на train, проверяй на test.</p><p>Всегда сравнивай с baseline (DummyClassifier).</p><p>Держи предобработку в Pipeline — защита от утечки данных.</p><p>Для надёжной оценки используй cross_val_score, а не один split.</p></aside>
     </article>
     <nav class="book-nav" aria-label="Главы">
       <a class="btn" href="app-c.html">‹ Приложение C</a><a class="btn" href="index.html">Оглавление</a><a class="btn" href="app-e.html">Приложение E ›</a>

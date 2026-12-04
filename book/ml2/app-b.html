@@ -38,7 +38,7 @@ qa = RetrievalQA.from_chain_type(
 print(qa.invoke("вопрос по документам"))</code></pre>
       <h2><b>Параметры, которые крутят</b></h2>
       <div class="tbl-wrap"><table class="book-table"><tr><th><b>Код</b></th><th><b>Что делает</b></th></tr><tr><td>chunk_size</td><td>Размер куска (200–1000). Мелко — нет контекста</td></tr><tr><td>chunk_overlap</td><td>Перекрытие (~10%). Чтобы мысль не рвалась</td></tr><tr><td>k (в retriever)</td><td>Сколько кусков достать (обычно 3–5)</td></tr><tr><td>embedding model</td><td>Многоязычная — для русского</td></tr><tr><td>stream=True</td><td>Потоковая выдача ответа</td></tr></table></div>
-      <aside class="callout warn"><p class="callout-title">Если RAG отвечает плохо  ⚠️</p><p>Сначала проверь retrieval: находятся ли нужные куски? (виноват часто он, а не LLM).</p><p>Покрути chunking: открой куски глазами — законченные ли это мысли?</p><p>Проверь эмбеддинг-модель: многоязычная ли для русских текстов?</p><p>Оцени faithfulness: опирается ли ответ на найденное или выдумывает?</p></aside>
+      <aside class="callout warn"><p class="callout-title">Если RAG отвечает плохо</p><p>Сначала проверь retrieval: находятся ли нужные куски? (виноват часто он, а не LLM).</p><p>Покрути chunking: открой куски глазами — законченные ли это мысли?</p><p>Проверь эмбеддинг-модель: многоязычная ли для русских текстов?</p><p>Оцени faithfulness: опирается ли ответ на найденное или выдумывает?</p></aside>
     </article>
     <nav class="book-nav" aria-label="Главы">
       <a class="btn" href="app-a.html">‹ Приложение A</a><a class="btn" href="index.html">Оглавление</a><a class="btn" href="app-c.html">Приложение C ›</a>

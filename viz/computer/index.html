@@ -43,7 +43,7 @@
         <!-- Режим «Исследуй»: собираем компьютер и запускаем программы -->
         <div id="explorePanel" style="display:flex; flex-direction:column; gap:16px">
           <div>
-            <h3 data-i18n="ramTitle"></h3>
+            <h2 data-i18n="ramTitle"></h2>
             <div class="seg" id="ramSeg" style="margin-top:6px">
               <button type="button" data-ram="4">4 <span data-i18n="gb"></span></button>
               <button type="button" data-ram="8">8 <span data-i18n="gb"></span></button>
@@ -51,7 +51,7 @@
             </div>
           </div>
           <div>
-            <h3 data-i18n="diskTitle"></h3>
+            <h2 data-i18n="diskTitle"></h2>
             <div class="seg" id="diskSeg" style="margin-top:6px">
               <button type="button" data-disk="ssd" data-i18n="diskSsd"></button>
               <button type="button" data-disk="hdd" data-i18n="diskHdd"></button>
@@ -59,13 +59,13 @@
           </div>
 
           <div>
-            <h3 data-i18n="usedTitle"></h3>
+            <h2 data-i18n="usedTitle"></h2>
             <div class="big-number" id="used"></div>
             <div class="compare" id="usedBar"></div>
           </div>
 
           <div>
-            <h3 data-i18n="appsTitle"></h3>
+            <h2 data-i18n="appsTitle"></h2>
             <p class="note" data-i18n="appsNote"></p>
             <div class="apps" id="apps" style="margin-top:8px"></div>
             <div class="row" style="margin-top:8px">
@@ -75,13 +75,13 @@
           </div>
 
           <div>
-            <h3 data-i18n="lastTitle"></h3>
+            <h2 data-i18n="lastTitle"></h2>
             <div class="big-number" id="lastSec"></div>
             <p class="note" id="lastNote"></p>
           </div>
 
           <div>
-            <h3 data-i18n="docTitle"></h3>
+            <h2 data-i18n="docTitle"></h2>
             <p class="doc-line" id="docLine" style="margin:4px 0 8px"></p>
             <div class="row">
               <button type="button" id="typeBtn" data-i18n="typeBtn"></button>
@@ -93,7 +93,7 @@
 
         <!-- Режим «Игра: где это хранится?» -->
         <div id="gamePanel" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
           <p style="margin:6px 0 0; font-size:var(--fs-lead); color:var(--text-strong)" id="gameItem"></p>
           <div class="choices" id="choices" style="grid-template-columns:1fr"></div>
@@ -258,10 +258,10 @@
           '</table></div>' +
           '<p>Узнать, какой у тебя компьютер, можно прямо в Colab:</p>' +
           '<p><code>import os, shutil, psutil<br>' +
-          'print("Ядер процессора:", os.cpu_count())<br>' +
+          'print("Логических процессоров (потоков):", os.cpu_count())<br>' +
           'print("Оперативная память, ГБ:", round(psutil.virtual_memory().total / 2**30))<br>' +
           'print("Диск, ГБ:", round(shutil.disk_usage("/").total / 2**30))</code></p>' +
-          '<p>Ядро — один «повар» внутри процессора: чем больше ядер, тем больше дел процессор делает одновременно.</p>' +
+          '<p>Ядро — один «повар» внутри процессора: чем больше ядер, тем больше дел процессор делает одновременно. <code>os.cpu_count()</code> считает не ядра, а потоки (логические процессоры): часто одно ядро ведёт два потока сразу, как повар, который следит за двумя кастрюлями. Поэтому число бывает вдвое больше, чем ядер. Сколько именно ядер, покажет «Диспетчер задач».</p>' +
           '<p>В Colab ты увидишь компьютер Google в интернете, а не свой. На своём Windows то же самое показывает «Диспетчер задач» (Ctrl+Shift+Esc).</p>',
         teacherTitle: 'Для учителя',
         teacherBody:

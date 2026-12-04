@@ -754,7 +754,7 @@
       }
       return e;
     }
-    var step = part('gameStep', 'h3', true), result = part('gameResult', 'p'), next = part('nextBtn', 'button');
+    var step = part('gameStep', 'h2', true), result = part('gameResult', 'p'), next = part('nextBtn', 'button');
     result.setAttribute('role', 'status');
     next.type = 'button'; next.classList.add('primary');
     // Полоса прогресса раундов под биркой «Раунд i из n» (у игры-экзамена из одного раунда её нет)

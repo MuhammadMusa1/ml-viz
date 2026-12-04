@@ -10,7 +10,7 @@
     .step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
     .step > .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px;
                    background: var(--card); border: 1px solid var(--line); color: var(--text); }
-    .step h3 { margin-top: 4px; }
+    .step h2, .step h3 { margin-top: 4px; }
     .step .seg button { padding: 6px 10px; }
     .exam-box { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: rgba(23, 19, 46, .5); }
   </style>
@@ -60,22 +60,22 @@
         <!-- Режим «Исследуй»: проект по пяти шагам -->
         <div id="explorePanel" style="display:flex; flex-direction:column; gap:14px">
           <div class="step"><span class="num">1</span><div>
-            <h3 data-i18n="s1Title"></h3>
+            <h2 data-i18n="s1Title"></h2>
             <p class="note" data-i18n="s1Body"></p>
           </div></div>
 
           <div class="step"><span class="num">2</span><div>
-            <h3 data-i18n="s2Title"></h3>
+            <h2 data-i18n="s2Title"></h2>
             <div class="seg" id="pairBtns" style="margin-top:6px"></div>
           </div></div>
 
           <div class="step"><span class="num">3</span><div>
-            <h3 data-i18n="s3Title"></h3>
+            <h2 data-i18n="s3Title"></h2>
             <p class="note" id="baseLine"></p>
           </div></div>
 
           <div class="step"><span class="num">4</span><div>
-            <h3 data-i18n="s4Title"></h3>
+            <h2 data-i18n="s4Title"></h2>
             <div class="seg" id="modelBtns" style="margin-top:6px">
               <button type="button" data-m="knn">KNN</button>
               <button type="button" data-m="tree" data-i18n="treeBtn"></button>
@@ -88,14 +88,14 @@
           </div></div>
 
           <div class="step"><span class="num">5</span><div>
-            <h3 data-i18n="s5Title"></h3>
+            <h2 data-i18n="s5Title"></h2>
             <div class="big-number" id="cvMean" style="margin-top:6px"></div>
             <p class="note" id="cvNote"></p>
             <p style="margin:8px 0 0" id="verdict"></p>
           </div></div>
 
           <div class="exam-box">
-            <h3 data-i18n="examTitle"></h3>
+            <h2 data-i18n="examTitle"></h2>
             <p class="note" id="examNote"></p>
             <div class="big-number" id="examNum" hidden></div>
             <button type="button" id="examBtn" class="primary" style="margin-top:8px" data-i18n="examBtn"></button>
@@ -105,7 +105,7 @@
 
         <!-- Игра «Проверь проект одноклассника» -->
         <div id="gamePanel" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameCase"></p>
           <div class="choices" id="choiceBtns"></div>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>

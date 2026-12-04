@@ -53,7 +53,7 @@ with torch.no_grad():
 # Сохранить / загрузить веса
 torch.save(model.state_dict(), "model.pt")
 model.load_state_dict(torch.load("model.pt")); model.eval()</code></pre>
-      <aside class="callout goal"><p class="callout-title">Золотые правила PyTorch  🎯</p><p>Порядок цикла всегда: zero_grad → forward → loss → backward → step.</p><p>Модель и данные — на одном устройстве (.to(device) для обоих).</p><p>На обучении model.train(), на оценке model.eval() + torch.no_grad().</p><p>Сохраняй state_dict (веса), а не модель целиком; код модели держи рядом.</p></aside>
+      <aside class="callout goal"><p class="callout-title">Золотые правила PyTorch</p><p>Порядок цикла всегда: zero_grad → forward → loss → backward → step.</p><p>Модель и данные — на одном устройстве (.to(device) для обоих).</p><p>На обучении model.train(), на оценке model.eval() + torch.no_grad().</p><p>Сохраняй state_dict (веса), а не модель целиком; код модели держи рядом.</p></aside>
     </article>
     <nav class="book-nav" aria-label="Главы">
       <a class="btn" href="ch47.html">‹ Глава 47</a><a class="btn" href="index.html">Оглавление</a><a class="btn" href="app-b.html">Приложение B ›</a>

@@ -43,7 +43,7 @@
         </div>
 
         <div class="stage viz-extra" style="padding:14px" id="histBox">
-          <h3 class="sub" data-i18n="histTitle"></h3>
+          <h2 class="h3 sub" data-i18n="histTitle"></h2>
           <p class="note" data-i18n="histNote"></p>
           <ul class="hist" id="hist"></ul>
         </div>
@@ -57,7 +57,7 @@
 
         <!-- Игра «Угадай температуру» -->
         <div id="gamePanel" hidden style="border-bottom:1px solid var(--line); padding-bottom:12px">
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
           <p class="game-text" id="gameText"></p>
           <div class="choices" id="choices"></div>
@@ -67,12 +67,12 @@
 
         <div id="exploreBox">
           <div>
-            <h3 data-i18n="startLabel"></h3>
+            <h2 data-i18n="startLabel"></h2>
             <div class="seg" id="startBtns" style="margin-top:6px"></div>
           </div>
 
           <div style="margin-top:14px">
-            <h3><span data-i18n="tLabel"></span>: <span id="tVal"></span></h3>
+            <h2><span data-i18n="tLabel"></span>: <span id="tVal"></span></h2>
             <input type="range" id="temp" min="0" max="3" step="0.1" value="1">
             <p class="note" id="tNote"></p>
           </div>
@@ -203,7 +203,34 @@
           'for t in [0.2, 1.0, 2.0]:<br>' +
           '&nbsp;&nbsp;&nbsp;&nbsp;out = gen(\'The penguin\', do_sample=True, temperature=t, max_new_tokens=15)<br>' +
           '&nbsp;&nbsp;&nbsp;&nbsp;print(t, out[0][\'generated_text\'])</code></p>' +
-          '<p>Код нашей мини-модели, который даёт ровно те же тексты при тех же номерах бросков, — в <code>tools/check_temperature.py</code>.</p>',
+          '<p>Наша мини-модель на чистом Python. Скопируй код в Colab, вставь в строку <code>text</code> учебный текст со страницы (блок «Учебный текст мини-модели») и запусти. Вероятности получатся те же, что на странице (после «пингвин» при <i>T</i> = 1 «любит» — 28.4%). А тексты будут другие: у Python свой генератор случайных чисел.</p>' +
+          '<pre class="pycode"><code>import re, random\n' +
+          'from collections import Counter\n' +
+          '\n' +
+          'text = """скопируй сюда «Учебный текст мини-модели» со страницы"""\n' +
+          'ALPHA = 0.001   # чтобы ни одно слово не было невозможным\n' +
+          '\n' +
+          'words = re.findall(r\'[а-яё]+|\\.\', text.lower())\n' +
+          'vocab = sorted(set(words))\n' +
+          'pairs = Counter(zip(words, words[1:]))   # сколько раз слово b шло после a\n' +
+          '\n' +
+          'def probs(a, T):   # вероятности слова после a при температуре T (T &gt; 0)\n' +
+          '    wts = [(pairs[(a, w)] + ALPHA) ** (1 / T) for w in vocab]\n' +
+          '    s = sum(wts)\n' +
+          '    return [x / s for x in wts]\n' +
+          '\n' +
+          'p = probs(\'пингвин\', 1)\n' +
+          'top = sorted(zip(vocab, p), key=lambda x: -x[1])[:5]   # 5 самых вероятных слов\n' +
+          'print([(w, round(100 * q, 1)) for w, q in top])\n' +
+          '\n' +
+          'def generate(word, T, n=14):\n' +
+          '    out = [word]\n' +
+          '    while out[-1] != \'.\' and len(out) &lt;= n:\n' +
+          '        out.append(random.choices(vocab, probs(out[-1], T))[0])\n' +
+          '    return \' \'.join(out)\n' +
+          '\n' +
+          'for T in [0.5, 1, 3]:\n' +
+          '    print(T, generate(\'пингвин\', T))</code></pre>',
         teacherTitle: 'Для учителя',
         teacherBody:
           '<p><b>Данные.</b> Учебный текст — 35 простых предложений о пингвинах, животных, моделях и учениках, его можно заменить своим. Модель помнит только одно предыдущее слово: она считает, какое слово шло после какого и сколько раз, и обучается прямо в браузере. Слово, которое ни разу не шло после предыдущего, подчёркнуто пунктиром; предложение из знакомых пар, которого нет в тексте, помечено как «сочинённое»: оно может оказаться и правдой, и галлюцинацией.</p>' +

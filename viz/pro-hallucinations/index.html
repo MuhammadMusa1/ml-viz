@@ -36,7 +36,7 @@
         </div>
         <p class="sim-note" data-i18n="simNote"></p>
         <div class="stage viz-extra">
-          <h3 class="sub" data-i18n="answerTitle"></h3>
+          <h2 class="h3 sub" data-i18n="answerTitle"></h2>
           <ol class="sents" id="sents"></ol>
         </div>
       </div>
@@ -48,13 +48,13 @@
         </div>
 
         <div id="explorePanel">
-          <h3 data-i18n="scTitle"></h3>
+          <h2 data-i18n="scTitle"></h2>
           <div class="seg wrapping" id="scen" style="margin-top:8px; display:flex; flex-direction:column">
             <button type="button" data-s="0" data-i18n="sc0"></button>
             <button type="button" data-s="1" data-i18n="sc1"></button>
             <button type="button" data-s="2" data-i18n="sc2"></button>
           </div>
-          <h3 data-i18n="defTitle" style="margin-top:14px"></h3>
+          <h2 data-i18n="defTitle" style="margin-top:14px"></h2>
           <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px">
             <label class="toggle"><input type="checkbox" id="dCtx"> <span data-i18n="dCtx"></span></label>
             <label class="toggle"><input type="checkbox" id="dCite"> <span data-i18n="dCite"></span></label>
@@ -68,7 +68,7 @@
         </div>
 
         <div id="gamePanel" class="game-box" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameCfg"></p>
           <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
           <div class="choices one" id="gameChoices"></div>
@@ -120,7 +120,7 @@
         scTitle: 'Сценарий',
         sc0: 'Ответ есть в контексте', sc1: 'Ответа в контексте нет', sc2: 'Контекст противоречит памяти модели',
         defTitle: 'Защиты',
-        dCtx: 'Инструкция «отвечай только по контексту»', dCite: 'Требовать ссылку [n] у каждого факта', dCheck: 'Проверка опоры (удалять факты без опоры)',
+        dCtx: 'Инструкция «отвечай только по контексту»', dCite: 'Требовать ссылку [n] у каждого факта', dCheck: 'Проверка опоры (найти факты без опоры)',
         kFaith: 'Faithfulness', kFaithBase: 'без защит: {v}', kBad: 'Без опоры', kBadBase: 'из {n} предложений', kOk: 'Ответ верный?', kOkBase: '{why}',
         yes: 'да', no: 'нет', okWhy0: 'есть нужный факт', okWhy1: 'честный отказ', okWhy2: 'актуальный факт',
         badWhy: 'есть факт без опоры', missWhy: 'нет нужного факта',
@@ -148,7 +148,7 @@
           '<li><b>Модель продолжает текст.</b> Если ответа нет в документах, она всё равно пишет правдоподобный текст — из своей памяти (обучающих данных), которая может быть устаревшей или неверной.</li>' +
           '<li><b>Инструкция «только по контексту»</b> снижает долю выдумок, но не до нуля: модель может её проигнорировать.</li>' +
           '<li><b>Требование ссылок</b> делает ответ проверяемым. Но ссылку модель тоже может приписать наугад.</li>' +
-          '<li><b>Проверка опоры</b> — отдельный шаг после модели: для каждого предложения ищем подтверждение в документе. Нет подтверждения — предложение удаляем или передаём человеку.</li>' +
+          '<li><b>Проверка опоры</b> — отдельный шаг после модели: для каждого предложения ищем подтверждение в документе. Нет подтверждения — ответ перегенерируем или передаём оператору. Просто вырезать предложение опасно: вместе с ним может пропасть оговорка, и смысл исказится. В симуляции такие предложения просто убираются из ответа — чтобы было видно, какие именно.</li>' +
           '<li><b>Faithfulness</b> считает долю предложений с опорой. Это одна из главных метрик LLM-системы в банке.</li>' +
           '</ol>',
         tryTitle: 'Попробуй сам',

@@ -31,7 +31,7 @@ FROM customers c
 JOIN orders o ON c.id = o.customer_id
 GROUP BY c.name
 ORDER BY total DESC</code></pre>
-      <aside class="callout info"><p class="callout-title">Связь с pandas (том 1)  ℹ️</p><p>SELECT+WHERE = фильтрация df[df["x"]&gt;5]. GROUP BY = df.groupby(). JOIN = pd.merge(). AVG/SUM/COUNT = .mean()/.sum()/.count(). Та же логика, другой синтаксис.</p></aside>
+      <aside class="callout info"><p class="callout-title">Связь с pandas (том 1)</p><p>SELECT+WHERE = фильтрация df[df["x"]&gt;5]. GROUP BY = df.groupby(). JOIN = pd.merge(). AVG/SUM/COUNT = .mean()/.sum()/.count(). Та же логика, другой синтаксис.</p></aside>
     </article>
     <nav class="book-nav" aria-label="Главы">
       <a class="btn" href="app-b.html">‹ Приложение B</a><a class="btn" href="index.html">Оглавление</a><a class="btn" href="app-d.html">Приложение D ›</a>

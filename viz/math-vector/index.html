@@ -9,7 +9,7 @@
     .readout { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text); margin: 0 0 8px; font-variant-numeric: tabular-nums; }
     .readout b { color: var(--text-strong); font-size: 1.2em; }
     .pt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .pt-grid h3 { margin: 10px 0 0; }
+    .pt-grid h2, .pt-grid h3 { margin: 10px 0 0; }
   </style>
 </head>
 <body>
@@ -37,10 +37,10 @@
 
         <div id="explorePanel">
           <div class="pt-grid">
-            <h3 data-i18n="vA"></h3>
+            <h2 data-i18n="vA"></h2>
             <label><span>x</span>: <b id="axV"></b><input type="range" id="ax" min="-5" max="5" step="1"></label>
             <label><span>y</span>: <b id="ayV"></b><input type="range" id="ay" min="-5" max="5" step="1"></label>
-            <h3 data-i18n="vB"></h3>
+            <h2 data-i18n="vB"></h2>
             <label><span>x</span>: <b id="bxV"></b><input type="range" id="bx" min="-5" max="5" step="1"></label>
             <label><span>y</span>: <b id="byV"></b><input type="range" id="by" min="-5" max="5" step="1"></label>
           </div>
@@ -48,7 +48,7 @@
         </div>
 
         <div id="gamePanel" class="game-box" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameQ"></p>
           <div class="choices" id="gameChoices"></div>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>

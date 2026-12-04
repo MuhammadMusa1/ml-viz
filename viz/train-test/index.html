@@ -49,12 +49,12 @@
         </div>
 
         <div>
-          <h3><span data-i18n="kLabel"></span> = <span id="kVal"></span></h3>
+          <h2><span data-i18n="kLabel"></span> = <span id="kVal"></span></h2>
           <input type="range" id="k" min="1" max="50" step="1" value="1" aria-label="K">
         </div>
 
         <div>
-          <h3 data-i18n="showLabel"></h3>
+          <h2 data-i18n="showLabel"></h2>
           <div class="seg" id="viewBtns" style="margin-top:6px">
             <button type="button" data-view="train" data-i18n="viewTrain"></button>
             <button type="button" data-view="test" data-i18n="viewTest"></button>
@@ -69,7 +69,7 @@
         <label class="toggle"><input type="checkbox" id="errors" checked> <span data-i18n="showErrors"></span></label>
 
         <div style="border-top:1px solid var(--line); padding-top:12px">
-          <h3 data-i18n="accTitle"></h3>
+          <h2 data-i18n="accTitle"></h2>
           <div class="row" style="justify-content:space-between; align-items:flex-start; margin-top:8px">
             <div>
               <small data-i18n="colTrain" style="color:var(--c-train); font-weight:700"></small>
@@ -93,7 +93,7 @@
 
         <!-- Игра «Выбери K честно» -->
         <div id="gamePanel" hidden style="border-top:1px solid var(--line); padding-top:12px">
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" data-i18n-html="gameAsk"></p>
           <button type="button" id="submitBtn" class="primary" style="margin-top:10px"></button>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>

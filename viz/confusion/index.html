@@ -59,7 +59,7 @@
           <div class="legend" style="padding:8px 4px 0">
             <span><i style="background:var(--text); border-radius:2px; height:4px; vertical-align:3px"></i><span data-i18n="lineRec"></span></span>
             <span><i class="dash" style="border-radius:2px; height:4px; width:16px; vertical-align:3px; border-color:var(--text)"></i><span data-i18n="linePrec"></span></span>
-            <span><i style="background:var(--muted); border-radius:2px; height:4px; vertical-align:3px"></i><span data-i18n="lineAcc"></span></span>
+            <span><i style="background:transparent; border:0; border-top:4px dotted var(--muted); border-radius:0; height:0; width:16px; vertical-align:4px"></i><span data-i18n="lineAcc"></span></span>
           </div>
           <div class="hint" id="chartHint"></div>
         </div>
@@ -73,7 +73,7 @@
 
         <!-- Игра «Настрой тревогу» -->
         <div id="gamePanel" hidden style="border-bottom:1px solid var(--line); padding-bottom:12px">
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameTask"></p>
           <p style="margin:8px 0 0" id="gameStatus"></p>
           <button type="button" id="examBtn" class="primary" style="margin-top:10px"></button>
@@ -82,7 +82,7 @@
         </div>
 
         <div id="modelBox">
-          <h3 data-i18n="modelLabel"></h3>
+          <h2 data-i18n="modelLabel"></h2>
           <div class="seg" id="modelBtns" style="margin-top:6px">
             <button type="button" data-model="knn" data-i18n="modelKnn"></button>
             <button type="button" data-model="lazy" data-i18n="modelLazy"></button>
@@ -90,13 +90,13 @@
         </div>
 
         <div>
-          <h3><span data-i18n="tLabel"></span>: <span id="tVal"></span></h3>
+          <h2><span data-i18n="tLabel"></span>: <span id="tVal"></span></h2>
           <input type="range" id="t" min="1" max="10" step="1" value="6">
           <p class="note" id="tNote"></p>
         </div>
 
         <div style="border-top:1px solid var(--line); padding-top:12px">
-          <h3 id="cmTitle"></h3>
+          <h2 id="cmTitle"></h2>
           <div class="cm" id="cm">
             <div></div>
             <div class="cm-h" data-i18n="colNo"></div>
@@ -606,6 +606,11 @@
     function resizeChart() {
       cg = MLViz.fitCanvas(ch, 0.42);
       CP = MLViz.plotPad(cg.w, 3);
+      // справа место под подписи у концов линий: на проекторе цвет и пунктир различить трудно
+      cg.ctx.font = MLViz.fontPx(cg.w) + 'px ' + MLViz.cssVar('--font');
+      CP.r = Math.max(CP.r, 12 + Math.max.apply(null, ['lineRec', 'linePrec', 'lineAcc'].map(function (k) {
+        return cg.ctx.measureText(T(k)).width;
+      })));
       cx = MLViz.scale(1, K, CP.l, cg.w - CP.r);
       cy = MLViz.scale(0, 100, cg.h - CP.b, CP.t);
     }
@@ -619,20 +624,40 @@
       };
     }
 
+    // dash: [] — сплошная, [7, 5] — штрихи, [1, 6] — точки (с круглыми концами).
+    // Возвращает y последней точки линии — у неё ставим подпись.
     function curve(ctx, key, field, color, dash) {
-      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
-      ctx.setLineDash(dash ? [7, 5] : []);
+      ctx.strokeStyle = color; ctx.lineWidth = dash.length && dash[0] < 2 ? 3.5 : 2.5;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.setLineDash(dash);
       ctx.beginPath();
-      var started = false;
+      var started = false, lastY = null;
       for (var t = 1; t <= K; t++) {
         var val = metrics(CM[key][t])[field];
         if (val === null) { started = false; continue; }   // разрыв там, где метрики нет
         var X = cx(t), Y = cy(100 * val);
         if (started) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
-        started = true;
+        started = true; lastY = Y;
       }
       ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.setLineDash([]); ctx.lineCap = 'butt';
+      return lastY;
+    }
+
+    // Подписи справа от графика на высоте конца линии; близкие раздвигаем, чтобы не налезали
+    function endLabels(ctx, items) {
+      var fs = MLViz.fontPx(cg.w), gap = fs + 3;
+      items = items.filter(function (it) { return it.y !== null; })
+        .sort(function (a, b) { return a.y - b.y; });
+      for (var i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + gap);
+      var over = items.length ? items[items.length - 1].y - (cg.h - CP.b) : 0;
+      if (over > 0) items.forEach(function (it) { it.y -= over; });
+      ctx.font = fs + 'px ' + MLViz.cssVar('--font');
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      items.forEach(function (it) {
+        ctx.fillStyle = it.color;
+        ctx.fillText(it.text, cg.w - CP.r + 8, Math.max(CP.t, it.y));
+      });
     }
 
     function drawChart() {
@@ -643,9 +668,12 @@
         xTicks: MLViz.range(1, K, 1), yTicks: MLViz.range(0, 100, 20),
         xLabel: T('chartX'), yLabel: T('chartY')
       });
-      curve(ctx, v.key, 'acc', C_MUTED, false);
-      curve(ctx, v.key, 'prec', C_TEXT, true);
-      curve(ctx, v.key, 'rec', C_TEXT, false);
+      // три разных стиля линии: recall — сплошная, precision — штрихи, accuracy — точки
+      endLabels(ctx, [
+        { y: curve(ctx, v.key, 'acc', C_MUTED, [1, 6]), color: C_MUTED, text: T('lineAcc') },
+        { y: curve(ctx, v.key, 'prec', C_TEXT, [7, 5]), color: C_TEXT, text: T('linePrec') },
+        { y: curve(ctx, v.key, 'rec', C_TEXT, []), color: C_TEXT, text: T('lineRec') }
+      ]);
 
       if (v.lazy) return;                 // у ленивой модели порога нет
       var X = cx(v.t), mt = metrics(CM[v.key][v.t]);

@@ -53,7 +53,7 @@
         </div>
 
         <div class="stage viz-extra">
-          <h3 style="margin:4px 4px 6px" data-i18n="treeTitle"></h3>
+          <h2 class="h3" style="margin:4px 4px 6px" data-i18n="treeTitle"></h2>
           <div class="qtree" id="qtree"></div>
         </div>
       </div>
@@ -67,7 +67,7 @@
 
         <!-- Ученик строит дерево сам -->
         <div id="buildPanel">
-          <h3 data-i18n="cutLabel"></h3>
+          <h2 data-i18n="cutLabel"></h2>
           <div class="seg" id="orientBtns" style="margin-top:6px">
             <button type="button" data-f="0" data-i18n="cutV"></button>
             <button type="button" data-f="1" data-i18n="cutH"></button>
@@ -80,13 +80,13 @@
 
         <!-- Модель строит дерево (CART) -->
         <div id="modelPanel" hidden>
-          <h3><span data-i18n="depthLabel"></span> = <span id="depthVal"></span></h3>
+          <h2><span data-i18n="depthLabel"></span> = <span id="depthVal"></span></h2>
           <input type="range" id="depth" min="1" max="6" step="1" value="1">
           <small class="muted" id="leavesNote"></small>
         </div>
 
         <div>
-          <h3 id="statsTitle"></h3>
+          <h2 id="statsTitle"></h2>
           <div id="splitStats" style="margin-top:6px"></div>
         </div>
 
@@ -95,12 +95,12 @@
         <div style="border-top:1px solid var(--line); padding-top:12px">
           <div class="row" style="justify-content:space-between; align-items:flex-start">
             <div>
-              <h3 data-i18n="accTrain"></h3>
+              <h2 data-i18n="accTrain"></h2>
               <div class="big-number" id="accTrain" style="color:var(--c-train); margin-top:6px"></div>
               <small class="muted" id="accTrainNote"></small>
             </div>
             <div>
-              <h3 id="accTestTitle"></h3>
+              <h2 id="accTestTitle"></h2>
               <div class="big-number" id="accTest" style="margin-top:6px"></div>
               <small class="muted" id="accTestNote"></small>
             </div>
@@ -115,7 +115,7 @@
 
         <!-- Соревнование: 3 вопроса против модели -->
         <div id="gamePanel" hidden style="border-top:1px solid var(--line); padding-top:12px">
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" data-i18n-html="gameAsk"></p>
           <p style="margin:8px 0 0"><b id="cutsLeft"></b></p>
           <button type="button" id="compareBtn" class="primary" style="margin-top:10px" data-i18n="compare"></button>

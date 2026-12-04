@@ -35,7 +35,7 @@
         </div>
         <p class="sim-note" data-i18n="simNote"></p>
         <div class="stage viz-extra">
-          <h3 class="sub" data-i18n="fitTitle"></h3>
+          <h2 class="h3 sub" data-i18n="fitTitle"></h2>
           <div class="tbl-wrap"><table class="ptab fit" id="fit"></table></div>
           <p class="note" id="fitNote"></p>
         </div>
@@ -48,15 +48,15 @@
         </div>
 
         <div id="explorePanel">
-          <h3 data-i18n="lvlTitle"></h3>
+          <h2 data-i18n="lvlTitle"></h2>
           <div class="seg wrapping" id="lvlSel" style="margin-top:8px"></div>
           <div class="lvl-info" id="lvlInfo"></div>
-          <h3 style="margin-top:14px" data-i18n="reqTitle"></h3>
+          <h2 style="margin-top:14px" data-i18n="reqTitle"></h2>
           <ul class="reqs" id="reqs"></ul>
         </div>
 
         <div id="gamePanel" class="game-box" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameItem"></p>
           <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
           <div class="choices one" id="gameChoices"></div>
@@ -193,14 +193,14 @@
           '<li><b>Умеет.</b> Читает весь проект, правит файлы, запускает команды и тесты, работает с git. Показывает план и правки до применения.</li>' +
           '<li><b>Режимы разрешений.</b> Можно требовать подтверждения на каждую правку и команду или разрешить часть действий заранее. Для банка — по умолчанию с подтверждением.</li>' +
           '<li><b>Правила проекта.</b> Файл CLAUDE.md в репозитории: агент читает его в начале каждой сессии. Плюс MCP-серверы для своих инструментов (П7) и хуки — проверки, которые срабатывают на действия агента.</li>' +
-          '<li><b>Где модель.</b> Модели Claude работают в облаке Anthropic или через облачные платформы (Amazon Bedrock, Google Vertex AI). Своих серверов для них нет — значит, код уходит из банка, нужен договор и класс данных «можно наружу» (П6).</li>' +
+          '<li><b>Где модель.</b> Модели Claude работают в облаке Anthropic или через облачные платформы (Amazon Bedrock, Google Cloud, Microsoft Foundry). Своих серверов для них нет — значит, код уходит из банка, нужен договор и класс данных «можно наружу» (П6).</li>' +
           '<li><b>Пример из практики.</b> Курс «Лаборатория ML» сделан с Claude Code: правила — в CLAUDE.md, каждое число на страницах сверяет скрипт со sklearn.</li>' +
           '</ul>',
         cmpTitle: 'Сравнение (на ноябрь 2026)',
         cmpBody:
           '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Инструмент</th><th>Где работает модель</th><th>IDE</th><th>Сильная сторона</th></tr></thead><tbody>' +
           '<tr><td>GitLab Duo</td><td>Облако GitLab или свои серверы (Self-Hosted)</td><td>VS Code, JetBrains и другие</td><td>Встроен в GitLab: MR, CI, уязвимости</td></tr>' +
-          '<tr><td>Claude Code</td><td>Облако Anthropic, Bedrock, Vertex AI</td><td>Терминал, VS Code, JetBrains</td><td>Сильный агент для сквозных задач</td></tr>' +
+          '<tr><td>Claude Code</td><td>Облако Anthropic, Bedrock, Google Cloud, Microsoft Foundry</td><td>Терминал, VS Code, JetBrains</td><td>Сильный агент для сквозных задач</td></tr>' +
           '<tr><td>GitHub Copilot</td><td>Облако GitHub</td><td>VS Code, JetBrains и другие</td><td>Подсказки и агент; лучше всего — с GitHub</td></tr>' +
           '<tr><td>Cursor</td><td>Облако</td><td>Своя IDE на основе VS Code</td><td>Редактор, построенный вокруг ИИ</td></tr>' +
           '<tr><td>Открытые расширения (Continue, Cline) + Ollama</td><td>Свой сервер или ноутбук</td><td>VS Code, JetBrains</td><td>Код не уходит; качество — как у локальной модели</td></tr>' +

@@ -34,13 +34,13 @@
         </div>
 
         <div id="featBox">
-          <h3 data-i18n="featTitle"></h3>
+          <h2 data-i18n="featTitle"></h2>
           <div class="seg" id="featBtns" style="margin-top:6px"></div>
         </div>
 
         <!-- Правило ученика: всё, что делается на графике, доступно и здесь (клавиатура) -->
         <div>
-          <h3 data-i18n="youTitle"></h3>
+          <h2 data-i18n="youTitle"></h2>
           <p style="margin:6px 0" id="youRule"></p>
           <input type="range" id="thr">
           <div class="seg" id="sideBtns" style="margin-top:6px">
@@ -52,14 +52,14 @@
         <!-- Режим «Исследуй» -->
         <div id="explorePanel" class="divider" style="display:flex; flex-direction:column; gap:14px">
           <div>
-            <h3 data-i18n="pcTitle"></h3>
+            <h2 data-i18n="pcTitle"></h2>
             <p style="margin:6px 0 4px"><span data-i18n="nLabel"></span> <b id="nVal"></b></p>
             <input type="range" id="n" min="1" max="273" step="1" value="10">
             <p style="margin:6px 0 0" id="pcRule"></p>
             <p class="note" data-i18n="pcHow"></p>
           </div>
           <div class="divider">
-            <h3 data-i18n="accTitle"></h3>
+            <h2 data-i18n="accTitle"></h2>
             <div class="row" style="margin-top:8px; justify-content:space-between">
               <div><div class="big-number" id="accYou"></div><small data-i18n="you"></small></div>
               <div><div class="big-number" id="accPc"></div><small data-i18n="computer"></small></div>
@@ -73,7 +73,7 @@
 
         <!-- Игра «Правило по 8 примерам» -->
         <div id="gamePanel" class="divider" hidden>
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" id="gameAsk"></p>
           <button type="button" id="checkBtn" class="primary" style="margin-top:10px" data-i18n="check"></button>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>

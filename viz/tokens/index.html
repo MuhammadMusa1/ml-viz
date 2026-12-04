@@ -54,7 +54,7 @@
         </div>
 
         <div class="stage viz-extra" style="padding:14px">
-          <h3 class="sub" data-i18n="mergesTitle"></h3>
+          <h2 class="h3 sub" data-i18n="mergesTitle"></h2>
           <p class="note" data-i18n="mergesNote"></p>
           <div class="merges" id="merges"></div>
         </div>
@@ -68,7 +68,7 @@
 
         <!-- Игра «Угадай слияние» -->
         <div id="gamePanel" hidden style="border-bottom:1px solid var(--line); padding-bottom:12px">
-          <h3 id="gameStep"></h3>
+          <h2 id="gameStep"></h2>
           <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
           <div class="choices" id="choices"></div>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>
@@ -76,7 +76,7 @@
         </div>
 
         <div id="mergeBox">
-          <h3><span data-i18n="mLabel"></span>: <span id="mVal"></span></h3>
+          <h2><span data-i18n="mLabel"></span>: <span id="mVal"></span></h2>
           <input type="range" id="m" min="0" step="1" value="20">
           <div class="row" style="margin-top:6px">
             <button type="button" id="minusBtn" data-i18n="minusBtn"></button>
@@ -213,7 +213,52 @@
           'ids = enc.encode(\'Пингвины учатся плавать\')<br>' +
           'print(len(ids), ids)<br>' +
           'print([enc.decode([i]) for i in ids])&nbsp;&nbsp;# сами кусочки</code></p>' +
-          '<p>Код BPE, который делает ровно то же, что эта страница, лежит в <code>tools/check_tokenizer.py</code>: около 50 строк на чистом Python.</p>',
+          '<p>Весь наш токенизатор — около 40 строк на чистом Python, без библиотек. Скопируй код в Colab, вставь в строку <code>text</code> учебный текст со страницы (блок «Учебный текст токенизатора») и запусти: получится 133 слияния и те же кусочки, что на странице.</p>' +
+          '<pre class="pycode"><code>import re\n' +
+          'from collections import Counter\n' +
+          '\n' +
+          'text = """скопируй сюда «Учебный текст токенизатора» со страницы"""\n' +
+          '\n' +
+          'def pieces(t):   # слово = «▁» + буквы, знак препинания — один символ\n' +
+          '    return [[\'▁\'] + list(w) if w[0].isalnum() else [w]\n' +
+          '            for w in re.findall(r\'[a-zа-яё0-9]+|[^\\sa-zа-яё0-9]\', t.lower())]\n' +
+          '\n' +
+          'def merge(sym, a, b):   # склеить пару (a, b) везде в слове\n' +
+          '    out, i = [], 0\n' +
+          '    while i &lt; len(sym):\n' +
+          '        if sym[i:i + 2] == [a, b]:\n' +
+          '            out.append(a + b); i += 2\n' +
+          '        else:\n' +
+          '            out.append(sym[i]); i += 1\n' +
+          '    return out\n' +
+          '\n' +
+          '# Обучение: склеиваем самую частую пару, пока она встречается хотя бы 2 раза\n' +
+          'words = Counter(tuple(p) for p in pieces(text))\n' +
+          'merges = []\n' +
+          'while True:\n' +
+          '    pairs = Counter()\n' +
+          '    for w, n in words.items():\n' +
+          '        for p in zip(w, w[1:]):\n' +
+          '            pairs[p] += n\n' +
+          '    if not pairs:\n' +
+          '        break\n' +
+          '    best = min(pairs, key=lambda p: (-pairs[p], p))   # при равенстве — по алфавиту\n' +
+          '    if pairs[best] &lt; 2:\n' +
+          '        break\n' +
+          '    merges.append(best)\n' +
+          '    words = Counter({tuple(merge(list(w), *best)): n for w, n in words.items()})\n' +
+          'print(\'Слияний:\', len(merges), merges[:5])\n' +
+          '\n' +
+          '# Разбиение нового текста: слияния в том же порядке, в каком выучены\n' +
+          'def encode(t):\n' +
+          '    out = []\n' +
+          '    for sym in pieces(t):\n' +
+          '        for a, b in merges:\n' +
+          '            sym = merge(sym, a, b)\n' +
+          '        out += sym\n' +
+          '    return out\n' +
+          '\n' +
+          'print(encode(\'Пингвины учатся плавать, а модели учатся на примерах.\'))</code></pre>',
         teacherTitle: 'Для учителя',
         teacherBody:
           '<p><b>Данные.</b> Учебный текст — около 1000 символов о пингвинах и моделях, его можно заменить своим. Токенизатор — BPE на буквах в нижнем регистре, со знаком «▁» перед каждым словом. Обучение идёт прямо в браузере. Всего 133 слияния: дальше все пары встречаются по одному разу.</p>' +
