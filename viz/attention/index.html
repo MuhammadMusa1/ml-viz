@@ -213,7 +213,8 @@
           'scores = X @ q_on / np.sqrt(8)<br>' +
           'weights = np.exp(scores) / np.exp(scores).sum()<br>' +
           'print(weights.round(2))&nbsp;&nbsp;# больше всего — на «Пингвин»</code></p>' +
-          '<p>В PyTorch всё это — одна строка: <code>torch.nn.functional.scaled_dot_product_attention(Q, K, V)</code>.</p>',
+          '<p>В PyTorch всё это — одна строка: <code>torch.nn.functional.scaled_dot_product_attention(Q, K, V)</code>.</p>' +
+          '<p><b>Глубже.</b> В разделе «Для профи»: <a href="../pro-llm-basics/index.html">П0 «Как устроена LLM»</a> — где внимание стоит внутри модели и как она учится; <a href="../pro-embeddings/index.html">П1 «Эмбеддинги: поиск по смыслу»</a> — как векторы слов помогают искать по смыслу.</p>',
         teacherTitle: 'Для учителя',
         teacherBody:
           '<p><b>Главная мысль.</b> Внимание помогает каждому слову решить, на какие другие слова смотреть: запрос слова сравнивается с признаками остальных слов, и чем лучше совпадение, тем больше процент внимания.</p>' +

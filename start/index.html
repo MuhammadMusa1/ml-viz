@@ -47,6 +47,13 @@
     </section>
 
     <section class="section">
+      <h2 data-i18n="extraTitle"></h2>
+      <div data-i18n-html="extraLead"></div>
+      <div class="tbl-wrap"><table class="ptab" id="extraTbl"></table></div>
+      <p class="note" data-i18n-html="extraNote"></p>
+    </section>
+
+    <section class="section">
       <h2 data-i18n="mathTitle"></h2>
       <div data-i18n-html="mathBody"></div>
     </section>
@@ -155,6 +162,15 @@
           '<li><b>Застрял — вернись к примерам и к игре на странице.</b> Блоки «Для учителя» и «Для любопытных» можно не открывать: для движения дальше они не нужны.</li>' +
           '<li><b>Python глубже</b> — после урока 6, по 20 минут в день по учебнику Python. Тогда код в ноутбуках станет понятнее.</li>' +
           '</ol>',
+        extraTitle: 'Python с нуля и Математика: к какому уроку',
+        extraLead:
+          '<p>Эти страницы не входят в 24 урока, их не обязательно проходить все. Каждая — примерно на 20 минут: пошаговый показ или график и игра. Встроить их можно тремя способами:</p>' +
+          '<p><b>Дома</b> — накануне урока, по строке таблицы. <b>На уроке</b> — 10 минут в начале вместо разминки, если многим это ново. <b>Ученику, который застрял</b>, — вместо повторного прохода урока.</p>' +
+          '<p>«Python с нуля» лучше пройти до урока 1 тому, кто ни разу не программировал. Тест выше подскажет, какие страницы нужны именно тебе.</p>',
+        extraLesson: 'Урок',
+        extraPy: 'Python с нуля',
+        extraMath: 'Математика для ML',
+        extraNote: 'Раздел «Для профи» (П0–П11) — про LLM-системы, для старших (15–17 лет) и тех, кто прошёл курс. Начинать с П0 «Как устроена LLM» — лучше после уроков 17–18: на страницах Attention и «Температура» есть ссылки в раздел.',
         mathTitle: 'Какая математика встретится',
         mathBody:
           '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Уроки</th><th>Что встретится</th><th>Как это показано</th></tr></thead><tbody>' +
@@ -239,6 +255,29 @@
     function title(it) { return it.title[MLViz.lang] || it.title.ru; }
     function href(id) { return '../viz/' + id + '/index.html'; }
     function opt(s) { return s.charAt(0) === '@' ? T(s.slice(1)) : esc(s); }
+
+    (function extraTable() {
+      var rows = {}, lessons = {};
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      (window.CATALOG || []).forEach(function (ph) {
+        ph.items.forEach(function (it) {
+          if (it.lesson > 0) lessons[it.lesson] = lessons[it.lesson] || it;
+          var kind = it.py ? 'py' : it.math ? 'math' : null;
+          if (!kind || it.status !== 'ready') return;
+          (it.forLessons || []).forEach(function (n) {
+            rows[n] = rows[n] || { py: [], math: [] };
+            rows[n][kind].push('<a href="' + href(it.id) + '">' + (kind === 'py' ? 'Py ' + pad(it.py) : 'М ' + pad(it.math)) + ' · ' + esc(title(it)) + '</a>');
+          });
+        });
+      });
+      var nums = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
+      el('extraTbl').innerHTML = '<thead><tr><th>' + T('extraLesson') + '</th><th>' + T('extraPy') + '</th><th>' + T('extraMath') + '</th></tr></thead><tbody>' +
+        nums.map(function (n) {
+          var l = lessons[n];
+          return '<tr><td>' + (l ? '<a href="' + href(l.id) + '">' + n + ' · ' + esc(title(l)) + '</a>' : n) + '</td><td>' +
+            (rows[n].py.join('<br>') || '—') + '</td><td>' + (rows[n].math.join('<br>') || '—') + '</td></tr>';
+        }).join('') + '</tbody>';
+    })();
 
     var askEl = el('ask'), codeEl = el('code'), grid = el('taskGrid'), answerEl = el('answer');
     var game = MLViz.quiz({
