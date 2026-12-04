@@ -1017,3 +1017,11 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .lesson-card ul, .lesson-card ol.card-qa { margin: var(--s-1) 0; padding-left: 22px; }
 .lesson-card li { margin: 6px 0; }
 .lesson-card .ptab td.n { white-space: nowrap; }
+/* Для учителя: ответы на вопросы (B15) и техническая сверка, свёрнутая для разработчика (B16) */
+details.box .qa-title { margin: var(--s-4) 0 var(--s-1); font-weight: 700; color: var(--text-strong); }
+details.box ol.qa { margin: var(--s-1) 0; padding-left: 22px; }
+details.box ol.qa li { margin: 8px 0; }
+details.box ol.qa .err { color: var(--text-2); }
+details.dev { margin-top: var(--s-4); border-top: 1px solid var(--line); padding-top: var(--s-2); font-size: var(--fs-small); color: var(--text-2); }
+details.dev code { overflow-wrap: anywhere; }
+details.dev > summary { cursor: pointer; font-weight: 700; color: var(--text-2); min-height: 44px; display: flex; align-items: center; }

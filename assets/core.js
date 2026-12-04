@@ -80,9 +80,9 @@
           nextTitle: 'Что дальше', nextGo: 'Дальше: {l} · {t} ›', toHome: 'На главную ›',
           doneYes: '✓ Урок пройден: ты доиграл игру до конца. Отметка видна на главной.',
           doneNo: 'Доиграй игру на этой странице до конца — и урок отметится как пройденный на главной.',
-          cardTitle: 'Карточка урока · 45 минут', cardNote: 'Откройте до урока, а не на проекторе: здесь ответы на вопросы классу.',
+          cardTitle: 'Карточка урока · {m} минут', cardNote: 'Откройте до урока, а не на проекторе: здесь ответы на вопросы классу.',
           cardIdea: 'Главная мысль', cardPlan: 'План урока', cardMin: 'Минуты', cardDo: 'Что делаем', cardQA: 'Вопросы классу — с ответами',
-          cardPit: 'Где ученики ошибаются', cardWrap: 'Выходной вопрос', cardHome: 'Дома',
+          cardPit: 'Где ученики ошибаются', cardWrap: 'Выходной вопрос', cardHome: 'Дома', cardBook: 'Глава {n} и ноутбук',
           needNet: '(нужен интернет)', nbFile: 'Файл ноутбука (.ipynb)',
           offTitle: 'Если в классе нет интернета.', offLead: 'Интерактив на этой странице работает с флешки. Для практики:',
           offJupyter: 'Скачайте ноутбук кнопкой «Файл ноутбука (.ipynb)» и откройте в Jupyter или VS Code — если на компьютерах заранее установлены Python и библиотеки (pandas, scikit-learn, matplotlib).',
@@ -318,12 +318,13 @@
     }
   }
   // Карточка урока на 45 минут (поле card в catalog.js) — сверху блока «Для учителя»:
+  // (у страниц «Математики» карточка короче: поле min, по умолчанию 45 минут)
   // главная мысль, план по минутам, вопросы классу с ответами, типичные ошибки, выходной вопрос и задание домой
   function lessonCard(main, it) {
     var c = it.card && (it.card[lang] || it.card.ru);
     var sum = main.querySelector('details.box summary[data-i18n="teacherTitle"]');
     if (!c || !sum || main.querySelector('.lesson-card')) return;
-    var html = '<div class="lesson-card"><h3>' + t(UI, 'cardTitle') + '</h3><p class="note">' + t(UI, 'cardNote') + '</p>' +
+    var html = '<div class="lesson-card"><h3>' + t(UI, 'cardTitle', { m: c.min || 45 }) + '</h3><p class="note">' + t(UI, 'cardNote') + '</p>' +
       '<p><b>' + t(UI, 'cardIdea') + ':</b> ' + c.idea + '</p>' +
       '<p class="sub">' + t(UI, 'cardPlan') + '</p><div class="tbl-wrap"><table class="ptab"><thead><tr><th class="n">' + t(UI, 'cardMin') + '</th><th>' + t(UI, 'cardDo') + '</th></tr></thead><tbody>' +
         c.plan.map(function (p) { return '<tr><td class="n">' + p[0] + '</td><td>' + p[1] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
@@ -331,7 +332,8 @@
         c.qa.map(function (q) { return '<li><b>' + q[0] + '</b><br>' + q[1] + '</li>'; }).join('') + '</ol>' +
       '<p class="sub">' + t(UI, 'cardPit') + '</p><ul>' + c.pitfalls.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
       '<p><b>' + t(UI, 'cardWrap') + ':</b> ' + c.wrap + '</p>' +
-      '<p><b>' + t(UI, 'cardHome') + ':</b> ' + c.home + '</p></div>';
+      '<p><b>' + t(UI, 'cardHome') + ':</b> ' + c.home + '</p>' +
+      (it.nb ? '<p><b>' + t(UI, 'cardBook', { n: it.lesson }) + ':</b> ' + tx(it.nb) + '</p>' : '') + '</div>';
     sum.insertAdjacentHTML('afterend', html);
   }
   // Кнопка Colab в «Для учителя»: страница ставит её текст из своего STR, пометку дописываем после этого
