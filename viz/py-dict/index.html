@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Словари и JSON · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/pystart.js"></script>
+  <script>
+    // Тексты страницы. Сами программы, шаги и ответы — в data/pystart.js (их записал настоящий Python: tools/build_pystart.py).
+    // ex_<id> — подпись примера, exb_<id> — кнопка примера, x_<id> — объяснение после ответа, g_<id> — условие «Собери программу».
+    // Подписи кнопок, игры и итога — общие для раздела, в assets/pytasks.js.
+    var STR = {
+      ru: {
+        title: "Словари и JSON",
+        analogy: "<b>Словарь — как анкета.</b> В списке значения стоят по номерам, а в анкете у каждого ответа есть название: «вид — Adelie», «масса — 3750». Название называют <b>ключом</b>. Так же устроен JSON — текст, которым обмениваются программы: в нём приходят ответы нейросетей и хранятся настройки.",
+        exb_j7x: "Анкета",
+        ex_j7x: "Словарь пишут в фигурных скобках: <code>ключ: значение</code>. <code>penguin[\"species\"]</code> достаёт значение по ключу. Запись в существующий ключ заменяет значение, в новый — добавляет пару. <code>.get</code> не падает, если ключа нет, а отдаёт запасное значение.",
+        exb_j7y: "Подсчёт",
+        ex_j7y: "Считаем, сколько раз встретился каждый вид. <code>counts.get(b, 0)</code> — «сколько уже насчитали, а если ещё ни разу — 0». Потом <code>.items()</code> перебирает пары «ключ, значение» — оба сразу.",
+        exb_j7z: "JSON",
+        ex_j7z: "<code>json.loads</code> превращает текст JSON в словарь. Внутри словаря может лежать другой словарь — тогда ключи пишут подряд: <code>reply[\"answer\"][\"species\"]</code>. <code>json.dumps</code> делает из словаря текст — посмотри, как <code>True</code> превратилось в <code>true</code>.",
+        topic_dict: "словарь: ключ → значение",
+        topic_get: ".get и подсчёт",
+        topic_items: "перебор .items()",
+        topic_json: "JSON и вложенные словари",
+        x_j7a: "По ключу <code>\"mass\"</code> лежит 3700 — его и печатаем. Сам ключ на экран не попадает.",
+        x_j7b: "Ключ в словаре бывает только один раз. Запись в существующий ключ заменяет старое значение: 3700 → 4000.",
+        x_j7c: "Ключа <code>\"island\"</code> нет. <code>.get</code> не падает с ошибкой, а возвращает второй аргумент — <code>\"?\"</code>. Без второго аргумента было бы <code>None</code>.",
+        x_j7d: "Первый Adelie: было 0, стало 1. Gentoo: 1. Второй Adelie: было 1, стало 2.",
+        x_j7e: "<code>.items()</code> даёт пары, и цикл раскладывает каждую по двум переменным: <code>name</code> и <code>s</code>. <code>print</code> через запятую печатает их через пробел.",
+        x_j7f: "Ключи различают большие и маленькие буквы: <code>\"Mass\"</code> и <code>\"mass\"</code> — разные ключи. Такого ключа нет — Python останавливается на строке 3 (KeyError). Строка 2 успела выполниться.",
+        x_j7g: "<code>\"species\"</code> лежит не в самом ответе, а внутри <code>\"answer\"</code>. Нужно <code>reply[\"answer\"][\"species\"]</code>. На строке 4 Python не нашёл ключ (KeyError).",
+        g_j7h: "Программа получила ответ в виде текста JSON. Преврати его в словарь и напечатай вид пингвина. Должно получиться Chinstrap.",
+        x_j7h: "Сначала <code>import json</code> и текст (их можно поменять местами), потом <code>json.loads</code>, и только потом — обращение по ключу: до <code>loads</code> это просто строка.",
+        howBody: "<ol><li><b>Словарь</b> пишут в фигурных скобках, пары через запятую: <code>{\"species\": \"Adelie\", \"mass\": 3750}</code>. Слева от двоеточия — ключ, справа — значение.</li><li><b>Значение по ключу</b> — в квадратных скобках: <code>p[\"mass\"]</code>. Нет такого ключа — ошибка KeyError. Большие и маленькие буквы различаются.</li><li><b>Добавить или заменить</b> — одна и та же запись: <code>p[\"mass\"] = 3800</code>. Ключ в словаре всегда один.</li><li><b>.get(ключ, запасное)</b> — без ошибки, если ключа нет. Так удобно считать: <code>counts[b] = counts.get(b, 0) + 1</code>. <b>.items()</b> перебирает пары «ключ, значение».</li><li><b>JSON</b> — текст, похожий на словарь Python. <code>json.loads(текст)</code> → словарь, <code>json.dumps(словарь)</code> → текст. В JSON только двойные кавычки, а <code>True</code>, <code>False</code>, <code>None</code> пишутся как <code>true</code>, <code>false</code>, <code>null</code>.</li></ol>",
+        mlBody: "<ul><li>Урок 9: голоса деревьев в лесу — словарь «вид → сколько голосов», как в примере «Подсчёт».</li><li>Урок 16: приложение отдаёт в Gradio словарь «класс → вероятность» — <code>{\"cat\": 0.8, \"dog\": 0.2}</code>, и Gradio рисует полоски.</li><li>Урок 17: словарь «слово → номер» — так токенизатор превращает текст в числа.</li><li>Урок 19: результаты моделей AutoML — словарь «название → точность».</li><li>Раздел «Для профи»: запрос к нейросети и её ответ — JSON. Например, у многих API текст ответа лежит в <code>reply[\"choices\"][0][\"message\"][\"content\"]</code>: словарь, в нём список, в нём снова словарь.</li></ul>",
+        tryBody: "<ol><li>В примере «Анкета» какой ключ добавляет строка 4 и почему после неё <code>len</code> стал 3?</li><li>Что напечатает <code>penguin[\"sex\"]</code> вместо <code>penguin.get(\"sex\", \"неизвестно\")</code> в последней строке «Анкеты»?</li><li>В примере «Подсчёт» допиши в список ещё один \"Gentoo\". Что изменится в выводе?</li><li>В примере «JSON» какая строка достанет число 0.75? А что будет, если написать <code>text[\"answer\"]</code> — до <code>json.loads</code>?</li><li>Составь словарь-анкету про себя: имя, класс, любимый предмет. Напечатай каждую пару через <code>.items()</code> в Colab или Thonny.</li></ol>",
+        teacherBody: "<p><b>Главная мысль.</b> Словарь хранит значения под названиями-ключами, а JSON — тот же словарь в виде текста, которым обмениваются программы.</p>" +
+          "<p><b>Данные.</b> Три пошаговых примера (анкета, подсчёт видов, ответ нейросети в JSON) и 8 заданий. Шаги примеров и ответы заданий получены запуском настоящего Python, а не написаны руками.</p>" +
+          "<p><b>Как использовать.</b> Перед уроком 9 или перед уроками 16–19. Начните с бумажной анкеты: «вид — ?, масса — ?» — ученики сами придумают ключи. Потом пример «Анкета» шагами. Страница нужна и тем, кто пойдёт в раздел «Для профи»: там всё, что отправляют нейросети и что получают от них, — JSON.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Когда список, а когда словарь?</b><br>Список — когда важен порядок и все значения одного рода: массы 342 пингвинов. Словарь — когда у каждого значения своё название: анкета одного пингвина, счёт по видам. <span class=\"err\">Ошибаются: хранят анкету списком <code>[\"Adelie\", 3750]</code> и потом путают, что лежит под номером 1.</span></li>" +
+          "<li><b>Чем JSON отличается от словаря Python?</b><br>JSON — текст (строка), словарь — объект в памяти программы. Пока не вызвали <code>json.loads</code>, по ключу ничего не достать. В JSON только двойные кавычки и <code>true / false / null</code>. <span class=\"err\">Ошибаются: обращаются к тексту по ключу и получают TypeError.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>Какой ключ добавляет строка 4 «Анкеты»?</b><br><code>\"island\"</code> со значением <code>\"Torgersen\"</code>. До неё в словаре было 2 пары (вид и масса — строка 3 только заменила массу), стало 3. <span class=\"err\">Ошибаются: считают, что строка 3 тоже добавила пару, и ждут 4.</span></li>" +
+          "<li><b>Что будет с <code>penguin[\"sex\"]</code>?</b><br>Ошибка KeyError: ключа <code>\"sex\"</code> нет, программа остановится на этой строке. <code>.get</code> в той же ситуации отдаёт запасное «неизвестно». <span class=\"err\">Ошибаются: думают, что квадратные скобки вернут None.</span></li>" +
+          "<li><b>Ещё один Gentoo в «Подсчёте»</b><br>Строка «Gentoo 1» станет «Gentoo 2», остальное не изменится. Порядок строк — в каком порядке виды впервые встретились в списке. <span class=\"err\">Ошибаются: ждут, что Gentoo появится второй строкой отдельно, — но ключ в словаре один.</span></li>" +
+          "<li><b>Как достать 0.75?</b><br><code>reply[\"answer\"][\"score\"]</code> — сначала ключ верхнего уровня, потом вложенный. <code>text[\"answer\"]</code> — ошибка TypeError: <code>text</code> — строка, у неё нет ключей, только номера символов. <span class=\"err\">Ошибаются: пишут <code>reply[\"score\"]</code> и получают KeyError — ищут не на том уровне.</span></li>" +
+          "<li><b>Своя анкета</b><br>Например, <code>me = {\"имя\": \"Аня\", \"класс\": 8, \"предмет\": \"физика\"}</code> и <code>for k, v in me.items(): print(k, v)</code>. Ответ у каждого свой. <span class=\"err\">Ошибаются: забывают двоеточие между ключом и значением или кавычки у ключа (SyntaxError или NameError).</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Colab (нужны интернет и Google-аккаунт) или Thonny (ставится один раз, работает без интернета). Порядок «предскажи → запусти → измени»: сначала угадать вывод, потом запустить, потом поменять одно значение и угадать снова.</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров и ответы заданий пишет <code>tools/build_pystart.py</code>: запускает каждую программу (шаги — через <code>sys.settrace</code>) и сам находит вывод, строку ошибки и все верные порядки строк. Результат — <code>data/pystart.js</code>, руками его не правят. Страница закрывает пункт H1 ревью (REVIEW3.md, часть 3).</p></details>",
+        howTitle: "Как это работает",
+        mlTitle: "Где это встретится в ML",
+        tryTitle: "Попробуй сам",
+        teacherTitle: "Для учителя",
+        footer: "Раздел «Python с нуля». Шаги примеров и ответы заданий записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

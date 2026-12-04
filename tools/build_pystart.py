@@ -412,6 +412,78 @@ m = df["mass"].mean()
 print(m)
 '''),
         ]),
+    # ---------- Py 07: словари и JSON ----------
+    'py-dict': dict(
+        demos=[
+            dict(id='j7x', code='''
+penguin = {"species": "Adelie", "mass": 3750}
+print(penguin["species"])
+penguin["mass"] = 3800
+penguin["island"] = "Torgersen"
+print(len(penguin))
+print(penguin.get("sex", "неизвестно"))
+'''),
+            dict(id='j7y', code='''
+birds = ["Adelie", "Gentoo", "Adelie", "Chinstrap", "Adelie"]
+counts = {}
+for b in birds:
+    counts[b] = counts.get(b, 0) + 1
+for name, n in counts.items():
+    print(name, n)
+'''),
+            dict(id='j7z', code='''
+import json
+text = '{"answer": {"species": "Gentoo", "score": 0.75}}'
+reply = json.loads(text)
+print(reply["answer"]["species"])
+print(reply["answer"]["score"] * 100)
+check = {"species": "Gentoo", "ok": True}
+print(json.dumps(check))
+'''),
+        ],
+        tasks=[
+            dict(id='j7a', type='out', topic='dict', code='''
+p = {"name": "Пин", "mass": 3700}
+print(p["mass"])
+''', wrong=['mass', 'Пин', '!err']),
+            dict(id='j7b', type='out', topic='dict', code='''
+p = {"mass": 3700}
+p["mass"] = 4000
+print(p)
+''', wrong=["{'mass': 3700}", "{'mass': 3700, 'mass': 4000}", '!err']),
+            dict(id='j7c', type='out', topic='get', code='''
+p = {"species": "Gentoo"}
+print(p.get("island", "?"))
+''', wrong=['None', 'island', '!err']),
+            dict(id='j7d', type='out', topic='get', code='''
+votes = {}
+for v in ["Adelie", "Gentoo", "Adelie"]:
+    votes[v] = votes.get(v, 0) + 1
+print(votes["Adelie"])
+''', wrong=['1', '3', '!err']),
+            dict(id='j7e', type='out', topic='items', code='''
+scores = {"Аня": 5, "Тимур": 4}
+for name, s in scores.items():
+    print(name, s)
+''', wrong=['Аня\nТимур', '5\n4', "('Аня', 5)\n('Тимур', 4)"]),
+            dict(id='j7f', type='bug', topic='dict', code='''
+p = {"species": "Adelie", "mass": 3750}
+print(p["species"])
+print(p["Mass"])
+'''),
+            dict(id='j7g', type='bug', topic='json', code='''
+import json
+reply = json.loads('{"answer": {"species": "Gentoo"}}')
+print(reply["answer"])
+print(reply["species"])
+'''),
+            dict(id='j7h', type='parsons', topic='json', code='''
+import json
+text = '{"species": "Chinstrap", "mass": 3500}'
+p = json.loads(text)
+print(p["species"])
+'''),
+        ]),
 }
 
 
@@ -427,7 +499,8 @@ def value(v):
     if t == 'Series':
         return [str(len(v)), 'Series']
     r = repr(v)
-    return [r if len(r) <= 40 else r[:37] + '…', t]
+    lim = 90 if isinstance(v, (dict, str)) else 40   # словарь и JSON-строку видно целиком, коробка сама переносит
+    return [r if len(r) <= lim else r[:lim - 3] + '…', t]
 
 
 def snapshot(names):
