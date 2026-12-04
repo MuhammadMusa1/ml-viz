@@ -55,7 +55,9 @@
         nextLine: 'Следующий — <b>{l} · {t}</b>.',
         allDone: 'Все игры курса доиграны до конца.',
         progressHint: 'Урок отмечается, когда доиграны игры на всех его страницах. Отметки хранятся только в этом браузере.',
-        resetProgress: 'Сбросить отметки',
+        resetProgress: 'Очистить всё на этом компьютере',
+        resetHint: 'Перед новым учеником: стирает отметки, маршрут, питч и чек-листы.',
+        startHint: 'Не программировал? Начни здесь — тест на 3 минуты.',
         routeLine: '<b>Твой маршрут из теста:</b> следующий шаг — <a href="{h}">{l} · {t}</a> (пройдено {d} из {n}).',
         routeDone: '<b>Маршрут из теста пройден.</b> Дальше — уроки по порядку.',
         proProgress: 'Профи: <b>{d} из {n}</b>',
@@ -68,7 +70,7 @@
         pyProgressPlain: 'Python с нуля: {d} из {n}',
         pyHint: 'Раздел «Python с нуля» — для тех, кто ни разу не программировал, в 24 урока не входит.',
         extraHint: 'Это отдельные разделы, в 24 урока они не входят.',
-        resetAsk: 'Сбросить все отметки о пройденных уроках и маршрут из теста в этом браузере?',
+        resetAsk: 'Стереть всё, что ученик сохранил в этом браузере: отметки о пройденных уроках, маршрут из теста, питч, README, чек-лист репетиции, дорогу в ML-инженеры и разминки? Язык и режим проектора останутся.',
         footer: 'Данные: Palmer Penguins (Horst, Hill, Gorman, 2020). Работает офлайн: скачайте папку и откройте <code>index.html</code>.'
       },
       /* tg:start — перевод вставлен tools/i18n.js, не правьте руками */
@@ -157,21 +159,29 @@
           (MATH.length ? sectionProgress(MATH, 'mathProgress', 'mathProgressPlain', 'mathHint') : '') +
           (PRO.length ? proProgress() : '') +
           '<p class="note">' + MLViz.t(STR, 'extraHint') + '</p></div>' : '') +
-        (DONE.length ? '<button type="button" class="reset" id="resetProgress">' + MLViz.t(STR, 'resetProgress') + '</button>' : '');
+        (MLViz.hasStudentData() ? '<button type="button" class="reset" id="resetProgress">' + MLViz.t(STR, 'resetProgress') + '</button>' +
+          '<p class="note">' + MLViz.t(STR, 'resetHint') + '</p>' : '');
       // Главное действие — продолжить с того места, где остановился
       var old = document.getElementById('continueBtn');
       if (old) old.remove();
+      // Первый визит (ни отметок, ни маршрута): главная кнопка — тест «Начинаю с нуля», «Урок 0» — тихая ссылка рядом
+      var route = null;
+      try { route = localStorage.getItem('mlviz.route'); } catch (e) {}
+      var fresh = !DONE.length && !route;
+      var sb = document.getElementById('startBtn'), hint = document.getElementById('startHint');
+      sb.className = fresh ? 'btn primary' : 'btn ghost';
+      if (fresh && !hint) document.getElementById('homeActions').insertAdjacentHTML('afterend', '<p class="note start-hint" id="startHint">' + MLViz.t(STR, 'startHint') + '</p>');
+      if (!fresh && hint) hint.remove();
       if (next) {
         var a = document.createElement('a');
-        a.className = 'btn primary'; a.id = 'continueBtn'; a.href = pageHref(next);
+        a.className = fresh ? 'btn ghost' : 'btn primary'; a.id = 'continueBtn'; a.href = pageHref(next);
         a.innerHTML = MLViz.icon('arrow') + MLViz.t(STR, mainDone() ? 'continue' : 'start', { l: MLViz.lessonLabel(next) });
-        document.getElementById('homeActions').insertBefore(a, document.getElementById('startBtn'));
+        document.getElementById('homeActions').insertBefore(a, fresh ? sb.nextSibling : sb);
       }
       var rb = document.getElementById('resetProgress');
       if (rb) rb.addEventListener('click', function () {
         if (!window.confirm(MLViz.t(STR, 'resetAsk'))) return;
-        MLViz.resetDone(); DONE = [];
-        try { localStorage.removeItem('mlviz.route'); } catch (e) {}   // общий компьютер: маршрут прошлого ученика тоже стираем
+        MLViz.resetAll(); DONE = [];   // общий компьютер: стираем всё, что сохранил прошлый ученик (кроме языка и проектора)
         renderProgress(); renderCatalog();
       });
     }

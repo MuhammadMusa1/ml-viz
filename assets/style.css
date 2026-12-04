@@ -510,6 +510,7 @@ a.card:hover, .card:has(.card-link:hover) { background: var(--surface-2); border
 /* Второстепенные ссылки героя — тихие, без рамки: главная кнопка на экране одна */
 .home-actions .btn.ghost { background: transparent; border-color: transparent; color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--n-400); text-underline-offset: 4px; }
 .home-actions .btn.ghost:hover { background: var(--surface-2); }
+.home-hero .start-hint { margin: 8px 0 0; }
 @media (max-width: 900px) { .home-hero { grid-template-columns: 1fr; gap: 24px; } }
 @media (max-width: 520px) { .home-actions .btn.primary { width: 100%; justify-content: center; } }
 

@@ -79,7 +79,8 @@
           howLink: 'Как это работает',
           nextTitle: 'Что дальше', nextGo: 'Дальше: {l} · {t} ›', toHome: 'На главную ›',
           doneYes: '✓ Урок пройден: ты доиграл игру до конца. Отметка видна на главной.',
-          doneNo: 'Доиграй игру на этой странице до конца — и урок отметится как пройденный на главной.',
+          doneNo: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — урок отметится как пройденный на главной.',
+          passNeed: 'Урок отметится как пройденный, когда верна будет хотя бы половина ответов. Сыграй ещё!',
           cardTitle: 'Карточка урока · {m} минут', cardNote: 'Откройте до урока, а не на проекторе: здесь ответы на вопросы классу.',
           cardIdea: 'Главная мысль', cardPlan: 'План урока', cardMin: 'Минуты', cardDo: 'Что делаем', cardQA: 'Вопросы классу — с ответами',
           cardPit: 'Где ученики ошибаются', cardWrap: 'Выходной вопрос', cardHome: 'Дома', cardBook: 'Глава {n} и ноутбук',
@@ -94,13 +95,13 @@
           bookLinksTitle: 'К этой главе', vizLink: 'Интерактив: {l} · {t}', copy: 'Скопировать', copied: 'Скопировано ✓',
           projector: 'Проектор', projectorTip: 'Режим проектора: всё крупнее и контрастнее', less: 'Меньше', more: 'Больше', roadmap: 'Что учить дальше: дорога в ML-инженеры ›',
           proLabel: 'П {n}', proEyebrow: 'П {n} · Для профи', proPrev: 'Предыдущая страница: {t}', proNext: 'Следующая страница: {t}',
-          proDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', proNotDone: 'Доиграй игру на этой странице до конца — и страница отметится на главной в разделе «Для профи».',
+          proDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', proNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Для профи».',
           proOnlyRu: 'Этот раздел пока доступен только на русском', proHome: 'К разделу «Для профи» на главной ›',
           mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›',
-          mathDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца — и страница отметится на главной в разделе «Математика для ML».',
+          mathDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Математика для ML».',
           mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
-          pyDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца — и страница отметится на главной в разделе «Python с нуля».',
+          pyDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Python с нуля».',
           pyFor: 'Python к уроку: {t}' },
     tg: {"all":"Ҳамаи дарсҳо","brand":"Лабораторияи <b>ML</b>","lesson":"Дарси {n}","lessonShort":"Дарси {n} ({k}/{m})","lessonPart":"Дарси {n} · қисми {k} аз {m}","prev":"Дарси гузашта: {t}","next":"Дарси оянда: {t}","home":"Лабораторияи ML — ба саҳифаи асосӣ","mythsTitle":"Хатоҳои маъмули навкор","mythSeems":"Ба назар мерасад:","mythTruth":"Дар асл:","nextTitle":"Баъд чӣ?","nextGo":"Баъд: {l} · {t} ›","toHome":"Ба саҳифаи асосӣ ›","doneYes":"✓ Дарс гузашта шуд: ту бозиро то охир бозидӣ. Нишона дар саҳифаи асосӣ намоён аст.","doneNo":"Бозии ин саҳифаро то охир бозӣ кун — он гоҳ дарс дар саҳифаи асосӣ ҳамчун гузашташуда қайд мешавад.","book":"Китоби дарсӣ","readChapter":"Боби {n}-и китоби дарсӣ","colab":"Кушодани дафтар дар Colab","warmup":"Машқи гармкунии Python пеш аз дарс","bookLinksTitle":"Ба ин боб","vizLink":"Интерактив: {l} · {t}","copy":"Нусхабардорӣ","copied":"Нусхабардорӣ шуд ✓","projector":"Проектор","projectorTip":"Реҷаи проектор: ҳама калонтар ва равшантар","less":"Камтар","more":"Бештар"}
   };
@@ -174,13 +175,28 @@
     try { var v = JSON.parse(localStorage.getItem(DONE_KEY) || '[]'); return Array.isArray(v) ? v : []; }
     catch (e) { return []; }
   }
+  // На проекторе играет учитель для всего класса — это показ, а не прохождение (REVIEW3 C11): не отмечаем
   function markDone(id) {
-    if (!id) return;
+    if (!id || isProjector()) return;
     var d = doneList();
     if (d.indexOf(id) === -1) { d.push(id); try { localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) {} }
     updateDoneNote();
   }
   function resetDone() { try { localStorage.removeItem(DONE_KEY); } catch (e) {} }
+  // Общий компьютер в классе (C11): всё, что оставил ученик, — отметки, маршрут из теста, питч, README, чек-лист,
+  // дорога, последняя разминка. Язык и режим проектора — настройки класса, их не трогаем
+  var KEEP_KEYS = ['mlviz.lang', PROJ_KEY];
+  function studentKeys() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('mlviz.') === 0 && KEEP_KEYS.indexOf(k) === -1) out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function resetAll() { studentKeys().forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
   function updateDoneNote() {
     var n = document.getElementById('doneNote'), id = pageId();
     var sec = sectionOf(currentItem()), yes = doneList().indexOf(id) !== -1;
@@ -789,6 +805,7 @@
           (how ? '<a class="btn" href="#' + how.id + '">' + t(UI, 'howLink') + '</a>' : '');
       win.innerHTML = '<p class="game-win-label">' + (o.text.finishTitle || '') + '</p>' +
         '<div class="game-win-body">' + o.text.final(q) + '</div>' +
+        (q.passed() || !pageId() ? '' : '<p class="note pass-need">' + t(UI, 'passNeed') + '</p>') +
         (acts ? '<div class="row game-win-actions">' + acts + '</div>' : '');
       // Без .viz-layout (разминки, «Python с нуля») итог встаёт в начало блока игры — там его стили
       if (host === box) box.insertBefore(win, box.firstChild); else host.parentNode.insertBefore(win, host);
@@ -818,6 +835,12 @@
       showStep();
       o.round(q);
     }
+    // Урок отмечается, если верна хотя бы половина (E10). o.pass(q) — своё правило; o.maxPoints — очки за раунд (по умолчанию 1).
+    // Игра из одного раунда (экзамен, проект) засчитывается всегда: там проигрыш — тоже нормальный итог урока
+    q.passed = function () {
+      if (o.pass) return !!o.pass(q);
+      return q.n <= 1 || q.score >= q.n * (o.maxPoints || 1) / 2;
+    };
     q.start = function () {
       q.i = 0; q.score = 0; q.over = false; q.data = {};
       q.n = total();
@@ -882,7 +905,7 @@
       if (q.over) { q.start(); return; }
       if (q.i < q.n - 1) { q.i++; begin(); return; }
       q.over = true;
-      markDone(pageId());   // доиграл до конца — урок пройден
+      if (q.passed()) markDone(pageId());   // доиграл до конца и верна хотя бы половина — урок пройден
       step.textContent = o.text.finishTitle;
       bar.firstChild.style.width = '100%';
       next.textContent = o.text.again;
@@ -893,7 +916,7 @@
   }
 
   window.MLViz = {
-    lang: lang, t: t, applyI18n: applyI18n, renderHeader: renderHeader, setBar: setBar, lessonLabel: lessonLabel, icon: icon, lessonPart: lessonPart, doneList: doneList, resetDone: resetDone, renderBook: renderBook,
+    lang: lang, t: t, applyI18n: applyI18n, renderHeader: renderHeader, setBar: setBar, lessonLabel: lessonLabel, icon: icon, lessonPart: lessonPart, doneList: doneList, resetDone: resetDone, resetAll: resetAll, hasStudentData: function () { return studentKeys().length > 0; }, renderBook: renderBook,
     isPro: function () { return isProItem(currentItem()); }, isProItem: isProItem, isMathItem: isMathItem, isPyItem: isPyItem, addSteppers: addSteppers, pad2: pad2,
     fitCanvas: fitCanvas, scale: scale, pointer: pointer, rng: rng, shuffle: shuffle, cssVar: cssVar,
     fontPx: fontPx, isProjector: isProjector, zoom: zoom, range: range, drawAxes: drawAxes, plotPad: plotPad, setPressed: setPressed, compare: compare, quiz: quiz

@@ -544,6 +544,7 @@
     // ======================= Игра «Угадай r» (общий компонент MLViz.quiz) =======================
     var rand = MLViz.rng(Date.now() % 100000);
     var quiz = MLViz.quiz({
+      maxPoints: 100,   // до 100 очков за раунд: урок засчитан от половины максимума (E10)
       box: el('gameBox'), rounds: 8,
       text: {
         step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n, s: q.score }); },

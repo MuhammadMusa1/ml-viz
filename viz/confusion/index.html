@@ -745,6 +745,7 @@
     // Раунд = задание: подобрать порог на validation, потом один раз сдать экзамен на test.
     // Очко — за лучший порог; сколько раз выполнено условие, считаем в q.data.ok.
     var quiz = MLViz.quiz({
+      pass: function (q) { return q.data.ok >= q.n / 2; },   // урок засчитан, если условие выполнено хотя бы в половине заданий (E10)
       box: el('gamePanel'), rounds: TASKS.length,
       text: {
         step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },
