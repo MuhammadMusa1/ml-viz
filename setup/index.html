@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Свой проект на компьютере · Лаборатория ML</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow" data-i18n="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <section class="section">
+      <h2 data-i18n="folderTitle"></h2>
+      <div data-i18n-html="folderLead"></div>
+      <div class="py-files" id="files"></div>
+      <p class="note" data-i18n-html="folderNote"></p>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="stepsTitle"></h2>
+      <div data-i18n-html="stepsLead"></div>
+    </section>
+    <!-- Шаги — вне .section: там у списков свои номера-кружки, а у шагов — бирки -->
+    <ol class="route" id="steps"></ol>
+
+    <section class="section">
+      <h2 data-i18n="gameTitle"></h2>
+      <p data-i18n-html="gameLead"></p>
+    </section>
+    <!-- Игра — вне .section, как на странице «Начать с нуля» -->
+    <div class="py-game pytask place" id="game">
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <div class="task-grid" id="taskGrid">
+        <pre class="pycode" id="term"></pre>
+        <div><div class="choices one" id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box teacher">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../assets/core.js"></script>
+  <script src="../assets/catalog.js"></script>
+  <script src="../assets/pytasks.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    // Выводы программ и сообщения Windows в текстах сверяет tools/check_setup.py: он собирает проект и запускает его
+    var STR = {
+      ru: {
+        title: 'Свой проект на компьютере',
+        eyebrow: 'Дорога в ML-инженеры · Инструменты',
+        analogy: '<b>Colab — как кухня в кафе:</b> плита, кастрюли и продукты уже на месте, но кухня не твоя, и всё убирают, когда уходишь. <b>Свой компьютер — своя кухня.</b> Продукты покупаешь сам (pip), для каждого блюда берёшь свою кастрюлю (окружение venv), рецепт записываешь, чтобы его повторил друг (requirements.txt), а ключ от квартиры не вешаешь на дверь (файл .env).',
+
+        folderTitle: 'Что получится',
+        folderLead: '<p>Маленький проект «Какой это пингвин?»: модель ближайших соседей (KNN) учится на пингвинах, а приложение Gradio открывает в браузере окно, где можно ввести длину и глубину клюва и получить вид. Это та же модель и то же приложение, что в уроках 5 и 20, только теперь не в Colab, а в папке на твоём компьютере.</p>' +
+          '<p>Код разложен по двум файлам: <code>model.py</code> учит модель, <code>app.py</code> показывает окно и берёт модель из <code>model.py</code> командой <code>import</code> — как будто это библиотека. Остальные файлы — не код, а «паспорт» проекта: какие пакеты нужны, какие секреты и что не отправлять на GitHub.</p>',
+        folderNote: 'Таблицу пингвинов возьми с этого сайта: <a href="../data/penguins.csv">data/penguins.csv</a> (тот же файл читают ноутбуки Colab) и положи в папку <code>data</code> проекта. Файлы с точкой в начале имени (<code>.env</code>, <code>.gitignore</code>) проводник Windows может не показывать — в VS Code они видны.',
+        fileFolder: 'папка {name}',
+        fileCsv: 'таблица пингвинов: 344 строки',
+        fileVenv: 'окружение — появится на шаге 3, руками не трогаем',
+        fileWhat_app: 'приложение: окно в браузере',
+        fileWhat_model: 'свой модуль: учит модель',
+        fileWhat_req: 'какие пакеты нужны проекту',
+        fileWhat_env: 'секреты — только на твоём компьютере',
+        fileWhat_envex: 'шаблон .env без секретов — его видят все',
+        fileWhat_gi: 'что git не отправляет на GitHub',
+
+        stepsTitle: 'Шаг за шагом (Windows)',
+        stepsLead: '<p>Команды набираются в <b>терминале</b> — окне, где компьютеру пишут текстом. Удобнее всего терминал внутри VS Code: <b>Terminal → New Terminal</b>. После каждого шага сверься с блоком «Что должно получиться». Не совпало — смотри «Если не так»: там самые частые причины.</p>',
+        stepTag: 'Шаг {n}',
+        cmd: 'Набери в терминале',
+        expect: 'Что должно получиться',
+        ifnot: 'Если не так',
+        s1_title: 'Установи Python',
+        s1_text: '<p>Скачай установщик с python.org (раздел Downloads → Windows). На первом экране установщика <b>поставь галочку «Add python.exe to PATH»</b> — без неё терминал не найдёт Python. Потом поставь VS Code и в нём расширение Python (Extensions → Python). Закрой и снова открой терминал: он узнаёт про новые программы только при запуске.</p>',
+        s1_cmd: 'python --version',
+        s1_out: '<pre class="pycode">Python 3.13.…</pre><p>Цифры после «3.» могут быть другими — подойдёт Python 3.10 и новее.</p>',
+        s1_fix: '<p>cmd пишет «"python" не является внутренней или внешней командой, исполняемой программой или пакетным файлом.», а PowerShell — «Имя "python" не распознано как имя командлета, функции, файла сценария или выполняемой программы». Значит, Python не в PATH (не поставлена галочка): запусти установщик ещё раз, выбери Modify или удали и поставь заново — с галочкой. Если вместо ответа открылся Microsoft Store, Python с python.org тоже не установлен.</p>',
+        s2_title: 'Сделай папку проекта',
+        s2_text: '<p>Создай папку <code>penguin-app</code> (лучше по пути без русских букв и пробелов, например <code>C:\\projects\\penguin-app</code>). Создай в ней файлы из блока «Что получится» и папку <code>data</code> с таблицей пингвинов. В VS Code: <b>File → Open Folder</b> → выбери <code>penguin-app</code>, потом открой терминал.</p>',
+        s2_cmd: 'dir /a /b',
+        s2_out: '<pre class="pycode">.env\n.env.example\n.gitignore\napp.py\ndata\nmodel.py\nrequirements.txt</pre>',
+        s2_fix: '<p>Нет каких-то файлов — терминал открыт не в той папке: путь слева от курсора должен кончаться на <code>penguin-app</code>. Перейти в папку: <code>cd C:\\projects\\penguin-app</code>. Команда выше — для cmd; в PowerShell набери просто <code>dir</code>.</p>',
+        s3_title: 'Создай окружение (venv) и включи его',
+        s3_text: '<p><b>Окружение</b> — отдельная папка <code>.venv</code> со своей копией Python и своими пакетами. Зачем: у разных проектов бывают нужны разные версии библиотек, и они не мешают друг другу. Создаётся один раз, включается каждый раз, когда открываешь новый терминал.</p>',
+        s3_cmd: 'python -m venv .venv\n.venv\\Scripts\\activate',
+        s3_out: '<p>В начале строки терминала появилось <code>(.venv)</code>, а в папке проекта — папка <code>.venv</code>.</p>',
+        s3_fix: '<p>PowerShell пишет «…Activate.ps1, так как выполнение сценариев отключено в этой системе». Не меняй настройки безопасности Windows — открой терминал cmd: в VS Code стрелка рядом с «+» в окне терминала → <b>Command Prompt</b>, и снова набери <code>.venv\\Scripts\\activate</code>. Можно и вовсе не включать окружение, а запускать его Python напрямую: <code>.venv\\Scripts\\python model.py</code>.</p>',
+        s4_title: 'Поставь пакеты из requirements.txt',
+        s4_text: '<p><code>requirements.txt</code> — список покупок: какие пакеты нужны проекту. pip скачивает их из интернета и кладёт в <code>.venv</code> (только в это окружение). Имя пакета для pip и имя для <code>import</code> иногда разные:</p>' +
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Ставим (pip install)</th><th>Пишем в коде (import)</th></tr></thead><tbody>' +
+          '<tr><td><code>scikit-learn</code></td><td><code>import sklearn</code></td></tr>' +
+          '<tr><td><code>python-dotenv</code></td><td><code>from dotenv import load_dotenv</code></td></tr>' +
+          '<tr><td><code>pandas</code>, <code>gradio</code></td><td><code>import pandas</code>, <code>import gradio</code></td></tr>' +
+          '</tbody></table></div>',
+        s4_cmd: 'pip install -r requirements.txt',
+        s4_out: '<p>Пара минут строк <code>Collecting …</code> и <code>Downloading …</code>, в конце — строка <code>Successfully installed …</code> со списком пакетов. Пакетов в ней больше четырёх: pip ставит и то, без чего не работают наши четыре.</p>',
+        s4_fix: '<p>Нет <code>(.venv)</code> в начале строки — пакеты встанут не в окружение, а в общий Python: вернись к шагу 3. Ошибки соединения — pip нужен интернет (без интернета — см. «Для учителя»).</p>',
+        s5_title: 'Запусти свой модуль',
+        s5_text: '<p><code>model.py</code> можно запустить как программу, а можно взять из другого файла: <code>from model import train</code>. Python ищет <code>model.py</code> в папке запущенной программы — поэтому имя файла без <code>.py</code> и есть имя модуля. Блок <code>if __name__ == "__main__":</code> срабатывает, только когда файл запустили сам по себе, а при <code>import</code> молчит.</p>',
+        s5_cmd: 'python model.py',
+        s5_out: '<pre class="pycode">Верно на test: 67 из 69</pre><p>Это точность (accuracy) — доля верных ответов: 67 из 69 пингвинов, которых модель не видела при обучении. «Ленивая» модель, которая всегда называет самый частый вид, угадала бы 35 из 69 (51%).</p>',
+        s5_fix: '<p><code>ModuleNotFoundError: No module named \'pandas\'</code> (или про другой пакет) — окружение не включено (нет <code>(.venv)</code>) или пакеты не поставлены: шаги 3 и 4. А если ошибка про <code>pandas</code> вида «module \'pandas\' has no attribute \'read_csv\'» — в папке лежит твой файл <code>pandas.py</code>: Python берёт его вместо библиотеки. Не называй свои файлы как библиотеки.</p>',
+        s6_title: 'Спрячь секреты: .env и .gitignore',
+        s6_text: '<p>Пароли и ключи API (например, <code>HF_TOKEN</code> или ключ к нейросети) <b>не пишут в коде</b>: код уходит на GitHub, его видят все, а боты собирают оттуда ключи за минуты. Секреты кладут в файл <code>.env</code>, а код читает их через <code>load_dotenv()</code> и <code>os.environ["ИМЯ"]</code>. Чтобы <code>.env</code> не ушёл на GitHub, его имя пишут в <code>.gitignore</code>. Остальным оставляют шаблон <code>.env.example</code> — без значений.</p>',
+        s6_cmd: 'git init\ngit status',
+        s6_out: '<p>В списке «Untracked files» есть <code>app.py</code>, <code>model.py</code>, <code>requirements.txt</code>, <code>.env.example</code>, <code>.gitignore</code> и <code>data/</code>, но <b>нет</b> <code>.env</code>, <code>.venv/</code> и <code>__pycache__/</code>.</p>',
+        s6_fix: '<p><code>.env</code> в списке есть — проверь, что файл называется именно <code>.gitignore</code> (с точкой, без <code>.txt</code> в конце) и лежит в корне проекта. А если ключ уже ушёл на GitHub, удалить файл мало: он остался в истории коммитов. Ключ надо сразу <b>отозвать</b> на сайте, где его выдали, и сделать новый.</p>',
+        s7_title: 'Запусти приложение',
+        s7_text: '<p>Если ты не делал шаг 6 — открой <code>.env</code> и впиши свой пароль. Запусти приложение и открой адрес из терминала в браузере. Логин — <code>class</code>, пароль — из <code>.env</code>. Приложение работает, пока открыт терминал; остановить — <b>Ctrl+C</b>.</p>',
+        s7_cmd: 'python app.py',
+        s7_out: '<pre class="pycode">Верно на test: 67 из 69\n* Running on local URL:  http://127.0.0.1:7860</pre><p>Адрес 127.0.0.1 — это «этот компьютер»: приложение видно только тебе. Ссылку для других даёт <code>demo.launch(share=True)</code> или Hugging Face Spaces (урок 20).</p>',
+        s7_fix: '<p><code>KeyError: \'APP_PASSWORD\'</code> — нет файла <code>.env</code> или в нём нет этой строки. Так бывает у каждого, кто скачал проект с GitHub: скопируй шаблон (<code>copy .env.example .env</code>) и впиши пароль.</p>',
+
+        gameTitle: 'Игра: что пошло не так?',
+        gameLead: '8 ситуаций, которые случаются у всех в первый раз. В каждой — что написал терминал или что сделал ученик. Выбери причину или что делать. 1 очко за верный ответ; урок засчитан, если верно хотя бы 4.',
+        step: 'Ситуация {i} из {n}',
+        next: 'Дальше', finish: 'Итог', finishTitle: 'Итог', again: 'Сыграть ещё',
+        vRight: 'Верно', vWrong: 'Не совсем',
+        g1: 'Python только что установлен. Ученик набирает в cmd:',
+        g1_0: 'При установке не поставили галочку «Add python.exe to PATH»',
+        g1_1: 'Не хватает пакета — нужно pip install python',
+        g1_2: 'Команду надо писать с большой буквы: Python',
+        gx1: 'Терминал ищет программы в папках из списка PATH. Без галочки папки Python там нет. Переустанови с галочкой и открой новый терминал.',
+        g2: 'Окружение создано, пакеты ставили вчера. Сегодня ученик открыл новый терминал и запустил модель:',
+        g2_0: 'В model.py ошибка в строке import',
+        g2_1: 'Окружение не включено: в начале строки нет (.venv)',
+        g2_2: 'Нужно ещё раз pip install -r requirements.txt',
+        gx2: 'Пакеты лежат в .venv, а общий Python о них не знает. В каждом новом терминале окружение включают заново: .venv\\Scripts\\activate. Ставить пакеты ещё раз не нужно.',
+        g3: 'В коде есть строка import sklearn. Что написать в requirements.txt?',
+        g3_0: 'sklearn',
+        g3_1: 'import sklearn',
+        g3_2: 'scikit-learn',
+        gx3: 'В requirements.txt — имена пакетов для pip, а не для import. Пакет называется scikit-learn, а модуль в нём — sklearn. Так же python-dotenv → dotenv.',
+        g4: 'Друг скачал проект с GitHub (git clone), поставил пакеты и запустил app.py:',
+        g4_0: 'У друга нет файла .env — его и не должно быть на GitHub. Скопировать .env.example в .env и вписать пароль',
+        g4_1: 'Надо вписать пароль прямо в app.py, чтобы у всех работало',
+        g4_2: 'Сломался gradio — переустановить пакеты',
+        gx4: '.env не уходит на GitHub — так и задумано. Поэтому рядом лежит шаблон .env.example: каждый делает свой .env со своим паролем или ключом.',
+        g5: 'Ученик в PowerShell включает окружение:',
+        g5_0: 'Удалить .venv и создать заново',
+        g5_1: 'Открыть терминал cmd (Command Prompt) и включить окружение там',
+        g5_2: 'Переустановить Python',
+        gx5: 'С окружением всё в порядке: PowerShell просто не запускает сценарии .ps1. В cmd окружение включает файл activate.bat, ему это не мешает. Настройки безопасности Windows не трогаем.',
+        g6: 'Ученик отправил на GitHub .env с ключом API, заметил и следующим коммитом удалил файл. Что теперь?',
+        g6_0: 'Всё в порядке: файла больше нет',
+        g6_1: 'Достаточно переименовать репозиторий',
+        g6_2: 'Ключ скомпрометирован: отозвать его на сайте, где выдали, и сделать новый',
+        gx6: 'Git помнит все версии — старый коммит с ключом можно открыть. Боты ищут ключи на GitHub постоянно, поэтому ключ считают украденным сразу: отозвать и выпустить новый.',
+        g7: 'Ученик положил рядом со своей программой файл pandas.py со своими опытами и запустил model.py:',
+        g7_0: 'Переименовать свой pandas.py: Python берёт его вместо библиотеки',
+        g7_1: 'Обновить библиотеку pandas',
+        g7_2: 'В новой версии pandas нет read_csv',
+        gx7: 'Сначала Python ищет модуль в папке программы, и только потом — среди установленных. Свой pandas.py «загораживает» библиотеку. Поэтому свои файлы не называют как библиотеки: pandas.py, sklearn.py, gradio.py.',
+        g8: 'Что из проекта не отправляют на GitHub?',
+        g8_0: 'requirements.txt и .env.example',
+        g8_1: '.env и папку .venv',
+        g8_2: 'app.py и model.py',
+        gx8: '.env — секреты, .venv — сотни мегабайт, которые каждый пересоздаст сам командами из шага 3 и 4. А requirements.txt и .env.example как раз нужны другим, чтобы повторить проект.',
+        scoreLabel: 'Верных ответов', scoreOf: 'из {n}',
+        winGood: 'Ты знаешь, что делать с самыми частыми ошибками. Теперь собери проект по шагам — у себя.',
+        winMore: 'Перечитай «Если не так» у шагов 3, 5 и 6 — там почти все ответы — и сыграй ещё.',
+
+        howTitle: 'Как это работает',
+        howBody: '<ol>' +
+          '<li><b>Код делят на модули.</b> Каждый файл <code>.py</code> — модуль; <code>from model import train</code> берёт функцию из своего файла так же, как из библиотеки.</li>' +
+          '<li><b>У проекта своё окружение.</b> <code>python -m venv .venv</code> делает отдельный Python, а <code>pip install</code> ставит пакеты только в него.</li>' +
+          '<li><b>Рецепт записан.</b> В <code>requirements.txt</code> — что поставить. Точные версии записывает <code>pip freeze &gt; requirements.txt</code>: тогда у друга будет то же, что у тебя.</li>' +
+          '<li><b>Секреты отдельно от кода.</b> Пароли и ключи — в <code>.env</code>, код читает их из <code>os.environ</code>, <code>.gitignore</code> не пускает <code>.env</code> и <code>.venv</code> на GitHub.</li>' +
+          '<li><b>Повторить проект на другом компьютере</b> — пять команд: <code>git clone …</code> → <code>python -m venv .venv</code> → <code>.venv\\Scripts\\activate</code> → <code>pip install -r requirements.txt</code> → <code>copy .env.example .env</code> (и вписать свои секреты).</li>' +
+          '</ol>',
+        tryTitle: 'Попробуй сам',
+        tryBody: '<ol>' +
+          '<li>Запусти <code>python model.py</code> и <code>python app.py</code>. Почему строка «Верно на test» напечаталась в обоих случаях, а окно Gradio — только во втором?</li>' +
+          '<li>Временно переименуй <code>model.py</code> в <code>my_model.py</code> и запусти <code>app.py</code>. Что сломалось и какую строку в <code>app.py</code> нужно поменять?</li>' +
+          '<li>Выключи окружение командой <code>deactivate</code> и снова запусти <code>python model.py</code>. Что изменилось и почему?</li>' +
+          '<li>Набери <code>pip freeze</code>. Чем этот список отличается от твоего <code>requirements.txt</code> и когда полезнее каждый из них?</li>' +
+          '<li>Удали (или переименуй) <code>.env</code> и запусти <code>app.py</code>. Какую ошибку увидит каждый, кто скачает твой проект с GitHub, и как ему помочь, не выкладывая свой пароль?</li>' +
+          '</ol>',
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> Проект вне Colab — это папка, которую можно повторить на любом компьютере: код по модулям, рецепт пакетов и секреты отдельно от кода.</p>' +
+          '<p><b>Когда показать.</b> Перед уроком 22 (финальный проект) или после урока 20 (Gradio) тем, кто хочет довести проект до своего компьютера. Перед этим полезны «Python с нуля»: Py 08 «Файлы и пути» и Py 09 «Ошибки и API». На одно занятие (45 минут): 0–10 мин — аналогия с кухней и игра «Что пошло не так?» всем классом; 10–35 мин — шаги 1–5 у каждого (Python лучше поставить заранее); 35–45 мин — шаги 6–7 и обсуждение.</p>' +
+          '<p><b>Если в классе нет интернета.</b> Установщики Python и VS Code принесите на флешке. pip без интернета пакеты не скачает — заранее, на компьютере с интернетом, в папке проекта: <code>pip download -r requirements.txt -d wheels</code>, папку <code>wheels</code> — на флешку, в классе: <code>pip install --no-index --find-links wheels -r requirements.txt</code>. Версия Python в классе должна совпадать с той, где скачивали. Таблица пингвинов — <code>data/penguins.csv</code> с флешки с этим сайтом.</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li>Зачем отдельное окружение, если можно поставить всё в общий Python? <span class="ans">Разным проектам нужны разные версии пакетов; в окружении они не мешают друг другу, а сломанное окружение удаляют и создают заново за минуту.</span> <span class="err">Ошибаются: думают, что окружение нужно «для скорости» или «для безопасности от вирусов».</span></li>' +
+          '<li>Почему ключ, который был на GitHub пять минут, уже нельзя использовать? <span class="ans">Git хранит историю, а боты постоянно сканируют публичные репозитории; удаление файла не стирает старый коммит.</span> <span class="err">Ошибаются: «я же удалил» или «репозиторий никто не смотрит».</span></li>' +
+          '<li>Чем <code>.env.example</code> отличается от <code>.env</code>? <span class="ans">Те же имена переменных, но без значений; он уходит на GitHub и подсказывает, какие секреты нужны проекту.</span> <span class="err">Ошибаются: кладут в .env.example настоящий ключ «для примера».</span></li>' +
+          '</ol>' +
+          '<p class="qa-title">Ответы к «Попробуй сам»</p><ol class="qa">' +
+          '<li><span class="ans">app.py импортирует model.py и вызывает train() — она печатает строку. Окно поднимает только app.py, а блок if __name__ == "__main__" в model.py при import не выполняется.</span> <span class="err">Ошибаются: думают, что import запускает весь файл вместе с блоком __main__.</span></li>' +
+          '<li><span class="ans">ModuleNotFoundError: No module named \'model\'. Имя модуля — это имя файла: строку нужно поменять на from my_model import FEATURES, train.</span> <span class="err">Ошибаются: ищут ошибку в самом model.py или переустанавливают пакеты.</span></li>' +
+          '<li><span class="ans">Появится ModuleNotFoundError про pandas (первый пакет, который импортирует model.py): без окружения работает общий Python, а пакеты стоят только в .venv. Исключение — если их когда-то ставили и в общий Python.</span> <span class="err">Ошибаются: решают, что pip install «слетел», и ставят пакеты в общий Python.</span></li>' +
+          '<li><span class="ans">pip freeze — все пакеты окружения с точными версиями (и зависимости наших четырёх). Короткий список удобно читать и писать руками; freeze — чтобы через год собрать ровно то же самое.</span> <span class="err">Ошибаются: считают лишние строки во freeze мусором и удаляют их.</span></li>' +
+          '<li><span class="ans">KeyError: \'APP_PASSWORD\'. Помогает шаблон .env.example на GitHub и строчка в README: «скопируй .env.example в .env и впиши пароль».</span> <span class="err">Ошибаются: выкладывают .env «чтобы у всех работало».</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Проект из блока «Что получится» собирает и запускает <code>tools/check_setup.py</code>: число верных ответов на test, ответы приложения, адрес Gradio, ошибки без .env и без пакетов, .gitignore через <code>git check-ignore</code>, сообщения русской Windows. Файлы проекта — JSON между метками <code>data:start</code> / <code>data:end</code> в этой странице.</p></details>',
+        footer: 'Сайт работает офлайн. Для pip install и git push нужен интернет.'
+      }
+    };
+    var T = function (k, v) { return MLViz.t(STR, k, v); };
+    var el = function (id) { return document.getElementById(id); };
+    var esc = MLPyTasks.esc;
+    MLViz.renderHeader('../');
+    MLViz.applyI18n(STR);
+
+    // ======================= Папка проекта =======================
+    // Строгий JSON: tools/check_setup.py собирает из него проект и запускает его
+    var PROJECT = /* data:start */{
+ "files": [
+  [
+   "app.py",
+   "\"\"\"Приложение: окно в браузере, где можно спросить модель.\"\"\"\nimport os\n\nimport gradio as gr\nimport pandas as pd\nfrom dotenv import load_dotenv\n\nfrom model import FEATURES, train  # свой файл model.py из этой же папки\n\nload_dotenv()  # читает файл .env и кладёт значения в os.environ\nmodel = train()\n\n\ndef guess(bill_length, bill_depth):\n    X = pd.DataFrame([[bill_length, bill_depth]], columns=FEATURES)\n    return model.predict(X)[0]\n\n\ndemo = gr.Interface(\n    guess,\n    [gr.Number(label=\"Длина клюва, мм\"), gr.Number(label=\"Глубина клюва, мм\")],\n    gr.Textbox(label=\"Вид пингвина\"),\n)\n\nif __name__ == \"__main__\":\n    # Пароль — из .env, а не в коде: код уйдёт на GitHub, .env — нет\n    demo.launch(auth=(\"class\", os.environ[\"APP_PASSWORD\"]))\n"
+  ],
+  [
+   "model.py",
+   "\"\"\"Модель: учится на пингвинах и говорит, какой это вид.\"\"\"\nfrom pathlib import Path\n\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n# Путь от самого файла model.py: так данные найдутся,\n# из какой бы папки ни запустили программу\nDATA = Path(__file__).parent / \"data\" / \"penguins.csv\"\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\"]\n\n\ndef train():\n    df = pd.read_csv(DATA).drop(columns=[\"sex\"]).dropna()\n    X, y = df[FEATURES], df[\"species\"]\n    X_train, X_test, y_train, y_test = train_test_split(\n        X, y, test_size=0.2, random_state=42)\n    # K = 5 выбран заранее, test смотрим один раз\n    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))\n    model.fit(X_train, y_train)\n    right = (model.predict(X_test) == y_test).sum()\n    print(f\"Верно на test: {right} из {len(y_test)}\")\n    return model\n\n\n# Запустили сам файл (python model.py) — учим и печатаем результат.\n# Импортировали (from model import train) — этот блок не выполняется\nif __name__ == \"__main__\":\n    train()\n"
+  ],
+  [
+   "requirements.txt",
+   "scikit-learn\npandas\ngradio\npython-dotenv\n"
+  ],
+  [
+   ".env",
+   "# Секреты. Этот файл не отправляем на GitHub\nAPP_PASSWORD=pingvin-2026\n"
+  ],
+  [
+   ".env.example",
+   "# Шаблон для .env: скопируй в .env и впиши свой пароль\nAPP_PASSWORD=\n"
+  ],
+  [
+   ".gitignore",
+   "# Секреты\n.env\n# Окружение: пересоздаётся командой pip install -r requirements.txt\n.venv/\n# Кеш Python: появляется сам после import\n__pycache__/\n"
+  ]
+ ]
+}/* data:end */;
+    var WHAT = { 'app.py': 'app', 'model.py': 'model', 'requirements.txt': 'req', '.env': 'env', '.env.example': 'envex', '.gitignore': 'gi' };
+    function card(name, what, body, wide) {
+      return '<div class="file' + (wide ? ' wide' : '') + '"><span class="fname">' + esc(name) + ' — ' + what + '</span><pre>' + body + '</pre></div>';
+    }
+    el('files').innerHTML = PROJECT.files.map(function (f) {
+      var text = f[1].replace(/\n$/, ''), py = /\.py$/.test(f[0]);
+      return card(f[0], T('fileWhat_' + WHAT[f[0]]), py ? text.split('\n').map(MLPyTasks.hl).join('\n') : esc(text), py);
+    }).join('') +
+      card(T('fileFolder', { name: 'data/' }), '', esc('penguins.csv') + '   # ' + T('fileCsv')) +
+      card(T('fileFolder', { name: '.venv/' }), '', '# ' + T('fileVenv'));
+
+    // ======================= Шаги =======================
+    var NSTEPS = 7;
+    var steps = '';
+    for (var n = 1; n <= NSTEPS; n++) {
+      steps += '<li class="step"><span class="step-tag">' + T('stepTag', { n: n }) + '</span><div>' +
+        '<h3>' + T('s' + n + '_title') + '</h3>' + T('s' + n + '_text') +
+        '<p class="sub">' + T('cmd') + '</p><pre class="pycode">' + esc(T('s' + n + '_cmd')) + '</pre>' +
+        '<p class="sub">' + T('expect') + '</p>' + T('s' + n + '_out') +
+        '<p class="sub">' + T('ifnot') + '</p>' + T('s' + n + '_fix') +
+        '</div></li>';
+    }
+    el('steps').innerHTML = steps;
+
+    // ======================= Игра «Что пошло не так?» =======================
+    // term — что показал терминал (дословно, как в Windows; сверяет tools/check_setup.py), right — номер верного варианта
+    var ROUNDS = [
+      { term: 'C:\\projects\\penguin-app>python --version\n"python" не является внутренней или внешней\nкомандой, исполняемой программой или пакетным файлом.', right: 0 },
+      { term: 'C:\\projects\\penguin-app>python model.py\nTraceback (most recent call last):\n  File "C:\\projects\\penguin-app\\model.py", line 4, in <module>\n    import pandas as pd\nModuleNotFoundError: No module named \'pandas\'', right: 1 },
+      { term: 'from sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier', right: 2 },
+      { term: '(.venv) C:\\friend\\penguin-app>python app.py\nВерно на test: 67 из 69\nTraceback (most recent call last):\n  File "C:\\friend\\penguin-app\\app.py", line 27, in <module>\n    demo.launch(auth=("class", os.environ["APP_PASSWORD"]))\n…\nKeyError: \'APP_PASSWORD\'', right: 0 },
+      { term: 'PS C:\\projects\\penguin-app> .venv\\Scripts\\activate\n.venv\\Scripts\\activate : Невозможно загрузить файл\nC:\\projects\\penguin-app\\.venv\\Scripts\\Activate.ps1,\nтак как выполнение сценариев отключено в этой системе.', right: 1 },
+      { term: 'git add .env\ngit commit -m "проект"\ngit push\ngit rm .env\ngit commit -m "убрал ключ"\ngit push', right: 2 },
+      { term: '(.venv) C:\\projects\\penguin-app>python model.py\n…\nAttributeError: module \'pandas\' has no attribute \'read_csv\'', right: 0 },
+      { term: 'penguin-app/\n  .env\n  .env.example\n  .gitignore\n  .venv/\n  app.py\n  data/penguins.csv\n  model.py\n  requirements.txt', right: 1 }
+    ];
+    var askEl = el('ask'), termEl = el('term'), grid = el('taskGrid'), answerEl = el('answer');
+    var game = MLViz.quiz({
+      box: el('game'),
+      rounds: ROUNDS.length,
+      text: {
+        step: function (q) { return T('step', { i: q.i + 1, n: q.n }); },
+        next: T('next'), finish: T('finish'), finishTitle: T('finishTitle'), again: T('again'),
+        final: function (q) {
+          return '<div class="final"><div><p class="sub">' + T('scoreLabel') + '</p><p class="score"><b>' + q.score + '</b> ' + T('scoreOf', { n: q.n }) + '</p>' +
+            '<p>' + T(q.score >= 6 ? 'winGood' : 'winMore') + '</p></div></div>';
+        }
+      },
+      start: function () { grid.hidden = false; askEl.hidden = false; },
+      round: function (q) {
+        var r = ROUNDS[q.i], k = q.i + 1;
+        askEl.textContent = T('g' + k);
+        termEl.textContent = r.term;
+        q.choices(answerEl, [0, 1, 2].map(function (j) { return esc(T('g' + k + '_' + j)); }),
+          function (j) { return j === r.right; },
+          function (j, ok) {
+            q.answer(ok ? 1 : 0, '<div class="verdict ' + (ok ? 'ok' : 'no') + '"><span class="mark" aria-hidden="true">' + (ok ? '✓' : '✕') + '</span>' +
+              '<div><b class="v">' + T(ok ? 'vRight' : 'vWrong') + '</b>' + esc(T('gx' + k)) + '</div></div>');
+          });
+      },
+      onEnd: function () { grid.hidden = true; askEl.hidden = true; }
+    });
+    game.start();
+  })();
+  </script>
+</body>
+</html>
