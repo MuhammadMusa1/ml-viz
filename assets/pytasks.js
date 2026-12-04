@@ -59,7 +59,7 @@
 
   // Подсветка Python: ключевые слова, строки, числа, встроенные функции, комментарии.
   // Цвета пастельные и только внутри кода — интерфейс и данные ими не красим
-  var HL = /(f?"[^"]*"|'[^']*')|(#.*$)|\b(def|return|if|elif|else|for|in|while|not|is|and|or|None|True|False|import|from|as|try|except)\b|\b(print|len|abs|sorted|sum|range|min|max|round|float|int|str|list|zip|type)\b(?=\()|\b(\d+(?:\.\d+)?)\b/g;
+  var HL = /(f?"[^"]*"|'[^']*')|(#.*$)|\b(def|return|if|elif|else|for|in|while|not|is|and|or|None|True|False|import|from|as|try|except|finally|raise|with|break|continue)\b|\b(print|len|abs|sorted|sum|range|min|max|round|float|int|str|list|zip|type)\b(?=\()|\b(\d+(?:\.\d+)?)\b/g;
   function hl(line) {
     var out = '', last = 0, m;
     HL.lastIndex = 0;
@@ -427,7 +427,9 @@
     el('filesTitle').textContent = U('filesTitle');
     el('filesNote').textContent = U('filesNote');
     el('files').innerHTML = root.map(function (f) {
-      return '<div class="file"><span class="fname">' + esc(f[0]) + '</span><pre>' + esc(f[1].replace(/\n$/, '')) + '</pre></div>';
+      var text = f[1].replace(/\n$/, ''), py = /\.py$/.test(f[0]);   // свой модуль (api.py) — на всю ширину и с подсветкой
+      return '<div class="file' + (py ? ' wide' : '') + '"><span class="fname">' + esc(f[0]) + '</span><pre>' +
+        (py ? text.split('\n').map(hl).join('\n') : esc(text)) + '</pre></div>';
     }).join('') + Object.keys(dirs).map(function (d) {
       return '<div class="file"><span class="fname">' + U('fileFolder', { name: esc(d + '/') }) + '</span><pre>' +
         dirs[d].map(function (f) { return esc(f[0]) + (f[1] == null ? '   # ' + U('fileImage') : ''); }).join('\n') + '</pre></div>';

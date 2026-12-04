@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ошибки и API · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <!-- Папка программы: учебный «сервер» api.py — его импортируют примеры и задания (заполняет pytasks.js) -->
+    <div class="stage pytask" style="margin-top:16px">
+      <h2 class="h3" id="filesTitle"></h2>
+      <p class="note" id="filesNote"></p>
+      <div class="py-files" id="files"></div>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/pystart.js"></script>
+  <script>
+    // Тексты страницы. Программы, учебный «сервер» api.py, шаги и ответы — в data/pystart.js (их записал настоящий Python: tools/build_pystart.py).
+    // ex_<id> — подпись примера, exb_<id> — кнопка примера, x_<id> — объяснение после ответа, g_<id> — условие «Собери программу».
+    // Подписи кнопок, игры, итога и папки — общие для раздела, в assets/pytasks.js.
+    var STR = {
+      ru: {
+        title: "Ошибки и API",
+        analogy: "<b>Звонок в справочную.</b> Трубку могут не взять, ответить «не знаю» или «занято». Хорошая программа готова к этому заранее: <b>пробует</b> (<code>try</code>), а если не вышло — <b>выполняет запасной план</b> (<code>except</code>), а не падает. Так работают все программы, которые спрашивают нейросеть по сети (через API).",
+        exb_d9x: "try / except",
+        ex_d9x: "<code>int(\"семь\")</code> — ошибка ValueError: это не цифры. Без <code>try</code> программа остановилась бы на первом же плохом ответе. С <code>try</code> Python переходит в <code>except</code>, печатает, что пропустил, и считает дальше.",
+        exb_d9y: "Сервер",
+        ex_d9y: "<code>import api</code> берёт файл api.py из папки программы — свой модуль. <code>api.ask</code> присылает ответ текстом JSON, как настоящий сервер. Сначала проверяем код ответа: 200 — всё хорошо, иначе в ответе лежит <code>\"error\"</code>, а не <code>\"answer\"</code>.",
+        exb_d9z: "Тайм-аут и повтор",
+        ex_d9z: "Сервер думает 3 секунды. <code>timeout</code> — сколько мы готовы ждать. За 1 и 2 секунды он не успевает (TimeoutError), за 4 — успевает, и <code>break</code> останавливает цикл попыток. Так настоящие программы переспрашивают сервер, а не сдаются после первой неудачи.",
+        topic_try: "try / except: какую ошибку ловим",
+        topic_api: "ответ сервера: код и JSON",
+        topic_retry: "тайм-аут и повтор",
+        topic_raise: "своя ошибка: raise",
+        x_g9a: "\"12\" превращается в число без ошибки, поэтому блок <code>try</code> выполняется целиком (12 + 1 = 13), а <code>except</code> пропускается.",
+        x_g9b: "Ошибка случилась в строке 2, и всё, что ниже в <code>try</code>, пропущено: «готово» не печатается. Сразу выполняется <code>except</code>.",
+        x_g9c: "Вопрос пустой — сервер ответил кодом 400 (посмотри api.py в «Папке программы»). Код ответа лежит под ключом <code>\"status\"</code>.",
+        x_g9d: "При тайм-ауте 2 секунды сервер не успевает — ловим TimeoutError и печатаем «медленно 2». При 5 успевает — «ok 5». Цикл без <code>break</code>, поэтому пробуются оба.",
+        x_g9e: "<code>raise</code> сам создаёт ошибку со своим текстом. <code>except ValueError as e</code> ловит её, а <code>print(e)</code> печатает этот текст.",
+        x_g9f: "<code>except ValueError</code> ловит только ValueError. А ошибка тут другая — KeyError: ключа \"Mass\" нет (нужно \"mass\"). Её никто не ловит — программа падает на строке 3.",
+        x_g9g: "На пустой вопрос сервер ответил ошибкой 400, и в ответе нет ключа <code>\"answer\"</code> — только <code>\"error\"</code>. Строка 4 падает с KeyError. Поэтому сначала проверяют <code>reply[\"status\"]</code>.",
+        g_g9h: "Программа пробует превратить \"7\" в число, а если не выйдет — берёт 0. Потом печатает число, умноженное на 2. Должно получиться 14.",
+        x_g9h: "<code>try:</code> → строка с отступом → <code>except ValueError:</code> → запасной вариант с отступом. <code>print</code> — после всего блока, без отступа.",
+        howBody: "<ol><li><b>Ошибка останавливает программу</b> на строке, где случилась. Тип ошибки говорит, что не так: ValueError — не то значение, KeyError — нет ключа, FileNotFoundError — нет файла, TimeoutError — не дождались.</li><li><b>try / except</b>: опасные строки — в <code>try</code>. Если там ошибка, остаток <code>try</code> пропускается и выполняется <code>except</code>. Если ошибки нет — <code>except</code> пропускается.</li><li><b>Ловить нужную ошибку</b>: <code>except ValueError</code> ловит только ValueError. Другая ошибка пролетит мимо и остановит программу. <code>except ... as e</code> даёт текст ошибки.</li><li><b>raise</b> — создать ошибку самому, когда данные неправильные: <code>raise ValueError(\"масса должна быть больше 0\")</code>.</li><li><b>Запрос к серверу</b> (API): ответ приходит текстом JSON → <code>json.loads</code> → сначала проверить код (200 — хорошо, 400 — ошибка в запросе, 500 — ошибка сервера), потом брать ответ. На тайм-аут — повторить с паузой несколько раз, но не бесконечно.</li></ol>",
+        mlBody: "<ul><li>Урок 18: ноутбук спрашивает настоящую языковую модель через интернет (библиотека anthropic). Запрос может не пройти: нет сети, неверный ключ, сервер перегружен. У библиотеки свои типы ошибок — например, <code>anthropic.APIConnectionError</code> (нет связи) и <code>anthropic.RateLimitError</code> (слишком много запросов); их ловят так же, через <code>except</code>.</li><li>Уроки 22 и 23: приложение Gradio получает от пользователя что угодно — пустое поле, буквы вместо числа. <code>try / except</code> и проверка входа не дают приложению упасть на защите.</li><li>Раздел «Для профи»: повторы при тайм-ауте, проверка кода ответа и запасной ответ — обязательная часть любой системы с LLM.</li></ul>",
+        tryBody: "<ol><li>В примере «try / except» что напечатается, если в списке будет <code>\"10\"</code> вместо <code>\"семь\"</code>?</li><li>В примере «Сервер» замени вопрос на <code>\"\"</code> (пустой). Какая ветка <code>if</code> сработает и что напечатается?</li><li>В примере «Тайм-аут и повтор» поменяй список на <code>[1, 2]</code>. Что случится в последней строке и почему?</li><li>Как исправить задание 6 игры двумя способами — поправить ключ и поправить <code>except</code>?</li><li>Напиши в Thonny или Colab программу: спросить у пользователя возраст через <code>input</code>, а если ввели не число — напечатать «введи цифрами» вместо ошибки.</li></ol>",
+        teacherBody: "<p><b>Главная мысль.</b> Ошибка — не конец программы: <code>try / except</code> перехватывает ожидаемые ошибки, а ответ сервера сначала проверяют (код, тайм-аут) и только потом используют.</p>" +
+          "<p><b>Данные.</b> «Сервер нейросети» — файл api.py в папке программы (показан на странице): работает без интернета, но ведёт себя как настоящий — думает 3 секунды, присылает JSON, на пустой вопрос отвечает кодом 400. Три пошаговых примера и 8 заданий; шаги и ответы записаны запуском настоящего Python.</p>" +
+          "<p><b>Как использовать.</b> Перед уроком 18 (ноутбук с настоящей моделью) или перед уроками 22–23, когда приложение должно пережить любой ввод. Начните с вопроса: «Что сделает программа, если пользователь вместо возраста напишет “двенадцать”?» — и покажите пример «try / except».</p>" +
+          "<p><b>Как это выглядит с настоящим сервером (Colab, нужен интернет).</b> Библиотека <code>requests</code>, адрес сервера — свой:</p>" +
+          "<pre class=\"pycode\"><code>import requests\n\ntry:\n    r = requests.post(URL, json={\"question\": \"пингвин\"}, timeout=10)\n    r.raise_for_status()          # код 400 или 500 → ошибка HTTPError\n    print(r.json()[\"answer\"])\nexcept requests.Timeout:\n    print(\"сервер не ответил за 10 с\")\nexcept requests.HTTPError as e:\n    print(\"ошибка сервера:\", e)</code></pre>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Почему не писать просто <code>except:</code> — ловить всё подряд?</b><br>Тогда программа молча проглотит и ошибку, которую надо было увидеть: опечатку в имени ключа, деление на ноль, ошибку в своём коде. Ловят только те ошибки, к которым есть запасной план. <span class=\"err\">Ошибаются: оборачивают всю программу в <code>try</code> с пустым <code>except</code> и потом не понимают, почему результат неверный.</span></li>" +
+          "<li><b>Зачем тайм-аут, если можно ждать, сколько нужно?</b><br>Сервер может не ответить вообще: программа (и пользователь приложения) зависнет навсегда. Тайм-аут говорит: «жду не дольше N секунд, потом — запасной план». <span class=\"err\">Ошибаются: ставят повтор без ограничения числа попыток — и программа долбит упавший сервер бесконечно.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>\"10\" вместо \"семь\"</b><br>Ошибок не будет, <code>except</code> не сработает ни разу: напечатается только итог 18 (5 + 10 + 3). <span class=\"err\">Ошибаются: ждут, что «не число» напечатается всё равно.</span></li>" +
+          "<li><b>Пустой вопрос в «Сервере»</b><br>Сервер ответит кодом 400, сработает <code>else</code>: «ошибка: пустой вопрос». Программа не упадёт, потому что сначала проверяет <code>reply[\"status\"]</code>. <span class=\"err\">Ошибаются: думают, что <code>if</code> тут лишний, — без него будет KeyError, как в задании 7.</span></li>" +
+          "<li><b>Список <code>[1, 2]</code></b><br>Обе попытки кончатся TimeoutError, переменная <code>text</code> так и не появится — последняя строка упадёт с NameError. Поэтому после попыток проверяют, получен ли ответ, и выводят понятное сообщение. <span class=\"err\">Ошибаются: ждут, что после неудачных попыток программа «как-нибудь» получит ответ.</span></li>" +
+          "<li><b>Задание 6 двумя способами</b><br>1) Поправить ключ: <code>p[\"mass\"]</code> — ошибки не будет, напечатается 3700. 2) Ловить нужную ошибку: <code>except KeyError:</code> — тогда напечатается «нет ключа». <span class=\"err\">Ошибаются: меняют только текст в <code>print</code> внутри <code>except</code> — тип ошибки остаётся неверным.</span></li>" +
+          "<li><b>Возраст через input</b><br><code>text = input(\"Возраст: \")</code>, потом <code>try: age = int(text); print(\"Через год:\", age + 1)</code> и <code>except ValueError: print(\"введи цифрами\")</code> (каждая команда — на своей строке с отступом). Ответ у каждого свой. <span class=\"err\">Ошибаются: ставят <code>input</code> внутрь <code>try</code> вместе со всем остальным — работает, но потом трудно понять, какую строку защищали.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Thonny (без интернета) — положить api.py рядом с программой: его текст есть в «Папке программы». Colab — загрузить api.py кнопкой «Файлы» слева. Порядок «предскажи → запусти → измени».</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>api.py — константа <code>API_PY</code> в <code>tools/build_pystart.py</code>, поле <code>files</code> страницы. Скрипт создаёт папку с ним перед каждым запуском, добавляет её в <code>sys.path</code> и после запуска выгружает модуль, чтобы следующий запуск взял свежий. Страница закрывает пункт H4 ревью (REVIEW3.md, часть 3).</p></details>",
+        howTitle: "Как это работает",
+        mlTitle: "Где это встретится в ML",
+        tryTitle: "Попробуй сам",
+        teacherTitle: "Для учителя",
+        footer: "Раздел «Python с нуля». Шаги примеров и ответы заданий записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

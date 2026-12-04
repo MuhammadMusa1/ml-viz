@@ -989,6 +989,7 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .py-out.empty { color: var(--text-muted); font-family: var(--font); white-space: normal; }
 /* Папка программы (Py 08 «Файлы и пути» и следующие страницы с файлами): карточка на файл, подпапка — списком имён */
 .py-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 8px; }
+.py-files .file.wide { grid-column: 1 / -1; }
 .py-files .file { min-width: 0; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface-1); }
 .py-files .fname { font-family: var(--font-code); color: var(--text-2); font-size: var(--fs-label); }
 .py-files pre { margin: 6px 0 0; font-family: var(--font-code); font-size: var(--fs-code); line-height: 1.5; white-space: pre; overflow-x: auto; color: var(--n-100); }

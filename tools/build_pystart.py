@@ -5,7 +5,8 @@
     Страница показывает это кнопками «Шаг» / «Назад» — как отладчик, но без установки программ.
   • Задания (out / bug / parsons): вывод, строку ошибки и все верные порядки строк считает build() из build_warmup.py.
 Руками пишутся только неверные варианты — скрипт проверяет, что они действительно неверные.
-  • files страницы (Py 08) — папка программы: перед каждым запуском создаётся заново во временной папке.
+  • files страницы (Py 08, Py 09) — папка программы: перед каждым запуском создаётся заново во временной папке;
+    свой модуль из неё (import api) после запуска выгружается.
 
 Запуск:  pip install pandas   (для страницы py-pandas)
          python tools/build_pystart.py
@@ -33,6 +34,23 @@ df = pd.DataFrame({
     "species": ["Adelie", "Gentoo", "Adelie"],
     "mass": [3000, 5000, 4000],
 })
+'''
+
+# Py 09: учебный «сервер нейросети» (страница показывает этот файл как есть)
+API_PY = '''# api.py — учебный «сервер нейросети»: без интернета, но ведёт себя как настоящий.
+# Думает 3 секунды, ответ присылает текстом JSON, на пустой вопрос — ошибка 400.
+import json
+
+ANSWERS = {"пингвин": "Птица, которая плавает.", "gentoo": "Самый тяжёлый вид."}
+
+
+def ask(question, timeout=10):
+    if timeout < 3:
+        raise TimeoutError("сервер не ответил за " + str(timeout) + " с")
+    if question == "":
+        return json.dumps({"status": 400, "error": "пустой вопрос"}, ensure_ascii=False)
+    text = ANSWERS.get(question.lower(), "Не знаю.")
+    return json.dumps({"status": 200, "answer": {"text": text}}, ensure_ascii=False)
 '''
 
 PAGES = {
@@ -573,6 +591,106 @@ with open("config.json", encoding="utf-8") as f:
 print(cfg["model"])
 '''),
         ]),
+    # ---------- Py 09: ошибки и API ----------
+    # «Сервер» — файл api.py в папке программы: без интернета, но с тайм-аутом, кодом ответа и JSON
+    'py-api': dict(
+        files={'api.py': API_PY},
+        demos=[
+            dict(id='d9x', code='''
+answers = ["5", "семь", "3"]
+total = 0
+for a in answers:
+    try:
+        total = total + int(a)
+    except ValueError:
+        print("не число:", a)
+print(total)
+'''),
+            dict(id='d9y', code='''
+import json
+import api
+text = api.ask("пингвин")
+reply = json.loads(text)
+if reply["status"] == 200:
+    print(reply["answer"]["text"])
+else:
+    print("ошибка:", reply["error"])
+'''),
+            dict(id='d9z', code='''
+import json
+import api
+for t in [1, 2, 4]:
+    try:
+        text = api.ask("gentoo", timeout=t)
+        print("ответ за", t, "с")
+        break
+    except TimeoutError:
+        print("не успел за", t, "с")
+print(json.loads(text)["answer"]["text"])
+'''),
+        ],
+        tasks=[
+            dict(id='g9a', type='out', topic='try', code='''
+try:
+    x = int("12")
+    print(x + 1)
+except ValueError:
+    print("ошибка")
+''', wrong=['ошибка', '121', '!err']),
+            dict(id='g9b', type='out', topic='try', code='''
+try:
+    x = int("двенадцать")
+    print("готово")
+except ValueError:
+    print("не число")
+''', wrong=['готово', 'готово\nне число', '!err']),
+            dict(id='g9c', type='out', topic='api', code='''
+import json
+import api
+reply = json.loads(api.ask(""))
+print(reply["status"])
+''', wrong=['200', 'пустой вопрос', '!err']),
+            dict(id='g9d', type='out', topic='retry', code='''
+import api
+for t in [2, 5]:
+    try:
+        api.ask("пингвин", timeout=t)
+        print("ok", t)
+    except TimeoutError:
+        print("медленно", t)
+''', wrong=['ok 2\nok 5', 'медленно 2', 'ok 5']),
+            dict(id='g9e', type='out', topic='raise', code='''
+def check(mass):
+    if mass <= 0:
+        raise ValueError("масса должна быть больше 0")
+    return mass
+
+try:
+    check(-5)
+except ValueError as e:
+    print(e)
+''', wrong=['-5', 'ValueError', '!err']),
+            dict(id='g9f', type='bug', topic='try', code='''
+try:
+    p = {"mass": 3700}
+    print(p["Mass"])
+except ValueError:
+    print("нет ключа")
+'''),
+            dict(id='g9g', type='bug', topic='api', code='''
+import json
+import api
+reply = json.loads(api.ask(""))
+print(reply["answer"]["text"])
+'''),
+            dict(id='g9h', type='parsons', topic='try', code='''
+try:
+    n = int("7")
+except ValueError:
+    n = 0
+print(n * 2)
+'''),
+        ]),
 }
 
 
@@ -658,8 +776,12 @@ def in_folder(files, fn, *args):
             with open(path, 'w', encoding='utf-8', newline='\n') as f:
                 f.write(text or '')
         os.chdir(tmp)
+        sys.path.insert(0, tmp)
         return fn(*args)
     finally:
+        sys.path.remove(tmp)
+        for name in [m for m in files if m.endswith('.py')]:
+            sys.modules.pop(name[:-3], None)
         os.chdir(old)
         shutil.rmtree(tmp, ignore_errors=True)
 
