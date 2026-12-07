@@ -11,7 +11,7 @@
   П0  калькулятор памяти: 7 моделей × 3 разрядности — ГБ в теории, по файлу, с запасом, «помещается» на 4 устройства
       ↔ та же формула на Python; плюс числа из текстов страницы (28 / 7 / 8.5 ГБ, 19.4 ГБ, KV-кэш 196 608 байт)
   П1  косинус и евклидово расстояние запроса до 39 фраз     ↔ sklearn.metrics.pairwise
-  П2  recall@k, MRR@k, число чанков: 15 размеров × 11 перекрытий × 2 поиска × k=1,3,5 (990 настроек)
+  П2  recall@k, MRR@k, число чанков: 15 размеров × 11 перекрытий × 2 поиска × k=1,3,5 (990 настроек) × 2 документа (банк, школа)
                                                             ↔ эталонная реализация BM25 / нарезки на Python
   П3  вероятности после температуры и top-p (1558 настроек) ↔ scipy.special.softmax
   П4  faithfulness во всех 24 сочетаниях сценария и защит   ↔ подсчёт опоры на Python
@@ -95,7 +95,15 @@ def check_p1(pg):
 # ---------------------------------------------------------------- П2 (эталон поиска на Python)
 def check_p2(pg):
     D = data('pro-rag')
-    DOC, QS, CON, STOP = D['doc'], D['questions'], D['concepts'], set(D['stop'])
+    STOP = set(D['stop'])
+    bad = n = 0
+    for doc, src in [('bank', D), ('school', D['school'])]:
+        b_, n_ = check_p2_doc(pg, doc, src['doc'], src['questions'], src['concepts'], STOP)
+        bad += b_; n += n_
+    report('П2', n, bad)
+
+
+def check_p2_doc(pg, doc, DOC, QS, CON, STOP):
     CN = list(CON)
 
     def words(t):
@@ -180,11 +188,11 @@ def check_p2(pg):
         for ov in range(0, 51, 5):
             for mode in ['vec', 'hyb']:
                 for k in [1, 3, 5]:
-                    js = pg.evaluate(f"PRO_RAG.metrics({S},{ov}/100,'{mode}',{k})")
+                    js = pg.evaluate(f"PRO_RAG.metrics({S},{ov}/100,'{mode}',{k},'{doc}')")
                     py = evaluate(S, ov / 100, mode, k); n += 1
                     if abs(js['recall'] - py[0]) > 1e-9 or abs(js['mrr'] - py[1]) > 1e-9 or js['n'] != py[2]:
                         bad += 1
-    report('П2', n, bad)
+    return bad, n
 
 
 # ---------------------------------------------------------------- П3
