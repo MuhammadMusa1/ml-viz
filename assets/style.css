@@ -553,6 +553,9 @@ a.card:hover, .card:has(.card-link:hover) { background: var(--surface-2); border
 .stage canvas { display: block; width: 100%; border-radius: 10px; cursor: pointer; touch-action: pan-y; }
 .stage canvas.drag { cursor: crosshair; touch-action: none; }
 .stage .hint { color: var(--muted); font-size: var(--fs-label); padding: 6px 4px 2px; }
+/* B1: в игре на телефоне график и кнопки ответа должны быть на одном экране — подсказку, которая повторяет
+   вопрос из панели, страница помечает .narrow-off (math-distance, what-is-ml) */
+@media (max-width: 600px) { .stage .hint.narrow-off, .narrow-off { display: none; } }
 .panel {
   background: var(--surface-2);
   border: 1px solid var(--line); border-radius: var(--r-l); padding: 20px;

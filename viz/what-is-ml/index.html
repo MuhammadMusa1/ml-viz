@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Что такое машинное обучение · Лаборатория ML</title>
   <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    /* B1: на телефоне «больше / меньше → Gentoo» — в один ряд, чтобы «Проверить» оставалась на экране с графиком */
+    .seg.sides { display: flex; flex-wrap: nowrap; }
+    .seg.sides button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.25; padding: 8px 8px; }
+  </style>
 </head>
 <body>
   <header id="site-header"></header>
@@ -38,12 +43,18 @@
           <div class="seg" id="featBtns" style="margin-top:6px"></div>
         </div>
 
+        <!-- Игра «Правило по 8 примерам»: вопрос раунда — над правилом, «Проверить» и счёт — под ним (B1: на телефоне всё у графика) -->
+        <div id="gamePanel" class="divider" hidden>
+          <h2 id="gameStep"></h2>
+          <p style="margin:6px 0 0" id="gameAsk"></p>
+        </div>
+
         <!-- Правило ученика: всё, что делается на графике, доступно и здесь (клавиатура) -->
         <div>
-          <h2 data-i18n="youTitle"></h2>
+          <h2 id="youTitle" data-i18n="youTitle"></h2>
           <p style="margin:6px 0" id="youRule"></p>
           <input type="range" id="thr">
-          <div class="seg" id="sideBtns" style="margin-top:6px">
+          <div class="seg sides" id="sideBtns" style="margin-top:6px">
             <button type="button" data-side="1" data-i18n="sideMore"></button>
             <button type="button" data-side="-1" data-i18n="sideLess"></button>
           </div>
@@ -71,10 +82,7 @@
           </div>
         </div>
 
-        <!-- Игра «Правило по 8 примерам» -->
-        <div id="gamePanel" class="divider" hidden>
-          <h2 id="gameStep"></h2>
-          <p style="margin:6px 0 0" id="gameAsk"></p>
+        <div id="gameFoot" hidden>
           <button type="button" id="checkBtn" class="primary" style="margin-top:10px" data-i18n="check"></button>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>
           <button type="button" id="nextBtn" class="primary" style="margin-top:10px" hidden></button>
@@ -169,7 +177,7 @@
         hintExplore: 'Каждая точка — пингвин: Gentoo или нет (Adelie и Chinstrap вместе — «не Gentoo»). Белая линия — твоя граница: тяни её по графику или ползунком в панели. Фиолетовая — граница компьютера.',
         hintGame: 'Видно только 8 примеров. Поставь белую линию так, чтобы отделить Gentoo от остальных, и нажми «Проверить».',
         gameStep: 'Раунд {i} из {n}',
-        gameAsk: 'Признак: <b>{f}</b>. Ты и компьютер видите одни и те же 8 примеров. Чьё правило лучше угадает новых пингвинов?',
+        gameAsk: 'Признак: <b>{f}</b>. Чьё правило лучше угадает новых пингвинов — твоё или компьютера?',
         check: 'Проверить',
         gameLine: 'Правило компьютера: {pc}<br>На 69 новых пингвинах: ты <b>{y}</b>, компьютер <b>{p}</b>. {verdict}',
         vYou: 'Раунд твой!',
@@ -458,13 +466,14 @@
       L.teCap = L.trBase + gap;
     }
 
-    function resize() {
+    function fit() {
       var narrow = cv.parentElement.clientWidth < 560;
-      g = MLViz.fitCanvas(cv, narrow ? 1.05 : 0.7);
+      // B1: в игре на телефоне всего 8 примеров — график ниже, чтобы «Проверить» была на одном экране с ним
+      g = MLViz.fitCanvas(cv, narrow ? (state.mode === 'game' ? 0.62 : 1.05) : 0.7);
       PAD = MLViz.plotPad(g.w, 0);
       PAD.l = 14;   // делений по Y нет — слева место не нужно
-      draw();
     }
+    function resize() { fit(); draw(); }
 
     function circle(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
 
@@ -646,9 +655,14 @@
       MLViz.setPressed(el('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
       el('explorePanel').style.display = m === 'explore' ? 'flex' : 'none';
       el('gamePanel').hidden = m !== 'game';
+      el('gameFoot').hidden = m !== 'game';
+      el('hint').classList.toggle('narrow-off', m === 'game');      // B1: на телефоне задание — в панели
+      el('youTitle').classList.toggle('narrow-off', m === 'game');  // заголовок «Твоё правило» там лишний: правило под вопросом
+      el('youRule').classList.toggle('narrow-off', m === 'game');   // текст правила на телефоне повторяет линию на графике
       el('featBox').hidden = m !== 'explore';
       el('legUnseen').hidden = m !== 'explore';
       el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
+      fit();   // высота графика на телефоне зависит от режима; рисует раунд или refresh ниже
       if (m === 'game') quiz.start();
       else { state.game = null; syncControls(); refresh(); }
     }

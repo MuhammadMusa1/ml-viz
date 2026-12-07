@@ -270,6 +270,7 @@
       el('gamePanel').hidden = m !== 'game';
       el('readout').hidden = m !== 'explore';
       el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
+      el('hint').classList.toggle('narrow-off', m === 'game');   // B1: на телефоне вопрос — в панели, подсказка уходит
       if (m === 'game') quiz.start(); else { state.game = null; update(); }   // точки A и B игра не трогает
     }
 
