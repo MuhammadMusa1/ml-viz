@@ -8,7 +8,8 @@
 Данные страниц берутся прямо из HTML — между метками /* data:start */ и /* data:end */.
 
 Что сверяется (последний прогон: расхождений 0):
-  П0  вероятности автодополнителя (триграммы с откатом) × 5 температур ↔ collections.Counter на Python
+  П0  калькулятор памяти: 7 моделей × 3 разрядности — ГБ в теории, по файлу, с запасом, «помещается» на 4 устройства
+      ↔ та же формула на Python; плюс числа из текстов страницы (28 / 7 / 8.5 ГБ, 19.4 ГБ, KV-кэш 196 608 байт)
   П1  косинус и евклидово расстояние запроса до 39 фраз     ↔ sklearn.metrics.pairwise
   П2  recall@k, MRR@k, число чанков: 15 размеров × 11 перекрытий × 2 поиска × k=1,3,5 (990 настроек)
                                                             ↔ эталонная реализация BM25 / нарезки на Python
@@ -354,36 +355,31 @@ def check_p10(pg):
 
 # ---------------------------------------------------------------- П0
 def check_p0(pg):
-    from collections import Counter, defaultdict
     D = data('pro-llm-basics')
-    tri, bi, uni = defaultdict(Counter), defaultdict(Counter), Counter()
-    for s in D['phrases']:
-        t = ['<s>', '<s>'] + s.split()
-        for i in range(2, len(t)):
-            tri[(t[i - 2], t[i - 1])][t[i]] += 1; bi[t[i - 1]][t[i]] += 1; uni[t[i]] += 1
-
-    def ref(a, b, T):
-        c, order = tri.get((a, b)), 3
-        if not c:
-            c, order = bi.get(b), 2
-        if not c:
-            c, order = uni, 1
-        n = sum(c.values())
-        items = sorted(((w, k / n) for w, k in c.items()), key=lambda x: (-x[1], x[0]))
-        if T == 0:
-            q = [1.0] + [0.0] * (len(items) - 1)
-        else:
-            z = np.array([p for _, p in items]) ** (1 / T); q = list(z / z.sum())
-        return order, [w for w, _ in items], q
-
-    ctxs = set(tri) | {('<s>', w) for w in uni} | {('нашла', 'ошибку'), ('банк', 'нашёл'), ('кредит', 'карту')}
     bad = n = 0
-    for a, b in sorted(ctxs):
-        for T in [0, 0.5, 1, 1.5, 2]:
-            js = pg.evaluate(f'PRO_LLM.dist({json.dumps(a, ensure_ascii=False)}, {json.dumps(b, ensure_ascii=False)}, {T})')
-            order, ws, q = ref(a, b, T); n += 1
-            ok = js['order'] == order and [x['w'] for x in js['items']] == ws and max(abs(x['q'] - y) for x, y in zip(js['items'], q)) < 1e-12
-            bad += not ok
+    for m in D['models']:
+        for bits in D['bits']:
+            theory = m['p'] * bits / 8
+            file = m['p'] * D['eff'][str(bits)] / 8
+            need = file * D['reserve']
+            fits = [need <= d['gb'] for d in D['devices']]
+            js = pg.evaluate(f"PRO_LLM.mem({m['p']}, {bits})")
+            n += 1
+            bad += not (abs(js['theory'] - theory) < 1e-9 and abs(js['file'] - file) < 1e-9
+                        and abs(js['need'] - need) < 1e-9 and js['fits'] == fits)
+    # Числа, которые написаны в текстах страницы (ответы «Попробуй сам», «Для любопытных»)
+    eff = lambda p, b: p * D['eff'][str(b)] / 8
+    texts = [(14 * 16 / 8, 28), (14 * 4 / 8, 7), (round(eff(14, 4), 1), 8.5), (round(eff(14, 8), 1), 14.9),
+             (round(eff(14, 4) * D['reserve'], 1), 10.2), (round(eff(32, 4), 1), 19.4), (round(eff(32, 4) * D['reserve'], 1), 23.3),
+             (round(eff(30, 4), 1), 18.2), (round(28 / eff(14, 4), 1), 3.3), (2 * 48 * 8 * 128 * 2, 196608),
+             (round(8000 * 196608 / 1e9, 2), 1.57)]
+    for got, want in texts:
+        n += 1
+        bad += abs(got - want) > 1e-9
+    # Самая большая обычная модель, которая в 4 битах помещается на ноутбук 16 ГБ, — 14B
+    dense = [m['p'] for m in D['models'] if m['p'] == m['act'] and eff(m['p'], 4) * D['reserve'] <= 16]
+    n += 1
+    bad += max(dense) != 14
     report('П0', n, bad)
 
 
