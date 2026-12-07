@@ -103,7 +103,9 @@
           proOnlyRu: 'Этот раздел пока доступен только на русском', proHome: 'К разделу «Для профи» на главной ›',
           mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›',
           mathDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Математика для ML».',
-          mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}', proBase: 'Основа из курса: {l} · {t}',
+          mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}',
+          mathBack: 'Вернуться к уроку: {l} · {t} ›', mathToLesson: 'К уроку: {l} · {t} ›', mathNext: 'Следующая тема: {l} · {t}',
+          mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
           pyDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Python с нуля».',
           pyFor: 'Python к уроку: {t}' },
@@ -304,17 +306,23 @@
       var firstDetails = main.querySelector(':scope > details');
       main.insertBefore(sec, firstDetails || null);
     }
-    var br = document.createElement('section');
+    var br = document.createElement('section'), back = isMathItem(it) ? mathBack(it) : null;
     br.className = 'section bridge';
     br.innerHTML = '<h2>' + t(UI, 'nextTitle') + '</h2>' +
       (it.bridge ? '<p>' + tx(it.bridge) + '</p>' : '') +
+      (isMathItem(it) ? '<p class="note">' + t(UI, 'mathWhen') + '</p>' : '') +
       '<div class="row next-row"><div class="row">' +
         // Главы учебника и ноутбуки Colab — к урокам 1–24; у урока 0 (подготовка) их нет
         (it.lesson >= 1 ? '<a class="btn" href="' + chapterUrl(root, it.lesson) + '">' + icon('book') + t(UI, 'readChapter', { n: it.lesson }) + '</a>' : '') +
         (it.lesson >= 1 && colabUrl(it.lesson) ? '<a class="btn" href="' + colabUrl(it.lesson) + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + ' ' + t(UI, 'needNet') + '</a>' + notebookFile(root, it.lesson) : '') +
         (hasWarmup(it.lesson) ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + it.lesson + '">' + icon('code') + t(UI, 'warmup') + '</a>' : '') +
-        mathLinks(it, root) +
-      '</div>' + (next
+        mathLinks(it, root, back ? back.it.lesson : null) +
+        // На странице математики следующая тема — тихая кнопка, главная — назад к уроку
+        (back ? (next ? '<a class="btn" href="' + root + 'viz/' + next.id + '/index.html">' + t(UI, 'mathNext', { l: lessonLabel(next), t: tx(next.title) }) + '</a>'
+                      : '<a class="btn" href="' + root + 'index.html#math">' + t(UI, 'mathHome') + '</a>') : '') +
+      '</div>' + (back
+        ? '<a class="btn primary" href="' + root + 'viz/' + back.it.id + '/index.html">' + t(UI, back.key, { l: lessonLabel(back.it), t: tx(back.it.title) }) + '</a>'
+        : next
         ? '<a class="btn primary" href="' + root + 'viz/' + next.id + '/index.html">' + t(UI, 'nextGo', { l: lessonLabel(next), t: tx(next.title) }) + '</a>'
         : isProItem(it)
           ? '<a class="btn primary" href="' + root + 'index.html#pro">' + t(UI, 'proHome') + '</a>'
@@ -447,16 +455,29 @@
   // Связь уроков и математики: на уроке — кнопки «Математика к уроку», на странице математики — «К уроку N».
     // Берётся из каталога (поле forLessons у страниц математики), страницы уроков не правим.
   // На П-страницах то же поле даёт «Основа из курса: Урок N» — с чего начать, если тема новая
-  function mathLinks(it, root) {
+  function mathLinks(it, root, skip) {
     // То же для «Python с нуля»: на уроке — «Python к уроку», на странице раздела — «К уроку N»
+    // skip — урок, к которому уже ведёт главная кнопка (на странице математики), второй раз его не ставим
     var out = '', helper = isMathItem(it) || isPyItem(it) || isProItem(it);
     readyItems().forEach(function (x) {
-      if (helper && x.lesson != null && !isExtraItem(x) && (it.forLessons || []).indexOf(x.lesson) !== -1 && lessonPart(x).k === 1)
+      if (helper && x.lesson != null && x.lesson !== skip && !isExtraItem(x) && (it.forLessons || []).indexOf(x.lesson) !== -1 && lessonPart(x).k === 1)
         out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon('arrow') + t(UI, isProItem(it) ? 'proBase' : 'forLesson', { l: lessonLabel(x), t: tx(x.title) }) + '</a>';
       if (!isExtraItem(it) && (isMathItem(x) || isPyItem(x)) && (x.forLessons || []).indexOf(it.lesson) !== -1)
         out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon(isPyItem(x) ? 'code' : 'flask') + t(UI, isPyItem(x) ? 'pyFor' : 'mathFor', { t: tx(x.title) }) + '</a>';
     });
     return out;
+  }
+  // Математика — «открывай, когда понадобится» (REVIEW3 E13): главная кнопка ведёт обратно к уроку.
+  // Если пришли со страницы урока из forLessons — к ней («Вернуться»), иначе к первому уроку из forLessons
+  function mathBack(it) {
+    var fl = it.forLessons || [], from = null, first = null;
+    var m = /\/viz\/([^\/?#]+)\//.exec(document.referrer || '');
+    readyItems().forEach(function (x) {
+      if (x.lesson == null || isExtraItem(x) || fl.indexOf(x.lesson) === -1) return;
+      if (m && x.id === m[1]) from = x;
+      if (lessonPart(x).k === 1 && (!first || fl.indexOf(x.lesson) < fl.indexOf(first.lesson))) first = x;
+    });
+    return from ? { it: from, key: 'mathBack' } : first ? { it: first, key: 'mathToLesson' } : null;
   }
   function lessonNav(root) {
     var id = pageId();
