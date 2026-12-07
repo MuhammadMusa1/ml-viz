@@ -104,6 +104,7 @@
           mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›',
           mathDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Математика для ML».',
           mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}',
+          ownProject: 'Свой проект после урока',
           mathBack: 'Вернуться к уроку: {l} · {t} ›', mathToLesson: 'К уроку: {l} · {t} ›', mathNext: 'Следующая тема: {l} · {t}',
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
@@ -316,6 +317,9 @@
         (it.lesson >= 1 ? '<a class="btn" href="' + chapterUrl(root, it.lesson) + '">' + icon('book') + t(UI, 'readChapter', { n: it.lesson }) + '</a>' : '') +
         (it.lesson >= 1 && colabUrl(it.lesson) ? '<a class="btn" href="' + colabUrl(it.lesson) + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + ' ' + t(UI, 'needNet') + '</a>' + notebookFile(root, it.lesson) : '') +
         (hasWarmup(it.lesson) ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + it.lesson + '">' + icon('code') + t(UI, 'warmup') + '</a>' : '') +
+        // Свой проект после урока (projects/index.html): список уроков — COURSE.projects в catalog.js
+        (!isExtraItem(it) && window.COURSE && (window.COURSE.projects || []).indexOf(it.lesson) !== -1 && lessonPart(it).k === 1
+          ? '<a class="btn" href="' + root + 'projects/index.html#after-' + it.lesson + '">' + icon('flask') + t(UI, 'ownProject') + '</a>' : '') +
         mathLinks(it, root, back ? back.it.lesson : null) +
         // На странице математики следующая тема — тихая кнопка, главная — назад к уроку
         (back ? (next ? '<a class="btn" href="' + root + 'viz/' + next.id + '/index.html">' + t(UI, 'mathNext', { l: lessonLabel(next), t: tx(next.title) }) + '</a>'

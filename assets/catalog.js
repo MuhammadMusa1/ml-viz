@@ -1365,6 +1365,8 @@ window.GLOSSARY = [
 window.COURSE = {
   colab: 'https://colab.research.google.com/github/MuhammadMusa1/ml-viz/blob/main/notebooks/',
   // Уроки, к которым есть Python-разминка (warmup/index.html, задания — tools/build_warmup.py, он сверяет этот список)
+  // После каких уроков есть свой проект (projects/index.html#after-N): урок ставит кнопку в «Что дальше»
+  projects: [4, 7, 9, 16, 20],
   warmup: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
   // Практика без интернета: что нужно ноутбуку урока (по содержимому notebooks/chNN.ipynb) и совет учителю.
   // core.js показывает это в «Для учителя» рядом с кнопками Colab и «Файл ноутбука».

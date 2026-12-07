@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проекты для самостоятельной работы · Лаборатория ML</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .road-top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: end; }
+    @media (max-width: 900px) { .road-top { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+    .route .step .ready { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: var(--r-xs); }
+    /* «После урока 16» шире, чем «Шаг 9» у «Дороги» */
+    @media (min-width: 601px) { .route .step { grid-template-columns: 140px minmax(0, 1fr); } }
+    .route .step:target { border-color: var(--paper); box-shadow: 0 0 0 2px var(--paper); }
+    .load-step { margin-top: 20px; }
+    .load-step h3 { margin: 0 0 4px; }
+    .load-step .got { color: var(--text-2); font-size: var(--fs-small); margin: 0; }
+    .load-step .got code { color: var(--text-strong); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <div class="road-top">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow"></p>
+        <h1 data-i18n="title"></h1>
+        <div class="analogy-box" data-i18n-html="analogy" style="margin-bottom:0"></div>
+      </div>
+      <!-- Сколько проектов сделано: отметки «Проект сделан» хранятся только в этом браузере -->
+      <aside class="progress-card" id="progress"></aside>
+    </div>
+
+    <h2 class="mt-4" data-i18n="routeTitle"></h2>
+    <p data-i18n-html="routeLead"></p>
+    <ol class="route" id="route"></ol>
+
+    <section class="section" id="data">
+      <h2 data-i18n="dataTitle"></h2>
+      <div data-i18n-html="dataBody"></div>
+    </section>
+
+    <section class="section" id="load">
+      <h2 data-i18n="loadTitle"></h2>
+      <div data-i18n-html="loadLead"></div>
+      <div id="loadSteps"></div>
+    </section>
+
+    <section class="section" id="ideas">
+      <h2 data-i18n="ideasTitle"></h2>
+      <div data-i18n-html="ideasBody"></div>
+    </section>
+
+    <section class="section" id="ready">
+      <h2 data-i18n="readyTitle"></h2>
+      <div data-i18n-html="readyBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../assets/core.js"></script>
+  <script src="../assets/catalog.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    // Проект: p_<id>_title, _time, _link (на какие уроки опирается), _learn (что сделать, html-список), _done (когда готово)
+    var STR = {
+      ru: {
+        title: 'Проекты для самостоятельной работы',
+        eyebrow: 'Свой проект',
+        analogy: '<b>Урок — тренировка с тренером, проект — свой матч.</b> На уроке всё подготовлено: данные чистые, шаги подсказаны. В проекте ты сам выбираешь вопрос, находишь данные и решаешь, что делать. Только так знания превращаются в умение.',
+        progressTitle: 'Сделано проектов',
+        progressCount: '<b>{d}</b> из {n}',
+        nextLine: 'Следующий проект — <b>{t}</b> (после урока {l}).',
+        allDone: 'Все проекты отмечены. Дальше — свои задачи и «Дорога в ML-инженеры».',
+        progressHint: 'Отмечай, когда проект готов по списку «Готово, если». Отметки хранятся только в этом браузере.',
+        done: 'Проект сделан',
+        reset: 'Сбросить отметки',
+        resetAsk: 'Сбросить все отметки на этой странице?',
+        afterTag: 'После урока {n}',
+        lessonTag: 'Урок {n}',
+        rangeTag: 'Уроки {a}–{b}',
+        readyLabel: 'Готово, если:',
+        toData: 'Где взять данные',
+        toIdeas: 'Банк идей',
+        setupLink: 'Свой проект на компьютере',
+
+        routeTitle: 'Проекты по ходу курса',
+        routeLead: 'Каждый проект — повторение уроков на <b>своих</b> данных, дома, за 1–2 недели. Делай их по порядку: следующий опирается на прошлый. Данные — из раздела «Где взять данные», идеи — из «Банка идей» ниже.',
+
+        p1_title: 'Исследуй свой датасет',
+        p1_time: '1–2 недели, 3–4 часа',
+        p1_link: '<b>Опора:</b> уроки 2–4 — строки и столбцы, корреляция, выбросы и пропуски.',
+        p1_learn: '<ul><li>Выбери данные: свой опрос класса (20 человек и больше) или встроенный в sklearn датасет вин.</li><li>Опиши таблицу: сколько строк и столбцов, что значит каждый столбец, где пропуски и выбросы и что ты с ними сделал.</li><li>Построй 3 графика и под каждым напиши вывод одним предложением.</li><li>Найди самую сильную корреляцию и подумай: это причина или совпадение?</li></ul>',
+        p1_done: 'другой человек по твоему ноутбуку понимает, что лежит в данных и какие 3 вывода ты сделал.',
+
+        p2_title: 'Первый классификатор',
+        p2_time: '1–2 недели, 4–6 часов',
+        p2_link: '<b>Опора:</b> уроки 5–7 — KNN, train / test, дерево решений.',
+        p2_learn: '<ul><li>Данные с ответом-категорией: свои или встроенные в sklearn (вина, опухоли).</li><li>Раздели данные на train и test в самом начале и не заглядывай в test до конца.</li><li>Обучи KNN и дерево. K и глубину подбирай по validation (кусок train), а не по test.</li><li>Сравни с «ленивой» моделью, которая всегда называет самый частый класс.</li></ul>',
+        p2_done: 'точность на test посчитана один раз, она выше, чем у «ленивой» модели, и ты можешь объяснить, какая модель лучше и почему.',
+
+        p3_title: 'Предскажи число',
+        p3_time: '1–2 недели, 4–6 часов',
+        p3_link: '<b>Опора:</b> уроки 8–9 — линейная регрессия и случайный лес.',
+        p3_learn: '<ul><li>Ответ — число: оценка по привычкам (свой опрос), цена телефона по объявлениям (собери 60–100 штук), сколько градусов будет завтра по погоде сегодня.</li><li>Обучи линейную регрессию и случайный лес, сравни среднюю ошибку (MAE) на test.</li><li>«Ленивая» модель здесь — всегда отвечать средним по train. Посчитай и её ошибку.</li><li>Найди 3 примера, где модель ошиблась сильнее всего, и подумай почему.</li></ul>',
+        p3_done: 'ты знаешь, на сколько в среднем ошибается модель (в баллах, сомони, градусах), и эта ошибка меньше, чем у «ленивой» модели.',
+
+        p4_title: 'Мини-проект «Предсказатель»',
+        p4_time: 'На уроке 12, дома — повтор',
+        p4_link: '<b>Опора:</b> уроки 1–11 — весь путь от данных до метрик.',
+        p4_learn: '<ul><li>На уроке ты проходишь проект целиком по шаблону Colab.</li><li>Дома повтори тот же шаблон на других данных: из «Где взять данные» или из своего проекта 2.</li><li>Добавь матрицу ошибок и подумай, какая ошибка в твоей задаче дороже.</li></ul>',
+        p4_done: 'шаблон работает на твоих данных от загрузки до вывода на test, и ты можешь объяснить каждый шаг.',
+
+        p5_title: 'Свои картинки — новая тема',
+        p5_time: '1–2 недели, 4–6 часов',
+        p5_link: '<b>Опора:</b> уроки 14–16 — MNIST, свёртка, классификатор моих картинок.',
+        p5_learn: '<ul><li>Выбери 3 класса и сфотографируй хотя бы по 30 фото каждого: мусор (пластик, бумага, стекло), листья деревьев во дворе, рукописные буквы ӣ, ӯ, қ от одноклассников.</li><li>Снимай на разном фоне и при разном свете, иначе модель выучит фон, а не предмет.</li><li>Отложи по 5 фото каждого класса для test и не показывай их модели при обучении.</li><li>Найди фото, на которых модель ошибается, и подумай, что у них общего.</li></ul>',
+        p5_done: 'модель верно называет большинство отложенных фото, и ты знаешь, на каких она ошибается и почему.',
+
+        p6_title: 'Приложение для своей модели',
+        p6_time: '1 неделя, 3–4 часа',
+        p6_link: '<b>Опора:</b> урок 20 — приложение на Gradio.',
+        p6_learn: '<ul><li>Возьми модель из любого своего прошлого проекта и сделай для неё приложение на Gradio.</li><li>Напиши в приложении, на каких данных училась модель и где она может ошибаться.</li><li>Дай попробовать троим и запиши, где модель ошиблась.</li><li>По желанию — перенеси проект с Colab на свой компьютер.</li></ul>',
+        p6_done: 'приложение запускается, человек без твоих подсказок понимает, что вводить, а ты знаешь хотя бы один случай, где модель ошибается.',
+
+        p7_title: 'Финальный проект',
+        p7_time: 'Уроки 21–24, 4 недели',
+        p7_link: '<b>Опора:</b> весь курс. Идею можно взять из «Банка идей» ниже или развить свой прошлый проект.',
+        p7_learn: '<ul><li>Урок 21 — идея, данные, план (питч).</li><li>Урок 22 — модель и интерфейс.</li><li>Урок 23 — репетиция защиты.</li><li>Урок 24 — Demo Day: показываешь проект классу.</li></ul>',
+        p7_done: 'проект защищён на Demo Day: ты рассказал, что предсказываешь, откуда данные, как проверял и где модель ошибается.',
+
+        dataTitle: 'Где взять данные',
+        dataBody:
+          '<p>Для первых проектов бери данные, которые грузятся одной строкой. Свои данные интереснее, но с ними больше работы: опечатки, пропуски, разные написания.</p>' +
+          '<div class="tbl-wrap"><table class="ptab">' +
+          '<thead><tr><th>Откуда</th><th>Что там</th><th>Что нужно</th></tr></thead><tbody>' +
+          '<tr><td><b>Встроены в sklearn</b></td><td>Вина (178 строк, 3 сорта), опухоли (569 строк, 2 класса), ирисы, рукописные цифры 8×8, диабет (регрессия). Загрузка: <code>load_wine</code>, <code>load_breast_cancer</code>, <code>load_iris</code>, <code>load_digits</code>, <code>load_diabetes</code>.</td><td>Ничего: работают и без интернета</td></tr>' +
+          '<tr><td><b>Пингвины курса</b></td><td>Таблица <code>data/penguins.csv</code> на флешке с сайтом. Хороша, чтобы проверить шаблон, прежде чем брать свои данные.</td><td>Ничего</td></tr>' +
+          '<tr><td><a href="https://www.kaggle.com/datasets" target="_blank" rel="noopener">Kaggle Datasets</a> (англ.)</td><td>Десятки тысяч наборов на любую тему: игры, спорт, музыка, фильмы, здоровье. Ищи по слову на английском (football, music, phones); выбирай CSV до 50 МБ с оценкой Usability от 8.</td><td>Интернет и аккаунт (до 13 лет — с родителями). Скачать CSV → загрузить в Colab</td></tr>' +
+          '<tr><td><a href="https://archive.ics.uci.edu/" target="_blank" rel="noopener">UCI ML Repository</a> (англ.)</td><td>Классические учебные наборы: успеваемость учеников (Student Performance), SMS-спам, грибы, вино.</td><td>Интернет, без регистрации</td></tr>' +
+          '<tr><td><a href="https://www.openml.org/" target="_blank" rel="noopener">OpenML</a> (англ.)</td><td>Тысячи таблиц, которые sklearn загружает по имени: <code>fetch_openml(\'credit-g\', as_frame=True)</code>.</td><td>Интернет, без регистрации</td></tr>' +
+          '<tr><td><a href="https://huggingface.co/datasets" target="_blank" rel="noopener">Hugging Face Datasets</a> (англ.)</td><td>Тексты, картинки, речь — в том числе на таджикском.</td><td>Интернет; для текстов и картинок — после уроков 14–18</td></tr>' +
+          '<tr><td><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (англ.)</td><td>Погода в любом городе по дням за десятки лет: градусы, осадки, ветер. Выгрузка в CSV.</td><td>Интернет, без регистрации</td></tr>' +
+          '<tr><td><b>Таджикистан</b></td><td><a href="https://nbt.tj/" target="_blank" rel="noopener">Нацбанк</a> — курсы валют по дням; <a href="https://stat.tj/" target="_blank" rel="noopener">Агентство по статистике</a> — население, цены, образование; <a href="https://data.worldbank.org/country/tajikistan" target="_blank" rel="noopener">Всемирный банк</a> (англ.) — сотни показателей по годам.</td><td>Интернет. Таблицы часто в Excel — см. «Как загрузить»</td></tr>' +
+          '<tr><td><b>Собрать самому</b></td><td>Опрос класса через Google Формы (ответы сами ложатся в таблицу), фото на телефон, дневник: каждый день записывать погоду, сон, счёт в игре, цены на рынке.</td><td>Время: 1–2 недели на сбор</td></tr>' +
+          '</tbody></table></div>' +
+          '<p class="qa-title">Перед тем как взять данные, ответь на 4 вопроса</p>' +
+          '<ol>' +
+          '<li><b>Интересна ли мне тема?</b> С данными придётся возиться неделями.</li>' +
+          '<li><b>Что именно я предсказываю?</b> Один столбец-ответ: категория (класс) или число.</li>' +
+          '<li><b>Хватит ли примеров?</b> Для таблицы — хотя бы 100 строк, для картинок — хотя бы 30 фото на класс.</li>' +
+          '<li><b>Нет ли чужих личных данных?</b> Имена, телефоны, лица чужих людей без согласия в проект не берём. В своём опросе — без имён.</li>' +
+          '</ol>',
+
+        loadTitle: 'Как загрузить данные в Colab',
+        loadLead: '<p>Все способы ниже заканчиваются одним: в переменной <code>df</code> лежит таблица pandas, как пингвины на уроках. Дальше — тот же код, что в ноутбуках курса.</p>',
+        load_builtin: '1. Встроенный датасет sklearn',
+        load_url: '2. CSV по ссылке',
+        load_url_note: 'Так же грузится Google Таблица: «Файл → Поделиться → Опубликовать в интернете → CSV», полученную ссылку — в <code>read_csv</code>.',
+        load_upload: '3. Файл со своего компьютера',
+        load_upload_note: 'Так загружают скачанное с Kaggle, UCI или сайта статистики. Если скачался архив .zip — сначала распакуй его. Файл живёт в Colab, пока открыт ноутбук: после перезапуска загрузи снова.',
+        load_excel: '4. Таблица из русского Excel',
+        load_excel_note: 'Сначала загрузи файл способом 3. Русский Excel сохраняет CSV с разделителем «;», кодировкой cp1251 и запятой в дробях. Без этих трёх настроек получится один столбец или «кракозябры». Файл .xlsx читает <code>pd.read_excel(name)</code>.',
+        load_look: '5. Первый взгляд — после любой загрузки',
+        load_look_note: 'Сразу видно, что загрузилось: сколько строк и столбцов и где пропуски (урок 4).',
+        got: 'Что должно получиться:',
+
+        ideasTitle: 'Банк идей',
+        ideasBody:
+          '<p>Лучший проект — на стыке ML и твоего увлечения: любишь футбол — предсказывай исходы матчей, рисуешь — учи модель различать стили. Бери идею как есть или меняй под себя.</p>' +
+          '<h3>Исследование данных (после уроков 2–4)</h3>' +
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Идея</th><th>Данные</th></tr></thead><tbody>' +
+          '<tr><td>Сон, телефон и оценки: что связано с успеваемостью в классе</td><td>Свой опрос через Google Формы</td></tr>' +
+          '<tr><td>Погода моего города за 20 лет: стало ли теплее?</td><td>Open-Meteo</td></tr>' +
+          '<tr><td>Курс сомони к доллару: когда он менялся сильнее всего</td><td>Нацбанк Таджикистана</td></tr>' +
+          '<tr><td>Что влияет на победу в моей любимой игре</td><td>Своя статистика матчей или Kaggle</td></tr>' +
+          '</tbody></table></div>' +
+          '<h3>Классификация (после уроков 5–11)</h3>' +
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Идея</th><th>Данные</th></tr></thead><tbody>' +
+          '<tr><td>Какой это сорт вина по химическому составу</td><td>sklearn, <code>load_wine</code></td></tr>' +
+          '<tr><td>Опухоль опасная или нет — и почему здесь важнее recall, чем accuracy</td><td>sklearn, <code>load_breast_cancer</code></td></tr>' +
+          '<tr><td>Сдаст ли ученик экзамен по его привычкам</td><td>UCI, Student Performance, или свой опрос</td></tr>' +
+          '<tr><td>Гриб съедобный или нет (только учебная задача — настоящие грибы так не проверяют!)</td><td>UCI, Mushroom</td></tr>' +
+          '<tr><td>Выиграет ли команда матч по статистике первого тайма</td><td>Kaggle (football matches)</td></tr>' +
+          '</tbody></table></div>' +
+          '<h3>Регрессия — предсказать число (после уроков 8–9)</h3>' +
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Идея</th><th>Данные</th></tr></thead><tbody>' +
+          '<tr><td>Цена квартиры в моём городе по площади, этажу и району</td><td>Собрать 60–100 объявлений в таблицу</td></tr>' +
+          '<tr><td>Цена подержанного телефона по модели, памяти и году</td><td>Собрать объявления</td></tr>' +
+          '<tr><td>Сколько градусов будет завтра — по погоде сегодня и вчера</td><td>Open-Meteo</td></tr>' +
+          '<tr><td>Оценка за четверть по часам сна, спорта и телефона</td><td>Свой опрос</td></tr>' +
+          '</tbody></table></div>' +
+          '<h3>Картинки (после уроков 14–16)</h3>' +
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Идея</th><th>Данные</th></tr></thead><tbody>' +
+          '<tr><td>Сортировщик мусора: пластик, бумага, стекло</td><td>Свои фото, по 30+ на класс</td></tr>' +
+          '<tr><td>Листья деревьев во дворе школы</td><td>Свои фото</td></tr>' +
+          '<tr><td>Рукописные буквы таджикского алфавита: ӣ, ӯ, қ, ҳ, ҷ, ғ</td><td>Попроси класс написать каждую букву по 5 раз и сфотографируй</td></tr>' +
+          '<tr><td>Одежда и обувь по фото</td><td>Fashion-MNIST (встроен в Keras)</td></tr>' +
+          '</tbody></table></div>' +
+          '<h3>Тексты и LLM (после уроков 17–18)</h3>' +
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Идея</th><th>Данные</th></tr></thead><tbody>' +
+          '<tr><td>Спам или нет: детектор SMS</td><td>UCI, SMS Spam Collection</td></tr>' +
+          '<tr><td>На каком языке фраза: русский, таджикский или английский</td><td>Собрать 100+ фраз каждого языка</td></tr>' +
+          '<tr><td>Отзыв хороший или плохой</td><td>Свои 100+ отзывов о школьной столовой, фильмах или играх</td></tr>' +
+          '<tr><td>Помощник по школьной памятке: отвечает по тексту документа (RAG)</td><td>Правила своей школы; как это устроено — «Для профи», П2</td></tr>' +
+          '</tbody></table></div>' +
+          '<h3>Приложения (после урока 20)</h3>' +
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Идея</th><th>Данные</th></tr></thead><tbody>' +
+          '<tr><td>«Предсказатель оценки» с ползунками сна и телефона</td><td>Модель из проекта 3</td></tr>' +
+          '<tr><td>Онлайн-сортировщик мусора: загрузи фото — получи ответ</td><td>Модель из проекта 5</td></tr>' +
+          '<tr><td>Детектор спама: вставь сообщение — получи ответ и уверенность</td><td>SMS Spam Collection</td></tr>' +
+          '</tbody></table></div>' +
+          '<p class="note">Ещё идеи — в учебнике: <a href="../book/ml/app-h.html">Приложение H «Банк идей для проектов»</a> и <a href="../book/ml/app-r.html">Приложение R «30 разобранных задач»</a>.</p>',
+
+        readyTitle: 'Как понять, что проект готов',
+        readyBody:
+          '<ol>' +
+          '<li><b>Вопрос понятен.</b> В начале ноутбука одной фразой: что предсказываю и зачем.</li>' +
+          '<li><b>Данные описаны.</b> Откуда взяты, сколько строк, что значат столбцы, что сделано с пропусками и выбросами.</li>' +
+          '<li><b>Проверка честная.</b> Test отложен в начале и открыт один раз в конце; параметры подобраны по validation.</li>' +
+          '<li><b>Есть точка отсчёта.</b> Результат модели сравнён с «ленивой» моделью. Разница в 1–2 примера на маленьком test — ещё не победа.</li>' +
+          '<li><b>Ошибки разобраны.</b> Показаны 3 примера, где модель ошиблась, и догадка почему.</li>' +
+          '<li><b>Есть README.</b> Короткое описание: что это, как запустить, какой результат. С ним проект можно выложить на GitHub — так начинается портфолио (учебник, <a href="../book/ml/app-w.html">Приложение W</a>).</li>' +
+          '</ol>',
+
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> Уроки дают навык на готовых данных, проекты — на своих: ученик сам выбирает вопрос, данные и проверку. Без проектов между уроками 12 и 21 ученик ничего не делает сам.</p>' +
+          '<p><b>Как использовать.</b> Давайте проект домой после урока, указанного у проекта (кнопка «Свой проект после урока» есть на странице урока в «Что дальше»). Срок — 1–2 недели. На следующем занятии 5 минут: ученик показывает 1 график или 1 число и говорит, что понял. Проверяйте по списку «Готово, если» и по разделу «Как понять, что проект готов» — не по точности: честная 70% лучше подогнанной 95%.</p>' +
+          '<p><b>С первым учеником.</b> Начните с проекта 1 на встроенном датасете вин: он грузится одной строкой и работает без интернета. Свои данные — со второго-третьего проекта, когда ученик уже знает шаблон.</p>' +
+          '<p><b>Без интернета.</b> Встроенные датасеты sklearn и пингвины работают офлайн. Наборы с Kaggle, UCI и Open-Meteo скачайте заранее и положите на флешку рядом с ноутбуками.</p>' +
+          '<p><b>Аккаунты.</b> Kaggle, Google (Colab, Формы) и GitHub — до 13 лет вместе с родителями. Для UCI, OpenML и Open-Meteo аккаунт не нужен.</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Почему нельзя подбирать K или глубину по test?</b><br>Тогда test перестаёт быть «экзаменом»: модель подогнана под него, и точность на новых данных окажется ниже. <span class="err">Ошибаются: перебирают параметры и смотрят на test «просто проверить» — это та же подгонка.</span></li>' +
+          '<li><b>Зачем сравнивать с «ленивой» моделью?</b><br>90% точности звучит хорошо, но если 90% примеров одного класса, «ленивая» модель даёт столько же, ничему не научившись. <span class="err">Ошибаются: радуются высокой точности на несбалансированных данных.</span></li>' +
+          '<li><b>Почему на фото нужен разный фон?</b><br>Если все бутылки сняты на столе, а вся бумага — на полу, модель научится различать стол и пол. <span class="err">Ошибаются: снимают каждый класс в одном месте за один раз.</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Список проектов и примеры кода загрузки — JSON между метками <code>data:start</code> / <code>data:end</code>. <code>tools/check_projects.py</code> запускает примеры настоящим Python (ссылку на пингвинов подменяет локальным файлом, CSV из Excel создаёт сам) и сверяет «Что должно получиться», а также что уроки проектов совпадают с <code>COURSE.projects</code> в <code>catalog.js</code>. Отметки — <code>localStorage</code> <code>mlviz.projects</code>.</p></details>',
+        footer: 'Внешние сайты нужны с интернетом; встроенные датасеты sklearn и пингвины курса работают офлайн.'
+      }
+    };
+    var T = function (k, v) { return MLViz.t(STR, k, v); };
+    var el = function (id) { return document.getElementById(id); };
+    MLViz.renderHeader('../');
+    MLViz.applyI18n(STR);
+
+    // ======================= Данные =======================
+    // projects: id — якорь (на него ведёт кнопка на странице урока), lesson — после какого урока, pages — страницы уроков-опор.
+    // code: примеры загрузки; out — что напечатает пример (показываем и сверяем), test_out — только сверяем
+    // (вывод зависит от файла ученика); note — ключ пояснения в STR
+    var DATA = /* data:start */{
+      "projects": [
+        {"n": 1, "id": "after-4", "lesson": 4, "pages": ["dataset", "outliers"]},
+        {"n": 2, "id": "after-7", "lesson": 7, "pages": ["knn", "train-test", "tree"]},
+        {"n": 3, "id": "after-9", "lesson": 9, "pages": ["linreg", "forest"]},
+        {"n": 4, "id": "lesson-12", "lesson": 12, "pages": ["project"], "tag": "lesson"},
+        {"n": 5, "id": "after-16", "lesson": 16, "pages": ["my-images"]},
+        {"n": 6, "id": "after-20", "lesson": 20, "pages": ["gradio"], "setup": true},
+        {"n": 7, "id": "final", "lesson": 21, "pages": ["final-pitch", "demo-day"], "tag": "range"}
+      ],
+      "code": [
+        {"id": "builtin", "code": "from sklearn.datasets import load_wine\n\ndf = load_wine(as_frame=True).frame   # таблица pandas; ответ — столбец target\nprint(df.shape)\nprint(df['target'].value_counts().sort_index().tolist())", "out": "(178, 14)\n[59, 71, 48]"},
+        {"id": "url", "note": "load_url_note", "code": "import pandas as pd\n\nurl = 'https://raw.githubusercontent.com/MuhammadMusa1/ml-viz/main/data/penguins.csv'\ndf = pd.read_csv(url)\nprint(df.shape)", "out": "(344, 7)"},
+        {"id": "upload", "note": "load_upload_note", "code": "import pandas as pd\nfrom google.colab import files\n\nup = files.upload()         # Colab откроет окно выбора файла\nname = next(iter(up))       # имя загруженного файла\ndf = pd.read_csv(name)\nprint(name, df.shape)"},
+        {"id": "excel", "note": "load_excel_note", "code": "import pandas as pd\n\ndf = pd.read_csv('opros.csv', sep=';', encoding='cp1251', decimal=',')\nprint(df.columns.tolist())\nprint(df['сон_часов'].mean())", "test_out": "['класс', 'сон_часов', 'оценка']\n7.5"},
+        {"id": "look", "note": "load_look_note", "code": "print(df.head())           # первые 5 строк\nprint(df.shape)            # (строк, столбцов)\nprint(df.isna().sum())     # пропуски в каждом столбце"}
+      ]
+    }/* data:end */;
+
+    // ======================= Проекты по ходу курса =======================
+    var KEY = 'mlviz.projects';
+    function loadDone() {
+      try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function saveDone(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+    var done = loadDone();
+    function isDone(p) { return done.indexOf(p.n) !== -1; }
+    // Страница урока из каталога: ссылка «Урок 5 · KNN…» (только готовые страницы)
+    function pageItem(id) {
+      var found = null;
+      (window.CATALOG || []).forEach(function (ph) { (ph.items || []).forEach(function (it) { if (it.id === id && it.status === 'ready') found = it; }); });
+      return found;
+    }
+    function tag(p) {
+      return p.tag === 'lesson' ? T('lessonTag', { n: p.lesson }) : p.tag === 'range' ? T('rangeTag', { a: 21, b: 24 }) : T('afterTag', { n: p.lesson });
+    }
+    function btn(href, icon, label) { return '<a class="btn" href="' + href + '">' + MLViz.icon(icon) + label + '</a>'; }
+
+    function renderRoute() {
+      var next = -1;
+      DATA.projects.forEach(function (p, i) { if (next === -1 && !isDone(p)) next = i; });
+      el('route').innerHTML = DATA.projects.map(function (p, i) {
+        var n = p.n, res = p.pages.map(function (id) {
+          var it = pageItem(id);
+          return it ? btn('../viz/' + id + '/index.html', 'arrow', MLViz.lessonLabel(it) + ' · ' + (it.title[MLViz.lang] || it.title.ru)) : '';
+        }).join('');
+        if (p.setup) res += btn('../setup/index.html', 'code', T('setupLink'));
+        if (n !== 4 && n !== 7) res += btn('#data', 'book', T('toData'));
+        res += btn('#ideas', 'flask', T('toIdeas'));
+        return '<li class="step' + (isDone(p) ? ' done' : i === next ? ' next' : '') + '" id="' + p.id + '">' +
+          '<span class="step-tag">' + tag(p) + '</span>' +
+          '<div><h3>' + n + '. ' + T('p' + n + '_title') + '</h3><p class="time">' + T('p' + n + '_time') + '</p>' +
+          '<p class="link">' + T('p' + n + '_link') + '</p>' + T('p' + n + '_learn') +
+          '<p class="ready"><b>' + T('readyLabel') + '</b> ' + T('p' + n + '_done') + '</p>' +
+          '<div class="res">' + res + '</div>' +
+          '<label class="toggle"><input type="checkbox" data-n="' + n + '"' + (isDone(p) ? ' checked' : '') + '> <span>' + T('done') + '</span></label>' +
+          '</div></li>';
+      }).join('');
+      el('route').querySelectorAll('input[data-n]').forEach(function (c) {
+        c.addEventListener('change', function () {
+          var n = +c.dataset.n;
+          done = done.filter(function (x) { return x !== n; });
+          if (c.checked) done.push(n);
+          saveDone(done); render();
+          var again = el('route').querySelector('input[data-n="' + n + '"]');
+          if (again) again.focus();   // после перерисовки фокус остаётся на том же флажке (клавиатура)
+        });
+      });
+      return next;
+    }
+
+    function renderProgress(next) {
+      var n = DATA.projects.length, d = DATA.projects.filter(isDone).length, p = DATA.projects[next];
+      el('progress').innerHTML =
+        '<div class="head"><span>' + T('progressTitle') + '</span><span class="count">' + T('progressCount', { d: d, n: n }) + '</span></div>' +
+        '<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + T('progressTitle') + ': ' + d + ' / ' + n + '">' +
+          '<div class="fill" style="width:' + (100 * d / n) + '%"></div></div>' +
+        '<p class="note">' + (p ? T('nextLine', { t: T('p' + p.n + '_title'), l: p.lesson }) : T('allDone')) + '</p>' +
+        '<p class="note">' + T('progressHint') + '</p>' +
+        (d ? '<button type="button" class="reset" id="resetBtn">' + T('reset') + '</button>' : '');
+      var rb = el('resetBtn');
+      if (rb) rb.addEventListener('click', function () {
+        if (!window.confirm(T('resetAsk'))) return;
+        done = []; saveDone(done); render();
+      });
+    }
+    function render() { renderProgress(renderRoute()); }
+
+    // ======================= Как загрузить данные =======================
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    el('loadSteps').innerHTML = DATA.code.map(function (c) {
+      return '<div class="load-step"><h3>' + T('load_' + c.id) + '</h3>' +
+        (c.note ? '<p>' + T(c.note) + '</p>' : '') +
+        '<pre class="pycode" tabindex="0"><code>' + esc(c.code) + '</code></pre>' +
+        (c.out ? '<p class="got">' + T('got') + ' <code>' + esc(c.out).replace(/\n/g, '</code> · <code>') + '</code></p>' : '') +
+        '</div>';
+    }).join('');
+
+    render();
+    // Пришли по кнопке с урока (#after-7): прокрутить к проекту после того, как список нарисован
+    if (location.hash && el(location.hash.slice(1))) el(location.hash.slice(1)).scrollIntoView();
+  })();
+  </script>
+</body>
+</html>

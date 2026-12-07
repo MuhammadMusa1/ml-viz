@@ -18,6 +18,7 @@
         <!-- Главная кнопка одна: «Продолжить: Урок N» (вставляет скрипт). Учебник и разминки — в шапке -->
         <div class="row home-actions" id="homeActions">
           <a class="btn ghost" href="start/index.html" id="startBtn"><span data-i18n="startLink"></span></a>
+          <a class="btn ghost" href="projects/index.html" id="projectsBtn"><span data-i18n="projectsLink"></span></a>
           <a class="btn ghost" href="roadmap/index.html" id="roadmapBtn"><span data-i18n="roadmapLink"></span></a>
         </div>
       </div>
@@ -43,6 +44,7 @@
         startLink: 'Начинаю с нуля',
         bookLink: 'Учебники и Colab',
         warmupLink: 'Python-разминки',
+        projectsLink: 'Свои проекты',
         roadmapLink: 'Дорога в ML-инженеры',
         done: 'Пройден',
         current: 'Продолжить',
@@ -316,6 +318,7 @@
     window.addEventListener('resize', fitNow);
     // Значки у кнопок учебника и разминок
     document.getElementById('startBtn').insertAdjacentHTML('afterbegin', MLViz.icon('flask'));
+    document.getElementById('projectsBtn').insertAdjacentHTML('afterbegin', MLViz.icon('code'));
     document.getElementById('roadmapBtn').insertAdjacentHTML('afterbegin', MLViz.icon('map'));
     renderProgress();
     renderCatalog();
