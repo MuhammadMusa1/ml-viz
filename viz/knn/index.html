@@ -50,6 +50,8 @@
           </div>
         </div>
 
+        <!-- Инструменты «Исследуй»: в игре скрыты, чтобы вопрос, кнопки и график были рядом, а карта не подсказывала ответ (B1) -->
+        <div id="exploreTools" class="panel-group">
         <div>
           <h2><span data-i18n="kLabel"></span> = <span id="kVal"></span></h2>
           <input type="range" id="k" min="1" max="25" step="1" value="5" aria-label="K">
@@ -71,6 +73,7 @@
         <div>
           <label class="toggle"><input type="checkbox" id="scaled"> <span data-i18n="scaleLabel"></span></label>
           <p class="note" data-i18n="scaleNote"></p>
+        </div>
         </div>
 
         <!-- Режим «Исследуй» -->
@@ -141,6 +144,7 @@
         right: 'верно',
         wrong: 'ошибка',
         gameLine: 'На самом деле: <b>{truth}</b>.<br>Ты: {you} ({youOk}) · Модель при K={k}: {model} ({modelOk})',
+        whyLine: '<br><b>Почему:</b> среди {k} ближайших соседей Adelie — {a}, Chinstrap — {c}, Gentoo — {g}; модель берёт большинство. При K = 1 она сказала бы {k1}, при K = 15 — {k15}.',
         gameOver: 'Итог: ты <b>{you}</b> : <b>{model}</b> модель. {verdict}',
         gameStep: 'Раунд {i} из {n}',
         finish: 'Итог',
@@ -367,7 +371,7 @@
     function draw() {
       var ctx = g.ctx;
       ctx.clearRect(0, 0, g.w, g.h);
-      if (state.map) drawMap(ctx);
+      if (state.map && state.mode === 'explore') drawMap(ctx);
       drawAxes(ctx);
 
       var q = state.mode === 'explore' ? state.q : (state.game && state.game.cur);
@@ -501,7 +505,12 @@
           q.answer(ok ? 1 : 0, T('gameLine', {
             truth: cur.sp, you: SPECIES_LIST[k], youOk: T(ok ? 'right' : 'wrong'),
             model: m, modelOk: T(m === cur.sp ? 'right' : 'wrong'), k: state.k
-          }));
+          }) + T('whyLine', (function () {
+            // Почему модель так ответила: голоса соседей и ответы при K = 1 и K = 15 (E10)
+            var v = vote(neighbors(cur.x, cur.y, state.k, state.scaled)).counts;
+            return { k: state.k, a: v.Adelie, c: v.Chinstrap, g: v.Gentoo,
+              k1: predict(cur.x, cur.y, 1, state.scaled), k15: predict(cur.x, cur.y, 15, state.scaled) };
+          })()));
           score(q.score, q.data.model);
           draw();
         });
@@ -514,6 +523,7 @@
       state.mode = m;
       MLViz.setPressed(document.getElementById('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
       document.getElementById('explorePanel').hidden = m !== 'explore';
+      document.getElementById('exploreTools').hidden = m !== 'explore';
       document.getElementById('gamePanel').hidden = m !== 'game';
       document.getElementById('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
       if (m === 'game') quiz.start();

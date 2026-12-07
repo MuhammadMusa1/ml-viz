@@ -45,16 +45,16 @@
             <button type="button" data-v="prod" data-i18n="prod"></button>
           </div>
           <p class="note" id="stageNote"></p>
-          <h2 data-i18n="blocksTitle" style="margin-top:12px"></h2>
-          <div class="blocks" id="blocks" style="margin-top:6px"></div>
-          <div class="info divider" id="info" role="region" style="margin-top:12px"></div>
+          <h2 data-i18n="blocksTitle" class="mt-3"></h2>
+          <div class="blocks mt-2" id="blocks"></div>
+          <div class="info divider mt-3" id="info" role="region"></div>
         </div>
 
         <div id="gamePanel" class="game-box" hidden>
           <h2 id="gameStep"></h2>
-          <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
+          <p class="mt-2 mb-0" data-i18n="gameAsk"></p>
           <div class="choices one" id="gameChoices"></div>
-          <p id="gameResult" role="status" style="margin:10px 0 0"></p>
+          <p id="gameResult" role="status" class="mt-3 mb-0"></p>
           <button type="button" id="nextBtn" class="primary" hidden></button>
         </div>
       </aside>
@@ -356,7 +356,7 @@
         '<h3>' + T('hWhy') + '</h3><p>' + esc(T('w_' + id)) + '</p>' +
         '<h3>' + T('hBreak') + '</h3><p>' + esc(T('k_' + id)) + '</p>' +
         '<h3>' + T('hMetrics') + '</h3><ul>' + m.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-      if (id === 'mon') html += '<h3>' + T('latTitle') + '</h3><div class="kpis" style="margin-top:6px">' +
+      if (id === 'mon') html += '<h3>' + T('latTitle') + '</h3><div class="kpis mt-2">' +
         '<div class="kpi"><small>' + T('latMean', { m: MLPro.fix(LAT.mean, 2) }) + '</small></div>' +
         '<div class="kpi"><small>' + T('latMed', { md: MLPro.fix(LAT.med, 2) }) + '</small></div>' +
         '<div class="kpi"><small>' + T('latP95', { p: MLPro.fix(LAT.p95, 2) }) + '</small></div></div>';

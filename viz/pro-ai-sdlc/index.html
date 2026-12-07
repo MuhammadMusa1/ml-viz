@@ -51,13 +51,13 @@
 
         <div id="explorePanel">
           <h2 data-i18n="presetTitle"></h2>
-          <div class="seg wrapping" id="presets" style="margin-top:8px">
+          <div class="seg wrapping mt-2" id="presets">
             <button type="button" data-p="none" data-i18n="pNone"></button>
             <button type="button" data-p="wild" data-i18n="pWild"></button>
             <button type="button" data-p="safe" data-i18n="pSafe"></button>
           </div>
-          <div class="tbl-wrap" style="margin-top:12px"><table class="ptab stages" id="stages"></table></div>
-          <div style="margin-top:12px">
+          <div class="tbl-wrap mt-3"><table class="ptab stages" id="stages"></table></div>
+          <div class="mt-3">
             <h2><span data-i18n="ctxLabel"></span>: <span id="ctxVal"></span></h2>
             <input type="range" id="ctx" min="0" max="100" step="10" value="30">
             <p class="note" data-i18n="ctxNote"></p>
@@ -70,10 +70,10 @@
 
         <div id="gamePanel" class="game-box" hidden>
           <h2 id="gameStep"></h2>
-          <p style="margin:6px 0 0" id="gameCfg"></p>
-          <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
+          <p class="mt-2 mb-0" id="gameCfg"></p>
+          <p class="mt-2 mb-0" data-i18n="gameAsk"></p>
           <div class="choices one" id="gameChoices"></div>
-          <p id="gameResult" role="status" style="margin:10px 0 0"></p>
+          <p id="gameResult" role="status" class="mt-3 mb-0"></p>
           <button type="button" id="nextBtn" class="primary" hidden></button>
         </div>
       </aside>

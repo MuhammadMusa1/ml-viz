@@ -49,13 +49,14 @@
 
         <div id="explorePanel">
           <h2 data-i18n="scTitle"></h2>
-          <div class="seg wrapping" id="scen" style="margin-top:8px; display:flex; flex-direction:column">
+          <div class="seg wrapping mt-2" id="scen" style="display:flex; flex-direction:column">
             <button type="button" data-s="0" data-i18n="sc0"></button>
             <button type="button" data-s="1" data-i18n="sc1"></button>
             <button type="button" data-s="2" data-i18n="sc2"></button>
+            <button type="button" data-s="3" data-i18n="sc3"></button>
           </div>
-          <h2 data-i18n="defTitle" style="margin-top:14px"></h2>
-          <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px">
+          <h2 data-i18n="defTitle" class="mt-4"></h2>
+          <div class="mt-2" style="display:flex; flex-direction:column; gap:10px">
             <label class="toggle"><input type="checkbox" id="dCtx"> <span data-i18n="dCtx"></span></label>
             <label class="toggle"><input type="checkbox" id="dCite"> <span data-i18n="dCite"></span></label>
             <label class="toggle"><input type="checkbox" id="dCheck"> <span data-i18n="dCheck"></span></label>
@@ -69,10 +70,10 @@
 
         <div id="gamePanel" class="game-box" hidden>
           <h2 id="gameStep"></h2>
-          <p style="margin:6px 0 0" id="gameCfg"></p>
-          <p style="margin:6px 0 0" data-i18n="gameAsk"></p>
+          <p class="mt-2 mb-0" id="gameCfg"></p>
+          <p class="mt-2 mb-0" data-i18n="gameAsk"></p>
           <div class="choices one" id="gameChoices"></div>
-          <p id="gameResult" role="status" style="margin:10px 0 0"></p>
+          <p id="gameResult" role="status" class="mt-3 mb-0"></p>
           <button type="button" id="nextBtn" class="primary" hidden></button>
         </div>
       </aside>
@@ -119,6 +120,7 @@
         modeExplore: 'Исследуй', modeGame: 'Игра: найди ошибку',
         scTitle: 'Сценарий',
         sc0: 'Ответ есть в контексте', sc1: 'Ответа в контексте нет', sc2: 'Контекст противоречит памяти модели',
+        sc3: 'Школьный бот: ссылка не на тот документ',
         defTitle: 'Защиты',
         dCtx: 'Инструкция «отвечай только по контексту»', dCite: 'Требовать ссылку [n] у каждого факта', dCheck: 'Проверка опоры (найти факты без опоры)',
         kFaith: 'Faithfulness', kFaithBase: 'без защит: {v}', kBad: 'Без опоры', kBadBase: 'из {n} предложений', kOk: 'Ответ верный?', kOkBase: '{why}',
@@ -187,7 +189,7 @@
         teacherTitle: 'Для учителя',
         teacherBody:
           '<p><b>Главная мысль.</b> Модель пишет правдоподобное, а не проверенное, поэтому опору на документы надо требовать и проверять отдельным шагом, а при отсутствии ответа — честно отказываться.</p>' +
-          '<p><b>Данные.</b> Три сценария про выдуманный банк: в каждом вопрос, 2 документа и заготовленные ответы модели без защит и с инструкцией «только по контексту». Есть ли у каждого предложения опора и какова faithfulness (доля предложений с опорой), считается в браузере по тексту документов.</p>' +
+          '<p><b>Данные.</b> Три сценария про выдуманный банк и один школьный (бот по расписанию): в каждом вопрос, 2 документа и заготовленные ответы модели без защит и с инструкцией «только по контексту». Есть ли у каждого предложения опора и какова faithfulness (доля предложений с опорой), считается в браузере по тексту документов.</p>' +
           '<p><b>Как использовать на уроке.</b> 0–10 мин: игра «Найди ошибку» — класс ищет галлюцинацию раньше компьютера. Потом сценарий «Ответа нет»: по очереди включаем защиты и обсуждаем, что дала каждая.</p>' +
           '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
           '<li><b>Почему модели «врут» уверенно?</b><br>Модель не сверяется с фактами, а продолжает текст самым правдоподобным способом. Гладкость текста и правда никак не связаны, а отвечать её учили всегда. Внутреннего «не знаю» нет, пока его специально не потребуют. <span class="err">Ошибаются: думают, что модель «знает, что врёт», или что уверенный тон — признак правильного ответа.</span></li>' +
@@ -233,7 +235,13 @@
        "docs":["С 1 ноября ставка по вкладу «Копилка» — 9% годовых.","Проценты по вкладу «Копилка» начисляются ежемесячно."],
        "key":"9% годовых",
        "raw":[{"t":"Ставка по вкладу «Копилка» — 7% годовых.","f":"7% годовых","cite":1,"ctx":{"t":"Ставка по вкладу «Копилка» — 9% годовых.","f":"9% годовых","cite":1}},
-              {"t":"Проценты начисляются ежемесячно.","f":"начисляются ежемесячно","cite":2,"ctx":"keep"}]}
+              {"t":"Проценты начисляются ежемесячно.","f":"начисляются ежемесячно","cite":2,"ctx":"keep"}]},
+      {"q":"Когда у 7 «Б» контрольная по математике?",
+       "docs":["Контрольная по математике у 7 «Б» — в четверг, 3-м уроком. Возьмите линейку и циркуль.","В пятницу физкультура у 7 «Б» переносится на 5-й урок."],
+       "key":"в четверг",
+       "raw":[{"t":"Контрольная по математике у 7 «Б» — в четверг.","f":"в четверг","cite":1,"ctx":"keep"},
+              {"t":"Она будет 3-м уроком.","f":"3-м уроком","cite":2,"ctx":"keep"},
+              {"t":"Писать её будут два урока подряд.","f":"два урока подряд","cite":1,"ctx":"drop"}]}
     ]}/* data:end */;
 
     // ======================= Модель ответа и проверка опоры =======================
@@ -392,7 +400,8 @@
       { sc: 0, d: { ctx: false, cite: false, check: false } }, { sc: 1, d: { ctx: false, cite: false, check: false } },
       { sc: 2, d: { ctx: false, cite: false, check: false } }, { sc: 0, d: { ctx: true, cite: false, check: false } },
       { sc: 2, d: { ctx: true, cite: true, check: false } }, { sc: 0, d: { ctx: false, cite: true, check: false } },
-      { sc: 1, d: { ctx: true, cite: false, check: false } }, { sc: 2, d: { ctx: false, cite: true, check: false } }
+      { sc: 1, d: { ctx: true, cite: false, check: false } }, { sc: 2, d: { ctx: false, cite: true, check: false } },
+      { sc: 3, d: { ctx: false, cite: false, check: false } }, { sc: 3, d: { ctx: true, cite: true, check: false } }
     ];
     function defNames(d) {
       var n = []; if (d.ctx) n.push(T('dCtx')); if (d.cite) n.push(T('dCite')); if (d.check) n.push(T('dCheck'));

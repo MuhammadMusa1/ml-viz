@@ -558,6 +558,8 @@ a.card:hover, .card:has(.card-link:hover) { background: var(--surface-2); border
   border: 1px solid var(--line); border-radius: var(--r-l); padding: 20px;
   display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
 }
+/* Группа блоков внутри панели (например, инструменты «Исследуй», скрытые в игре) — с тем же шагом, что у самой панели */
+.panel-group { display: flex; flex-direction: column; gap: 16px; }
 @media (min-width: 901px) { .panel { position: sticky; top: 76px; } }
 .panel h2, .panel h3 { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-2); font-weight: 700; margin: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -1036,3 +1038,9 @@ details.box ol.qa .err { color: var(--text-2); }
 details.dev { margin-top: var(--s-4); border-top: 1px solid var(--line); padding-top: var(--s-2); font-size: var(--fs-small); color: var(--text-2); }
 details.dev code { overflow-wrap: anywhere; }
 details.dev > summary { cursor: pointer; font-weight: 700; color: var(--text-2); min-height: 44px; display: flex; align-items: center; }
+/* Отступы-утилиты по шкале --s-* вместо style="margin…" в разметке (G15); !important — как у инлайн-стиля, который они заменили */
+.mt-2 { margin-top: var(--s-2) !important; }
+.mt-3 { margin-top: var(--s-3) !important; }
+.mt-4 { margin-top: var(--s-4) !important; }
+.my-2 { margin-top: var(--s-2) !important; margin-bottom: var(--s-2) !important; }
+.mb-0 { margin-bottom: 0 !important; }

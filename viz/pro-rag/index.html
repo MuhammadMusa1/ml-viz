@@ -47,7 +47,7 @@
         <div class="stage viz-extra">
           <h2 class="h3 sub" id="promptTitle"></h2>
           <pre class="pycode prompt" id="prompt"></pre>
-          <h2 class="h3 sub" data-i18n="answerTitle" style="margin-top:12px"></h2>
+          <h2 class="h3 sub mt-3" data-i18n="answerTitle"></h2>
           <div class="answer" id="answer"></div>
         </div>
         <div class="stage viz-extra">
@@ -65,23 +65,23 @@
 
         <div id="explorePanel">
           <h2 data-i18n="qTitle"></h2>
-          <select id="qSel" style="width:100%; margin-top:8px"></select>
+          <select id="qSel" class="mt-2" style="width:100%"></select>
 
-          <div style="margin-top:14px">
+          <div class="mt-4">
             <h2><span data-i18n="sizeLabel"></span>: <span id="sizeVal"></span></h2>
             <input type="range" id="size" min="100" max="800" step="50" value="300">
           </div>
-          <div style="margin-top:10px">
+          <div class="mt-3">
             <h2><span data-i18n="ovLabel"></span>: <span id="ovVal"></span></h2>
             <input type="range" id="ov" min="0" max="50" step="5" value="20">
           </div>
-          <div style="margin-top:10px">
+          <div class="mt-3">
             <h2><span data-i18n="kLabel"></span> = <span id="kVal"></span></h2>
             <input type="range" id="k" min="1" max="5" step="1" value="3">
           </div>
-          <div style="margin-top:12px">
+          <div class="mt-3">
             <h2 data-i18n="searchTitle"></h2>
-            <div class="seg modes" id="search" style="margin-top:8px">
+            <div class="seg modes mt-2" id="search">
               <button type="button" data-s="vec" data-i18n="sVec"></button>
               <button type="button" data-s="hyb" data-i18n="sHyb"></button>
             </div>
@@ -90,16 +90,16 @@
 
         <div class="divider">
           <h2 data-i18n="metricsTitle"></h2>
-          <div class="kpis" id="kpis" style="margin-top:8px"></div>
+          <div class="kpis mt-2" id="kpis"></div>
           <p class="note" id="kpiNote"></p>
         </div>
 
         <div id="gamePanel" class="game-box" hidden>
           <h2 id="gameStep"></h2>
           <ul class="gcfg" id="gameCfg"></ul>
-          <p style="margin:8px 0 0" data-i18n="gameAsk"></p>
+          <p class="mt-2 mb-0" data-i18n="gameAsk"></p>
           <div class="choices one" id="gameChoices"></div>
-          <p id="gameResult" role="status" style="margin:10px 0 0"></p>
+          <p id="gameResult" role="status" class="mt-3 mb-0"></p>
           <button type="button" id="nextBtn" class="primary" hidden></button>
         </div>
       </aside>
@@ -529,7 +529,7 @@
             if (hide) return '?';
             var x = retrieve(c.size, c.ov / 100, mode, qi); return x.first >= 0 && x.first < c.k ? T('rankOf', { r: x.first + 1 }) : T('rankNo');
           };
-          return '<tr class="' + (qi === c.q ? 'sel' : '') + '"><td><button type="button" class="qbtn pick" data-q="' + qi + '" aria-pressed="' + (qi === c.q) + '">' + esc(q[0]) + '</button></td>' +
+          return '<tr class="' + (qi === c.q ? 'sel' : '') + '"><td><button type="button" class="qbtn pick" data-q="' + qi + '" aria-pressed="' + (qi === c.q) + '" tabindex="' + (qi === c.q ? 0 : -1) + '">' + esc(q[0]) + '</button></td>' +
             '<td class="n">' + cell('vec') + '</td><td class="n">' + cell('hyb') + '</td></tr>';
         }).join('') + '</tbody>';
     }
@@ -596,6 +596,15 @@
     el('golden').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-q]'); if (!b || state.mode !== 'explore') return;
       state.q = +b.dataset.q; refresh();
+    });
+    // В таблице одна остановка Tab — выбранный вопрос; соседние — стрелками вверх / вниз (G15)
+    el('golden').addEventListener('keydown', function (e) {
+      if (!e.target.closest('button[data-q]') || state.mode !== 'explore') return;
+      var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      state.q = (state.q + d + QS.length) % QS.length; refresh();
+      el('golden').querySelector('button[data-q="' + state.q + '"]').focus();
     });
     el('modeExplore').addEventListener('click', function () { setMode('explore'); });
     el('modeGame').addEventListener('click', function () { setMode('game'); });
