@@ -59,6 +59,23 @@
           <button type="button" id="skBtn" style="margin-top:10px" hidden data-i18n="skBtn"></button>
         </div>
 
+        <!-- Сколько нейронов: один или маленькая сеть «2 нейрона + 1» (только в «Исследуй») -->
+        <div id="netBox">
+          <h2 data-i18n="netTitle"></h2>
+          <div class="seg mt-2" id="netBtns">
+            <button type="button" data-net="1" data-i18n="net1"></button>
+            <button type="button" data-net="2" data-i18n="net2"></button>
+          </div>
+          <p class="note" id="netNote"></p>
+          <div id="twoBox" hidden>
+            <div class="seg mt-2" id="editBtns">
+              <button type="button" data-edit="A" data-i18n="editA"></button>
+              <button type="button" data-edit="B" data-i18n="editB"></button>
+            </div>
+            <button type="button" id="presetBtn" class="mt-2" data-i18n="preset"></button>
+          </div>
+        </div>
+
         <div>
           <h2 data-i18n="actLabel"></h2>
           <div class="seg" id="actBtns" style="margin-top:6px">
@@ -69,6 +86,7 @@
           <p class="note" id="actNote"></p>
         </div>
 
+        <p class="sub mb-0" id="wHead" hidden></p>
         <div>
           <h2><span data-i18n="w1Label"></span>: <span id="w1Val"></span></h2>
           <input type="range" id="w1" min="-4" max="4" step="0.1">
@@ -153,6 +171,19 @@
         actNoteRelu: 'ReLU: отрицательная сумма → 0, положительная остаётся как есть. Так устроены нейроны внутри многих нейросетей.',
         modeExplore: 'Исследуй',
         modeGame: 'Игра: обыграй sklearn',
+        netTitle: 'Сколько нейронов',
+        net1: '1 нейрон',
+        net2: '2 нейрона + 1',
+        netNote1: 'Один нейрон — одна прямая. Chinstrap сидят в углу, и прямой этот угол не отрезать: лучшее, что дают ползунки, — 243 из 273 на train.',
+        netNote2: 'Нейроны A и B проводят каждый свою прямую (пунктир). Нейрон C получает их ответы с весами 10 и 10 и смещением −15: «Chinstrap», только если A и B <b>оба</b> сказали «да». Граница сети (белая линия) уже не прямая — с изломом, а с сигмоидой изогнутая. ReLU здесь выключена: нейрону C нужны ответы A и B от 0 до 1.',
+        editA: 'Двигаю нейрон A',
+        editB: 'Двигаю нейрон B',
+        wHead: 'Ползунки ниже двигают нейрон {n}',
+        preset: 'Показать пример весов',
+        hintTwo: 'Выбери нейрон A или B и поверни его пунктир так, чтобы Chinstrap остались на «да»-стороне обеих линий. Кликни по пингвину — схема покажет, как считают все три нейрона.',
+        netLabel2: 'Схема сети: два входа, нейроны A и B, нейрон C и ответ для выбранного пингвина',
+        actHint2: 'Точка — сумма выбранного пингвина у нейрона {n}.',
+        cNote: 'C: A и B',
         w1Label: 'Вес длины клюва (w₁)',
         w2Label: 'Вес глубины клюва (w₂)',
         bLabel: 'Смещение (b, bias)',
@@ -212,6 +243,7 @@
           '<li><b>Сумма и смещение.</b> Произведения складываются, и добавляется смещение <i>b</i> (bias) — насколько нейрон заранее склонен говорить «да» или «нет».</li>' +
           '<li><b>Активация.</b> Сумма превращается в ответ. Ступенька даёт «да / нет», сигмоида — уверенность от 0 до 1, ReLU оставляет только положительное. Граница при этом одна: там, где сумма равна 0.</li>' +
           '<li><b>Один нейрон = одна прямая.</b> Все пингвины по одну сторону белой линии получают «да», по другую — «нет». Chinstrap живут в углу (длинный и глубокий клюв), и одной прямой этот угол идеально не отрезать. Поэтому нейроны соединяют в сеть: много прямых вместе рисуют любую границу.</li>' +
+          '<li><b>Два нейрона + один.</b> Включи «2 нейрона + 1»: нейроны A и B проводят по прямой, а нейрон C говорит «да», только если оба сказали «да». Это уже сеть из двух слоёв, и граница у неё с изломом. Сеть на уроке 14 устроена так же, только нейронов во внутреннем слое 128, а их веса сеть находит сама.</li>' +
           '</ol>',
         tryTitle: 'Попробуй сам',
         tryBody:
@@ -221,6 +253,7 @@
           '<li>Сделай вес глубины клюва отрицательным. Каких пингвинов нейрон теперь называет Chinstrap?</li>' +
           '<li>Включи сигмоиду. Где нейрон уверен, а где сомневается? Где на графике сомнений больше всего?</li>' +
           '<li>Сыграй «Игра: обыграй sklearn». Получилось ли поставить линию без ошибок? Почему одной прямой это не сделать?</li>' +
+          '<li>Включи «2 нейрона + 1». Сколько верных на train сразу, без движения ползунков? Поверни пунктиры A и B — получится ли больше 260?</li>' +
           '</ul>',
         mathTitle: 'Для любопытных: формула',
         mathBody:
@@ -252,7 +285,7 @@
           '<li><b>Что значит вес 0?</b><br>Признак не влияет на ответ: нейрону «всё равно». Если w₂ = 0, граница становится вертикальной: решает только длина клюва. <span class="err">Ошибаются: думают, что вес 0 значит «признак маленький» или «ответ 0».</span></li>' +
           '<li><b>Что делает смещение?</b><br>Сдвигает линию параллельно, не поворачивая её. Это заранее склоняет нейрон к «да» (b больше 0) или к «нет» (b меньше 0). <span class="err">Ошибаются: путают смещение с наклоном линии.</span></li>' +
           '<li><b>Почему граница всегда прямая?</b><br>Ответ меняется там, где сумма w₁·x₁ + w₂·x₂ + b равна 0, а это уравнение прямой. Активация (ступенька, сигмоида, ReLU) меняет только вид ответа, но не место границы. <span class="err">Ошибаются: думают, что сигмоида делает границу кривой.</span></li>' +
-          '<li><b>Как отрезать угол с Chinstrap, если нейронов будет два?</b><br>Первый нейрон отделяет «длинный клюв» (против Adelie), второй — «глубокий клюв» (против Gentoo). Третий нейрон говорит «да», только если оба первых сказали «да». Это уже маленькая сеть из двух слоёв. <span class="err">Ошибаются: предлагают «просто две прямые» и забывают, что кто-то должен объединить их ответы.</span></li>' +
+          '<li><b>Как отрезать угол с Chinstrap, если нейронов будет два?</b><br>Первый нейрон отделяет «длинный клюв» (против Adelie), второй — «глубокий клюв» (против Gentoo). Третий нейрон говорит «да», только если оба первых сказали «да». Это уже маленькая сеть из двух слоёв — режим «2 нейрона + 1» на этой странице. <span class="err">Ошибаются: предлагают «просто две прямые» и забывают, что кто-то должен объединить их ответы.</span></li>' +
           '<li><b>Почему лучшие веса на train не обязательно лучшие на test?</b><br>Ручные веса подгоняются под 273 конкретных пингвина. Например, w₁ = 1, w₂ = 1, b = −1 дают 241 верный ответ на train против 239 у sklearn, а на test — 58 против 62. <span class="err">Ошибаются: считают выигрыш в 2 пингвина на train настоящей победой.</span></li>' +
           '</ol>' +
           '<p class="qa-title">Ответы к «Попробуй сам»</p><ol class="qa">' +
@@ -261,6 +294,7 @@
           '<li><b>Вес глубины отрицательный.</b><br>Теперь «за Chinstrap» говорит мелкий (неглубокий) клюв. Вместе с положительным весом длины нейрон называет Chinstrap пингвинов с длинным и мелким клювом — а это Gentoo, и ошибок становится много. <span class="err">Ошибаются: думают, что минус «выключает» признак; на деле он разворачивает его в другую сторону.</span></li>' +
           '<li><b>Сигмоида: где нейрон уверен, где сомневается?</b><br>Далеко от белой линии уверенность близка к 0 или 1, у самой линии — около 0.5. Больше всего сомнений вдоль линии, там, где Chinstrap смешаны с соседними видами. Чем больше веса, тем резче переход. <span class="err">Ошибаются: думают, что сомнение зависит от того, какой это пингвин, а не от расстояния до линии.</span></li>' +
           '<li><b>Можно ли поставить линию без ошибок?</b><br>Нет. Лучшая прямая, которую можно выставить ползунками, даёт 243 из 273 на train. Chinstrap сидят в углу (длинный и глубокий клюв), Gentoo и Adelie окружают их с двух сторон, и виды частично перекрываются. <span class="err">Ошибаются: думают, что надо просто дольше двигать ползунки.</span></li>' +
+          '<li><b>«2 нейрона + 1»: сколько сразу и сколько можно?</b><br>Сразу A — «клюв глубже среднего», B — «клюв длиннее среднего», и сеть верна в 256 из 273 на train (65 из 69 на test) — уже больше лучшей прямой (243). Если наклонить линии, как в «Показать пример весов» (A: w₁ = −2, w₂ = 3, b = 2 — «клюв глубокий для своей длины», против Gentoo; B: w₁ = 3, w₂ = −2, b = 1.5 — «длинный для своей глубины», против Adelie), — 267 из 273 и 67 из 69, с сигмоидой 265 и 68. <span class="err">Ошибаются: думают, что второй нейрон просто «добавляет точности»; на деле он даёт границе излом, которого у одной прямой не бывает.</span></li>' +
           '</ol>' +
           '<details class="dev"><summary>Для разработчика</summary><p>Признаки — <code>StandardScaler</code>, обученный на train; разбиение <code>train_test_split(test_size=0.2, random_state=42)</code>. Веса sklearn считаются в браузере методом Ньютона (тот же <code>LogisticRegression</code> с C = 1) и совпадают с sklearn до сотых: w₁ = 1.71, w₂ = 1.46, b = −2.08 (239/273, 62/69). Точность ручных весов и sklearn совпадает с <code>tools/check_neuron.py</code>. Число 243/273 — перебор всех сочетаний ползунков от −4 до 4 с шагом 0.1 (лучшее: w₁ = 2.6, w₂ = 2.8, b = −4.0).</p></details>',
         colab: 'Открыть ноутбук урока в Colab',
@@ -421,13 +455,34 @@
       return x;
     }
     var SK_TRAIN = correct(SK, train), SK_TEST = correct(SK, test);
+
+    // ======================= Сеть «2 нейрона + 1» =======================
+    // A и B — обычные нейроны (ступенька или сигмоида), C = f(10·A + 10·B − 15): «да», только если оба «да».
+    // Ступенька: 10 + 10 − 15 = 5 > 0, а 10 − 15 < 0. Сигмоида: «да», если A + B > 1.5 — граница плавно изогнута.
+    var PRESET = { A: { w1: -2, w2: 3, b: 2 }, B: { w1: 3, w2: -2, b: 1.5 } };   // 267/273 и 67/69 (tools/check_neuron.py)
+    function hid(w, z1, z2) { var s = sumOf(w, z1, z2); return state.act === 'step' ? (s > 0 ? 1 : 0) : ACT.sigmoid(s); }
+    function cSum(z1, z2) { return 10 * hid(state.A, z1, z2) + 10 * hid(state.B, z1, z2) - 15; }
+    function cOut(z1, z2) { return ACT[state.act](cSum(z1, z2)); }
+    // Для белой линии нужна непрерывная величина: у ступеньки берём очень крутую сигмоиду — та же граница
+    function cLevel(z1, z2) {
+      if (state.act !== 'step') return cSum(z1, z2);
+      return 10 * ACT.sigmoid(20 * sumOf(state.A, z1, z2)) + 10 * ACT.sigmoid(20 * sumOf(state.B, z1, z2)) - 15;
+    }
+    function two() { return state.net === 2; }
+    // Ответ модели на странице: один нейрон или сеть
+    function yesAt(z1, z2) { return two() ? cSum(z1, z2) > 0 : sumOf(state.w, z1, z2) > 0; }
+    function modelCorrect(set) { return set.reduce(function (c, p) { return c + (yesAt(p.z1, p.z2) === p.yes ? 1 : 0); }, 0); }
     var LAZY = { tr: train.filter(function (p) { return !p.yes; }).length, te: test.filter(function (p) { return !p.yes; }).length };
 
     // ======================= Состояние =======================
+    // w — веса, которые сейчас двигают ползунки: один нейрон (one) или выбранный нейрон сети (A или B)
     var state = {
-      w: { w1: 1, w2: 0, b: 0 }, act: 'step', errors: true, mode: 'explore', game: null,
+      one: { w1: 1, w2: 0, b: 0 }, w: null, net: 1, edit: 'A',
+      A: { w1: 0, w2: 1, b: 0 }, B: { w1: 1, w2: 0, b: 0 },   // старт: «клюв глубже среднего» и «длиннее среднего»
+      act: 'step', errors: true, mode: 'explore', game: null,
       sel: train.filter(function (p) { return p.yes; })[0]   // выбранный пингвин для схемы
     };
+    state.w = state.one;
     function testHidden() { return state.mode === 'game' && !state.game.done; }
 
     // ======================= Рисование: пингвины и граница =======================
@@ -456,7 +511,8 @@
       for (var px = PAD.l; px < g.w - PAD.r; px += STEP) {
         var z1 = zx(sx.invert(px + STEP / 2));
         for (var py = PAD.t; py < g.h - PAD.b; py += STEP) {
-          var a = shade(f(sumOf(w, z1, zy(sy.invert(py + STEP / 2)))));
+          var z2 = zy(sy.invert(py + STEP / 2));
+          var a = two() ? cOut(z1, z2) : shade(f(sumOf(w, z1, z2)));
           if (a <= 0) continue;
           ctx.globalAlpha = 0.28 * a;
           ctx.fillRect(px, py, STEP, STEP);
@@ -466,8 +522,9 @@
     }
 
     // Граница: w1·z1 + w2·z2 + b = 0 — отрезок внутри области графика
-    function drawBoundary(ctx) {
-      var w = state.w, pts = [];
+    function drawBoundary(ctx, w, dash, label) {
+      var pts = [];
+      w = w || state.w;
       var X0 = DOM.x0, X1 = DOM.x1, Y0 = DOM.y0, Y1 = DOM.y1;
       if (Math.abs(w.w2) > 1e-9) {
         [X0, X1].forEach(function (x) {
@@ -482,8 +539,50 @@
         });
       }
       if (pts.length < 2) return;
-      ctx.strokeStyle = C_TEXT; ctx.lineWidth = 3;
+      ctx.strokeStyle = dash ? dash.color : C_TEXT; ctx.lineWidth = dash ? dash.width : 3;
+      ctx.setLineDash(dash ? [7, 6] : []);
       ctx.beginPath(); ctx.moveTo(sx(pts[0][0]), sy(pts[0][1])); ctx.lineTo(sx(pts[1][0]), sy(pts[1][1])); ctx.stroke();
+      ctx.setLineDash([]);
+      if (label) {
+        // Буква нейрона у конца пунктира, на подложке
+        var end = pts[0][1] > pts[1][1] ? pts[0] : pts[1];
+        var lx = Math.max(PAD.l + 12, Math.min(g.w - PAD.r - 12, sx(end[0]))), ly = Math.max(PAD.t + 12, Math.min(g.h - PAD.b - 12, sy(end[1])));
+        var fs = MLViz.fontPx(g.w);
+        ctx.font = 'bold ' + fs + 'px ' + MLViz.cssVar('--font'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#201A3F'; ctx.fillRect(lx - fs * 0.7, ly - fs * 0.7, fs * 1.4, fs * 1.4);
+        ctx.fillStyle = dash.color; ctx.fillText(label, lx, ly);
+      }
+    }
+
+    // Граница сети «2 + 1» — где сумма нейрона C равна 0. Это уже не прямая, поэтому ищем её по сетке
+    // (marching squares): в каждой клетке, где знак меняется, соединяем точки пересечения на её краях
+    function drawContour(ctx) {
+      var S = 5, X0 = PAD.l, X1 = g.w - PAD.r, Y0 = PAD.t, Y1 = g.h - PAD.b;
+      var nx = Math.ceil((X1 - X0) / S), ny = Math.ceil((Y1 - Y0) / S), V = [], PX = [], PY = [];
+      for (var j = 0; j <= ny; j++) PY[j] = Math.min(Y1, Y0 + j * S);
+      for (var i = 0; i <= nx; i++) {
+        PX[i] = Math.min(X1, X0 + i * S);
+        var z1 = zx(sx.invert(PX[i]));
+        V[i] = PY.map(function (py) { return cLevel(z1, zy(sy.invert(py))); });
+      }
+      ctx.strokeStyle = C_TEXT; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (i = 0; i < nx; i++) {
+        for (j = 0; j < ny; j++) {
+          var c = [[PX[i], PY[j], V[i][j]], [PX[i + 1], PY[j], V[i + 1][j]], [PX[i + 1], PY[j + 1], V[i + 1][j + 1]], [PX[i], PY[j + 1], V[i][j + 1]]];
+          var pts = [];
+          for (var k = 0; k < 4; k++) {
+            var a = c[k], b = c[(k + 1) % 4];
+            if ((a[2] > 0) !== (b[2] > 0)) {
+              var t = a[2] / (a[2] - b[2]);
+              pts.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+            }
+          }
+          for (k = 0; k + 1 < pts.length; k += 2) { ctx.moveTo(pts[k][0], pts[k][1]); ctx.lineTo(pts[k + 1][0], pts[k + 1][1]); }
+        }
+      }
+      ctx.stroke();
+      ctx.lineCap = 'butt';
     }
 
     function cross(ctx, x, y) {
@@ -502,7 +601,13 @@
         xTicks: MLViz.range(35, 60, 5), yTicks: MLViz.range(13, 22, 1),
         xLabel: T('cvX'), yLabel: T('cvY')
       });
-      drawBoundary(ctx);
+      if (two()) {
+        ['A', 'B'].forEach(function (n) {
+          var on = state.edit === n;
+          drawBoundary(ctx, state[n], { color: on ? C_YES : 'rgba(169,162,204,.8)', width: on ? 2.5 : 2 }, n);
+        });
+        drawContour(ctx);
+      } else drawBoundary(ctx);
 
       train.forEach(function (p) {
         ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 4, 0, Math.PI * 2);
@@ -516,7 +621,7 @@
         });
       }
       if (state.errors) {
-        var wrong = function (p) { return (sumOf(w, p.z1, p.z2) > 0) !== p.yes; };
+        var wrong = function (p) { return yesAt(p.z1, p.z2) !== p.yes; };
         train.forEach(function (p) { if (wrong(p)) cross(ctx, sx(p.x), sy(p.y)); });
         if (!testHidden()) test.forEach(function (p) { if (wrong(p)) cross(ctx, sx(p.x), sy(p.y)); });
       }
@@ -541,7 +646,93 @@
       ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
     }
 
+    // Подпись «× вес» на подложке посередине связи
+    function wLabel(ctx, t, mx, my, fs) {
+      var tw = ctx.measureText(t).width + 10;
+      ctx.fillStyle = '#201A3F'; ctx.fillRect(mx - tw / 2, my - fs * 0.75, tw, fs * 1.5);
+      ctx.fillStyle = C_TEXT; ctx.fillText(t, mx, my);
+    }
+    function edge(ctx, x0, y0, x1, y1, wt, dim) {
+      ctx.strokeStyle = Math.abs(wt) < 1e-9 ? 'rgba(169,162,204,.35)' : dim ? 'rgba(169,162,204,.45)' : C_TEXT;
+      ctx.lineWidth = 1 + Math.min(8, Math.abs(wt) * 2);
+      ctx.setLineDash(wt < 0 ? [8, 6] : []);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Схема сети «2 + 1»: входы → A и B → C → ответ. Подписи весов — только у нейрона, которого двигают ползунки
+    function drawNet2() {
+      var ctx = ng.ctx, W = ng.w, H = ng.h, s = state.sel;
+      var fs = MLViz.fontPx(W), font = MLViz.cssVar('--font');
+      ctx.clearRect(0, 0, W, H);
+      var z1 = zx(s.x), z2 = zy(s.y), sumC = cSum(z1, z2), outC = ACT[state.act](sumC), yes = sumC > 0;
+      var r = Math.max(16, Math.min(26, W / 30));
+      var narrow = W < 560;
+      var xIn = Math.max(r + 6, W * 0.1), xH = W * (narrow ? 0.52 : 0.46), xC = W * (narrow ? 0.82 : 0.76);
+      var rows = narrow ? [H * 0.16, H * 0.5, H * 0.84] : [H * 0.22, H * 0.5, H * 0.78];
+      // На телефоне A и B — на уровне крайних входов, а C выше середины: подписи весов и ответ не налезают друг на друга
+      var hy = narrow ? { A: rows[0], B: rows[2] } : { A: H * 0.27, B: H * 0.73 }, yC = narrow ? H * 0.38 : H * 0.5;
+      var zs = [z1, z2, 1], keys = ['w1', 'w2', 'b'];
+      var order = state.edit === 'A' ? ['B', 'A'] : ['A', 'B'];   // выбранный нейрон рисуем поверх
+      ctx.font = 'bold ' + fs + 'px ' + font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      order.forEach(function (n) {
+        var on = state.edit === n;
+        keys.forEach(function (k, i) { edge(ctx, xIn + r, rows[i], xH - r, hy[n], state[n][k], !on); });
+        if (on) keys.forEach(function (k, i) {
+          ctx.font = 'bold ' + fs + 'px ' + font;
+          wLabel(ctx, '× ' + fmt(state[n][k]).replace(/^\+/, ''), xIn + r + (narrow ? 0.62 : 0.55) * (xH - xIn - 2 * r), rows[i] + (narrow ? 0.62 : 0.55) * (hy[n] - rows[i]), fs);
+        });
+      });
+      // A, B → C с весами 10
+      ['A', 'B'].forEach(function (n) {
+        edge(ctx, xH + r, hy[n], xC - r * 1.2, yC, 10, false);
+        ctx.font = 'bold ' + fs + 'px ' + font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        var k = narrow ? 0.4 : 0.5;
+        wLabel(ctx, '× 10', xH + k * (xC - xH), hy[n] + k * (yC - hy[n]), fs);
+      });
+      // Входы
+      var labels = [T('inLen') + ' · ' + T('mm', { v: s.x.toFixed(1) }), T('inDepth') + ' · ' + T('mm', { v: s.y.toFixed(1) }), T('inOne')];
+      zs.forEach(function (z, i) {
+        node(ctx, xIn, rows[i], r, '#261F4A', 'rgba(169,162,204,.7)');
+        ctx.font = 'bold ' + fs + 'px ' + font; ctx.fillStyle = C_TEXT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(i === 2 ? '1' : fmt(z), xIn, rows[i]);
+        ctx.font = (fs - 2) + 'px ' + font; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        var lx = Math.max(2, xIn - r), ly = rows[i] + r + 3;
+        ctx.fillStyle = '#201A3F'; ctx.fillRect(lx - 2, ly - 1, ctx.measureText(labels[i]).width + 4, fs + 1);
+        ctx.fillStyle = C_MUTED; ctx.fillText(labels[i], lx, ly);
+      });
+      // Нейроны A и B: внутри — их ответ, над кружком — буква
+      ['A', 'B'].forEach(function (n) {
+        var h = hid(state[n], z1, z2), on = state.edit === n;
+        node(ctx, xH, hy[n], r, h > 0.5 ? 'rgba(34,211,238,.25)' : '#261F4A', on ? C_YES : 'rgba(169,162,204,.7)');
+        ctx.font = 'bold ' + fs + 'px ' + font; ctx.fillStyle = C_TEXT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(state.act === 'step' ? String(h) : h.toFixed(2), xH, hy[n]);
+        ctx.textBaseline = 'bottom'; ctx.fillStyle = on ? C_YES : C_MUTED;
+        ctx.fillText(n, xH, hy[n] - r - 3);
+      });
+      // Нейрон C и ответ
+      node(ctx, xC, yC, r * 1.2, yes ? 'rgba(34,211,238,.25)' : '#261F4A', yes ? C_YES : 'rgba(169,162,204,.7)');
+      ctx.font = 'bold ' + fs + 'px ' + font; ctx.fillStyle = C_TEXT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(state.act === 'step' ? String(outC) : outC.toFixed(2), xC, yC);
+      // Подпись «C: A и B · b = −15» — на широкой схеме; на телефоне она в тексте под переключателем
+      if (!narrow) {
+        ctx.font = (fs - 2) + 'px ' + font; ctx.fillStyle = C_MUTED; ctx.textBaseline = 'bottom';
+        ctx.fillText(T('cNote') + ' · b = −15', xC, yC - r * 1.2 - 3);
+      }
+      // Ответ под нейроном C — на подложке, чтобы связь B → C его не перечёркивала
+      var ans = [[yes ? T('answerYes') : T('answerNo'), 'bold ' + fs, yes ? C_YES : C_TEXT, yC + r * 1.2 + 4],
+        [s.si == null ? T('newPenguin') : T('truth', { sp: SPECIES[s.si] }), (fs - 2) + 'px', C_MUTED, yC + r * 1.2 + 6 + fs]];
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ans.forEach(function (a) {
+        ctx.font = a[1] + (a[1].indexOf('px') === -1 ? 'px ' : ' ') + font;
+        var tw = ctx.measureText(a[0]).width;
+        ctx.fillStyle = '#201A3F'; ctx.fillRect(W - 6 - tw, a[3] - 1, tw + 4, fs + 2);
+        ctx.fillStyle = a[2]; ctx.fillText(a[0], W - 4, a[3]);
+      });
+    }
+
     function drawNet() {
+      if (two()) { drawNet2(); return; }
       var ctx = ng.ctx, W = ng.w, H = ng.h, w = state.w, s = state.sel;
       var fs = MLViz.fontPx(W), font = MLViz.cssVar('--font');
       ctx.clearRect(0, 0, W, H);
@@ -664,8 +855,17 @@
       ['w1', 'w2', 'b'].forEach(function (k) { el(k).value = w[k]; el(k + 'Val').textContent = num(w[k]); });
       MLViz.setPressed(el('actBtns'), function (b) { return b.dataset.act === state.act; });
       el('actNote').textContent = T({ step: 'actNoteStep', sigmoid: 'actNoteSigmoid', relu: 'actNoteRelu' }[state.act]);
+      // Сеть «2 + 1»: какой нейрон двигаем, ReLU выключена
+      MLViz.setPressed(el('netBtns'), function (b) { return +b.dataset.net === state.net; });
+      MLViz.setPressed(el('editBtns'), function (b) { return b.dataset.edit === state.edit; });
+      el('netNote').innerHTML = T(two() ? 'netNote2' : 'netNote1');
+      el('twoBox').hidden = !two();
+      el('wHead').hidden = !two();
+      el('wHead').textContent = T('wHead', { n: state.edit });
+      el('actBtns').querySelector('[data-act="relu"]').disabled = two();
+      net.setAttribute('aria-label', T(two() ? 'netLabel2' : 'netLabel'));
 
-      var ctr = correct(w, train), cte = correct(w, test);
+      var ctr = modelCorrect(train), cte = modelCorrect(test);
       el('accTrain').textContent = pct(ctr, train.length);
       el('accTrainNote').textContent = T('accNote', { c: ctr, n: train.length });
       if (testHidden()) {
@@ -684,7 +884,7 @@
         { label: T('cmpLazy'), c: LAZY.te, n: test.length, lazy: true }
       ]);
       el('legTest').style.display = testHidden() ? 'none' : '';
-      el('actHint').textContent = T('actHint');
+      el('actHint').textContent = two() ? T('actHint2', { n: state.edit }) : T('actHint');
 
       if (state.mode === 'game' && !state.game.done) {
         el('gameStatus').innerHTML = T('gameStatus', { c: ctr, n: train.length, sc: SK_TRAIN });
@@ -700,7 +900,8 @@
       text: { step: function () { return T('stepTune'); }, finishTitle: T('stepDone'), again: T('again') },
       round: function () {
         state.game = { done: false };
-        state.w = { w1: 1, w2: 0, b: 0 };
+        state.one = { w1: 1, w2: 0, b: 0 };
+        state.w = state.one;
         el('gameAsk').innerHTML = T('gameAsk', { c: SK_TRAIN, n: train.length });
         el('gameStatus').hidden = false;
         el('examBtn').hidden = false;
@@ -731,12 +932,23 @@
       state.mode = m;
       MLViz.setPressed(el('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
       el('gamePanel').hidden = m !== 'game';
-      if (m === 'game') quiz.start();
+      // Игра — про один нейрон против sklearn: сеть «2 + 1» в ней выключена
+      el('netBox').hidden = m === 'game';
+      if (m === 'game') { setNet(1, true); quiz.start(); }
       else {
         state.game = null;
-        el('hint').textContent = T('hintExplore');
+        exploreHint();
         refresh();
       }
+    }
+    function exploreHint() { el('hint').textContent = T(two() ? 'hintTwo' : 'hintExplore'); }
+    function setNet(n, quiet) {
+      state.net = n;
+      state.w = n === 2 ? state[state.edit] : state.one;
+      if (n === 2 && state.act === 'relu') state.act = 'step';
+      if (quiet) return;
+      exploreHint();
+      refresh();
     }
 
     // ======================= События =======================
@@ -750,7 +962,19 @@
     el('modeExplore').addEventListener('click', function () { setMode('explore'); });
     el('modeGame').addEventListener('click', function () { setMode('game'); });
     el('examBtn').addEventListener('click', takeExam);
-    el('skBtn').addEventListener('click', function () { state.w = { w1: SK.w1, w2: SK.w2, b: SK.b }; refresh(); });
+    el('skBtn').addEventListener('click', function () { state.one = { w1: SK.w1, w2: SK.w2, b: SK.b }; state.w = state.one; refresh(); });
+    document.querySelectorAll('#netBtns button').forEach(function (b) {
+      b.addEventListener('click', function () { setNet(+b.dataset.net); });
+    });
+    document.querySelectorAll('#editBtns button').forEach(function (b) {
+      b.addEventListener('click', function () { state.edit = b.dataset.edit; state.w = state[state.edit]; refresh(); });
+    });
+    el('presetBtn').addEventListener('click', function () {
+      state.A = { w1: PRESET.A.w1, w2: PRESET.A.w2, b: PRESET.A.b };
+      state.B = { w1: PRESET.B.w1, w2: PRESET.B.w2, b: PRESET.B.b };
+      state.w = state[state.edit];
+      refresh();
+    });
 
     // Клик: ближайший пингвин (если рядом) или «новый пингвин» в этой точке
     function pick(ev) {
