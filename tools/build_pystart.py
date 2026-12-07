@@ -10,7 +10,10 @@
 
 Запуск:  pip install pandas   (для страницы py-pandas)
          python tools/build_pystart.py
-Тексты (ex_<id> подпись примера, exb_<id> кнопка примера, x_<id>, g_<id>, topic_<тема>) — в STR страницы viz/<page>/index.html.
+Тексты (ex_<id> подпись примера, exb_<id> кнопка примера, x_<id>, g_<id>, topic_<тема>, w_<id> условие «Напиши сам»)
+— в STR страницы viz/<page>/index.html.
+  • «Напиши сам» (WRITES): эталон решения запускает настоящий Python; его вывод страница показывает для сверки,
+    а проверки need / ban (CHECKS) скрипт сначала прогоняет на самом эталоне.
 """
 import ast
 import contextlib
@@ -26,7 +29,7 @@ import tempfile
 import types
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_warmup import build  # noqa: E402  (тот же проверенный сборщик заданий)
+from build_warmup import build, run  # noqa: E402  (тот же проверенный сборщик заданий)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -927,6 +930,169 @@ def in_folder(files, fn, *args):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ---------- «Напиши сам» (H6): код пишет ученик ----------
+# В браузере нет Python, поэтому страница не запускает код ученика. Она проверяет признаки решения
+# (need — что должно быть в коде, ban — чего быть не должно), показывает вывод эталона, записанный
+# настоящим Python, и даёт сверить его с тем, что напечатал Python ученика (Thonny / Colab).
+# Ключ проверки -> регулярное выражение (флаг m). Подпись — chk_<ключ> в UI pytasks.js.
+CHECKS = {
+    'assign': r'^\s*[A-Za-z_]\w*\s*=[^=]', 'print': r'\bprint\s*\(', 'plus': r'\+',
+    'if': r'^\s*if\b.*:\s*$', 'elif': r'^\s*elif\b.*:\s*$', 'else': r'^\s*else\s*:\s*$',
+    'list': r'\[[^\]]*,', 'len': r'\blen\s*\(', 'max': r'\bmax\s*\(', 'append': r'\.append\s*\(',
+    'for': r'^\s*for\s+\w+\s+in\b.*:\s*$', 'range': r'\brange\s*\(',
+    'def': r'^\s*def\s+\w+\s*\(.*\)\s*:\s*$', 'return': r'^\s+return\b',
+    'pandas': r'^\s*import\s+pandas\s+as\s+pd\s*$', 'frame': r'\bpd\.DataFrame\s*\(', 'mean': r'\.mean\s*\(',
+    'dict': r'\{\s*["\']', 'key': r'\[\s*["\']\w+["\']\s*\]',
+    'open': r'\bopen\s*\(', 'utf8': r'encoding\s*=\s*["\']utf-8["\']', 'jsonload': r'\bjson\.load\s*\(',
+    'try': r'^\s*try\s*:\s*$', 'except': r'^\s*except\b.*:\s*$',
+    'class': r'^\s*class\s+\w+.*:\s*$', 'init': r'def\s+__init__\s*\(\s*self', 'self': r'\bself\.\w+\s*=',
+    'sum': r'\bsum\s*\(', 'manyprint': r'print[\s\S]*\bprint\b',
+}
+WRITES = {
+    'py-print': [
+        dict(id='w1a', need=['assign', 'print'], starter='# заведи переменные name и mass\n', solution='''
+name = "Gentoo"
+mass = 5000
+print(name, mass)
+'''),
+        dict(id='w1b', need=['assign', 'plus', 'print'], starter='mass = 3700\n', solution='''
+mass = 3700
+mass = mass + 450
+print(mass)
+'''),
+    ],
+    'py-if': [
+        dict(id='w2a', literal=False, need=['if', 'else', 'print'], starter='mass = 5000\n', solution='''
+mass = 5000
+if mass > 4500:
+    print("крупный")
+else:
+    print("обычный")
+'''),
+        dict(id='w2b', literal=False, need=['if', 'elif', 'else'], starter='score = 80\n', solution='''
+score = 80
+if score >= 90:
+    print(5)
+elif score >= 75:
+    print(4)
+else:
+    print(3)
+'''),
+    ],
+    'py-list': [
+        dict(id='w3a', need=['list', 'len', 'max', 'print'], starter='', solution='''
+masses = [3750, 3800, 3250]
+print(len(masses), max(masses))
+'''),
+        dict(id='w3b', need=['append', 'print'], starter='species = ["Adelie", "Gentoo"]\n', solution='''
+species = ["Adelie", "Gentoo"]
+species.append("Chinstrap")
+print(species)
+'''),
+    ],
+    'py-for': [
+        dict(id='w4a', need=['for', 'range', 'print'], ban=['manyprint'], starter='', solution='''
+for i in range(1, 6):
+    print(i)
+'''),
+        dict(id='w4b', need=['for', 'plus', 'print'], ban=['sum'], starter='masses = [3750, 3800, 3250]\n', solution='''
+masses = [3750, 3800, 3250]
+total = 0
+for m in masses:
+    total = total + m
+print(total)
+'''),
+    ],
+    'py-func': [
+        dict(id='w5a', need=['def', 'return', 'print'], starter='def to_kg(grams):\n', solution='''
+def to_kg(grams):
+    return grams / 1000
+
+print(to_kg(3750))
+'''),
+        dict(id='w5b', need=['def', 'return', 'print'], starter='', solution='''
+def is_heavy(mass):
+    return mass > 4500
+
+print(is_heavy(5000))
+print(is_heavy(3000))
+'''),
+    ],
+    'py-pandas': [
+        dict(id='w6a', need=['pandas', 'frame', 'mean', 'print'], starter='import pandas as pd\n', solution='''
+import pandas as pd
+df = pd.DataFrame({
+    "species": ["Adelie", "Gentoo", "Adelie"],
+    "mass": [3000, 5000, 4000],
+})
+print(df["mass"].mean())
+'''),
+    ],
+    'py-dict': [
+        dict(id='w7a', need=['dict', 'key', 'print'], starter='', solution='''
+p = {"name": "Пингу", "species": "Adelie", "mass": 3750}
+print(p["species"])
+p["mass"] = 4000
+print(p["mass"])
+'''),
+    ],
+    'py-files': [
+        dict(id='w8a', need=['open', 'utf8', 'jsonload', 'print'], starter='import json\n', solution='''
+import json
+with open("config.json", encoding="utf-8") as f:
+    config = json.load(f)
+print(config["k"])
+'''),
+    ],
+    'py-api': [
+        dict(id='w9a', need=['for', 'try', 'except', 'print'], starter='answers = ["4", "пять", "6"]\n', solution='''
+answers = ["4", "пять", "6"]
+total = 0
+for a in answers:
+    try:
+        total = total + int(a)
+    except ValueError:
+        print("пропускаю:", a)
+print(total)
+'''),
+    ],
+    'py-class': [
+        dict(id='w10a', need=['class', 'init', 'self', 'def', 'print'], starter='class Penguin:\n', solution='''
+class Penguin:
+    def __init__(self, name, mass):
+        self.name = name
+        self.mass = mass
+
+    def grow(self, grams):
+        self.mass = self.mass + grams
+
+p = Penguin("Пингу", 3750)
+p.grow(200)
+print(p.name, p.mass)
+'''),
+    ],
+}
+
+
+def build_write(w):
+    """Эталон запускает настоящий Python; проверки сайта обязаны пропускать эталон."""
+    code = w['solution'].strip('\n')
+    out, err = run(code)
+    assert err is None, f"{w['id']}: эталон падает: {err}"
+    for k in w['need']:
+        assert re.search(CHECKS[k], code, re.M), f"{w['id']}: эталон не проходит проверку {k}"
+    for k in w.get('ban', []):
+        assert not re.search(CHECKS[k], code, re.M), f"{w['id']}: эталон нарушает запрет {k}"
+    # Готовый ответ текстом в print — «решение» без вычисления: ловим print("5000") / print(4150)
+    lines = [ln for ln in out.rstrip('\n').split('\n') if ln.strip()]
+    # (в заданиях на if печатать готовое слово — и есть решение: там literal=False)
+    literal = r'print\s*\(\s*["\']?(' + '|'.join(re.escape(ln) for ln in lines) + r')["\']?\s*\)' if w.get('literal', True) else ''
+    assert not literal or not re.search(literal, code), f"{w['id']}: эталон печатает ответ текстом"
+    return dict(id=w['id'], starter=w.get('starter', ''), solution=code, out=out.rstrip('\n'),
+                need=[[k, CHECKS[k]] for k in w['need']], ban=[[k, CHECKS[k]] for k in w.get('ban', [])],
+                literal=literal)
+
+
 def main():
     data = {}
     for page, spec in PAGES.items():
@@ -936,10 +1102,13 @@ def main():
             code = d['code'].strip('\n')
             demos.append(dict(id=d['id'], code=code, steps=in_folder(files, trace, code)))
         data[page] = dict(demos=demos, tasks=[in_folder(files, build, t) for t in spec['tasks']])
+        if page in WRITES:
+            data[page]['writes'] = [in_folder(files, build_write, w) for w in WRITES[page]]
         if files:
             data[page]['files'] = [[name, text] for name, text in files.items()]
 
-    ids = [d['id'] for s in PAGES.values() for d in s['demos'] + s['tasks']]
+    ids = [d['id'] for s in PAGES.values() for d in s['demos'] + s['tasks']] + [w['id'] for ws in WRITES.values() for w in ws]
+    assert set(WRITES) <= set(PAGES), 'WRITES для страницы, которой нет в PAGES'
     assert len(ids) == len(set(ids)), 'повтор id'
 
     # Страницы раздела в каталоге (поле py) = страницы с заданиями
@@ -956,6 +1125,7 @@ def main():
             need += ['ex_' + d['id'], 'exb_' + d['id']]
         for t in spec['tasks']:
             need += ['x_' + t['id'], 'topic_' + t['topic']] + (['g_' + t['id']] if t['type'] == 'parsons' else [])
+        need += ['w_' + w['id'] for w in WRITES.get(page, [])]
         for k in need:
             assert re.search(r'\b' + k + r':', ru), f'в STR.ru страницы {page} нет ключа {k}'
 

@@ -51,7 +51,40 @@
       type_Series: 'столбец: сколько значений', type_tuple: 'кортеж', type_file: 'открытый файл', type_Path: 'путь к файлу (Path)',
       type_class: 'класс — чертёж объектов', type_object: 'объект: класс и его атрибуты',
       filesTitle: 'Папка программы', filesNote: 'Эти файлы лежат рядом с программой — так же, как файл рядом с ноутбуком в Colab. Примеры и задания читают их.',
-      fileFolder: 'папка {name}', fileImage: 'картинка'
+      fileFolder: 'папка {name}', fileImage: 'картинка',
+      // «Напиши сам» (H6)
+      writeTitle: 'Напиши сам',
+      writeRules: 'Здесь код пишешь ты. Сайт не запускает Python, поэтому проверяет похожие ошибки и нужные части программы, а настоящую проверку делает твой Python: запусти код в Thonny или Colab и сравни вывод с тем, что напечатал Python у нас.',
+      writeTag: 'Задание {i} из {n}', writeCheck: 'Проверить', writeCopy: 'Скопировать код', writeCopied: 'Скопировано',
+      writeSolution: 'Показать решение', writeSolutionNote: 'Сначала попробуй сам — так запоминается лучше.',
+      writeKeys: 'Tab — отступ в 4 пробела; Esc, потом Tab — выйти из поля.', writeAria: 'Твой код, задание {i}',
+      writeEmpty: 'Поле пустое — напиши программу.',
+      writeSyntax: 'Строка {n}: {msg}', writeNeedTitle: 'Что должно быть в программе',
+      writeOk: 'Похоже на решение! Теперь главная проверка: запусти код в Thonny или Colab. Python должен напечатать:',
+      writeNotYet: 'Пока не всё. Поправь отмеченное и нажми «Проверить» ещё раз.',
+      writePaste: 'Вставь сюда, что напечатал твой Python', writeCompare: 'Сравнить',
+      writeSame: '✓ Совпало с выводом настоящего Python. Задание решено!',
+      writeDiff: 'Не совпало в строке {n}: ожидалось «{a}», у тебя «{b}».', writeDiffLen: 'Не совпало: строк должно быть {a}, у тебя {b}.',
+      writeOut: 'Вывод эталона (записан настоящим Python):',
+      syn_colon: 'в конце этой строки нужно двоеточие <code>:</code>',
+      syn_indent: 'после строки с двоеточием следующая строка должна начинаться с отступа (4 пробела)',
+      syn_eq: 'в условии сравнивают двумя знаками <code>==</code>, один <code>=</code> — это «положить в переменную»',
+      syn_printParen: 'у <code>print</code> скобки обязательны: <code>print(...)</code>',
+      syn_quotes: 'кавычки “ ” из Word или мессенджера Python не понимает — набери обычные <code>"</code>',
+      syn_open: 'не хватает закрывающей скобки <code>{c}</code>', syn_close: 'лишняя закрывающая скобка <code>{c}</code>',
+      syn_string: 'текст в кавычках не закрыт',
+      chk_assign: 'переменная: <code>имя = значение</code>', chk_print: 'печать: <code>print(...)</code>', chk_plus: 'сложение <code>+</code>',
+      chk_if: 'условие <code>if ...:</code>', chk_elif: 'ещё одно условие <code>elif ...:</code>', chk_else: 'ветка <code>else:</code>',
+      chk_list: 'список в квадратных скобках', chk_len: '<code>len(...)</code> — сколько элементов', chk_max: '<code>max(...)</code> — самое большое',
+      chk_append: '<code>.append(...)</code> — добавить в конец', chk_for: 'цикл <code>for ... in ...:</code>', chk_range: '<code>range(...)</code>',
+      chk_def: 'функция <code>def имя(...):</code>', chk_return: '<code>return</code> внутри функции',
+      chk_pandas: '<code>import pandas as pd</code>', chk_frame: 'таблица <code>pd.DataFrame(...)</code>', chk_mean: '<code>.mean()</code> — среднее',
+      chk_dict: 'словарь <code>{"ключ": значение}</code>', chk_key: 'значение по ключу <code>p["ключ"]</code>',
+      chk_open: '<code>open(...)</code>', chk_utf8: '<code>encoding="utf-8"</code>', chk_jsonload: '<code>json.load(...)</code>',
+      chk_try: '<code>try:</code>', chk_except: '<code>except ...:</code>',
+      chk_class: 'класс <code>class Имя:</code>', chk_init: '<code>def __init__(self, ...)</code>', chk_self: 'атрибут <code>self.имя = ...</code>',
+      ban_sum: 'без готовой <code>sum()</code> — посчитай циклом', ban_manyprint: 'один <code>print</code> внутри цикла, а не пять',
+      ban_literal: 'ответ посчитан, а не напечатан готовым текстом'
     }
   };
   function U(k, v) { return MLViz.t(UI, k, v); }
@@ -437,6 +470,120 @@
     }).join('');
   }
 
+  // «Напиши сам» (H6): Python в браузере нет, поэтому код ученика не запускаем.
+  // 1) Ищем частые ошибки новичка (двоеточие, отступ, = вместо ==, print без скобок, скобки, кавычки из Word).
+  // 2) Проверяем признаки решения из data: need (что должно быть), ban (чего не должно), literal (ответ текстом).
+  //    Скрипт сборки прогнал эти проверки на эталоне — эталон их проходит.
+  // 3) Главная проверка — Python ученика: он запускает код в Thonny / Colab и сравнивает вывод с выводом эталона.
+  function stripStrings(line) {   // строки и комментарий не мешают искать скобки и двоеточия
+    return line.replace(/("[^"]*"|'[^']*')/g, '""').replace(/#.*$/, '');
+  }
+  function syntaxIssues(code) {
+    var lines = code.split('\n'), out = [], stack = [], pairs = { ')': '(', ']': '[', '}': '{' }, close = { '(': ')', '[': ']', '{': '}' };
+    function add(n, key, v) { out.push(U('writeSyntax', { n: n, msg: U('syn_' + key, v) })); }
+    lines.forEach(function (raw, i) {
+      var n = i + 1, line = stripStrings(raw), s = line.trim();
+      if (!s) return;
+      if (/[“”„]/.test(raw)) add(n, 'quotes');
+      if ((raw.replace(/\\./g, '').match(/"/g) || []).length % 2 || (raw.replace(/\\./g, '').replace(/"[^"]*"/g, '').match(/'/g) || []).length % 2) add(n, 'string');
+      if (/^print\s+[^(\s=]/.test(s)) add(n, 'printParen');
+      if (/^(if|elif|else|for|while|def|class|try|except|finally|with)\b/.test(s) && !/:$/.test(s) && !/[(\[{,]$/.test(s)) add(n, 'colon');
+      if (/^(if|elif|while)\b/.test(s) && /[^=!<>]=[^=]/.test(s.replace(/\s/g, ' '))) add(n, 'eq');
+      if (/:$/.test(s) && !stack.length) {   // следующая непустая строка — с отступом больше
+        var ind = raw.match(/^\s*/)[0].length;
+        for (var j = i + 1; j < lines.length; j++) {
+          if (!lines[j].trim()) continue;
+          if (lines[j].match(/^\s*/)[0].length <= ind) add(j + 1, 'indent');
+          break;
+        }
+      }
+      line.split('').forEach(function (ch) {
+        if (close[ch]) stack.push({ c: ch, n: n });
+        else if (pairs[ch]) {
+          if (stack.length && stack[stack.length - 1].c === pairs[ch]) stack.pop();
+          else add(n, 'close', { c: ch });
+        }
+      });
+    });
+    stack.forEach(function (x) { add(x.n, 'open', { c: close[x.c] }); });
+    return out;
+  }
+  function copyText(text, btn) {
+    var done = function () { btn.textContent = U('writeCopied'); setTimeout(function () { btn.textContent = U('writeCopy'); }, 1500); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function () {}); return; }
+    var ta = document.createElement('textarea');   // file:// — через скрытое поле и execCommand
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    ta.remove();
+  }
+  function writer(T, list, after) {
+    var box = document.createElement('div');
+    box.className = 'py-game py-write'; box.id = 'write';
+    box.innerHTML = '<h2>' + U('writeTitle') + '</h2><p class="note">' + U('writeRules') + '</p>';
+    after.insertAdjacentElement('afterend', box);
+    list.forEach(function (w, i) {
+      var key = 'mlviz.write.' + w.id, saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var card = document.createElement('div');
+      card.className = 'write-task';
+      card.innerHTML = '<p class="task-tag">' + U('writeTag', { i: i + 1, n: list.length }) + '</p>' +
+        '<p class="write-goal">' + T('w_' + w.id) + '</p>' +
+        '<textarea class="write-code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + U('writeAria', { i: i + 1 }) + '"></textarea>' +
+        '<p class="note mt-2">' + U('writeKeys') + '</p>' +
+        '<div class="row mt-2"><button type="button" class="w-check">' + U('writeCheck') + '</button><button type="button" class="w-copy">' + U('writeCopy') + '</button></div>' +
+        '<div class="write-result" role="status"></div>' +
+        '<details class="write-sol mt-3"><summary>' + U('writeSolution') + '</summary><p class="note">' + U('writeSolutionNote') + '</p>' +
+        '<pre class="code">' + codeHtml(w.solution) + '</pre><p class="sub mt-3">' + U('writeOut') + '</p><pre class="py-out">' + esc(w.out) + '</pre></details>';
+      box.appendChild(card);
+      var ta = card.querySelector('textarea'), res = card.querySelector('.write-result'), escNext = false;
+      ta.value = saved != null ? saved : w.starter;
+      ta.addEventListener('input', function () { try { localStorage.setItem(key, ta.value); } catch (e) {} });
+      // Tab — отступ (в коде он нужен постоянно); Esc, потом Tab — обычный переход фокуса (без ловушки клавиатуры).
+      // Enter после строки с двоеточием сам ставит отступ на 4 пробела больше
+      ta.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { escNext = true; return; }
+        var a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
+        if (e.key === 'Tab' && !escNext && !e.shiftKey) {
+          e.preventDefault(); ta.setRangeText('    ', a, b, 'end');
+        } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey) {
+          var line = v.slice(v.lastIndexOf('\n', a - 1) + 1, a), ind = line.match(/^\s*/)[0] + (/:\s*$/.test(line) ? '    ' : '');
+          if (ind) { e.preventDefault(); ta.setRangeText('\n' + ind, a, b, 'end'); }
+        }
+        escNext = false;
+        if (e.key === 'Tab' || e.key === 'Enter') ta.dispatchEvent(new Event('input'));
+      });
+      card.querySelector('.w-copy').addEventListener('click', function () { copyText(ta.value, this); });
+      card.querySelector('.w-check').addEventListener('click', function () {
+        var code = ta.value.replace(/\t/g, '    ').replace(/\s+$/, '');
+        if (!code.trim()) { res.innerHTML = '<p>' + U('writeEmpty') + '</p>'; return; }
+        var syn = syntaxIssues(code);
+        var checks = w.need.map(function (c) { return { ok: new RegExp(c[1], 'm').test(code), label: U('chk_' + c[0]) }; })
+          .concat(w.ban.map(function (c) { return { ok: !new RegExp(c[1], 'm').test(code), label: U('ban_' + c[0]) }; }));
+        if (w.literal) checks.push({ ok: !new RegExp(w.literal).test(code), label: U('ban_literal') });
+        var allOk = !syn.length && checks.every(function (c) { return c.ok; });
+        var html = (syn.length ? '<ul class="write-syn">' + syn.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' : '') +
+          '<p class="sub mt-2">' + U('writeNeedTitle') + '</p><ul class="write-checks">' + checks.map(function (c) {
+            return '<li class="' + (c.ok ? 'ok' : 'no') + '"><span aria-hidden="true">' + (c.ok ? '✓' : '✕') + '</span> ' + c.label + '</li>';
+          }).join('') + '</ul>';
+        if (allOk) html += '<p class="mt-3">' + U('writeOk') + '</p><pre class="py-out">' + esc(w.out) + '</pre>' +
+          '<label class="sub mt-3" for="paste_' + w.id + '">' + U('writePaste') + '</label>' +
+          '<textarea class="write-paste mt-2" id="paste_' + w.id + '" rows="3" spellcheck="false"></textarea>' +
+          '<div class="row mt-2"><button type="button" class="w-compare">' + U('writeCompare') + '</button></div><p class="write-cmp"></p>';
+        else html += '<p class="mt-3">' + U('writeNotYet') + '</p>';
+        res.innerHTML = html;
+        var cmp = res.querySelector('.w-compare');
+        if (cmp) cmp.addEventListener('click', function () {
+          var norm = function (s) { return s.replace(/\r/g, '').split('\n').map(function (l) { return l.replace(/\s+$/, ''); }).filter(function (l, k, all) { return l || k < all.length - 1; }); };
+          var want = norm(w.out), got = norm(res.querySelector('.write-paste').value.replace(/\s+$/, '')), msg = U('writeSame');
+          if (want.length !== got.length) msg = U('writeDiffLen', { a: want.length, b: got.length });
+          else for (var k = 0; k < want.length; k++) if (want[k] !== got[k]) { msg = U('writeDiff', { n: k + 1, a: esc(want[k]), b: esc(got[k]) }); break; }
+          res.querySelector('.write-cmp').innerHTML = msg;
+        });
+      });
+    });
+  }
+
   // Страница раздела «Python с нуля»: пошаговые примеры + игра из 8 заданий. Данные — window.PYSTART[id страницы]
 
   function pystart(STR) {
@@ -456,6 +603,7 @@
       finalMsg: function (q) { return U(q.score === q.n ? 'pyAll' : q.score >= q.n / 2 ? 'pySome' : 'pyFew'); }
     });
     g.start();
+    if (data.writes && data.writes.length) writer(T, data.writes, el('game'));
     window.PY_PAGE = { data: data, stepper: st, game: g };   // для проверки в браузере
   }
 
