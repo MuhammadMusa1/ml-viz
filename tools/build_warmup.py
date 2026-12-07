@@ -11,6 +11,9 @@
   out     — «Что выведет программа?»: варианты = настоящий вывод + wrong ('!err' = «Ошибка»)
   bug     — «В какой строке ошибка?»: варианты = номера строк + «Ошибки нет»
   parsons — «Собери программу»: строки перемешаны, ученик ставит их по порядку
+  recap   — «Вспомни урок N»: вопрос по прошлому уроку курса (RECAP ниже). Кода нет, поэтому это
+            единственный тип, где верный ответ пишет человек: в STR c_<id> = варианты через «|»,
+            первый — верный (страница их перемешивает). Сверять с карточкой урока в catalog.js (card.qa).
 """
 import contextlib
 import io
@@ -679,6 +682,37 @@ print(f"Demo Day: {avg}")
 }
 
 
+# Повторение пройденного: урок -> [(id, номер урока, о котором вопрос)]. Идёт первым в разминке.
+# Обычно один вопрос по прошлому уроку; в контрольных точках — три по целому блоку:
+# урок 5 — уроки 1–4, урок 13 — 5–12, урок 17 — 13–16, урок 19 — 17–18 (CHECKPOINTS, их показывает страница).
+CHECKPOINTS = {5: '1–4', 13: '5–12', 17: '13–16', 19: '17–18'}
+RECAP = {
+    2: [('r2a', 1)], 3: [('r3a', 2)], 4: [('r4a', 3)],
+    5: [('r5a', 4), ('r5b', 2), ('r5c', 1)],
+    6: [('r6a', 5)], 7: [('r7a', 6)], 8: [('r8a', 7)], 9: [('r9a', 8)], 10: [('r10a', 9)],
+    11: [('r11a', 10)], 12: [('r12a', 11)],
+    13: [('r13a', 12), ('r13b', 6), ('r13c', 10)],
+    14: [('r14a', 13)], 15: [('r15a', 14)], 16: [('r16a', 15)],
+    17: [('r17a', 16), ('r17b', 13), ('r17c', 14)],
+    18: [('r18a', 17)],
+    19: [('r19a', 18), ('r19b', 17), ('r19c', 18)],
+    20: [('r20a', 19)], 21: [('r21a', 20)], 22: [('r22a', 12)], 23: [('r23a', 19)], 24: [('r24a', 12)],
+}
+
+
+def all_tasks():
+    """Разминка урока: сначала вопросы по прошлым урокам, потом Python к сегодняшнему уроку."""
+    out = {}
+    for n, ts in TASKS.items():
+        rc = [dict(id=i, type='recap', topic='recap', lesson=l) for i, l in RECAP.get(n, [])]
+        for t in rc:
+            assert t['lesson'] < n, f"{t['id']}: вопрос должен быть по уже пройденному уроку"
+        out[n] = rc + ts
+    for n in CHECKPOINTS:
+        assert len(RECAP[n]) == 3, f'урок {n} — контрольная точка, нужно 3 вопроса'
+    return out
+
+
 def run(src):
     """Запускает программу. Возвращает (вывод, None) или (вывод до ошибки, (номер строки, тип ошибки))."""
     out = io.StringIO()
@@ -696,10 +730,13 @@ def run(src):
 
 
 def build(t):
-    code = t['code'].strip('\n')
+    code = t.get('code', '').strip('\n')
     lines = code.split('\n')
     out, err = run(code)
     r = {'id': t['id'], 'type': t['type'], 'topic': t['topic']}
+    if t['type'] == 'recap':
+        r['lesson'] = t['lesson']
+        return r
     if t['type'] == 'out':
         assert err is None, f"{t['id']}: программа должна работать, а падает: {err}"
         shown = out.rstrip('\n')
@@ -724,8 +761,9 @@ def build(t):
 
 
 def main():
-    data = {str(n): [build(t) for t in ts] for n, ts in TASKS.items()}
-    ids = [t['id'] for ts in TASKS.values() for t in ts]
+    tasks = all_tasks()
+    data = {str(n): [build(t) for t in ts] for n, ts in tasks.items()}
+    ids = [t['id'] for ts in tasks.values() for t in ts]
     assert len(ids) == len(set(ids)), 'повтор id задания'
 
     # Ссылка «Python-разминка» на странице урока появляется по списку COURSE.warmup в catalog.js
@@ -737,12 +775,22 @@ def main():
     # Тексты заданий лежат в STR страницы — проверяем, что ни одно не забыто
     page = open(os.path.join(ROOT, 'warmup', 'index.html'), encoding='utf-8').read()
     ru = page[page.index('ru: {'):page.index('/* tg:start')]
-    for ts in TASKS.values():
+    for ts in tasks.values():
         for t in ts:
             need = ['x_' + t['id']] + (['g_' + t['id']] if t['type'] == 'parsons' else [])
+            if t['type'] == 'recap':
+                need.append('q_' + t['id'])
+                m = re.search(r"\bc_" + t['id'] + r": '([^'\n]*)'", ru)
+                assert m, f"в STR.ru нет c_{t['id']} одной строкой в одинарных кавычках"
+                opts = m.group(1).split('|')
+                assert len(opts) >= 3 and len(set(opts)) == len(opts), f"c_{t['id']}: нужно 3+ разных варианта через |"
             need.append('topic_' + t['topic'])
             for k in need:
                 assert re.search(r'\b' + k + r':', ru), f'в STR.ru страницы warmup нет ключа {k}'
+    # Контрольная точка: страница пишет «три вопроса по урокам …» из cp_<урок>
+    for n, rng in CHECKPOINTS.items():
+        m = re.search(r'\bcp_' + str(n) + r": '([^'\n]*)'", ru)
+        assert m and rng in m.group(1), f'в STR.ru нет cp_{n} с уроками {rng}'
 
     js = ('/* Python-разминки к урокам. Сгенерировано tools/build_warmup.py — руками не править.\n'
           '   Ответы посчитаны настоящим Python: вывод, строка ошибки, все верные порядки строк. */\n'
@@ -752,7 +800,9 @@ def main():
     for n, ts in data.items():
         info = []
         for t in ts:
-            if t['type'] == 'bug':
+            if t['type'] == 'recap':
+                info.append(f"{t['id']} про урок {t['lesson']}")
+            elif t['type'] == 'bug':
                 info.append(f"{t['id']} строка {t['line']} {t['err']}")
             elif t['type'] == 'parsons':
                 info.append(f"{t['id']} порядков {len(t['orders'])}")

@@ -19,7 +19,8 @@
     ru: {
       codeAria: 'Код программы с номерами строк',
       step: 'Задание {i} из {n}', next: 'Дальше', finish: 'Итог', finishTitle: 'Итог', again: 'Сыграть ещё',
-      askOut: 'Что выведет программа?', askBug: 'В какой строке ошибка?', askParsons: 'Собери программу',
+      askOut: 'Что выведет программа?', askBug: 'В какой строке ошибка?', askParsons: 'Собери программу', askRecap: 'Вспомни прошлые уроки', recapOf: 'Вопрос по уроку {n}',
+      hintRecap: 'Вопрос по уроку {n}. Сначала вспомни сам, потом выбирай.',
       hintOut: 'Сначала подумай, потом выбирай.', keysOut: 'Можно нажать A–{last} на клавиатуре, Enter — проверить.',
       markRight: 'Правильно', markYours: 'Твой ответ', hintVote: 'Голосуйте руками: {l}?', or: 'или',
       hintBug: 'Python остановится на одной из строк. Нажми на неё прямо в коде — или «Ошибки нет».',
@@ -140,20 +141,25 @@
     // «Что выведет?»: код слева, варианты справа. Сначала выбор (рамка .is-selected), потом «Проверить» —
     // ответ не засчитывается от случайного касания. Клавиши: A–D выбрать, Enter проверить
     var LETTERS = 'ABCDEFGHI';
+    // Тот же выбор — и для вопроса по прошлому уроку (type 'recap'): кода нет, вопрос и варианты — тексты страницы
     function roundOut(q, t) {
       layout();
-      el('ask').textContent = U('askOut');
+      var recap = t.type === 'recap';
+      el('ask').textContent = recap ? T('q_' + t.id) : U('askOut');
       el('answerLabel').textContent = U('answerLabel');
-      el('code').innerHTML = codeHtml(t.code);
-      var opts = MLViz.shuffle(t.choices.map(function (c, k) { return { v: c, ok: k === 0 }; }), rand);
+      el('code').innerHTML = recap ? '' : codeHtml(t.code);
+      if (recap) { el('code').hidden = true; el('taskGrid').classList.add('wide'); }
+      var choices = recap ? T('c_' + t.id).split('|') : t.choices;
+      var opts = MLViz.shuffle(choices.map(function (c, k) { return { v: c, ok: k === 0 }; }), rand);
       var box = el('answer');
       box.className = 'out-answer';
       // Про клавиши говорим только там, где есть клавиатура
       var keys = !window.matchMedia('(pointer: coarse)').matches;
       // На проекторе отвечает класс: «Голосуйте руками: A, B, C или D?», учитель выбирает вариант большинства
       var ls = LETTERS.slice(0, opts.length).split('');
-      el('hint').textContent = MLViz.isProjector() ? U('hintVote', { l: ls.slice(0, -1).join(', ') + ' ' + U('or') + ' ' + ls[ls.length - 1] }) : U('hintOut');
-      box.innerHTML = '<div class="choices mono"></div>' +
+      el('hint').textContent = MLViz.isProjector() ? U('hintVote', { l: ls.slice(0, -1).join(', ') + ' ' + U('or') + ' ' + ls[ls.length - 1] }) :
+        recap ? U('hintRecap', { n: t.lesson }) : U('hintOut');
+      box.innerHTML = '<div class="choices mono' + (recap ? ' prose' : '') + '"></div>' +
         '<div class="row check-row"><button type="button" class="primary" id="checkBtn" disabled>' + U('check') + '</button></div>' +
         (keys ? '<p class="note keys-note">' + U('keysOut', { last: LETTERS[opts.length - 1] }) + '</p>' : '');
       var list = box.firstChild, checkBtn = el('checkBtn'), picked = -1, done = false;
@@ -296,13 +302,16 @@
 
     // Итог: счёт, «Повтори» с заданиями, где ошибся, и кнопки. Главная кнопка одна:
     // есть ошибки — «Пройти ошибки ещё раз», нет — «К уроку N» (или «Сыграть ещё», если урока нет)
+    function typeLabel(t) {
+      return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'bug' ? 'askBug' : 'askParsons');
+    }
     function finalHtml(q) {
       var list = tasks(), all = o.list(), missed = [], good = [];
       var items = list.map(function (t, i) {
         if (q.data.res[i]) { good.push(t); return ''; }
         missed.push(i);
         return '<li><span class="n">' + missed.length + '</span><div><b>' + T('topic_' + t.topic) + '</b>' +
-          '<small>' + U('repeatItem', { i: i + 1 }) + ' · ' + U(t.type === 'out' ? 'askOut' : t.type === 'bug' ? 'askBug' : 'askParsons') + '</small></div></li>';
+          '<small>' + U('repeatItem', { i: i + 1 }) + ' · ' + typeLabel(t) + '</small></div></li>';
       }).join('');
       q.data.missed = missed.map(function (i) { return all.indexOf(list[i]); });
       // «Верно» — только темы, где не было ни одной ошибки (иначе тема окажется и в «Повтори», и в «Верно»)
@@ -342,7 +351,7 @@
         var t = tasks()[q.i];
         // Проектор: «Задание 3 из 8» и «Python-разминка · Урок 5» — в полосе вместо шапки
         if (o.subtitle) MLViz.setBar(U('step', { i: q.i + 1, n: q.n }), o.subtitle());
-        if (t.type === 'out') roundOut(q, t);
+        if (t.type === 'out' || t.type === 'recap') roundOut(q, t);
         else if (t.type === 'bug') roundBug(q, t);
         else roundParsons(q, t);
       },

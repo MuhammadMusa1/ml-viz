@@ -103,7 +103,7 @@
           proOnlyRu: 'Этот раздел пока доступен только на русском', proHome: 'К разделу «Для профи» на главной ›',
           mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›',
           mathDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Математика для ML».',
-          mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}',
+          mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
           pyDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Python с нуля».',
           pyFor: 'Python к уроку: {t}' },
@@ -445,13 +445,14 @@
   }
 
   // Связь уроков и математики: на уроке — кнопки «Математика к уроку», на странице математики — «К уроку N».
-  // Берётся из каталога (поле forLessons у страниц математики), страницы уроков не правим
+    // Берётся из каталога (поле forLessons у страниц математики), страницы уроков не правим.
+  // На П-страницах то же поле даёт «Основа из курса: Урок N» — с чего начать, если тема новая
   function mathLinks(it, root) {
     // То же для «Python с нуля»: на уроке — «Python к уроку», на странице раздела — «К уроку N»
-    var out = '', helper = isMathItem(it) || isPyItem(it);
+    var out = '', helper = isMathItem(it) || isPyItem(it) || isProItem(it);
     readyItems().forEach(function (x) {
       if (helper && x.lesson != null && !isExtraItem(x) && (it.forLessons || []).indexOf(x.lesson) !== -1 && lessonPart(x).k === 1)
-        out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon('arrow') + t(UI, 'forLesson', { l: lessonLabel(x), t: tx(x.title) }) + '</a>';
+        out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon('arrow') + t(UI, isProItem(it) ? 'proBase' : 'forLesson', { l: lessonLabel(x), t: tx(x.title) }) + '</a>';
       if (!isExtraItem(it) && (isMathItem(x) || isPyItem(x)) && (x.forLessons || []).indexOf(it.lesson) !== -1)
         out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon(isPyItem(x) ? 'code' : 'flask') + t(UI, isPyItem(x) ? 'pyFor' : 'mathFor', { t: tx(x.title) }) + '</a>';
     });

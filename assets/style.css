@@ -911,6 +911,9 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .pytask .choices.mono button .mark { display: inline-block; flex: none; font-family: var(--font); font-weight: 700; font-size: var(--fs-label); text-decoration: none; }
 .pytask .choices.mono button.right .mark { color: var(--accent-text); }
 .pytask .choices.mono button.wrong .lbl { text-decoration: line-through; }
+/* Вопрос по прошлому уроку (разминки): варианты — обычный текст в одну колонку */
+.pytask .choices.prose { grid-template-columns: minmax(0, 1fr); }
+.pytask .choices.prose button { font-family: var(--font); font-size: inherit; }
 .pytask .choices.mono button.wrong { text-decoration: none; }
 .pytask .choices.mono button.right::before, .pytask .choices.mono button.wrong::before { content: none; }
 .pytask .choices.mono button .mark { display: inline-flex; align-items: center; gap: 6px; }

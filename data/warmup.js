@@ -59,6 +59,12 @@ window.WARMUP = {
  ],
  "2": [
   {
+   "id": "r2a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 1
+  },
+  {
    "id": "l2a",
    "type": "out",
    "topic": "list",
@@ -112,6 +118,12 @@ window.WARMUP = {
   }
  ],
  "3": [
+  {
+   "id": "r3a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 2
+  },
   {
    "id": "l3a",
    "type": "out",
@@ -175,6 +187,12 @@ window.WARMUP = {
   }
  ],
  "4": [
+  {
+   "id": "r4a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 3
+  },
   {
    "id": "l4a",
    "type": "out",
@@ -241,6 +259,24 @@ window.WARMUP = {
   }
  ],
  "5": [
+  {
+   "id": "r5a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 4
+  },
+  {
+   "id": "r5b",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 2
+  },
+  {
+   "id": "r5c",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 1
+  },
   {
    "id": "l5a",
    "type": "out",
@@ -320,6 +356,12 @@ window.WARMUP = {
  ],
  "6": [
   {
+   "id": "r6a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 5
+  },
+  {
    "id": "l6a",
    "type": "out",
    "topic": "slice",
@@ -380,6 +422,12 @@ window.WARMUP = {
  ],
  "7": [
   {
+   "id": "r7a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 6
+  },
+  {
    "id": "l7a",
    "type": "out",
    "topic": "elif",
@@ -439,6 +487,12 @@ window.WARMUP = {
   }
  ],
  "8": [
+  {
+   "id": "r8a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 7
+  },
   {
    "id": "l8a",
    "type": "out",
@@ -503,6 +557,12 @@ window.WARMUP = {
  ],
  "9": [
   {
+   "id": "r9a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 8
+  },
+  {
    "id": "l9a",
    "type": "out",
    "topic": "list",
@@ -560,6 +620,12 @@ window.WARMUP = {
   }
  ],
  "10": [
+  {
+   "id": "r10a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 9
+  },
   {
    "id": "l10a",
    "type": "out",
@@ -632,6 +698,12 @@ window.WARMUP = {
   }
  ],
  "11": [
+  {
+   "id": "r11a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 10
+  },
   {
    "id": "l11a",
    "type": "out",
@@ -738,6 +810,12 @@ window.WARMUP = {
  ],
  "12": [
   {
+   "id": "r12a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 11
+  },
+  {
    "id": "l12a",
    "type": "out",
    "topic": "math",
@@ -804,6 +882,24 @@ window.WARMUP = {
  ],
  "13": [
   {
+   "id": "r13a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 12
+  },
+  {
+   "id": "r13b",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 6
+  },
+  {
+   "id": "r13c",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 10
+  },
+  {
    "id": "l13a",
    "type": "out",
    "topic": "math",
@@ -866,6 +962,12 @@ window.WARMUP = {
   }
  ],
  "14": [
+  {
+   "id": "r14a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 13
+  },
   {
    "id": "l14a",
    "type": "out",
@@ -933,6 +1035,12 @@ window.WARMUP = {
  ],
  "15": [
   {
+   "id": "r15a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 14
+  },
+  {
    "id": "l15a",
    "type": "out",
    "topic": "list",
@@ -995,6 +1103,12 @@ window.WARMUP = {
   }
  ],
  "16": [
+  {
+   "id": "r16a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 15
+  },
   {
    "id": "l16a",
    "type": "out",
@@ -1101,6 +1215,24 @@ window.WARMUP = {
  ],
  "17": [
   {
+   "id": "r17a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 16
+  },
+  {
+   "id": "r17b",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 13
+  },
+  {
+   "id": "r17c",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 14
+  },
+  {
    "id": "l17a",
    "type": "out",
    "topic": "str",
@@ -1199,6 +1331,12 @@ window.WARMUP = {
  ],
  "18": [
   {
+   "id": "r18a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 17
+  },
+  {
    "id": "l18a",
    "type": "out",
    "topic": "fstr",
@@ -1261,6 +1399,24 @@ window.WARMUP = {
   }
  ],
  "19": [
+  {
+   "id": "r19a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 18
+  },
+  {
+   "id": "r19b",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 17
+  },
+  {
+   "id": "r19c",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 18
+  },
   {
    "id": "l19a",
    "type": "out",
@@ -1328,6 +1484,12 @@ window.WARMUP = {
  ],
  "20": [
   {
+   "id": "r20a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 19
+  },
+  {
    "id": "l20a",
    "type": "out",
    "topic": "func",
@@ -1381,6 +1543,12 @@ window.WARMUP = {
   }
  ],
  "21": [
+  {
+   "id": "r21a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 20
+  },
   {
    "id": "l21a",
    "type": "out",
@@ -1442,6 +1610,12 @@ window.WARMUP = {
  ],
  "22": [
   {
+   "id": "r22a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 12
+  },
+  {
    "id": "l22a",
    "type": "out",
    "topic": "str",
@@ -1497,6 +1671,12 @@ window.WARMUP = {
   }
  ],
  "23": [
+  {
+   "id": "r23a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 19
+  },
   {
    "id": "l23a",
    "type": "out",
@@ -1555,6 +1735,12 @@ window.WARMUP = {
   }
  ],
  "24": [
+  {
+   "id": "r24a",
+   "type": "recap",
+   "topic": "recap",
+   "lesson": 12
+  },
   {
    "id": "l24a",
    "type": "out",
