@@ -481,6 +481,7 @@
       document.getElementById('scoreModel').textContent = model;
     }
     var quiz = MLViz.quiz({
+      myths: true,   // в конце — вопрос «правда или миф» по мифам урока (E12)
       box: document.getElementById('gamePanel'), rounds: 10,
       text: {
         step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },

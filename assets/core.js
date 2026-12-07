@@ -81,6 +81,10 @@
           doneYes: '✓ Урок пройден: ты доиграл игру до конца. Отметка видна на главной.',
           doneNo: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — урок отметится как пройденный на главной.',
           passNeed: 'Урок отметится как пройденный, когда верна будет хотя бы половина ответов. Сыграй ещё!',
+          mythStep: 'Последний вопрос: правда или миф?', mythTrue: 'Правда', mythFalse: 'Миф',
+          mythOk: '<b>Верно.</b> ', mythNo: '<b>Неверно.</b> ',
+          mythIsMyth: 'Это миф — так думают многие новички. На самом деле: {t}', mythIsTrue: 'Это правда. {t}',
+          mythWin: 'Вопрос «правда или миф»: {r}. В счёт игры он не входит.', mythRight: 'верно', mythWrong: 'неверно',
           cardTitle: 'Карточка урока · {m} минут', cardNote: 'Откройте до урока, а не на проекторе: здесь ответы на вопросы классу.',
           cardIdea: 'Главная мысль', cardPlan: 'План урока', cardMin: 'Минуты', cardDo: 'Что делаем', cardQA: 'Вопросы классу — с ответами',
           cardPit: 'Где ученики ошибаются', cardWrap: 'Выходной вопрос', cardHome: 'Дома', cardBook: 'Глава {n} и ноутбук',
@@ -782,10 +786,48 @@
     bar.className = 'game-progress'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<span></span>';
     step.insertAdjacentElement('afterend', bar);
     var win = null;   // итог игры — отдельный блок над графиком (дизайн-система v2)
-    var q = { i: 0, n: 0, score: 0, over: false, answered: false, data: {} };
+    var q = { i: 0, n: 0, score: 0, over: false, answered: false, data: {}, extra: 0, myth: null };
+    // E12: o.myths — после раундов игры ещё один вопрос «правда или миф» по мифам урока из catalog.js.
+    // В счёт игры он не входит (q.score, q.n и правило «пройдено» — только по раундам страницы)
+    function pageMyths() {
+      var it = currentItem();
+      var m = it && it.myths && (it.myths[lang] && it.myths[lang][0] && it.myths[lang][0][0] ? it.myths[lang] : it.myths.ru);
+      return m && m.length ? m : null;
+    }
+    var mythBox = null;
+    function mythOff() {
+      box.classList.remove('myth-on');
+      if (mythBox) { mythBox.remove(); mythBox = null; }
+    }
+    // Одно утверждение: либо миф урока («кажется…»), либо первая фраза правды. Ученик выбирает «Правда» или «Миф».
+    // Так верный ответ не угадать по длине варианта (правда в каталоге длиннее мифа)
+    function mythRound() {
+      var list = pageMyths(), m = list[Math.floor(Math.random() * list.length)];
+      // Правда как утверждение — первая фраза (две, если первая короче 40 знаков). Фраза-ответ на миф
+      // («Тогда…», «Смотря…») без мифа непонятна — тогда показываем сам миф
+      var sent = [], rest = m[1], cut;
+      while ((cut = rest.search(/[.!?](\s|$)/)) !== -1) { sent.push(rest.slice(0, cut + 1)); rest = rest.slice(cut + 1).trim(); if (!rest) break; }
+      if (!sent.length) sent = [m[1]];
+      var fact = sent[0].length < 40 && sent[1] ? sent[0] + ' ' + sent[1] : sent[0];
+      var isMyth = Math.random() < 0.5 || /^(Тогда|Смотря|Это|Так|Нет|Да)[\s,]/.test(fact);
+      var claim = isMyth ? m[0] : fact.trim();
+      q.myth = { ok: null };
+      box.classList.add('myth-on');
+      mythBox = document.createElement('div');
+      mythBox.className = 'myth-round';
+      mythBox.innerHTML = '<p class="mb-0"><b>«' + claim + '»</b></p><div class="choices mt-2"></div>';
+      bar.insertAdjacentElement('afterend', mythBox);
+      q.choices(mythBox.querySelector('.choices'), [t(UI, 'mythTrue'), t(UI, 'mythFalse')],
+        function (j) { return (j === 1) === isMyth; },
+        function (j, ok) {
+          q.myth.ok = ok;
+          q.answer(0, t(UI, ok ? 'mythOk' : 'mythNo') + t(UI, isMyth ? 'mythIsMyth' : 'mythIsTrue', { t: isMyth || m[1].indexOf(fact) !== 0 ? m[1] : m[1].slice(fact.length).trim() }));
+        });
+    }
 
     function total() { return typeof o.rounds === 'function' ? o.rounds(q) : o.rounds; }
     function showStep() {
+      if (q.i >= q.n) { step.textContent = t(UI, 'mythStep'); bar.hidden = false; bar.firstChild.style.width = '100%'; return; }
       step.textContent = o.text.step(q);
       bar.hidden = q.n < 2;
       bar.firstChild.style.width = (100 * Math.min(q.i + 1, q.n) / Math.max(q.n, 1)) + '%';
@@ -806,6 +848,7 @@
       win.innerHTML = '<p class="game-win-label">' + (o.text.finishTitle || '') + '</p>' +
         '<div class="game-win-body">' + o.text.final(q) + '</div>' +
         (q.passed() || !pageId() ? '' : '<p class="note pass-need">' + t(UI, 'passNeed') + '</p>') +
+        (q.myth && q.myth.ok !== null ? '<p class="note">' + t(UI, 'mythWin', { r: t(UI, q.myth.ok ? 'mythRight' : 'mythWrong') }) + '</p>' : '') +
         (acts ? '<div class="row game-win-actions">' + acts + '</div>' : '');
       // Без .viz-layout (разминки, «Python с нуля») итог встаёт в начало блока игры — там его стили
       if (host === box) box.insertBefore(win, box.firstChild); else host.parentNode.insertBefore(win, host);
@@ -832,8 +875,9 @@
       choiceBox = null;   // клавиши 1–9 — только для вариантов этого раунда
       result.innerHTML = '';
       next.hidden = true;
+      mythOff();
       showStep();
-      o.round(q);
+      if (q.i >= q.n) mythRound(); else o.round(q);
     }
     // Урок отмечается, если верна хотя бы половина (E10). o.pass(q) — своё правило; o.maxPoints — очки за раунд (по умолчанию 1).
     // Игра из одного раунда (экзамен, проект) засчитывается всегда: там проигрыш — тоже нормальный итог урока
@@ -844,6 +888,8 @@
     q.start = function () {
       q.i = 0; q.score = 0; q.over = false; q.data = {};
       q.n = total();
+      q.myth = null;
+      q.extra = o.myths && o.text.final && q.n > 1 && pageMyths() ? 1 : 0;
       if (o.start) o.start(q);
       begin();
     };
@@ -865,7 +911,7 @@
         next.focus({ preventScroll: true });
         return;
       }
-      next.textContent = q.i === q.n - 1 ? o.text.finish : o.text.next;
+      next.textContent = q.i === q.n - 1 + q.extra ? o.text.finish : o.text.next;
       // Нажатые варианты стали disabled — фокус переносим на «Дальше», иначе он падает на body
       // и программа экранного доступа теряет место (WCAG 2.4.3)
       next.focus({ preventScroll: true });
@@ -903,8 +949,9 @@
     });
     next.addEventListener('click', function () {
       if (q.over) { q.start(); return; }
-      if (q.i < q.n - 1) { q.i++; begin(); return; }
+      if (q.i < q.n - 1 + q.extra) { q.i++; begin(); return; }
       q.over = true;
+      mythOff();
       if (q.passed()) markDone(pageId());   // доиграл до конца и верна хотя бы половина — урок пройден
       step.textContent = o.text.finishTitle;
       bar.firstChild.style.width = '100%';

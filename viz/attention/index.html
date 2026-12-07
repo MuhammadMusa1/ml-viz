@@ -514,6 +514,7 @@
     // ======================= Игра «Куда смотрит слово» (общий компонент MLViz.quiz) =======================
     var GAME = ATTN_DATA.game;
     var quiz = MLViz.quiz({
+      myths: true,   // в конце — вопрос «правда или миф» по мифам урока (E12)
       box: el('gamePanel'), rounds: 10,
       text: {
         step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n, s: q.score }); },

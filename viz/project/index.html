@@ -583,6 +583,7 @@
       ];
     }
     var quiz = MLViz.quiz({
+      myths: true,   // в конце — вопрос «правда или миф» по мифам урока (E12)
       box: el('gamePanel'), rounds: 8,
       text: {
         step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },
