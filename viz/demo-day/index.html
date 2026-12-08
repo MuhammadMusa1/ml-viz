@@ -99,6 +99,7 @@
         aHonor: '<b>Сертификат с отличием</b> (от 10 баллов).',
         aPass: '<b>Сертификат о прохождении курса</b> (от 6 баллов). До отличия: {n}.',
         aNot: 'До сертификата не хватает <b>{n}</b>. Преподаватель даст обратную связь и время доработать.',
+        aEmpty: 'Поставь баллы по всем четырём критериям — появится итог. Осталось критериев: {n}.',
         lblPass: 'сертификат · 6', lblHonor: 'отличие · 10',
         hintExplore: 'Оцени свою защиту по рубрике — честно, как жюри. Нажимай баллы по каждому критерию.',
         hintGame: 'Жюри задаёт вопрос. Выбери самый честный и понятный ответ.',
@@ -274,13 +275,15 @@
 
     // ======================= Рубрика из главы 24 =======================
     var CRIT = [['r1', 3], ['r2', 3], ['r3', 2], ['r4', 4]];
-    var marks = [2, 2, 1, 3];
+    // Сначала оценок нет: итог «8 из 12 — сертификат» до первого нажатия выглядел как готовый результат (REVIEW5 F8)
+    var marks = [null, null, null, null];
     el('criteria').innerHTML = CRIT.map(function (c, i) {
       var btns = '';
       for (var v = 0; v <= c[1]; v++) btns += '<button type="button" data-c="' + i + '" data-v="' + v + '" aria-label="' + T('critAria', { c: T(c[0]), v: v }) + '">' + v + '</button>';
       return '<div><h2>' + T(c[0]) + ' · 0–' + c[1] + '</h2><p class="note" style="margin:2px 0 6px">' + T(c[0] + 'n') + '</p><div class="seg" data-c="' + i + '">' + btns + '</div></div>';
     }).join('');
-    function total() { return marks.reduce(function (s, m) { return s + m; }, 0); }
+    function total() { return marks.reduce(function (s, m) { return s + (m || 0); }, 0); }
+    function left() { return marks.filter(function (m) { return m === null; }).length; }
     function updatePanel() {
       el('criteria').querySelectorAll('.seg').forEach(function (seg) {
         var i = +seg.dataset.c;
@@ -288,7 +291,7 @@
       });
       var t = total();
       el('total').textContent = T('totalOf', { t: t });
-      el('award').innerHTML = t >= 10 ? T('aHonor') : t >= 6 ? T('aPass', { n: 10 - t }) : T('aNot', { n: 6 - t });
+      el('award').innerHTML = left() ? T('aEmpty', { n: left() }) : t >= 10 ? T('aHonor') : t >= 6 ? T('aPass', { n: 10 - t }) : T('aNot', { n: 6 - t });
     }
     el('criteria').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -310,17 +313,21 @@
         // Подпись критерия под его клетками
         ctx.fillStyle = '#C9C3E6'; ctx.font = Math.max(13, fs - 2) + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         var mid = x0 + (k - c[1] / 2) * cw;
-        ctx.fillText(marks[i] + '/' + c[1], mid, top + h + 8);
+        ctx.fillText((marks[i] === null ? '–' : marks[i]) + '/' + c[1], mid, top + h + 8);
         if (g.w > 520) ctx.fillText(T(c[0]), mid, top + h + 8 + fs + 4);
       });
       // Пороги сертификатов
+      // На телефоне подпись «сертификат · 6» по центру налезала на «отличие · 10» — тогда она кончается у своей черты
+      ctx.font = 'bold ' + Math.max(13, fs - 1) + 'px Lato, Calibri, system-ui, sans-serif';
+      var xP = x0 + 6 * cw, xH = x0 + 10 * cw, wP = ctx.measureText(T('lblPass')).width, wH = ctx.measureText(T('lblHonor')).width;
+      var passRight = xP + wP / 2 > xH + 4 - wH - 12;
       [[6, 'lblPass'], [10, 'lblHonor']].forEach(function (p) {
-        var x = x0 + p[0] * cw;
+        var x = x0 + p[0] * cw, right = p[0] === 10 || passRight;
         ctx.strokeStyle = '#EEEAFB'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(x, top - 8); ctx.lineTo(x, top + h + 4); ctx.stroke();
-        ctx.fillStyle = '#EEEAFB'; ctx.font = 'bold ' + Math.max(13, fs - 1) + 'px Lato, Calibri, system-ui, sans-serif';
-        ctx.textAlign = p[0] === 10 ? 'right' : 'center'; ctx.textBaseline = 'bottom';
-        ctx.fillText(T(p[1]), p[0] === 10 ? x + 4 : x, top - 10);
+        ctx.fillStyle = '#EEEAFB';
+        ctx.textAlign = right ? 'right' : 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(T(p[1]), right ? x + 4 : x, top - 10);
       });
       ctx.fillStyle = '#EEEAFB'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = 'bold ' + (fs + 4) + 'px Lato, Calibri, system-ui, sans-serif';
       ctx.fillText(T('totalOf', { t: total() }), x0, 0);

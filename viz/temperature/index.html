@@ -511,6 +511,13 @@
         var t = q.data.ts[q.i], start = LM_CORPUS.starts[Math.floor(rand() * LM_CORPUS.starts.length)];
         var seed = 1 + Math.floor(rand() * 9999);
         var words = generate(start, t, seed);
+        // При T = 1 и 3 бросок иногда даёт тот же текст, что T = 0 (самые вероятные слова) — по нему температуру не угадать.
+        // Такой бросок перебрасываем (REVIEW5 D2)
+        var greedy = generate(start, 0, 1).join(' ');
+        for (var tries = 0; t !== 0 && words.join(' ') === greedy && tries < 50; tries++) {
+          seed = 1 + Math.floor(rand() * 9999);
+          words = generate(start, t, seed);
+        }
         // Слева та же генерация: то же первое слово, температура и бросок
         state.start = start; state.t = t; state.seed = seed; restart();
         while (!done()) step();

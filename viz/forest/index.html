@@ -194,7 +194,10 @@
         gameLine: 'На самом деле: <b>{truth}</b>.<br>Ты: {you} ({youOk}) · Лес: {forest} ({forestOk}) · Дерево №{k}: {tree} ({treeOk})',
         whyLine: '<br><b>Почему:</b> из {n} деревьев за Adelie — {a}, за Chinstrap — {c}, за Gentoo — {g}. Лес усредняет ответы всех деревьев, поэтому одно ошибшееся дерево его не сбивает.',
         roundNote: 'Раунд {i} из 10',
-        gameOver: 'Итог: ты <b>{you}</b> · лес <b>{forest}</b> · дерево №{k} <b>{tree}</b> из 10. Разница в 1 пингвина — случайность.',
+        gameOver: 'Итог: ты <b>{you}</b> · лес <b>{forest}</b> · дерево №{k} <b>{tree}</b> из 10.',
+        gameSame: 'Лес и дерево разошлись не больше чем на 1 пингвина — на 10 раундах это случайность.',
+        gameForest: 'Лес точнее дерева на {d} — у границы видов голосование и помогает.',
+        gameTree: 'Дерево обошло лес на {d}: на 10 пингвинах так бывает. На всём test лес из 10 деревьев угадывает 66 из 69, одно дерево в среднем 64–65.',
         finish: 'Итог',
         again: 'Сыграть ещё ↺',
         accForest: 'Лес: точность (accuracy) на validation',
@@ -205,7 +208,7 @@
         examHint: 'Выбери число деревьев по validation, потом сдай экзамен — один раз.',
         cmpForest: 'Лес из {n} деревьев',
         cmpTree: 'Дерево № {k}',
-        cmpLazy: '«Ленивая» модель: всегда {sp}',
+        cmpLazy: '«Ленивая» модель на {part}: всегда {sp}',
         accNote: '{c} из {n}',
         rangeNote: 'Отдельные деревья «учебного» леса угадывают на validation от {min} до {max} из {n}, в среднем {avg}.',
         howTitle: 'Как это работает',
@@ -261,7 +264,7 @@
           '<li><b>Выбрать число деревьев по validation и сдать экзамен</b><br>Validation: 1–2 дерева — 66 из 69, 3–6 — 67, с 7 деревьев — 68 и дальше не растёт. Разумно взять 7 или больше. Экзамен: лес из 7 деревьев — 67 из 69 (97%), из 10 или 100 — 66 из 69. По test не выбирают: он должен остаться незнакомым, иначе оценка завышена. <span class="err">Ошибаются: после экзамена хотят «переиграть» на другое число деревьев, потому что у 7 на test на 1 пингвина больше, чем у 10.</span></li>' +
           '<li><b>Число деревьев от 1 до 100: карта</b><br>С одним деревом карта из резких прямоугольников. С ростом числа деревьев граница сглаживается. Бледной карта становится на границах видов, особенно там, где сходятся все три вида (клюв около 44 мм в длину и 17 мм в глубину): там деревья спорят. <span class="err">Ошибаются: читают бледный цвет как «здесь лес ошибается». Бледный — значит «не уверен».</span></li>' +
           '<li><b>Голоса на границе Adelie и Chinstrap и в облаке Gentoo</b><br>На границе голоса делятся, причём на разных точках по-разному — от почти поровну до 9 против 1. Возле места, где сходятся три вида, при 10 деревьях бывает даже 4 : 3 : 3. В середине облака Gentoo все 10 деревьев единодушны. Изредка побеждает вид с меньшим числом голосов: лес усредняет уверенность деревьев. <span class="err">Ошибаются: думают, что голосование всегда единогласное или что побеждает только большинство «рук».</span></li>' +
-          '<li><b>Кто точнее: ты, лес или одно дерево?</b><br>Лес из 10 деревьев угадывает на test 66 из 69, одно дерево в среднем около 64–65. За 10 раундов у леса обычно 9–10 верных, у дерева чуть меньше, у внимательного ученика — столько же. Разница в 1 очко — случайность, игра так и пишет. <span class="err">Ошибаются: по 10 раундам делают вывод «одно дерево не хуже леса».</span></li>' +
+          '<li><b>Кто точнее: ты, лес или одно дерево?</b><br>Лес из 10 деревьев угадывает на test 66 из 69, одно дерево в среднем около 64–65. Половина раундов — пингвины у границы видов, где деревья спорят. За 10 раундов у леса обычно 8–10 верных, у дерева столько же или на 1–2 меньше: на всём test лес из 10 угадывает 66 из 69, а каждое из его деревьев — от 63 до 66. Разница в 1 очко — случайность, игра так и пишет. <span class="err">Ошибаются: по 10 раундам делают вывод «одно дерево не хуже леса».</span></li>' +
           '</ol>' +
           '<details class="dev"><summary>Для разработчика</summary><p>Разбиение: <code>train_test_split(test_size=0.2, random_state=42)</code>; validation: <code>train_test_split(X_train, y_train, test_size=0.25, random_state=42)</code>. Лес повторяет <code>RandomForestClassifier(n_estimators=N, random_state=42)</code>: генератор случайных чисел numpy, рюкзаки, вопросы и пороги во всех 100 деревьях (<code>tools/check_forest.py</code>). Дерево №k — <code>model.estimators_[k − 1]</code>. Validation по N = 1–100 и голоса в точках (44; 17), (48; 15) посчитаны тем же sklearn отдельно.</p></details>',
         colab: 'Открыть ноутбук урока в Colab',
@@ -710,7 +713,7 @@
       MLViz.compare(document.getElementById('lazyCmp'), [
         { label: T('cmpForest', { n: state.n }), c: fc, n: n, main: true },
         { label: T('cmpTree', { k: state.k }), c: tc, n: n },
-        { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.va, n: n, lazy: true }
+        { label: T('cmpLazy', { sp: LZ.sp, part: 'validation' }), c: LZ.va, n: n, lazy: true }
       ]);
       // Экзамен: до него — кнопка, после — итог (менять число деревьев после экзамена уже нечестно)
       var eb = document.getElementById('examBtn');
@@ -743,10 +746,23 @@
       text: {
         step: function (q) { return T('roundNote', { i: q.i + 1 }); },
         next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
-        final: function (q) { return T('gameOver', { you: q.score, forest: q.data.forest, tree: q.data.tree, k: state.k }); }
+        final: function (q) {
+          // Вывод — по настоящей разнице, а не «1 пингвин — случайность» при любом счёте (REVIEW5 K2)
+          var d = q.data.forest - q.data.tree;
+          return T('gameOver', { you: q.score, forest: q.data.forest, tree: q.data.tree, k: state.k }) + ' ' +
+            (Math.abs(d) <= 1 ? T('gameSame') : T(d > 0 ? 'gameForest' : 'gameTree', { d: Math.abs(d) }));
+        }
       },
       start: function (q) {
-        q.data = { pool: MLViz.shuffle(test, Math.random).slice(0, 10), forest: 0, tree: 0 };
+        // Половина раундов — пингвины у границы видов, где деревья спорят: на «лёгких» все угадывают одинаково (REVIEW5 K2)
+        var hard = [], easy = [];
+        test.forEach(function (p) {
+          var cnt = [0, 0, 0];
+          for (var i = 0; i < state.n; i++) cnt[argmax(treeProba(i, p.v))]++;
+          (Math.max(cnt[0], cnt[1], cnt[2]) < state.n ? hard : easy).push(p);
+        });
+        var h = MLViz.shuffle(hard, Math.random).slice(0, 5);
+        q.data = { pool: MLViz.shuffle(h.concat(MLViz.shuffle(easy, Math.random).slice(0, 10 - h.length)), Math.random), forest: 0, tree: 0 };
         scores(q.data, 0);
       },
       round: function (q) {

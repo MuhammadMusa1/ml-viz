@@ -209,7 +209,7 @@
         examHint: 'Выбери глубину по validation, потом сдай экзамен — один раз.',
         cmpTrain: 'Дерево на train',
         cmpTest: 'Дерево на test',
-        cmpLazy: '«Ленивая» модель: всегда {sp}',
+        cmpLazy: '«Ленивая» модель на {part}: всегда {sp}',
         accNote: '{c} из {n}',
         hidden: '?',
         hiddenNote: 'узнаешь после сравнения',
@@ -705,13 +705,13 @@
       // Точка отсчёта — на той же части данных, что модель: validation, train или test (после экзамена)
       MLViz.compare(document.getElementById('lazyCmp'), showVal ? [
         { label: T('cmpVal'), c: VAL[state.depth], n: valSet.length, main: true },
-        { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.va, n: valSet.length, lazy: true }
+        { label: T('cmpLazy', { sp: LZ.sp, part: 'validation' }), c: LZ.va, n: valSet.length, lazy: true }
       ] : testHidden() ? [
         { label: T('cmpTrain'), c: ctr, n: train.length, main: true },
-        { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.tr, n: train.length, lazy: true }
+        { label: T('cmpLazy', { sp: LZ.sp, part: 'train' }), c: LZ.tr, n: train.length, lazy: true }
       ] : [
         { label: T('cmpTest'), c: cte, n: test.length, main: true },
-        { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.te, n: test.length, lazy: true }
+        { label: T('cmpLazy', { sp: LZ.sp, part: 'test' }), c: LZ.te, n: test.length, lazy: true }
       ]);
 
       MLViz.setPressed(document.getElementById('orientBtns'), function (b) { return +b.dataset.f === state.f; });

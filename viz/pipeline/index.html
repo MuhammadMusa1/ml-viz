@@ -31,7 +31,7 @@
     .cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
     .cmp td { padding: 4px 2px; }
     .cmp td:last-child { text-align: right; font-weight: 700; }
-    .cmp tr.cur td { color: var(--cyan); }
+    .cmp tr.cur td { color: var(--text-strong); font-weight: 700; }
     .muted { color: var(--muted); }
   </style>
 </head>
@@ -207,7 +207,7 @@
         send: 'Отправить пингвина из test ➜',
         step2: 'Станция 2: подготовка',
         scalerOn: 'Масштаб (StandardScaler)',
-        leak: '<span style="color:var(--c-odd); font-weight:700">Утечка данных:</span> подсмотреть в test при масштабировании',
+        leak: '<b>Утечка данных:</b> подсмотреть в test при масштабировании',
         leakNote: 'Среднее и стандартное отклонение взяты из {src}: клюв {mx} ± {sx} мм, масса {my} ± {sy} г',
         srcTrain: 'train',
         srcAll: 'всех 342 пингвинов (test подсмотрен!)',
@@ -217,7 +217,7 @@
         showMap: 'Показать карту решений',
         accTitle: 'Точность (accuracy) конвейера на test',
         cmpPipe: 'Твой конвейер',
-        cmpLazy: '«Ленивая» модель: всегда {sp}',
+        cmpLazy: '«Ленивая» модель на {part}: всегда {sp}',
         accNote: '{c} из {n} пингвинов',
         cmpOff: 'без StandardScaler',
         cmpOn: 'со StandardScaler',
@@ -225,7 +225,7 @@
         cvNote: 'Train (273 пингвина) делим на 5 частей. Каждая часть по очереди становится проверкой, а конвейер учится на остальных четырёх — и масштаб, и модель заново. Так выбирают настройки, не трогая test.',
         cvPart: 'Часть {i}: {c} из {n}',
         cvMean: 'Среднее по 5 частям',
-        cvLazy: '«Ленивая» модель: самый частый вид',
+        cvLazy: '«Ленивая» модель по 5 частям: самый частый вид',
         cvSum: 'Среднее <b>{m}%</b>, части — от {lo}% до {hi}%. Тот же конвейер без масштаба — {off}%, с масштабом — {on}%. Для сравнения, на test: {t}%.',
         cvTies: 'У этой настройки есть ничьи — одинаковые расстояния до соседей или равноценные пороги дерева. В Colab результат в части может отличаться на 1 пингвина: зависит от того, как sklearn разбивает ничьи.',
         cvLeak: 'Утечки в кросс-валидации нет: Pipeline учит масштаб заново внутри каждой части, проверочная часть в этом не участвует.',
@@ -664,7 +664,7 @@
       st2.classList.toggle('off', !state.scaler);
       if (state.scaler) {
         var z = transform(SCALERS[sk], q.x, q.y);
-        document.getElementById('v2').innerHTML = T('scaled', { x: z[0].toFixed(2), y: z[1].toFixed(2) });
+        document.getElementById('v2').innerHTML = T('scaled', { x: z[0].toFixed(2).replace(/^-/, '−'), y: z[1].toFixed(2).replace(/^-/, '−') });
         document.getElementById('v2note').textContent = T('scaleNote');
       } else {
         document.getElementById('v2').innerHTML = T('skipped');
@@ -733,7 +733,7 @@
         document.getElementById('accNote').textContent = T('accNote', { c: c, n: n });
         MLViz.compare(document.getElementById('lazyCmp'), [
           { label: T('cmpPipe'), c: c, n: n, main: true },
-          { label: T('cmpLazy', { sp: LZ.sp }), c: LZ.te, n: n, lazy: true }
+          { label: T('cmpLazy', { sp: LZ.sp, part: 'test' }), c: LZ.te, n: n, lazy: true }
         ]);
         // Та же модель с масштабом и без — чтобы разница была видна сразу
         var off = testCorrect({ scaler: false, leak: false, model: cfg.model, k: cfg.k, d: cfg.d });

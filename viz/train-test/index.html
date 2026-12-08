@@ -167,11 +167,11 @@
         colTest: 'Test',
         cmpVal: 'Модель на validation, K = {k}',
         cmpTest: 'Модель на test, K = {k}',
-        cmpLazy: '«Ленивая» модель: всегда {sp}',
+        cmpLazy: '«Ленивая» модель на {part}: всегда {sp}',
         accNote: '{c} из {n}',
         hidden: '?',
         hiddenNote: 'после экзамена',
-        baseline: 'Для сравнения: «ленивая» модель — как ученик, который во всём тесте ставит «А», — всегда отвечает {sp} (самый частый вид в train) и угадала бы на test {c} из {n} ({p}%).',
+        baseline: 'Для сравнения: «ленивая» модель — как ученик, который во всём тесте ставит «А», — всегда отвечает {sp} (самый частый вид в train) и угадывает на {part} {c} из {n} ({p}%).',
         gameAsk: 'Экзамен (test) закрыт. Подбери K по <b>validation</b> — это «пробный экзамен»: 69 пингвинов, которых отложили из train. Модель для него учится на остальных 204. Настоящий экзамен сдаёшь <b>один раз</b>.',
         submit: 'Сдать экзамен с K = {k}',
         gameStepExam: 'Подбор K по validation → экзамен один раз',
@@ -582,15 +582,17 @@
         document.getElementById('accTest').textContent = pct(cte, test.length);
         document.getElementById('accTestNote').textContent = T('accNote', { c: cte, n: test.length });
       }
+      // Текст — на той же части данных, что и полоска под ним: пока test спрятан — validation
+      var bz = testHidden() ? { b: BASE_VAL, n: va.length, part: 'validation' } : { b: BASE, n: test.length, part: 'test' };
       document.getElementById('baseline').textContent = T('baseline', {
-        sp: SPECIES[BASE.sp], c: BASE.c, n: test.length, p: Math.round(100 * BASE.c / test.length)
+        sp: SPECIES[bz.b.sp], c: bz.b.c, n: bz.n, p: Math.round(100 * bz.b.c / bz.n), part: bz.part
       });
       MLViz.compare(document.getElementById('lazyCmp'), testHidden() ? [
         { label: T('cmpVal', { k: state.k }), c: cva, n: va.length, main: true },
-        { label: T('cmpLazy', { sp: SPECIES[BASE_VAL.sp] }), c: BASE_VAL.c, n: va.length, lazy: true }
+        { label: T('cmpLazy', { sp: SPECIES[BASE_VAL.sp], part: 'validation' }), c: BASE_VAL.c, n: va.length, lazy: true }
       ] : [
         { label: T('cmpTest', { k: state.k }), c: cte, n: test.length, main: true },
-        { label: T('cmpLazy', { sp: SPECIES[BASE.sp] }), c: BASE.c, n: test.length, lazy: true }
+        { label: T('cmpLazy', { sp: SPECIES[BASE.sp], part: 'test' }), c: BASE.c, n: test.length, lazy: true }
       ]);
       document.getElementById('legTestLine').style.visibility = testHidden() ? 'hidden' : '';
 

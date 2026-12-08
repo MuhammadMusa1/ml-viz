@@ -427,7 +427,7 @@
     function fmt(v, d) {
       var s = v.toFixed(d), parts = s.split('.');
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-      return parts.join('.');
+      return parts.join('.').replace(/^-/, '−');   // настоящий минус (REVIEW5 K9)
     }
 
     // Доля одного выброса во всей ошибке, %: в MSE ошибка в квадрате, поэтому доля намного больше
@@ -444,8 +444,8 @@
       document.getElementById('vMAE').textContent = hid ? T('hidden') : fmt(m.mae, 1);
       document.getElementById('vMSE').textContent = hid ? T('hidden') : fmt(m.mse, 0);
       document.getElementById('vRMSE').textContent = hid ? T('hidden') : fmt(m.rmse, 1);
-      document.getElementById('vR2').textContent = hid ? T('hidden') : m.r2.toFixed(3);
-      document.getElementById('testNote').textContent = hid ? '' : T('testNote', { r2: metrics(test, c).r2.toFixed(3) });
+      document.getElementById('vR2').textContent = hid ? T('hidden') : m.r2.toFixed(3).replace(/^-/, '−');
+      document.getElementById('testNote').textContent = hid ? '' : T('testNote', { r2: metrics(test, c).r2.toFixed(3).replace(/^-/, '−') });
       // Подсвечиваем метрику, которая соответствует выбранному виду ошибок
       document.getElementById('mMAE').classList.toggle('hot', state.view === 'seg');
       document.getElementById('mMSE').classList.toggle('hot', state.view === 'sq');

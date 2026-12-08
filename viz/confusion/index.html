@@ -214,7 +214,7 @@
         cmNote: 'Строки — правда, столбцы — ответ модели. Такой же порядок печатает sklearn: [[TN, FP], [FN, TP]]. Нажми на клетку — эти пингвины подсветятся.',
         cellAria: '{name}: {c}. Подсветить этих пингвинов',
         cmpModel: 'Модель',
-        cmpLazy: '«Ленивая» модель: всегда «нет»',
+        cmpLazy: '«Ленивая» модель на {part}: всегда «нет»',
         accNote: 'все верные: {c} из {n}',
         precNote: 'настоящих среди тревог: {c} из {n}',
         precNone: 'тревог не было',
@@ -223,7 +223,7 @@
         lblAcc: 'Accuracy · доля верных',
         lblPrec: 'Precision · меткость тревог',
         lblRec: 'Recall · полнота поиска',
-        baseline: 'Accuracy (точность) — доля верных ответов. Для сравнения: ленивая модель «всегда нет» на test верна в {c} из {n} ({p}%) — и не находит ни одного Chinstrap. Здесь вопрос «да / нет», и ответ «нет» встречается гораздо чаще, чем самый частый вид в уроке 6 (там ленивая модель получала 51%).',
+        baseline: 'Accuracy (точность) — доля верных ответов. Для сравнения: ленивая модель «всегда нет» на {part} верна в {c} из {n} ({p}%) — и не находит ни одного Chinstrap. Здесь вопрос «да / нет», и ответ «нет» встречается гораздо чаще, чем самый частый вид в уроке 6 (там ленивая модель получала 51%).',
         gameStep: 'Задание {i} из {n}',
         passRule: 'условие будет выполнено хотя бы в {need} заданиях из {n} (сейчас {s})',
         task1: '<b>Перепись редких пингвинов.</b> Учёным нельзя пропускать Chinstrap: найди на validation <b>не меньше {need} из {p}</b> (recall ≥ 90%). Лишний осмотр не страшен, но чем меньше ложных тревог, тем лучше.',
@@ -717,12 +717,12 @@
       el('mPrecNote').textContent = mt.prec === null ? T('precNone') : T('precNote', { c: m.tp, n: m.tp + m.fp });
       el('mRec').textContent = pct(mt.rec);
       el('mRecNote').textContent = T('recNote', { c: m.tp, n: m.tp + m.fn });
-      el('baseline').textContent = T('baseline', { c: LAZY.tn, n: test.length, p: Math.round(100 * LAZY.tn / test.length) });
-      // «Всегда нет» верна на всех, кто не Chinstrap, — в той части данных, которая сейчас на экране
-      var pos = v.key === 'test' ? P_TEST : P_VAL;
+      // «Всегда нет» верна на всех, кто не Chinstrap, — в той части данных, которая сейчас на экране (и текст, и полоска)
+      var pos = v.key === 'test' ? P_TEST : P_VAL, part = v.key === 'test' ? 'test' : 'validation';
+      el('baseline').textContent = T('baseline', { c: n - pos, n: n, p: Math.round(100 * (n - pos) / n), part: part });
       MLViz.compare(el('lazyCmp'), [
         { label: T('cmpModel'), c: m.tp + m.tn, n: n, main: true },
-        { label: T('cmpLazy'), c: n - pos, n: n, lazy: true }
+        { label: T('cmpLazy', { part: part }), c: n - pos, n: n, lazy: true }
       ]);
 
       el('legSetText').textContent = T(v.key === 'test' ? 'legTest' : 'legVal');
