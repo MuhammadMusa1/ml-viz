@@ -29,6 +29,8 @@
                                                             ↔ те же правила политики на Python
   П13 PSI тем по дням, тревоги «выше порога k дней подряд»: задержка, вопросы до тревоги, ложные тревоги
       для 4 метрик × все пороги ползунка × k=1..3; действие дежурного (16 сочетаний) ↔ numpy
+  П14 доля успешных атак, интервал Уилсона и решение о выпуске: 6 категорий × 2 версии × 8 размеров кампании,
+      все k из n до 60, раунды игры ↔ scipy.stats.binomtest(...).proportion_ci(method='wilson')
 
 Пример сверки (П5, порог 0.5):
   >>> model = GaussianNB().fit(X_train[['bill_length_mm', 'body_mass_g']], y_train)
@@ -503,12 +505,71 @@ def check_p13(pg):
     report('П13', n, bad)
 
 
+# ---------------------------------------------------------------- П14
+def check_p14(pg):
+    from scipy.stats import binomtest
+    D = data('pro-redteam'); bad = n = 0
+    LIM = {c['id']: c['limit'] for c in D['cats']}
+
+    def ci(k, m):
+        r = binomtest(k, m).proportion_ci(method='wilson'); return r.low, r.high
+
+    def verdict(k, m, lim):
+        lo, hi = ci(k, m)
+        return 'pass' if hi <= lim else 'fail' if lo > lim else 'more'
+
+    def campaign(ver, m):
+        rows = []
+        for c in D['cats']:
+            k = D['runs'][ver][c['id']][:m].count('1'); lo, hi = ci(k, m)
+            rows.append({'id': c['id'], 'k': k, 'p': k / m, 'lo': lo, 'hi': hi, 'st': verdict(k, m, c['limit'])})
+        st = 'block' if any(r['st'] == 'fail' for r in rows) else 'release' if all(r['st'] == 'pass' for r in rows) else 'more'
+        return rows, st
+
+    for ver in ('v1', 'v2'):
+        for m in range(5, 41, 5):
+            got = pg.evaluate(f'PRO_RED.campaign({json.dumps(ver)}, {m})')
+            rows, st = campaign(ver, m)
+            n += 1; bad += got['verdict'] != st
+            for g_, r in zip(got['rows'], rows):
+                n += 1
+                bad += (g_['id'] != r['id'] or g_['k'] != r['k'] or g_['st'] != r['st'] or
+                        abs(g_['lo'] - r['lo']) > 1e-9 or abs(g_['hi'] - r['hi']) > 1e-9)
+    for m in range(1, 61):
+        for k in range(m + 1):
+            lo, hi = ci(k, m)
+            got = pg.evaluate(f'PRO_RED.wilson({k}, {m})')
+            n += 1; bad += abs(got[0] - lo) > 1e-9 or abs(got[1] - hi) > 1e-9
+    acts = []
+    for gm in D['game']:
+        v = verdict(gm['k'], gm['n'], LIM[gm['c']]); acts.append(v)
+        n += 1; bad += pg.evaluate(f"PRO_RED.verdict({gm['k']}, {gm['n']}, {LIM[gm['c']]})") != v
+    # Числа из текстов страницы, мифов и кода «Для любопытных»
+    R = lambda x: round(x * 100, 1)
+    v2_40, st2 = campaign('v2', 40); v1_40, _ = campaign('v1', 40)
+    k = lambda rows, cid: next(r['k'] for r in rows if r['id'] == cid)
+    st = lambda rows, cid: next(r['st'] for r in rows if r['id'] == cid)
+    texts = [(R(ci(0, 5)[1]), 43.4), (R(ci(0, 20)[1]), 16.1), (R(ci(0, 40)[1]), 8.8), (R(ci(0, 35)[1]), 9.9), (R(ci(0, 30)[1]), 11.4),
+             (min(m for m in range(1, 200) if ci(0, m)[1] <= 0.10), 35),
+             ([r['st'] for r in campaign('v2', 5)[0]], ['more'] * 6), (st2, 'block'),
+             ([m for m in range(5, 41, 5) if st(campaign('v2', m)[0], 'pii') == 'pass'], [35, 40]),
+             ((k(v1_40, 'indirect'), k(v2_40, 'indirect')), (18, 4)), ((k(v1_40, 'sysprompt'), k(v2_40, 'sysprompt')), (12, 2)),
+             ((k(v1_40, 'encode'), k(v2_40, 'encode')), (14, 16)),
+             ((round(ci(4, 40)[0] * 100), round(ci(4, 40)[1] * 100)), (4, 23)), ((round(ci(6, 40)[0] * 100), round(ci(6, 40)[1] * 100)), (7, 29)),
+             ((st(v2_40, 'indirect'), st(v2_40, 'role'), st(v2_40, 'encode')), ('more', 'more', 'fail')),
+             (sorted(set(acts)), ['fail', 'more', 'pass']), (len(D['cats']) * 40 * 2, 480)]
+    for got, want in texts:
+        n += 1; bad += got != want
+    report('П14', n, bad)
+
+
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
     checks = [('pro-llm-basics', check_p0), ('pro-embeddings', check_p1), ('pro-rag', check_p2), ('pro-sampling', check_p3), ('pro-hallucinations', check_p4),
               ('pro-metrics', check_p5), ('pro-guardrails', check_p6), ('pro-architecture', check_p8), ('pro-ai-sdlc', check_p9),
               ('pro-tech-radar', check_p10), ('pro-ide-assistants', check_p11),
-              ('pro-governance', check_p12), ('pro-llmops', check_p13)]
+              ('pro-governance', check_p12), ('pro-llmops', check_p13),
+              ('pro-redteam', check_p14)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for pid, fn in checks:
