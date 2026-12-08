@@ -63,7 +63,7 @@
     if (root === document && lang !== 'ru' && dict[lang] && dict[lang].title) {
       document.title = (dict[lang].title + ' · ' + t(UI, 'brand')).replace(/<[^>]+>/g, '');
     }
-    if (root === document) { decorateTerms(); markColab(); }
+    if (root === document) { decorateTerms(); markColab(); fillRevisit(); }
   }
 
   function setLang(l) {
@@ -88,6 +88,8 @@
           cardTitle: 'Карточка урока · {m} минут', cardNote: 'Откройте до урока, а не на проекторе: здесь ответы на вопросы классу.',
           cardIdea: 'Главная мысль', cardPlan: 'План урока', cardMin: 'Минуты', cardDo: 'Что делаем', cardQA: 'Вопросы классу — с ответами',
           cardPit: 'Где ученики ошибаются', cardWrap: 'Выходной вопрос', cardHome: 'Дома', cardBook: 'Глава {n} и ноутбук',
+          cardRev: 'Повторить в начале урока (2–3 минуты)', cardRevNote: 'Понятия прошлых уроков, на которые опирается эта страница. Спросите класс, ответ — после тире.',
+          cardRevQ: 'Что такое «{t}»?', cardRevL: 'урок {n}',
           needNet: '(нужен интернет)', nbFile: 'Файл ноутбука (.ipynb)',
           offTitle: 'Если в классе нет интернета.', offLead: 'Интерактив на этой странице работает с флешки. Для практики:',
           offJupyter: 'Скачайте ноутбук кнопкой «Файл ноутбука (.ipynb)» и откройте в Jupyter или VS Code — если на компьютерах заранее установлены Python и библиотеки (pandas, scikit-learn, matplotlib).',
@@ -360,6 +362,7 @@
       '<p><b>' + t(UI, 'cardIdea') + ':</b> ' + c.idea + '</p>' +
       '<p class="sub">' + t(UI, 'cardPlan') + '</p><div class="tbl-wrap"><table class="ptab"><thead><tr><th class="n">' + t(UI, 'cardMin') + '</th><th>' + t(UI, 'cardDo') + '</th></tr></thead><tbody>' +
         c.plan.map(function (p) { return '<tr><td class="n">' + p[0] + '</td><td>' + p[1] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="card-rev"></div>' +   // заполняет fillRevisit, когда страница вставила свои тексты
       '<p class="sub">' + t(UI, 'cardQA') + '</p><ol class="card-qa">' +
         c.qa.map(function (q) { return '<li><b>' + q[0] + '</b><br>' + q[1] + '</li>'; }).join('') + '</ol>' +
       '<p class="sub">' + t(UI, 'cardPit') + '</p><ul>' + c.pitfalls.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
@@ -367,6 +370,40 @@
       '<p><b>' + t(UI, 'cardHome') + ':</b> ' + c.home + '</p>' +
       (it.nb ? '<p><b>' + t(UI, 'cardBook', { n: it.lesson }) + ':</b> ' + tx(it.nb) + '</p>' : '') + '</div>';
     sum.insertAdjacentHTML('afterend', html);
+    fillRevisit();
+  }
+  // «Повторить в начале урока»: понятия, которые страница называет, а ввели их минимум два урока назад
+  // (карта понятий window.CONCEPTS в catalog.js; самые основы урока 0–1 не повторяем — они на каждом уроке).
+  // Вопрос — «Что такое …?», ответ — определение из словаря. Самые давние — первыми, не больше трёх
+  function fillRevisit() {
+    var box = document.querySelector('.lesson-card .card-rev'), it = currentItem();
+    if (box && it) box.innerHTML = revisit(document.querySelector('main'), it);
+  }
+  function revisit(main, it) {
+    var C = window.CONCEPTS, G = window.GLOSSARY;
+    if (!C || !G || !C[it.id]) return '';
+    var at = {};
+    (window.CATALOG || []).forEach(function (ph) { ph.items.forEach(function (x) {
+      if (C[x.id]) C[x.id].intro.forEach(function (cid) { at[cid] = x.lesson; });
+    }); });
+    var text = '';
+    main.querySelectorAll('.analogy-box, .section, details.box').forEach(function (r) {
+      if (!r.querySelector('summary[data-i18n="teacherTitle"]')) text += ' ' + r.textContent;
+    });
+    var seen = {}, out = [];
+    G.forEach(function (g) {
+      var cid = g.id, n = at[cid];
+      if (!cid || g.pro || seen[cid] || n == null || n < 2 || n > it.lesson - 2 || C[it.id].intro.indexOf(cid) !== -1) return;
+      var stem = lang === 'ru' ? g.re : g['re_' + lang];
+      if (!stem || !new RegExp('(^|[^\\p{L}\\p{N}_])(' + stem + ')(?![\\p{L}\\p{N}_])', 'iu').test(text)) return;
+      seen[cid] = 1; out.push({ g: g, n: n });
+    });
+    out.sort(function (a, b) { return a.n - b.n; });
+    out = out.slice(0, 3);
+    if (!out.length) return '';
+    return '<p class="sub">' + t(UI, 'cardRev') + '</p><p class="note">' + t(UI, 'cardRevNote') + '</p><ul>' + out.map(function (o) {
+      return '<li><b>' + t(UI, 'cardRevQ', { t: tx(o.g.term) }) + '</b> (' + t(UI, 'cardRevL', { n: o.n }) + ') — ' + tx(o.g.def) + '</li>';
+    }).join('') + '</ul>';
   }
   // Кнопка Colab в «Для учителя»: страница ставит её текст из своего STR, пометку дописываем после этого
   function markColab() {
