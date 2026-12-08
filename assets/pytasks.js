@@ -58,7 +58,7 @@
       writeRules: 'Здесь код пишешь ты. Сайт не запускает Python, поэтому проверяет похожие ошибки и нужные части программы, а настоящую проверку делает твой Python: запусти код в Thonny или Colab и сравни вывод с тем, что напечатал Python у нас.',
       writeTag: 'Задание {i} из {n}', writeCheck: 'Проверить', writeCopy: 'Скопировать код', writeCopied: 'Скопировано',
       writeSolution: 'Показать решение', writeSolutionNote: 'Сначала попробуй сам — так запоминается лучше.',
-      writeKeys: 'Tab — отступ в 4 пробела; Esc, потом Tab — выйти из поля.', writeAria: 'Твой код, задание {i}',
+      writeKeys: 'Отступ — 4 пробела. После строки с двоеточием Enter сам ставит отступ, а чтобы выйти из блока (например, к <code>else</code>), нажми Backspace — он уберёт все 4 пробела. Tab — отступ; Esc, потом Tab — выйти из поля.', writeAria: 'Твой код, задание {i}',
       writeEmpty: 'Поле пустое — напиши программу.',
       writeSyntax: 'Строка {n}: {msg}', writeNeedTitle: 'Что должно быть в программе',
       writeOk: 'Похоже на решение! Теперь главная проверка: запусти код в Thonny или Colab. Python должен напечатать:',
@@ -69,6 +69,10 @@
       writeOut: 'Вывод эталона (записан настоящим Python):',
       syn_colon: 'в конце этой строки нужно двоеточие <code>:</code>',
       syn_indent: 'после строки с двоеточием следующая строка должна начинаться с отступа (4 пробела)',
+      syn_align: '<code>{kw}</code> стоит не под своим <code>{op}</code>: пиши его ровно под <code>{op}</code>, с тем же отступом (Backspace убирает 4 пробела)',
+      syn_extra: 'лишний отступ: строка сдвинута вправо, хотя строка выше не кончается двоеточием',
+      syn_afterReturn: 'после <code>return</code> функция уже закончила работу — эта строка не выполнится. Если она должна идти после функции, убери у неё отступ',
+      syn_case: 'Python различает большие и маленькие буквы: пиши <code>{w}</code>, а не <code>{W}</code>',
       syn_eq: 'в условии сравнивают двумя знаками <code>==</code>, один <code>=</code> — это «положить в переменную»',
       syn_printParen: 'у <code>print</code> скобки обязательны: <code>print(...)</code>',
       syn_quotes: 'кавычки “ ” из Word или мессенджера Python не понимает — набери обычные <code>"</code>',
@@ -85,7 +89,9 @@
       chk_try: '<code>try:</code>', chk_except: '<code>except ...:</code>',
       chk_class: 'класс <code>class Имя:</code>', chk_init: '<code>def __init__(self, ...)</code>', chk_self: 'атрибут <code>self.имя = ...</code>',
       ban_sum: 'без готовой <code>sum()</code> — посчитай циклом', ban_manyprint: 'один <code>print</code> внутри цикла, а не пять',
-      ban_literal: 'ответ посчитан, а не напечатан готовым текстом'
+      ban_literal: 'ответ посчитан, а не напечатан готовым текстом',
+      chk_text: 'текст — в кавычках: <code>name = "Gentoo"</code>', chk_range2: '<code>range(1, 6)</code> — два числа: с чего начать и где остановиться (не включая)',
+      ban_printInLoop: '<code>print(total)</code> — после цикла, без отступа: иначе он напечатает сумму на каждом шаге'
     }
   };
   function U(k, v) { return MLViz.t(UI, k, v); }
@@ -487,12 +493,35 @@
   function stripStrings(line) {   // строки и комментарий не мешают искать скобки и двоеточия
     return line.replace(/("[^"]*"|'[^']*')/g, '""').replace(/#.*$/, '');
   }
+  // Ветка, которая продолжает блок: под каким словом она должна стоять (с тем же отступом)
+  var OPENS = { 'else': /^(if|elif|for|while|try|except)\b/, 'elif': /^(if|elif)\b/, 'except': /^(try|except)\b/, 'finally': /^(try|except|else)\b/ };
+  var KEYWORDS = ['print', 'if', 'elif', 'else', 'for', 'while', 'def', 'return', 'class', 'import', 'from', 'try', 'except', 'in', 'len', 'range'];
   function syntaxIssues(code) {
     var lines = code.split('\n'), out = [], stack = [], pairs = { ')': '(', ']': '[', '}': '{' }, close = { '(': ')', '[': ']', '{': '}' };
     function add(n, key, v) { out.push(U('writeSyntax', { n: n, msg: U('syn_' + key, v) })); }
+    function indentOf(k) { return lines[k].match(/^\s*/)[0].length; }
+    function code_(k) { return stripStrings(lines[k]).trim(); }   // пустая строка или только комментарий — не код
+    function prevCode(k) { for (var j = k - 1; j >= 0; j--) if (code_(j)) return j; return -1; }
     lines.forEach(function (raw, i) {
       var n = i + 1, line = stripStrings(raw), s = line.trim();
       if (!s) return;
+      var ind = indentOf(i), p = prevCode(i);
+      // Print, If… — Python различает регистр (REVIEW4 W6)
+      var cap = /^([A-Z][a-z]+)\b/.exec(s);
+      if (cap && KEYWORDS.indexOf(cap[1].toLowerCase()) !== -1) add(n, 'case', { w: cap[1].toLowerCase(), W: cap[1] });
+      // else / elif / except — ровно под своим if / try (REVIEW4 W1, W5: Enter держит отступ, и else уходил внутрь ветки)
+      var kw = /^(else|elif|except|finally)\b/.exec(s);
+      if (kw) {
+        var ok = false;
+        for (var j = i - 1; j >= 0; j--) {
+          if (!code_(j) || indentOf(j) > ind) continue;
+          ok = indentOf(j) === ind && OPENS[kw[1]].test(code_(j));
+          break;
+        }
+        if (!ok) add(n, 'align', { kw: kw[1], op: kw[1] === 'except' || kw[1] === 'finally' ? 'try' : 'if' });
+      } else if (p >= 0 && !stack.length && ind > indentOf(p) && !/:$/.test(code_(p))) add(n, 'extra');   // «лесенка» отступов
+      // Строка в той же функции после return не выполнится (Enter оставил вызов внутри функции)
+      if (p >= 0 && /^return\b/.test(code_(p)) && ind === indentOf(p) && !kw) add(n, 'afterReturn');
       if (/[“”„]/.test(raw)) add(n, 'quotes');
       if ((raw.replace(/\\./g, '').match(/"/g) || []).length % 2 || (raw.replace(/\\./g, '').replace(/"[^"]*"/g, '').match(/'/g) || []).length % 2) add(n, 'string');
       if (/^print\s+[^(\s=]/.test(s)) add(n, 'printParen');
@@ -558,6 +587,14 @@
         } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey) {
           var line = v.slice(v.lastIndexOf('\n', a - 1) + 1, a), ind = line.match(/^\s*/)[0] + (/:\s*$/.test(line) ? '    ' : '');
           if (ind) { e.preventDefault(); ta.setRangeText('\n' + ind, a, b, 'end'); }
+        } else if (e.key === 'Backspace' && a === b && a > 0) {
+          // В отступе Backspace убирает до предыдущей ступени (4 пробела), а не 1 пробел: так выходят из блока к else
+          var before = v.slice(v.lastIndexOf('\n', a - 1) + 1, a);
+          if (/^ +$/.test(before)) {
+            e.preventDefault();
+            var cut = before.length % 4 || 4;
+            ta.setRangeText('', a - cut, a, 'end'); ta.dispatchEvent(new Event('input'));
+          }
         }
         escNext = false;
         if (e.key === 'Tab' || e.key === 'Enter') ta.dispatchEvent(new Event('input'));

@@ -947,10 +947,12 @@ CHECKS = {
     'try': r'^\s*try\s*:\s*$', 'except': r'^\s*except\b.*:\s*$',
     'class': r'^\s*class\s+\w+.*:\s*$', 'init': r'def\s+__init__\s*\(\s*self', 'self': r'\bself\.\w+\s*=',
     'sum': r'\bsum\s*\(', 'manyprint': r'print[\s\S]*\bprint\b',
+    # REVIEW4: текст в кавычках (name = Gentoo — NameError), range с двумя числами, итог печатают после цикла
+    'text': r'^\s*\w+\s*=\s*["\']', 'range2': r'\brange\s*\(\s*[^,()]+,', 'printInLoop': r'^[ \t]+print\s*\(\s*total\b',
 }
 WRITES = {
     'py-print': [
-        dict(id='w1a', need=['assign', 'print'], starter='# заведи переменные name и mass\n', solution='''
+        dict(id='w1a', literal=False, need=['assign', 'text', 'print'], starter='# заведи переменные name и mass\n', solution='''
 name = "Gentoo"
 mass = 5000
 print(name, mass)
@@ -991,11 +993,11 @@ print(species)
 '''),
     ],
     'py-for': [
-        dict(id='w4a', need=['for', 'range', 'print'], ban=['manyprint'], starter='', solution='''
+        dict(id='w4a', need=['for', 'range2', 'print'], ban=['manyprint'], starter='', solution='''
 for i in range(1, 6):
     print(i)
 '''),
-        dict(id='w4b', need=['for', 'plus', 'print'], ban=['sum'], starter='masses = [3750, 3800, 3250]\n', solution='''
+        dict(id='w4b', need=['for', 'plus', 'print'], ban=['sum', 'printInLoop'], starter='masses = [3750, 3800, 3250]\n', solution='''
 masses = [3750, 3800, 3250]
 total = 0
 for m in masses:
