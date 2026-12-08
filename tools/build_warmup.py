@@ -29,19 +29,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TASKS = {
     1: [
         dict(id='l1a', type='out', topic='if', code='''
-flipper = 210
+flipper = 210   # flipper — крыло: его длина в мм
 if flipper > 206:
     print("Gentoo")
 else:
     print("not Gentoo")
 ''', wrong=['not Gentoo', 'Gentoo\nnot Gentoo', 'flipper']),
         dict(id='l1b', type='out', topic='var', code='''
-border = 200
+border = 200   # border — граница
 border = border + 6
 print(border)
 ''', wrong=['200', '6', 'border + 6']),
         dict(id='l1c', type='bug', topic='if', code='''
-flipper = 190
+flipper = 190   # длина крыла в мм
 if flipper > 206
     print("Gentoo")
 '''),

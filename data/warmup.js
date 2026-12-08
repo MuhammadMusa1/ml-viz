@@ -6,7 +6,7 @@ window.WARMUP = {
    "id": "l1a",
    "type": "out",
    "topic": "if",
-   "code": "flipper = 210\nif flipper > 206:\n    print(\"Gentoo\")\nelse:\n    print(\"not Gentoo\")",
+   "code": "flipper = 210   # flipper — крыло: его длина в мм\nif flipper > 206:\n    print(\"Gentoo\")\nelse:\n    print(\"not Gentoo\")",
    "choices": [
     "Gentoo",
     "not Gentoo",
@@ -18,7 +18,7 @@ window.WARMUP = {
    "id": "l1b",
    "type": "out",
    "topic": "var",
-   "code": "border = 200\nborder = border + 6\nprint(border)",
+   "code": "border = 200   # border — граница\nborder = border + 6\nprint(border)",
    "choices": [
     "206",
     "200",
@@ -30,7 +30,7 @@ window.WARMUP = {
    "id": "l1c",
    "type": "bug",
    "topic": "if",
-   "code": "flipper = 190\nif flipper > 206\n    print(\"Gentoo\")",
+   "code": "flipper = 190   # длина крыла в мм\nif flipper > 206\n    print(\"Gentoo\")",
    "line": 2,
    "err": "SyntaxError"
   },

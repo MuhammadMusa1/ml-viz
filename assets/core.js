@@ -854,6 +854,7 @@
   // o.start(q) — сброс перед новой игрой (по желанию)
   // o.round(q) — подготовить раунд q.i (0, 1, …): показать вопрос, кнопки ответа
   // o.onEnd(q) — после показа итога (по желанию)
+  // o.onMyth(q) — перед вопросом «правда или миф»: убрать с графика последний раунд (по желанию, REVIEW4 L13)
   function quiz(o) {
     var box = o.box;
     function part(id, tag, first) {
@@ -899,6 +900,7 @@
       var claim = isMyth ? m[0] : fact.trim();
       q.myth = { ok: null };
       box.classList.add('myth-on');
+      if (o.onMyth) o.onMyth(q);
       mythBox = document.createElement('div');
       mythBox.className = 'myth-round';
       mythBox.innerHTML = '<p class="mb-0"><b>«' + claim + '»</b></p><div class="choices mt-2"></div>';

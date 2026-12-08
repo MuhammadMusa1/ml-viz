@@ -169,7 +169,7 @@
         gameAsk: 'Какой здесь коэффициент корреляции r?',
         guessLabel: 'Твоя догадка',
         checkBtn: 'Проверить',
-        gameLine: 'На самом деле r = <b>{r}</b>. Ты ошибся на {d} — <b>+{p}</b> очков.',
+        gameLine: 'На самом деле r = <b>{r}</b>. Ошибка — {d}. Очки за раунд: <b>+{p}</b>.',
         next: 'Следующий раунд',
         finish: 'Итог',
         again: 'Сыграть ещё ↺',
@@ -474,6 +474,7 @@
       el('rVal').textContent = hide ? T('rHidden') : fmtR(fit.r);
       el('rText').textContent = hide ? '' : describe(fit.r);
       el('rNote').textContent = T('rNote', { n: pts.length });
+      el('rBox').hidden = !pts.length;   // вопрос-миф после игры: облака нет — и r не показываем
 
       if (m === 'penguins') {
         el('selX').value = state.a; el('selY').value = state.b;
@@ -562,6 +563,7 @@
         el('checkBtn').hidden = false;
         refresh();
       },
+      onMyth: function () { state.game = { pts: [], answered: false }; el('checkBtn').hidden = true; refresh(); },   // на вопросе-мифе облако раунда убираем
       onEnd: function () { el('checkBtn').hidden = true; }
     });
     // Очки раунда: r округляем до сотых (как на экране), за каждую сотую ошибки −1 очко
