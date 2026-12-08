@@ -6,7 +6,11 @@
 Для каждого конвейера выводит число правильных ответов на test (из 69):
   * KNN, K = 1..25: без масштаба, с Pipeline(StandardScaler, KNN), и с «утечкой» (scaler обучен на всех данных);
   * дерево, max_depth = 1..6: без масштаба и с масштабом.
+Кросс-валидация (урок 10): верных в каждой из 5 частей train, как cross_val_score(cv=5);
+настройки, где sklearn по частям зависит от разбора ничьих, должны совпасть со списком CV_TIES на странице.
 """
+from pathlib import Path
+
 from palmerpenguins import load_penguins
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
@@ -61,6 +65,31 @@ for d in range(1, 7):
     print(f'        {d}  {val_score(DecisionTreeClassifier(max_depth=d, random_state=42)):12d}  '
           f'{val_score(make_pipeline(StandardScaler(), DecisionTreeClassifier(max_depth=d, random_state=42))):11d}')
 
+# Кросс-валидация на странице (урок 10): train делим на 5 частей как cross_val_score(cv=5) —
+# StratifiedKFold без перемешивания; Pipeline учит масштаб заново внутри каждой части
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+FOLDS = list(StratifiedKFold(5).split(X_train, y_train))
+
+
+def cv_counts(model):
+    out = []
+    for fit_i, val_i in FOLDS:
+        m = model.fit(X_train.iloc[fit_i], y_train.iloc[fit_i])
+        out.append(int((m.predict(X_train.iloc[val_i]) == y_train.iloc[val_i]).sum()))
+    return out
+
+
+print('\nКросс-валидация (5 частей train), верных в каждой части из', [len(v) for _, v in FOLDS])
+print('KNN:  K  без масштаба            Pipeline')
+for k in range(1, 26):
+    print(f'     {k:2d}  {cv_counts(KNeighborsClassifier(n_neighbors=k))}  '
+          f'{cv_counts(make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)))}')
+print('Дерево: max_depth  без масштаба  с масштабом')
+for d in range(1, 7):
+    print(f'        {d}  {cv_counts(DecisionTreeClassifier(max_depth=d, random_state=42))}  '
+          f'{cv_counts(make_pipeline(StandardScaler(), DecisionTreeClassifier(max_depth=d, random_state=42)))}')
+
 # ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
 from expect import expect, done
 expect('std массы и длины клюва по train', (round(sc.scale_[1]), round(sc.scale_[0], 1)), (813, 5.5))
@@ -71,4 +100,31 @@ expect('K = 5 на test: без масштаба / с масштабом', (scor
 expect('validation: KNN с масштабом K = 5 / дерево глубины 2',
        (val_score(make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))),
         val_score(DecisionTreeClassifier(max_depth=2, random_state=42))), (67, 63))
+cv_raw5 = cv_counts(KNeighborsClassifier(n_neighbors=5))
+cv_pipe5 = cv_counts(make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5)))
+expect('кросс-валидация K = 5: верных без масштаба / с масштабом (из 273)', (sum(cv_raw5), sum(cv_pipe5)), (209, 259))
+expect('кросс-валидация K = 5: разброс частей без масштаба / с масштабом',
+       ((min(cv_raw5), max(cv_raw5)), (min(cv_pipe5), max(cv_pipe5))), ((40, 45), (50, 54)))
+from sklearn.dummy import DummyClassifier
+pct = lambda c: round(100 * sum(x / len(v) for x, (_, v) in zip(c, FOLDS)) / 5)
+cv_lazy = cv_counts(DummyClassifier(strategy='most_frequent'))
+expect('кросс-валидация K = 5, % (как .mean()): без масштаба / с масштабом / «ленивая»',
+       (pct(cv_raw5), pct(cv_pipe5), pct(cv_lazy)), (77, 95, 42))
+expect('кросс-валидация = cross_val_score', round(cross_val_score(
+    make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5)), X_train, y_train, cv=5).mean() * 100), 95)
+# Ничьи: где результат по частям зависит от algorithm у KNN или random_state у дерева, страница пишет об этом (CV_TIES)
+import re
+ties = []
+for sc_on in (0, 1):
+    wrap = (lambda m: make_pipeline(StandardScaler(), m)) if sc_on else (lambda m: m)
+    for k in range(1, 26):
+        if len({tuple(cv_counts(wrap(KNeighborsClassifier(n_neighbors=k, algorithm=a)))) for a in ('brute', 'kd_tree', 'ball_tree')}) > 1:
+            ties.append(f'knn {sc_on} {k}')
+    for d in range(1, 7):
+        if len({tuple(cv_counts(wrap(DecisionTreeClassifier(max_depth=d, random_state=rs)))) for rs in range(50)}) > 1:
+            ties.append(f'tree {sc_on} {d}')
+page = open(Path(__file__).resolve().parent.parent / 'viz' / 'pipeline' / 'index.html', encoding='utf-8').read()
+expect('настройки с ничьими в кросс-валидации = CV_TIES на странице', sorted(ties),
+       sorted(re.findall(r"'([a-z]+ \d \d+)'", re.search(r'var CV_TIES = \[(.*?)\]', page).group(1))))
+expect('размер train и частей', (len(y_train), [len(v) for _, v in FOLDS]), (273, [55, 55, 55, 54, 54]))
 done()

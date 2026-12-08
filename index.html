@@ -49,6 +49,7 @@
         done: 'Пройден',
         current: 'Продолжить',
         pagesN: '· {n} страницы',
+        optional: 'по желанию — урок засчитывается и без этой страницы',
         progress: 'Пройдено уроков: <b>{d} из {n}</b>',
         progressTitle: 'Пройдено уроков',
         progressCount: '<b>{d}</b> из {n}',
@@ -128,7 +129,9 @@
     var ITEM = {};
     CATALOG.forEach(function (ph) { ph.items.forEach(function (it) { ITEM[it.id] = it; }); });
     function isDone(id) { return DONE.indexOf(id) !== -1; }
-    function lessonDone(n) { return BY_LESSON[n].every(isDone); }
+    // Страница «по желанию» (it.optional, например attention) на прохождение урока не влияет
+    function req(it) { return !it.optional; }
+    function lessonDone(n) { return BY_LESSON[n].filter(function (id) { return req(ITEM[id]); }).every(isDone); }
     // Следующая страница: первая недоигранная в первом непройденном уроке (null — всё пройдено)
     // Урок 0 (подготовка) предлагаем только совсем новичку. Кто уже начал курс, продолжает с первого
     // непройденного урока 1–24, даже если урок 0 пропустил.
@@ -136,7 +139,7 @@
       for (var i = 0; i < LESSONS.length; i++) {
         if (LESSONS[i] < 1 && mainDone()) continue;
         var ids = BY_LESSON[LESSONS[i]];
-        for (var j = 0; j < ids.length; j++) if (!isDone(ids[j])) return ITEM[ids[j]];
+        for (var j = 0; j < ids.length; j++) if (req(ITEM[ids[j]]) && !isDone(ids[j])) return ITEM[ids[j]];
       }
       return null;
     }
@@ -231,10 +234,10 @@
     // Метки только три: «Пройден», «Продолжить», «Скоро»; открытый урок — без метки
     function card(group, next, span) {
       var it = group[0], ready = group.every(function (g) { return g.status === 'ready'; });
-      var done = ready && group.every(function (g) { return isDone(g.id); });
+      var done = ready && group.filter(req).every(function (g) { return isDone(g.id); });
       var cur = !done && next && group.some(function (g) { return g.id === next.id; });
       // Карточка ведёт на первую недоигранную страницу урока
-      var target = group.filter(function (g) { return !isDone(g.id); })[0] || it;
+      var target = group.filter(function (g) { return req(g) && !isDone(g.id); })[0] || it;
       var status = !ready ? MLViz.icon('clock') + MLViz.t(STR, 'planned')
         : done ? MLViz.icon('check') + MLViz.t(STR, 'done')
         : cur ? MLViz.icon('arrow') + MLViz.t(STR, 'current') : '';
@@ -242,7 +245,8 @@
       var pages = group.length > 1
         ? '<div class="card-meta"><span class="pages">' + group.map(function (g) {
             var p = MLViz.lessonPart(g);
-            return '<a href="' + pageHref(g) + '" class="' + (isDone(g.id) ? 'on' : '') + '" aria-label="' + esc(MLViz.lessonLabel(g)) + '">' + p.n + '.' + p.k + '</a>';
+            return '<a href="' + pageHref(g) + '" class="' + (isDone(g.id) ? 'on' : '') + '" aria-label="' + esc(MLViz.lessonLabel(g) + (g.optional ? ' · ' + MLViz.t(STR, 'optional') : '')) + '"' +
+              (g.optional ? ' title="' + MLViz.t(STR, 'optional') + '"' : '') + '>' + p.n + '.' + p.k + (g.optional ? '*' : '') + '</a>';
           }).join('') + '</span><span>' + MLViz.t(STR, 'pagesN', { n: group.length }) + '</span></div>'
         : '';
       var cls = 'card s' + span + (ready ? '' : ' planned') + (done ? ' done' : '') + (cur ? ' current' : '');
@@ -272,7 +276,7 @@
         var sp = spans(groups.length);
         var cards = groups.map(function (g, i) { return card(g, next, sp[i]); }).join('');
         var P = phaseParts(ph), id = 'ph' + pi;
-        var nDone = groups.filter(function (g) { return g.every(function (x) { return x.status === 'ready' && isDone(x.id); }); }).length;
+        var nDone = groups.filter(function (g) { return g.filter(req).every(function (x) { return x.status === 'ready' && isDone(x.id); }); }).length;
         var anchor = ph.pro != null ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : '';
         // Пройденная фаза сворачивается в одну строку; нажатие (или Enter) раскрывает её
         if (nDone === groups.length) {
