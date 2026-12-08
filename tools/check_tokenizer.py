@@ -21,7 +21,7 @@ SPACE = '▁'
 src = (Path(__file__).parent.parent / 'data' / 'tok_corpus.js').read_text(encoding='utf-8')
 corpus = json.loads(src[src.index('{'):src.rindex('}') + 1])['text']
 
-WORD = re.compile(r'[a-zа-яё0-9]+|[^\sa-zа-яё0-9]')
+WORD = re.compile(r'\w+|[^\w\s]')   # слово — буквы и цифры любого языка (и таджикские қ ҳ ҷ), знак — один символ
 
 
 def pieces(text):
@@ -117,4 +117,9 @@ texts = [page_js('tokens', 'LESSON.defaultText'), 'Токенизатор реж
 for t in texts:
     got = page_js('tokens', f'[...Array({len(merges) + 1}).keys()].map(n => LESSON.encode({json.dumps(t)}, n))')
     expect(f'страница: токены «{t[:30]}…» при 0…{len(merges)} слияниях', got, [encode(t, merges, n) for n in range(len(merges) + 1)])
+# Таджикское слово — одно слово с «▁», а не «▁қ» + «▁алам»; код «Для любопытных» — с тем же WORD
+expect('таджикское слово при 0 слияниях', encode('қалами ҷавон', merges, 0), ['▁', 'қ', 'а', 'л', 'а', 'м', 'и', '▁', 'ҷ', 'а', 'в', 'о', 'н'])
+expect('страница: таджикское слово', page_js('tokens', 'LESSON.encode("қалами ҷавон", 0)'), encode('қалами ҷавон', merges, 0))
+html = (Path(__file__).resolve().parent.parent / 'viz' / 'tokens' / 'index.html').read_text(encoding='utf-8')
+expect('код «Для любопытных» режет по тому же WORD', "re.findall(r\\'" + WORD.pattern.replace('\\', '\\\\') + "\\'" in html, True)
 done()
