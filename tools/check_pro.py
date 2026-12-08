@@ -31,6 +31,8 @@
       для 4 метрик × все пороги ползунка × k=1..3; действие дежурного (16 сочетаний) ↔ numpy
   П14 доля успешных атак, интервал Уилсона и решение о выпуске: 6 категорий × 2 версии × 8 размеров кампании,
       все k из n до 60, раунды игры ↔ scipy.stats.binomtest(...).proportion_ci(method='wilson')
+  П15 стоимость облака и своего сервера, число GPU: 3 модели × 8 объёмов × 5 входов × 8 выходов × запас; точка окупаемости
+      (и что это правда граница); раунды игры ↔ тот же расчёт на Python
 
 Пример сверки (П5, порог 0.5):
   >>> model = GaussianNB().fit(X_train[['bill_length_mm', 'body_mass_g']], y_train)
@@ -563,13 +565,77 @@ def check_p14(pg):
     report('П14', n, bad)
 
 
+# ---------------------------------------------------------------- П15
+def check_p15(pg):
+    D = data('pro-cost'); bad = n = 0
+
+    def costs(req, tin, tout, mk, reserve):
+        m, gp = D['models'][mk], D['gpu']
+        cloud = req * 30 * (tin * m['pin'] + tout * m['pout']) / 1e6
+        per_rep = math.ceil(m['p'] * D['bits'] / 8 * D['memK'] / gp['mem'])
+        need = req * D['peak'] / 3600 * (tout + D['prefill'] * tin)
+        reps = max(1, math.ceil(need / m['tps'])) + (1 if reserve else 0)
+        gpus = reps * per_rep
+        onprem = gpus * gp['price'] / D['months'] + gpus * gp['kw'] * 24 * 30 * gp['kwh'] + D['support']
+        return cloud, onprem, gpus
+
+    def breakeven(tin, tout, mk, reserve):
+        # Независимо от страницы: перебор объёма с шагом 1 запрос в день не нужен — на каждой ступеньке
+        # свой сервер постоянен, облако линейно; решаем на каждой ступеньке уравнение cloud(x) = onprem
+        m = D['models'][mk]; a = 30 * (tin * m['pin'] + tout * m['pout']) / 1e6
+        step = m['tps'] * 3600 / (D['peak'] * (tout + D['prefill'] * tin))
+        for r in range(1, 1001):
+            lo, hi = (r - 1) * step, r * step
+            if lo > 1e6: return None
+            x = max(lo, costs((lo + hi) / 2, tin, tout, mk, reserve)[1] / a)
+            if x <= hi: return x
+        return None
+
+    for mk in D['models']:
+        for req in D['reqs']:
+            for tin in D['tins']:
+                for tout in range(100, 801, 100):
+                    for res in (False, True):
+                        c, o, gpus = costs(req, tin, tout, mk, res)
+                        got = pg.evaluate(f'PRO_COST.costs({req}, {tin}, {tout}, {json.dumps(mk)}, {json.dumps(res)})')
+                        n += 1; bad += abs(got['cloud'] - c) > 1e-6 or abs(got['onprem'] - o) > 1e-6 or got['gpus'] != gpus
+        for tin in D['tins']:
+            for tout in range(100, 801, 100):
+                for res in (False, True):
+                    b = breakeven(tin, tout, mk, res)
+                    got = pg.evaluate(f'PRO_COST.breakeven({tin}, {tout}, {json.dumps(mk)}, {json.dumps(res)})')
+                    n += 1; bad += (got is None) != (b is None) or (b is not None and abs(got - b) > 1e-6)
+                    # Окупаемость — правда граница: чуть левее облако дешевле, в ней свой сервер не дороже
+                    if b is not None:
+                        n += 1; bad += not (costs(b * 0.999, tin, tout, mk, res)[0] < costs(b * 0.999, tin, tout, mk, res)[1] + 1e-9
+                                            and costs(b, tin, tout, mk, res)[1] <= costs(b, tin, tout, mk, res)[0] + 1e-6)
+    wins = [costs(s['req'], s['tin'], s['tout'], s['m'], True) for s in D['game']]
+    # Числа из текстов страницы, мифов и кода «Для любопытных»
+    c0, o0, g0 = costs(10000, 2000, 300, 'mid', True)
+    c3, o3, g3 = costs(300000, 2000, 300, 'mid', True)
+    texts = [(round(c0), 576), (round(o0), 5016), (g0, 2), (round(o0 / c0), 9),
+             (round(g0 * 35000 / 36), 1944), (round(g0 * 720 * 0.05), 72), (round(10000 * 0.15 / 3600 * (300 + 200)), 208),
+             (round(c3), 17280), (round(o3), 11066), (g3, 8), (round(breakeven(2000, 300, 'mid', True), -3), 122000),
+             (round(breakeven(8000, 300, 'mid', True), -3), 36000),
+             (round(costs(10000, 8000, 300, 'mid', True)[0] / c0, 1), 2.9),
+             (round(costs(10000, 2000, 300, 'mid', False)[1]), 4008),
+             (round(costs(300000, 1000, 200, 'small', True)[0]), 2430), (round(costs(300000, 1000, 200, 'small', True)[1]), 6025),
+             (breakeven(1000, 200, 'small', True), None),
+             (round(32 * 1.3, 1), 41.6), (sum(c <= o for c, o, _ in wins), 5),
+             (min(abs(c - o) / min(c, o) for c, o, _ in wins) > 0.5, True)]
+    for got, want in texts:
+        n += 1; bad += got != want
+    report('П15', n, bad)
+
+
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
     checks = [('pro-llm-basics', check_p0), ('pro-embeddings', check_p1), ('pro-rag', check_p2), ('pro-sampling', check_p3), ('pro-hallucinations', check_p4),
               ('pro-metrics', check_p5), ('pro-guardrails', check_p6), ('pro-architecture', check_p8), ('pro-ai-sdlc', check_p9),
               ('pro-tech-radar', check_p10), ('pro-ide-assistants', check_p11),
               ('pro-governance', check_p12), ('pro-llmops', check_p13),
-              ('pro-redteam', check_p14)]
+              ('pro-redteam', check_p14),
+              ('pro-cost', check_p15)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for pid, fn in checks:

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Стоимость и сайзинг LLM · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    .feature { font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text-strong); margin: 0 0 8px; }
+    .chk { display: flex; gap: 10px; align-items: center; min-height: var(--tap); cursor: pointer; font-size: var(--fs-label); }
+    .chk input { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
+    .val { float: right; font-weight: 700; color: var(--text-strong); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout">
+      <div class="viz-main">
+        <div class="stage">
+          <p class="feature" data-i18n="feature"></p>
+          <canvas id="cv"></canvas>
+          <div class="hint" id="hint"></div>
+        </div>
+        <p class="sim-note" data-i18n="simNote"></p>
+        <div class="stage viz-extra">
+          <h2 class="h3 sub" data-i18n="resTitle"></h2>
+          <div class="kpis" id="kpis"></div>
+          <div class="tbl-wrap mt-3"><table class="ptab" id="tco"></table></div>
+          <p class="note" id="resNote"></p>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="seg modes" id="modes">
+          <button type="button" id="modeExplore" data-i18n="modeExplore"></button>
+          <button type="button" id="modeGame" data-i18n="modeGame"></button>
+        </div>
+
+        <div id="explorePanel">
+          <h2 data-i18n="modelTitle"></h2>
+          <div class="seg wrapping mt-2" id="models"></div>
+          <p class="note" id="modelNote"></p>
+          <h2 class="mt-4"><label for="req" data-i18n="reqL"></label> <span class="val" id="reqV"></span></h2>
+          <input type="range" id="req" min="0" max="7" step="1" style="width:100%">
+          <h2 class="mt-4"><label for="tin" data-i18n="tinL"></label> <span class="val" id="tinV"></span></h2>
+          <input type="range" id="tin" min="0" max="4" step="1" style="width:100%">
+          <p class="note mb-0" data-i18n="tinNote"></p>
+          <h2 class="mt-4"><label for="tout" data-i18n="toutL"></label> <span class="val" id="toutV"></span></h2>
+          <input type="range" id="tout" min="100" max="800" step="100" style="width:100%">
+          <label class="chk mt-2"><input type="checkbox" id="reserve"><span data-i18n="reserveL"></span></label>
+        </div>
+
+        <div id="gamePanel" class="game-box" hidden>
+          <h2 id="gameStep"></h2>
+          <p class="mt-2 mb-0" id="gameItem"></p>
+          <p class="mt-2 mb-0" data-i18n="gameAsk"></p>
+          <div class="choices one" id="gameChoices"></div>
+          <p id="gameResult" role="status" class="mt-3 mb-0"></p>
+          <button type="button" id="nextBtn" class="primary" hidden></button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="hiddenTitle"></h2>
+      <div data-i18n-html="hiddenBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="saveTitle"></h2>
+      <div data-i18n-html="saveBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="mathTitle"></summary>
+      <div data-i18n-html="mathBody"></div>
+    </details>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pro.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    var STR = {
+      ru: {
+        title: 'Стоимость и сайзинг: облако или свой сервер',
+        analogy: '<b>Облако или свой сервер — как такси или своя машина.</b> Такси платишь за каждую поездку, машину — сразу и много, плюс бензин и механик, зато каждая поездка потом почти бесплатна. Ездишь редко — дешевле такси, каждый день и далеко — своя машина. С LLM так же: облачный API берёт плату за каждый токен, свой сервер с GPU — за покупку, электричество и людей.',
+        feature: 'Сколько стоит LLM-бот в месяц: облачный API и свой сервер с GPU',
+        cvLabel: 'График стоимости в месяц в зависимости от числа запросов в день (логарифмические оси): прямая облачного API, ступеньки своего сервера, точка окупаемости и текущий объём.',
+        simNote: 'Упрощённая модель: цены API, GPU, электричества и поддержки — примерный порядок, не предложение поставщика; все суммы в долларах США. Расчёт стоимости, числа GPU и точки окупаемости по этим цифрам настоящий. Перед решением берут свежие цены и меряют свою нагрузку.',
+        modeExplore: 'Исследуй', modeGame: 'Игра: что дешевле?',
+        modelTitle: 'Класс модели',
+        m_small: 'Малая (8B)', m_mid: 'Средняя (32B)', m_large: 'Большая (70B)',
+        modelNote: 'API: {pin} $ за 1 млн токенов на входе, {pout} $ — на выходе. Свой сервер: {gb} ГБ памяти → {g} GPU на копию модели, до {tps} токенов/с на копию.',
+        reqL: 'Запросов в день', tinL: 'Токенов на входе', toutL: 'Токенов в ответе',
+        reserveL: 'Запасная копия модели (N+1) на случай сбоя',
+        tinNote: 'Вход = вопрос клиента + найденный контекст RAG.',
+        lCloud: 'облачный API', lOnprem: 'свой сервер', lBreak: 'окупаемость', lNow: 'сейчас',
+        axReq: 'Запросов в день', axCost: '$ в месяц',
+        resTitle: 'Расчёт для текущих настроек',
+        kCloud: 'Облако, $ в месяц', kOnprem: 'Свой сервер, $ в месяц', kGpu: 'GPU на своём сервере', kBreak: 'Окупаемость, запросов в день',
+        never: 'не окупается',
+        thItem: 'Статья', thCloud: 'Облако', thOnprem: 'Свой сервер',
+        rToken: 'Токены (36 мес.)', rGpu: 'Покупка GPU и серверов', rPower: 'Электричество и охлаждение (36 мес.)', rSupport: 'Поддержка: инженеры, стойка (36 мес.)',
+        rTotal: 'Итого за 3 года (TCO)', rPerReq: 'Цена одного запроса',
+        noteCloud: 'При {req} запросах в день облако дешевле: {c} против {o} в месяц. Свой сервер окупится примерно с {b} запросов в день.',
+        noteCloudNever: 'При {req} запросах в день облако дешевле: {c} против {o} в месяц. С такими настройками свой сервер не окупается даже при 1 млн запросов в день.',
+        noteOnprem: 'При {req} запросах в день свой сервер дешевле: {o} против {c} в месяц. Граница — примерно {b} запросов в день.',
+        hintExplore: 'Двигай объём и длину запросов. Облако растёт ровно с числом запросов, свой сервер — ступеньками, когда нужна ещё одна копия модели. Где линии пересекаются — точка окупаемости.',
+        hintGame: 'Прочитай сценарий и реши, что дешевле за 3 года. Подсказка: сравни объём и длину запросов с точкой окупаемости.',
+        gameAsk: 'Что дешевле за 3 года?',
+        a_cloud: 'Облачный API', a_onprem: 'Свой сервер с GPU',
+        gameItem: '{m}: <b>{req}</b> запросов в день, {tin} токенов на входе, {tout} в ответе, с запасной копией.',
+        gameRight: 'Верно!', gameWrong: 'Не так.',
+        gameLine: '{verdict} Дешевле: <b>{a}</b>. Облако — {c} в месяц, свой сервер — {o} ({g} GPU).',
+        gameStep: 'Сценарий {i} из {n}', next: 'Следующий сценарий →', finish: 'Итог', again: 'Сыграть ещё ↺',
+        gameOver: 'Итог: <b>{s} из {n}</b>. Свой сервер выигрывает при большом объёме и длинном контексте; при малом объёме он стоит почти одинаково, даже когда простаивает.',
+        howTitle: 'Как это работает',
+        howBody:
+          '<ol>' +
+          '<li><b>Цена запроса в облаке</b> = токены на входе × цена входа + токены ответа × цена выхода. Контекст RAG (П2) — главная часть входа: 4 найденных чанка легко дают 2000 токенов на каждый вопрос.</li>' +
+          '<li><b>Память → GPU.</b> Модель в 8 битах занимает примерно столько ГБ, сколько в ней миллиардов параметров (П0), плюс запас на KV-кэш. Не влезает в одну GPU — копия модели занимает несколько.</li>' +
+          '<li><b>Пиковая нагрузка → копии модели.</b> Сервер должен выдержать самый загруженный час, а не среднее: здесь в пиковый час приходит 15% дневных запросов. Не хватает скорости одной копии — ставят ещё.</li>' +
+          '<li><b>TCO — полная стоимость владения</b> за 3 года: покупка GPU и серверов, электричество с охлаждением, люди и стойка. Запасная копия (N+1) стоит денег, но без неё сбой одной GPU — простой бота.</li>' +
+          '<li><b>Окупаемость.</b> Облако растёт ровно с объёмом, свой сервер почти не зависит от него до следующей ступеньки. Ниже точки окупаемости дешевле облако, выше — свой сервер.</li>' +
+          '</ol>',
+        hiddenTitle: 'Чего нет в калькуляторе',
+        hiddenBody:
+          '<ul>' +
+          '<li><b>Данные.</b> Банковская тайна и ПДн могут запретить облако за рубежом (П12) — тогда выбор между своим сервером и облаком внутри страны, а не по цене.</li>' +
+          '<li><b>Качество.</b> Сравнивать можно только модели одного уровня: дешёвая своя модель, которая отвечает хуже, обходится дороже через жалобы и операторов. Проверяют на своём golden set (П5).</li>' +
+          '<li><b>Загрузка.</b> Ночью свой сервер простаивает, а платить за него всё равно надо. Его можно занять пакетными задачами: разбором документов, суммаризацией звонков.</li>' +
+          '<li><b>Время и риск.</b> Закупка GPU занимает месяцы, нужны инженеры, которые умеют запускать и обновлять модели. Облако начинает работать в тот же день.</li>' +
+          '<li><b>Курс и цены.</b> Цены API за последние годы заметно падали, а GPU покупают за доллары сразу. Расчёт пересматривают раз в полгода.</li>' +
+          '</ul>',
+        saveTitle: 'Как снизить стоимость',
+        saveBody:
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Приём</th><th>Что даёт</th></tr></thead><tbody>' +
+          '<tr><td>Короче контекст</td><td>Меньше чанков, только нужные куски документов (П2) — вход дешевле и ответ часто точнее</td></tr>' +
+          '<tr><td>Маршрутизация</td><td>Простые вопросы — малой модели, сложные — большой (П7)</td></tr>' +
+          '<tr><td>Кеширование</td><td>Частые вопросы («какой тариф…») — готовый проверенный ответ без вызова модели; кеш промпта у провайдера</td></tr>' +
+          '<tr><td>Лимиты</td><td>Предел токенов ответа и запросов на клиента — защита и от ошибок, и от злоупотреблений</td></tr>' +
+          '<tr><td>Мониторинг стоимости</td><td>Цена в день рядом с качеством (П13): новый промпт может удвоить вход незаметно</td></tr>' +
+          '</tbody></table></div>',
+        tryTitle: 'Попробуй сам',
+        tryBody:
+          '<ul>' +
+          '<li>Средняя модель, 10 000 запросов в день, 2000 токенов на входе, 300 в ответе. Во сколько раз облако дешевле своего сервера? Из чего складываются расходы на свой сервер?</li>' +
+          '<li>Не меняя остального, найди объём, при котором свой сервер становится дешевле. Сколько тогда GPU?</li>' +
+          '<li>Поставь 8000 токенов на входе вместо 2000. Как сдвинулась точка окупаемости и почему?</li>' +
+          '<li>Выключи запасную копию. Что изменилось в стоимости своего сервера и чем банк за это рискует?</li>' +
+          '<li>Малая модель, 300 000 запросов в день, 1000 токенов на входе. Почему свой сервер так и не стал дешевле облака?</li>' +
+          '</ul>',
+        mathTitle: 'Для любопытных: формулы калькулятора',
+        mathBody:
+          '<p><b>Облако в месяц</b> = запросов в день × 30 × (вход × цена входа + выход × цена выхода) / 1 000 000.</p>' +
+          '<p><b>GPU на копию</b> = ⌈параметры (млрд) × 8 бит / 8 × 1.3 / 80 ГБ⌉. <b>Нужная скорость</b> = запросов в день × 0.15 / 3600 × (выход + 0.1 × вход) токенов/с: обработка входа примерно в 10 раз быстрее генерации. <b>Копий</b> = ⌈скорость / скорость копии⌉ (+1 запасная).</p>' +
+          '<p><b>Свой сервер в месяц</b> = GPU × 35 000 / 36 + GPU × 1 кВт × 720 ч × 0.05 $ + 3000 $ поддержки.</p>' +
+          '<pre class="pycode"><code>import math\n\n' +
+          'MODELS = {\'small\': (8, 0.15, 0.60, 2500), \'mid\': (32, 0.60, 2.40, 900), \'large\': (70, 2.50, 10.0, 500)}\n\n' +
+          'def costs(req, tin, tout, model, reserve=True):\n' +
+          '    p, pin, pout, tps = MODELS[model]\n' +
+          '    cloud = req * 30 * (tin * pin + tout * pout) / 1e6\n' +
+          '    per_copy = math.ceil(p * 8 / 8 * 1.3 / 80)\n' +
+          '    need = req * 0.15 / 3600 * (tout + 0.1 * tin)\n' +
+          '    copies = max(1, math.ceil(need / tps)) + (1 if reserve else 0)\n' +
+          '    gpus = copies * per_copy\n' +
+          '    onprem = gpus * 35000 / 36 + gpus * 1.0 * 720 * 0.05 + 3000\n' +
+          '    return round(cloud), round(onprem), gpus\n\n' +
+          'print(costs(10000, 2000, 300, \'mid\'))    # (576, 5016, 2)\n' +
+          'print(costs(300000, 2000, 300, \'mid\'))   # (17280, 11066, 8)</code></pre>',
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> Облако платит за каждый токен, свой сервер — за покупку, электричество и людей почти независимо от объёма; поэтому есть точка окупаемости, а сайзинг идёт от памяти модели и пикового часа, с запасом на сбой.</p>' +
+          '<p><b>Данные.</b> Три класса моделей с примерными ценами API и скоростью копии на GPU 80 ГБ; цены GPU, электричества и поддержки — порядок величин, не предложение. Все формулы — в «Для любопытных».</p>' +
+          '<p><b>Как использовать на встрече.</b> 0–10 мин: прикинуть устно, сколько стоит бот на 10 000 вопросов в день. Потом калькулятор: найти окупаемость, поиграть с контекстом и запасом. Игра — всей группой, в конце — что мешает выбрать по цене (данные, качество, люди).</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Почему длина контекста RAG так сильно влияет на цену?</b><br>Контекст оплачивается в каждом запросе: 2000 токенов документов на каждый вопрос — больше, чем сам вопрос и ответ вместе. Сократить чанки — самая дешёвая экономия. <span class="err">Ошибаются: считают только длину вопроса клиента.</span></li>' +
+          '<li><b>Зачем считать по пиковому часу, а не по среднему?</b><br>Если сервер рассчитан на среднее, в часы пик очередь растёт и ответы приходят через минуты. Облако растягивается само, свой сервер — нет: его размер задаёт самый загруженный час. <span class="err">Ошибаются: делят дневные запросы на 24 часа.</span></li>' +
+          '<li><b>Если свой сервер дешевле, почему банки всё равно выбирают облако?</b><br>Нужны люди, которые умеют его запускать и обновлять, месяцы на закупку и риск, что через год появится модель лучше и дешевле. Облако позволяет начать сразу и проверить идею. А если данные нельзя выносить — выбор делают из-за закона, а не из-за цены. <span class="err">Ошибаются: сравнивают только итоговые суммы.</span></li>' +
+          '</ol>' +
+          '<p class="qa-title">Ответы к «Попробуй сам»</p><ol class="qa">' +
+          '<li><b>10 000 запросов, средняя модель</b><br>Облако — 576 $ в месяц, свой сервер — 5016 $: почти в 9 раз дороже. Из 5016 $ 3000 — поддержка, 1944 — покупка двух GPU (одна рабочая, одна запасная) на 3 года, 72 — электричество. Сервер почти простаивает: нужная скорость — 208 токенов/с из 900. <span class="err">Ошибаются: думают, что своя модель «бесплатная», раз не платим за токены.</span></li>' +
+          '<li><b>Окупаемость</b><br>Точка окупаемости — около 122 000 запросов в день; при 300 000 свой сервер обходится в 11 066 $ против 17 280 $ облака, у него 8 GPU (7 рабочих копий и запасная). <span class="err">Ошибаются: ждут окупаемости уже при нескольких тысячах запросов.</span></li>' +
+          '<li><b>8000 токенов на входе</b><br>Облако дорожает почти в 3 раза (вход стоит 4800 $ вместо 1200 $ на миллион запросов), а своему серверу длинный вход обходится дешевле: обработка входа быстрее генерации. Точка окупаемости сдвигается влево — примерно до 36 000 запросов в день. <span class="err">Ошибаются: думают, что длинный контекст одинаково дорог везде.</span></li>' +
+          '<li><b>Без запасной копии</b><br>При 10 000 запросах свой сервер дешевеет с 5016 $ до 4008 $: на одну GPU меньше. Но сбой этой GPU — бот не работает, пока не привезут замену. Для бота, к которому идут клиенты, это недопустимо. <span class="err">Ошибаются: экономят на запасе, а потом неделю работают без бота.</span></li>' +
+          '<li><b>Малая модель</b><br>Облако за малую модель дешёвое: 2430 $ в месяц даже при 300 000 запросах, а свой сервер не бывает дешевле 3000 $ поддержки плюс GPU — с запасной копией 6025 $. Для малых моделей облако выгодно почти всегда, свой сервер выбирают из-за данных. <span class="err">Ошибаются: переносят вывод для большой модели на малую.</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Расчёт облака и своего сервера по всем сочетаниям ползунков (3 модели × 8 объёмов × 5 входов × 8 выходов × запас), точное решение для точки окупаемости по ступенькам числа копий и раунды игры сверяются с тем же расчётом на Python — <code>tools/check_pro.py</code>.</p></details>',
+        footer: 'Раздел «Для профи». Все расчёты выполняются прямо в браузере, без интернета и без настоящей модели.'
+      }
+    };
+
+    var T = MLPro.init(STR), el = MLPro.el, esc = MLPro.esc;
+    el('cv').setAttribute('aria-label', T('cvLabel'));
+
+    // ======================= Данные =======================
+    // Примерный порядок цен (не предложение поставщика). tps — токенов/с одной копии модели при пакетной обработке
+    var DATA = /* data:start */{
+     "months": 36, "peak": 0.15, "prefill": 0.1, "memK": 1.3, "bits": 8,
+     "gpu": {"mem": 80, "price": 35000, "kw": 1.0, "kwh": 0.05}, "support": 3000,
+     "models": {
+      "small": {"p": 8,  "pin": 0.15, "pout": 0.60, "tps": 2500},
+      "mid":   {"p": 32, "pin": 0.60, "pout": 2.40, "tps": 900},
+      "large": {"p": 70, "pin": 2.50, "pout": 10.0, "tps": 500}},
+     "reqs": [100, 300, 1000, 3000, 10000, 30000, 100000, 300000],
+     "tins": [500, 1000, 2000, 4000, 8000],
+     "game": [
+      {"req": 1000, "tin": 1000, "tout": 200, "m": "small"}, {"req": 300000, "tin": 4000, "tout": 300, "m": "mid"},
+      {"req": 50000, "tin": 8000, "tout": 400, "m": "large"}, {"req": 5000, "tin": 2000, "tout": 300, "m": "large"},
+      {"req": 100000, "tin": 500, "tout": 100, "m": "small"}, {"req": 200000, "tin": 2000, "tout": 500, "m": "large"},
+      {"req": 20000, "tin": 4000, "tout": 300, "m": "mid"}, {"req": 300000, "tin": 8000, "tout": 300, "m": "mid"},
+      {"req": 300000, "tin": 1000, "tout": 200, "m": "small"}, {"req": 100000, "tin": 8000, "tout": 300, "m": "large"}]
+    }/* data:end */;
+    var MK = ['small', 'mid', 'large'];
+
+    // ======================= Расчёт =======================
+    function costs(req, tin, tout, mk, reserve) {
+      var m = DATA.models[mk], gp = DATA.gpu;
+      var cloud = req * 30 * (tin * m.pin + tout * m.pout) / 1e6;
+      var perRep = Math.ceil(m.p * DATA.bits / 8 * DATA.memK / gp.mem);
+      var need = req * DATA.peak / 3600 * (tout + DATA.prefill * tin);
+      var reps = Math.max(1, Math.ceil(need / m.tps)) + (reserve ? 1 : 0), gpus = reps * perRep;
+      var capex = gpus * gp.price / DATA.months, power = gpus * gp.kw * 24 * 30 * gp.kwh;
+      return { cloud: cloud, onprem: capex + power + DATA.support, capex: capex, power: power, support: DATA.support,
+               gpus: gpus, reps: reps, perRep: perRep, need: need };
+    }
+    // Точка окупаемости: на ступеньке с r копиями свой сервер стоит постоянно, облако растёт как a·x —
+    // ищем первую ступеньку, где прямая облака дотягивается до ступеньки внутри её диапазона объёмов
+    function breakeven(tin, tout, mk, reserve) {
+      var m = DATA.models[mk], a = 30 * (tin * m.pin + tout * m.pout) / 1e6;
+      var step = m.tps * 3600 / (DATA.peak * (tout + DATA.prefill * tin));   // запросов в день на одну копию
+      for (var r = 1; r <= 1000; r++) {
+        var lo = (r - 1) * step, hi = r * step;
+        if (lo > 1e6) return null;
+        var c = costs((lo + hi) / 2, tin, tout, mk, reserve).onprem, x = Math.max(lo, c / a);   // цена ступеньки — в её середине: на границе округление даёт соседнюю
+        if (x <= hi) return x;
+      }
+      return null;
+    }
+
+    // ======================= Состояние =======================
+    var state = { mode: 'explore', m: 'mid', ri: 4, ti: 2, tout: 300, reserve: true, game: null };
+    function usd(v) { return Math.round(v).toLocaleString('ru-RU') + ' $'; }
+    function num(v) { return Math.round(v).toLocaleString('ru-RU'); }
+    // Окупаемость — оценка, поэтому округляем: до тысяч (от 10 000) или до сотен
+    function approx(v) { var k = v >= 10000 ? 1000 : 100; return '≈ ' + num(Math.round(v / k) * k); }
+    function cur() {
+      var gm = state.mode === 'game' ? state.game : null;
+      return gm ? { req: gm.req, tin: gm.tin, tout: gm.tout, m: gm.m, reserve: true, game: true, answered: gm.answered }
+                : { req: DATA.reqs[state.ri], tin: DATA.tins[state.ti], tout: state.tout, m: state.m, reserve: state.reserve };
+    }
+
+    // ======================= График =======================
+    var cv = el('cv'), g;
+    function resize() {
+      var w = (cv.parentElement.clientWidth - 20) / MLViz.zoom();
+      g = MLViz.fitCanvas(cv, w < 560 ? 0.95 : 0.56);
+      draw();
+    }
+    function draw() {
+      var ctx = g.ctx, fs = MLPro.fs(g), c = cur(), show = !c.game || c.answered;
+      ctx.clearRect(0, 0, g.w, g.h);
+      var pad = MLViz.plotPad(g.w, 5); pad.r = Math.round(fs * 1.8);
+      var X0 = Math.log10(100), X1 = Math.log10(1e6), Y0 = 1, Y1 = 6;
+      var sx = function (x) { return pad.l + (Math.log10(x) - X0) / (X1 - X0) * (g.w - pad.l - pad.r); };
+      var sy = function (y) { var v = Math.max(Y0, Math.min(Y1, Math.log10(Math.max(y, 1)))); return g.h - pad.b - (v - Y0) / (Y1 - Y0) * (g.h - pad.t - pad.b); };
+      var kfmt = function (v) { return v >= 1e6 ? (v / 1e6) + ' млн' : v >= 1000 ? (v / 1000) + ' тыс' : String(v); };
+      MLViz.drawAxes(ctx, { w: g.w, h: g.h, pad: pad, sx: sx, sy: sy, xTicks: [100, 1000, 10000, 100000, 1e6], yTicks: [10, 100, 1000, 10000, 1e5, 1e6],
+        xLabel: T('axReq'), yLabel: T('axCost'), xFmt: kfmt, yFmt: kfmt });
+      if (!show) {   // в игре кривые открываются после ответа
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = MLViz.cssVar('--text'); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(sx(c.req), pad.t); ctx.lineTo(sx(c.req), g.h - pad.b); ctx.stroke(); ctx.restore();
+        return;
+      }
+      // Свой сервер — ступеньки (по 400 точкам на логарифмической оси), облако — прямая
+      ctx.strokeStyle = MLViz.cssVar('--paper'); ctx.lineWidth = 3; ctx.beginPath();
+      for (var i = 0; i <= 400; i++) {
+        var x = Math.pow(10, X0 + (X1 - X0) * i / 400), y = sy(costs(x, c.tin, c.tout, c.m, c.reserve).onprem);
+        if (i) ctx.lineTo(sx(x), y); else ctx.moveTo(sx(x), y);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = MLViz.cssVar('--accent'); ctx.lineWidth = 3; ctx.beginPath();
+      ctx.moveTo(sx(100), sy(costs(100, c.tin, c.tout, c.m, c.reserve).cloud)); ctx.lineTo(sx(1e6), sy(costs(1e6, c.tin, c.tout, c.m, c.reserve).cloud)); ctx.stroke();
+      // Текущий объём и точка окупаемости
+      var now = costs(c.req, c.tin, c.tout, c.m, c.reserve), be = breakeven(c.tin, c.tout, c.m, c.reserve);
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = MLViz.cssVar('--text'); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(sx(c.req), pad.t); ctx.lineTo(sx(c.req), g.h - pad.b); ctx.stroke(); ctx.restore();
+      [['cloud', '--accent'], ['onprem', '--paper']].forEach(function (p) {
+        ctx.beginPath(); ctx.arc(sx(c.req), sy(now[p[0]]), 6, 0, 2 * Math.PI); ctx.fillStyle = MLViz.cssVar(p[1]); ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = MLViz.cssVar('--bg'); ctx.stroke();
+      });
+      if (be) {
+        var bx = sx(be), by = sy(costs(be, c.tin, c.tout, c.m, c.reserve).cloud);
+        ctx.beginPath(); ctx.arc(bx, by, 8, 0, 2 * Math.PI); ctx.lineWidth = 3; ctx.strokeStyle = MLViz.cssVar('--text-strong'); ctx.stroke();
+        // Этикетка — под точкой и левее: справа сверху место занято подписями линий
+        MLPro.label(ctx, T('lBreak') + ' ' + approx(be), bx + (bx > g.w * 0.5 ? -12 : 12), by + 14, { size: Math.max(13, fs - 1), bold: true, align: bx > g.w * 0.5 ? 'right' : 'left', base: 'top' });
+      }
+      // Легенда линий — бумажные этикетки у правого края
+      ctx.font = MLPro.font(Math.max(13, fs - 1), true); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      var xr = g.w - pad.r - 4;
+      // Подпись верхней линии — над ней, нижней — под ней, чтобы не наложились
+      var end = costs(1e6, c.tin, c.tout, c.m, c.reserve), cloudUp = end.cloud >= end.onprem;
+      ctx.fillStyle = MLViz.cssVar('--accent-text'); ctx.fillText(T('lCloud'), xr, sy(end.cloud) + (cloudUp ? -6 : fs * 1.5));
+      ctx.fillStyle = MLViz.cssVar('--text-strong'); ctx.fillText(T('lOnprem'), xr, sy(end.onprem) + (cloudUp ? fs * 1.5 : -6));
+    }
+
+    // ======================= Панель и таблица =======================
+    function update() {
+      var c = cur(), r = costs(c.req, c.tin, c.tout, c.m, c.reserve), be = breakeven(c.tin, c.tout, c.m, c.reserve), m = DATA.models[state.m];
+      el('models').innerHTML = MK.map(function (k) { return '<button type="button" data-m="' + k + '">' + T('m_' + k) + '</button>'; }).join('');
+      MLViz.setPressed(el('models'), function (b) { return b.dataset.m === state.m; });
+      el('modelNote').textContent = T('modelNote', { pin: m.pin, pout: m.pout, gb: Math.round(m.p * DATA.bits / 8 * DATA.memK * 10) / 10, g: Math.ceil(m.p * DATA.bits / 8 * DATA.memK / DATA.gpu.mem), tps: num(m.tps) });
+      el('req').value = state.ri; el('reqV').textContent = num(DATA.reqs[state.ri]);
+      el('tin').value = state.ti; el('tinV').textContent = num(DATA.tins[state.ti]);
+      el('tout').value = state.tout; el('toutV').textContent = state.tout;
+      el('reserve').checked = state.reserve;
+      if (c.game) return;
+      el('kpis').innerHTML =
+        '<div class="kpi"><b>' + usd(r.cloud) + '</b><span>' + T('kCloud') + '</span></div>' +
+        '<div class="kpi"><b>' + usd(r.onprem) + '</b><span>' + T('kOnprem') + '</span></div>' +
+        '<div class="kpi"><b>' + r.gpus + '</b><span>' + T('kGpu') + '</span></div>' +
+        '<div class="kpi"><b>' + (be ? approx(be) : T('never')) + '</b><span>' + T('kBreak') + '</span></div>';
+      var M = DATA.months, perReq = function (v) { return (v / (c.req * 30) * 100).toFixed(2) + ' ¢'; };
+      el('tco').innerHTML = '<thead><tr><th>' + T('thItem') + '</th><th class="n">' + T('thCloud') + '</th><th class="n">' + T('thOnprem') + '</th></tr></thead><tbody>' +
+        '<tr><td>' + T('rToken') + '</td><td class="n">' + usd(r.cloud * M) + '</td><td class="n">—</td></tr>' +
+        '<tr><td>' + T('rGpu') + '</td><td class="n">—</td><td class="n">' + usd(r.capex * M) + '</td></tr>' +
+        '<tr><td>' + T('rPower') + '</td><td class="n">—</td><td class="n">' + usd(r.power * M) + '</td></tr>' +
+        '<tr><td>' + T('rSupport') + '</td><td class="n">—</td><td class="n">' + usd(r.support * M) + '</td></tr>' +
+        '<tr><td><b>' + T('rTotal') + '</b></td><td class="n"><b>' + usd(r.cloud * M) + '</b></td><td class="n"><b>' + usd(r.onprem * M) + '</b></td></tr>' +
+        '<tr><td>' + T('rPerReq') + '</td><td class="n">' + perReq(r.cloud) + '</td><td class="n">' + perReq(r.onprem) + '</td></tr></tbody>';
+      var p = { req: num(c.req), c: usd(r.cloud), o: usd(r.onprem), b: be ? approx(be).slice(2) : '' };
+      el('resNote').textContent = r.cloud <= r.onprem ? T(be ? 'noteCloud' : 'noteCloudNever', p) : T('noteOnprem', p);
+    }
+    function refresh() { update(); draw(); }
+
+    // ======================= Игра «Что дешевле?» =======================
+    var order = [];
+    var quiz = MLViz.quiz({
+      box: el('gamePanel'), rounds: DATA.game.length,
+      text: {
+        step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },
+        next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
+        final: function (q) { return T('gameOver', { s: q.score, n: q.n }); }
+      },
+      start: function () { order = MLViz.shuffle(DATA.game, Math.random); },
+      round: function (q) {
+        var s = order[q.i], r = costs(s.req, s.tin, s.tout, s.m, true), right = r.cloud <= r.onprem ? 'cloud' : 'onprem';
+        state.game = { req: s.req, tin: s.tin, tout: s.tout, m: s.m, answered: false };
+        el('gameItem').innerHTML = T('gameItem', { m: T('m_' + s.m), req: num(s.req), tin: num(s.tin), tout: s.tout });
+        q.choices(el('gameChoices'), [T('a_cloud'), T('a_onprem')], function (j) { return (j === 0 ? 'cloud' : 'onprem') === right; }, function (j, ok) {
+          state.game.answered = true;
+          q.answer(ok ? 1 : 0, T('gameLine', { verdict: T(ok ? 'gameRight' : 'gameWrong'), a: T('a_' + right), c: usd(r.cloud), o: usd(r.onprem), g: r.gpus }));
+          draw();
+        });
+        draw();
+      },
+      onEnd: function () { state.game = null; el('gameChoices').innerHTML = ''; el('gameItem').innerHTML = ''; draw(); }
+    });
+
+    function setMode(m) {
+      state.mode = m;
+      MLViz.setPressed(el('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
+      el('explorePanel').hidden = m !== 'explore';
+      el('gamePanel').hidden = m !== 'game';
+      el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
+      if (m === 'game') quiz.start(); else state.game = null;
+      refresh();
+    }
+
+    // ======================= События =======================
+    el('models').addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (b) { state.m = b.dataset.m; refresh(); } });
+    el('req').addEventListener('input', function () { state.ri = +el('req').value; refresh(); });
+    el('tin').addEventListener('input', function () { state.ti = +el('tin').value; refresh(); });
+    el('tout').addEventListener('input', function () { state.tout = +el('tout').value; refresh(); });
+    el('reserve').addEventListener('change', function () { state.reserve = el('reserve').checked; refresh(); });
+    el('modeExplore').addEventListener('click', function () { setMode('explore'); });
+    el('modeGame').addEventListener('click', function () { setMode('game'); });
+    MLPro.onResize(resize);
+
+    window.PRO_COST = { costs: costs, breakeven: breakeven };   // для сверки (tools/check_pro.py)
+
+    resize(); setMode('explore');
+  })();
+  </script>
+</body>
+</html>
