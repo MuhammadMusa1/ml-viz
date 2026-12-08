@@ -45,4 +45,24 @@ for scaled in (False, True):
     expect(f'страница: {"с масштабом" if scaled else "без масштаба"}, K = 1…25', got, want)
 expect('страница: «ленивая» модель', page_js('knn', 'LESSON.lazy'),
        {'sp': y_train.value_counts().idxmax(), 'correct': int((y_test == y_train.value_counts().idxmax()).sum()), 'n': len(y_test)})
+
+# ---- Игра (REVIEW4 L8): раунды у границы видов. «Спорный» — при K = 5 голоса не 5 : 0 или K = 1 и K = 15 отвечают
+# по-разному; «у границы» — среди 15 соседей есть чужой вид. В игре из 10 раундов — 2 спорных и ещё 2 у границы (остальные 6 случайные — среди них бывают и такие)
+from collections import Counter
+for scaled in (False, True):
+    knn = KNeighborsClassifier(n_neighbors=15)
+    pre = make_pipeline(StandardScaler(), knn) if scaled else knn
+    pre.fit(X_train, y_train)
+    Xq = pre[:-1].transform(X_test) if scaled else X_test
+    nb = knn.kneighbors(Xq, 15, return_distance=False)
+    yt = y_train.to_numpy()
+    def top(r, k): return Counter(yt[r[:k]]).most_common(1)[0]
+    p1 = KNeighborsClassifier(n_neighbors=1)
+    p1 = (make_pipeline(StandardScaler(), p1) if scaled else p1).fit(X_train, y_train).predict(X_test)
+    border = [top(r, 5)[1] < 5 or p1[i] != top(r, 15)[0] for i, r in enumerate(nb)]
+    near = [not b and top(r, 15)[1] < 15 for b, r in zip(border, nb)]
+    got = page_js('knn', f'LESSON.border({str(scaled).lower()})')
+    name = 'с масштабом' if scaled else 'без масштаба'
+    expect(f'игра, {name}: спорных и у границы в test', [got['border'], got['near']], [sum(border), sum(near)])
+    expect(f'игра, {name}: в 10 раундах не меньше 2 спорных и 4 у границы', [got['pool'], got['poolBorder'] >= 2, got['poolNear'] >= 4], [10, True, True])
 done()

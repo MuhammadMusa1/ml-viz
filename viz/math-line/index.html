@@ -106,7 +106,7 @@
         rPeng: '<span>масса = <b>{a} × крыло {sign} {b}</b></span><span>крыло {x} мм → <b>{y} г</b></span><span>средняя ошибка на train: <b>{mae} г</b></span>',
         xGrid: 'x', yGrid: 'y', xPeng: 'длина крыла, мм', yPeng: 'масса, г',
         hintExplore: 'Двигай наклон a и сдвиг b. В режиме «Пингвины» попробуй сам положить прямую через точки, потом нажми «Лучшая прямая».',
-        hintGame: 'Читай прямую: где она пересекает ось y (это b) и на сколько поднимается за один шаг вправо (это a).',
+        hintGame: 'Читай прямую: где она пересекает ось y — там кружок, это b — и на сколько поднимается за один шаг вправо (это a).',
         qVal: 'Прямая <b>y = {eq}</b>. Чему равен y при x = <b>{x}</b>?',
         qPick: 'Какое уравнение у прямой на графике?',
         gameStep: 'Раунд {i} из {n}', next: 'Следующий раунд →', finish: 'Итог', again: 'Сыграть ещё ↺',
@@ -233,6 +233,12 @@
         xLabel: T(view === 'peng' ? 'xPeng' : 'xGrid'), yLabel: T(view === 'peng' ? 'yPeng' : 'yGrid') });
       ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, g.w - pad.l - pad.r, g.h - pad.t - pad.b); ctx.clip();
       if (view === 'grid') {   // ось x (y = 0) — ярче, чтобы было видно, где «ноль»
+        // Тонкая сетка через 1 по y: подписи через 5, а b и наклон читаются по клеткам (REVIEW4 M3)
+        ctx.strokeStyle = MLViz.cssVar('--n-500') || 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
+        MLViz.range(V.y[0], V.y[1], 1).forEach(function (y) {
+          if (y % 5) { ctx.beginPath(); ctx.moveTo(pad.l, sy(y)); ctx.lineTo(g.w - pad.r, sy(y)); ctx.stroke(); }
+        });
+        ctx.globalAlpha = 1;
         ctx.strokeStyle = MLViz.cssVar('--n-300'); ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(pad.l, sy(0)); ctx.lineTo(g.w - pad.r, sy(0)); ctx.stroke();
       }
@@ -260,6 +266,11 @@
         ctx.lineWidth = 2; ctx.strokeStyle = MLViz.cssVar('--ink'); ctx.stroke();
       }
       ctx.restore();
+      // Где прямая пересекает ось y (x = 0) — там y = b: кружок на оси, поверх обрезки графика (REVIEW4 M3)
+      if (!hideLine && view === 'grid' && L.b >= V.y[0] && L.b <= V.y[1]) {
+        ctx.beginPath(); ctx.arc(sx(0), sy(L.b), 6, 0, 2 * Math.PI); ctx.fillStyle = MLViz.cssVar('--paper'); ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = MLViz.cssVar('--accent'); ctx.stroke();
+      }
     }
 
     // ======================= Панель =======================

@@ -476,6 +476,22 @@
     // ======================= Игра «Угадай раньше модели» (общий компонент MLViz.quiz) =======================
     // 10 раундов: ученик и модель угадывают вид одного и того же пингвина из test
     var SPECIES_LIST = ['Adelie', 'Chinstrap', 'Gentoo'];
+    // Раунды у границы видов (REVIEW4 L8): из всего test почти все голосования — 5 : 0, «кто точнее» теряет смысл.
+    // «Спорный» — соседи при K = 5 голосуют не единогласно или K = 1 и K = 15 отвечают по-разному (в test таких 5);
+    // «у границы» — среди 15 соседей есть чужой вид (ещё 12). В игре из 10 раундов — 2 спорных и 2 у границы
+    function isBorder(p, scaled) {
+      var v = vote(neighbors(p.x, p.y, 5, scaled));
+      return v.counts[v.pred] < 5 || predict(p.x, p.y, 1, scaled) !== predict(p.x, p.y, 15, scaled);
+    }
+    function isNear(p, scaled) { var v = vote(neighbors(p.x, p.y, 15, scaled)); return v.counts[v.pred] < 15; }
+    function gamePool(scaled, rand) {
+      var mix = MLViz.shuffle(test, rand), pool = [];
+      function take(n, f) { mix.filter(function (p) { return pool.indexOf(p) === -1 && f(p); }).slice(0, n).forEach(function (p) { pool.push(p); }); }
+      take(2, function (p) { return isBorder(p, scaled); });
+      take(2, function (p) { return isNear(p, scaled); });
+      take(10 - pool.length, function () { return true; });
+      return MLViz.shuffle(pool, rand);
+    }
     function score(you, model) {
       document.getElementById('scoreYou').textContent = you;
       document.getElementById('scoreModel').textContent = model;
@@ -492,7 +508,7 @@
         }
       },
       start: function (q) {
-        q.data.pool = MLViz.shuffle(test, Math.random).slice(0, 10);
+        q.data.pool = gamePool(state.scaled, Math.random);
         q.data.model = 0;
         score(0, 0);
       },
@@ -557,7 +573,15 @@
     // Для сверки (tools/check_knn.py): точность на test при любых K и масштабе — тот же расчёт, что в панели
     window.LESSON = {
       correct: function (k, scaled) { return test.filter(function (p) { return predict(p.x, p.y, k, scaled) === p.sp; }).length; },
-      lazy: { sp: LAZY, correct: LAZY_OK, n: test.length }
+      lazy: { sp: LAZY, correct: LAZY_OK, n: test.length },
+      // Раунды игры у границы видов: сколько таких в test и сколько их в одной игре (tools/check_knn.py)
+      border: function (scaled) {
+        var pool = gamePool(scaled, MLViz.rng(1));
+        return { border: test.filter(function (p) { return isBorder(p, scaled); }).length,
+                 near: test.filter(function (p) { return !isBorder(p, scaled) && isNear(p, scaled); }).length,
+                 pool: pool.length, poolBorder: pool.filter(function (p) { return isBorder(p, scaled); }).length,
+                 poolNear: pool.filter(function (p) { return isBorder(p, scaled) || isNear(p, scaled); }).length };
+      }
     };
 
     resize();
