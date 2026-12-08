@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLMOps: версии, мониторинг и откат · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    .feature { font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text-strong); margin: 0 0 8px; }
+    .rule { margin: 8px 0 0; font-size: var(--fs-label); line-height: var(--lh-label); }
+    .ver td.back { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout">
+      <div class="viz-main">
+        <div class="stage">
+          <p class="feature" id="feature"></p>
+          <canvas id="cv"></canvas>
+          <div class="hint" id="hint"></div>
+        </div>
+        <p class="sim-note" data-i18n="simNote"></p>
+        <div class="stage viz-extra">
+          <h2 class="h3 sub" data-i18n="kpiTitle"></h2>
+          <div class="kpis" id="kpis"></div>
+          <p class="note" id="kpiNote"></p>
+        </div>
+        <div class="stage viz-extra">
+          <h2 class="h3 sub" data-i18n="verTitle"></h2>
+          <div class="tbl-wrap"><table class="ptab ver" id="ver"></table></div>
+          <p class="note" data-i18n="verNote"></p>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="seg modes" id="modes">
+          <button type="button" id="modeExplore" data-i18n="modeExplore"></button>
+          <button type="button" id="modeGame" data-i18n="modeGame"></button>
+        </div>
+
+        <div id="explorePanel">
+          <h2 data-i18n="metricTitle"></h2>
+          <div class="seg wrapping mt-2" id="metrics"></div>
+          <h2 class="mt-4"><label for="thr" id="thrLabel"></label></h2>
+          <input type="range" id="thr" style="width:100%">
+          <h2 class="mt-4"><label for="kk" id="kLabel"></label></h2>
+          <input type="range" id="kk" min="1" max="3" step="1" value="1" style="width:100%">
+          <p class="rule" id="rule"></p>
+        </div>
+
+        <div id="gamePanel" class="game-box" hidden>
+          <h2 id="gameStep"></h2>
+          <p class="mt-2 mb-0" id="gameItem"></p>
+          <p class="mt-2 mb-0" data-i18n="gameAsk"></p>
+          <div class="choices one" id="gameChoices"></div>
+          <p id="gameResult" role="status" class="mt-3 mb-0"></p>
+          <button type="button" id="nextBtn" class="primary" hidden></button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="verWhatTitle"></h2>
+      <div data-i18n-html="verWhatBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="killTitle"></h2>
+      <div data-i18n-html="killBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="mathTitle"></summary>
+      <div data-i18n-html="mathBody"></div>
+    </details>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pro.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    var STR = {
+      ru: {
+        title: 'LLMOps: версии, мониторинг, откат и kill switch',
+        analogy: '<b>LLMOps — как диспетчерская электросети.</b> Каждое переключение записано в журнал, приборы показывают нагрузку, сигнал срабатывает при выходе за норму, а рубильник выключает участок за секунду. Так и с системой на LLM: каждая версия промпта, модели и индекса записана, метрики под наблюдением, откат — одной кнопкой, а kill switch выключает бота целиком.',
+        cvLabel: 'График метрики чат-бота банка за 30 дней: линия метрики, порог тревоги, дни тревоги, релизы и периоды инцидентов.',
+        simNote: 'Упрощённая модель: 30 дней чат-бота банка, версии и инциденты придуманы для примера, числа сгенерированы. Тревоги, задержка обнаружения и ложные тревоги считаются по этим данным по-настоящему.',
+        modeExplore: 'Исследуй', modeGame: 'Игра: что делать дежурному?',
+        metricTitle: 'Метрика',
+        m_down: 'Плохие ответы', m_nf: '«Нет в документах»', m_psi: 'Дрейф тем (PSI)', m_p95: 'Задержка p95',
+        f_down: 'Доля ответов с отметкой «плохой ответ» от операторов и клиентов, % за день',
+        f_nf: 'Доля ответов «не нашёл в документах банка», % за день',
+        f_psi: 'Дрейф тем вопросов (PSI) относительно первой недели',
+        f_p95: 'Задержка ответа p95 за день, секунд',
+        thrLabel: 'Порог тревоги: {v}',
+        kLabel: 'Тревога, если выше порога дней подряд: {k}',
+        rule: 'Правило: тревога в день, когда метрика выше {v} уже {k} дн. подряд.',
+        kpiTitle: 'Как сработал мониторинг',
+        kDelay: 'Задержка обнаружения', kAsked: 'Вопросов до тревоги', kFalse: 'Ложных тревог',
+        delayV: '{d} дн.', missV: 'пропущен',
+        kpiInc: 'Инцидент дней {s}–{e}: {what}. ',
+        kpiHit: 'Тревога в день {a} — через {d} дн. после начала; вопросов клиентов до тревоги: {q}.',
+        kpiHit0: 'Тревога в день {a} — в первый же день инцидента.',
+        kpiMiss: 'Тревога не сработала: инцидент пропущен.',
+        kpiFalse: ' Ложных тревог: {f} (дни {days}).', kpiFalse1: ' Ложная тревога — в день {days}.', kpiNoFalse: ' Ложных тревог нет.',
+        kpiPsi: ' PSI меряет, насколько изменились вопросы, а не качество: после обновления индекса (день 22) дрейф остался — это новая норма, эталон пора обновить.',
+        i_down: 'новый промпт v1.1 отвечает хуже', i_nf: 'новый тариф, о котором нет документа в индексе', i_psi: 'клиенты спрашивают о новом тарифе', i_p95: 'новая версия модели у поставщика медленнее',
+        verTitle: 'Журнал релизов',
+        verNote: 'Релиз = набор версий промпта, модели и индекса. Откат — возврат к предыдущему набору, а не правка «на горячую».',
+        thDay: 'День', thVer: 'Версия', thWhat: 'Что изменили', thP: 'Промпт', thM: 'Модель', thI: 'Индекс',
+        r10: 'Первый запуск', r11: 'Промпт: «отвечай короче»', r12: 'Откат промпта к p1', r13: 'В индекс добавлен документ о новом тарифе', r14: 'Поставщик выпустил новую версию модели', r15: 'Откат модели к M1',
+        lblInc: 'инцидент', lblAlert: 'тревога', xLabel: 'День', yDown: 'Плохие ответы, %', yNf: 'Нет в документах, %', yPsi: 'PSI', yP95: 'p95, с',
+        hintExplore: 'Выбери метрику и двигай порог и «дней подряд». Цель — поймать инцидент как можно раньше и не будить дежурного ложными тревогами.',
+        hintGame: 'Прочитай, что видит дежурный, и выбери действие. Порядок: сначала вред клиентам, потом свежий релиз, потом новые вопросы.',
+        gameAsk: 'Что делать дежурному в первую очередь?',
+        a_kill: 'Kill switch: выключить бота, клиентов — к операторам',
+        a_rollback: 'Откатить последний релиз',
+        a_index: 'Обновить индекс документами',
+        a_noise: 'Ничего срочного: шум или новая норма',
+        w_kill: 'Бот вредит клиентам или раскрывает данные — сначала остановить, разбираться потом.',
+        w_rollback: 'Метрика ухудшилась после релиза — быстрее всего вернуть предыдущую версию, а причину искать спокойно.',
+        w_index: 'Релиза не было, а клиенты спрашивают о новом — в индексе не хватает документов.',
+        w_noise: 'Устойчивого ухудшения нет: разовый всплеск, новая норма вопросов или релиз без последствий.',
+        gameRight: 'Верно!', gameWrong: 'Не то действие.',
+        gameLine: '{verdict} Нужно: <b>{a}</b>. {why}',
+        gameStep: 'Ситуация {i} из {n}', next: 'Следующая ситуация →', finish: 'Итог', again: 'Сыграть ещё ↺',
+        gameOver: 'Итог: <b>{s} из {n}</b>. Порядок решений дежурного: вред клиентам → kill switch; ухудшение после релиза → откат; новые вопросы без релиза → обновить индекс; иначе — наблюдать.',
+        g1: 'После релиза промпта v3 доля плохих ответов выросла с 4% до 10% и держится второй день.',
+        g2: 'Бот начал называть клиентам остатки на чужих счетах из истории диалогов.',
+        g3: 'Банк запустил новую карту. Релизов не было, но доля «нет в документах» четвёртый день около 14%.',
+        g4: 'Один день плохих ответов было 8% — в этот день не работало мобильное приложение. На следующий день снова 4%.',
+        g5: 'Поставщик обновил модель. Задержка p95 выросла с 2 до 5 секунд и держится третий день.',
+        g6: 'После переиндексации бот ссылается на прошлогодние тарифы, плохих ответов становится больше.',
+        g7: 'Через инъекцию в загруженном документе бот советует клиентам перевести деньги на «безопасный счёт».',
+        g8: 'PSI тем вырос до 0.3: летом больше вопросов о переводах за рубеж. Плохие ответы и «нет в документах» в норме.',
+        g9: 'Вышел новый промпт. Плохие ответы, «нет в документах» и задержка не изменились.',
+        g10: 'Бот по просьбе клиента пересказывает свой системный промпт с внутренними лимитами одобрения.',
+        howTitle: 'Как это работает',
+        howBody:
+          '<ol>' +
+          '<li><b>Всё под версиями.</b> Промпт, модель, индекс документов и настройки (температура, top-k) — у каждого свой номер. Их набор и есть релиз LLM-системы.</li>' +
+          '<li><b>Проверка до выпуска.</b> Новый релиз прогоняют на golden set (П5) и тестах защит (П6), потом выпускают на малую часть клиентов — это <b>канареечный выпуск</b>: если что-то не так, пострадают немногие.</li>' +
+          '<li><b>Мониторинг.</b> Каждый день считают метрики: плохие ответы, «нет в документах», задержка, стоимость, дрейф тем вопросов. Тревога — по правилу «выше порога N дней подряд».</li>' +
+          '<li><b>Откат и kill switch.</b> Если релиз ухудшил метрики, возвращают предыдущий набор версий. Если бот вредит клиентам — kill switch выключает его, клиенты переходят к операторам.</li>' +
+          '<li><b>Обратная связь.</b> Отметки операторов «плохой ответ» разбирают каждую неделю, лучшие примеры добавляют в golden set — следующий плохой релиз поймают ещё до выпуска.</li>' +
+          '</ol>',
+        verWhatTitle: 'Что версионировать',
+        verWhatBody:
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Что</th><th>Почему меняется</th><th>Чем опасно</th></tr></thead><tbody>' +
+          '<tr><td>Промпт</td><td>Команда правит формулировки, добавляет правила</td><td>Одно слово «короче» — и бот перестаёт объяснять условия</td></tr>' +
+          '<tr><td>Модель</td><td>Поставщик выпускает новую версию, иногда — без спроса под тем же названием</td><td>Другие ответы, другая задержка и цена. Закрепляйте точную версию модели</td></tr>' +
+          '<tr><td>Индекс документов</td><td>Новые тарифы, правила, удалённые документы</td><td>Устаревший документ в индексе — уверенно неверный ответ (П2)</td></tr>' +
+          '<tr><td>Настройки</td><td>Температура, top-k, длина ответа, модель эмбеддингов</td><td>Новая модель эмбеддингов требует переиндексации всех документов</td></tr>' +
+          '<tr><td>Golden set и защиты</td><td>Добавляют новые вопросы и атаки</td><td>Без версии не понять, стала система лучше или просто тест легче</td></tr>' +
+          '</tbody></table></div>',
+        killTitle: 'Kill switch и откат',
+        killBody:
+          '<ul>' +
+          '<li><b>Kill switch</b> — заранее сделанный выключатель: один флаг в настройках, и бот перестаёт отвечать, клиенты идут к операторам. Его проверяют на учениях, а не в первый раз во время инцидента.</li>' +
+          '<li><b>Кто нажимает.</b> Дежурный — без совещаний и согласований. Цена ложного выключения — час работы операторов, цена промедления — утечка банковской тайны.</li>' +
+          '<li><b>Откат</b> возвращает предыдущий набор версий за минуты. Для этого старая версия модели, промпт и копия индекса должны храниться, а не перезаписываться.</li>' +
+          '<li><b>После инцидента</b> — разбор без поиска виноватых: что случилось, почему тесты не поймали, какой вопрос добавить в golden set.</li>' +
+          '</ul>',
+        tryTitle: 'Попробуй сам',
+        tryBody:
+          '<ul>' +
+          '<li>Метрика «Плохие ответы», порог 6%, 1 день подряд. Сколько ложных тревог? Поставь 2 дня подряд — что выиграли и чем заплатили?</li>' +
+          '<li>Для «Плохих ответов» найди порог, при котором инцидент пропущен. Почему слишком высокий порог опаснее ложной тревоги?</li>' +
+          '<li>Сравни «Нет в документах» и «Дрейф тем (PSI)» для инцидента с новым тарифом. Какая метрика продолжает тревожить после дня 22 и почему?</li>' +
+          '<li>Задержка p95, порог 3.5 секунды. Что даёт правило «2 дня подряд» и сколько вопросов бот успел ответить медленно до тревоги?</li>' +
+          '<li>Посмотри журнал релизов. Почему промпт v1.1 прошёл проверку перед выпуском, а операторы заметили проблему за день?</li>' +
+          '</ul>',
+        mathTitle: 'Для любопытных: правило тревоги и PSI',
+        mathBody:
+          '<p><b>Тревога.</b> День d — тревога, если метрика выше порога в дни d−k+1, …, d. Задержка обнаружения — первый день тревоги внутри инцидента минус день начала. Ложная тревога — день тревоги вне инцидентов этой метрики.</p>' +
+          '<p><b>PSI (population stability index)</b> сравнивает доли тем вопросов за день (a) с эталоном — первой неделей (e): PSI = Σ (a − e) · ln(a / e). К каждому счёту прибавляют 1, чтобы новая тема с нулём в эталоне не дала деление на ноль. Обычно PSI до 0.1 — изменений нет, 0.1–0.25 — заметные, больше 0.25 — сильные.</p>' +
+          '<pre class="pycode"><code>import numpy as np\n\n' +
+          'def alerts(values, thr, k):\n' +
+          '    return [d for d in range(k - 1, len(values)) if all(v > thr for v in values[d - k + 1:d + 1])]\n\n' +
+          'def psi(counts, ref):\n' +
+          '    a = (np.array(counts) + 1) / (sum(counts) + len(counts))\n' +
+          '    e = (np.array(ref) + 1) / (sum(ref) + len(ref))\n' +
+          '    return float(np.sum((a - e) * np.log(a / e)))\n\n' +
+          'down = [4.0, 2.6, 4.3, 8.1, 3.7, 5.6, 3.3, 2.8, 8.0, 9.0, 6.7, 2.9]   # плохие ответы, %, дни 1–12\n' +
+          'print([d + 1 for d in alerts(down, 6, 1)])   # дни тревоги: [4, 9, 10, 11]\n' +
+          'print([d + 1 for d in alerts(down, 6, 2)])   # [10, 11]\n\n' +
+          'ref = [900, 810, 750, 536, 0]      # темы первой недели: тарифы, карты, переводы, кредиты, новый тариф\n' +
+          'print(round(psi([122, 70, 85, 72, 81], ref), 2))   # день 18, запуск нового тарифа: 1.26</code></pre>',
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> LLM-система меняется не только при релизе кода: промпт, модель у поставщика и документы в индексе — всё это версии, за которыми следят метриками, а при беде откатывают или выключают kill switch.</p>' +
+          '<p><b>Данные.</b> 30 придуманных дней чат-бота банка: число вопросов, отметки «плохой ответ», «нет в документах», задержка p95, темы вопросов. Три инцидента: плохой промпт (дни 9–11), новый тариф без документа (18–21), медленная модель (26–28), и два разовых всплеска — день 4 и день 15.</p>' +
+          '<p><b>Как использовать на встрече.</b> 0–10 мин: что в нашей системе меняется без релиза кода? Потом ищем порог, который ловит инцидент и не будит дежурного зря. Игра — всей группой, спор о порядке действий.</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Зачем версия у модели, если мы её не обучали?</b><br>Поставщик может обновить модель под тем же названием — ответы, задержка и цена изменятся без единого изменения у нас. Закреплённая версия даёт возможность откатиться и понять, что именно поменялось. <span class="err">Ошибаются: «модель чужая — её версия не наша забота».</span></li>' +
+          '<li><b>Почему kill switch нажимает дежурный, а не руководство?</b><br>При утечке или мошеннических советах каждая минута — новые пострадавшие. Ложное выключение стоит часа работы операторов и легко отменяется. Поэтому право выключить дают тому, кто видит тревогу. <span class="err">Ошибаются: собирают совещание, пока бот продолжает отвечать.</span></li>' +
+          '<li><b>Чем полезны отметки операторов, если есть golden set?</b><br>Golden set проверяет то, о чём уже подумали. Операторы видят новые виды ошибок в живых диалогах; их примеры пополняют golden set, и следующий плохой релиз не пройдёт проверку. <span class="err">Ошибаются: golden set пишут один раз и больше не меняют.</span></li>' +
+          '</ol>' +
+          '<p class="qa-title">Ответы к «Попробуй сам»</p><ol class="qa">' +
+          '<li><b>Порог 6%, 1 и 2 дня подряд</b><br>При 1 дне — одна ложная тревога, в день 4 (разовый всплеск 8.1%), зато инцидент пойман в первый же день. При 2 днях подряд ложных тревог нет, но тревога приходит на день позже: бот успевает ответить ещё на 388 вопросов. Это обмен: меньше ложных тревог — позже обнаружение. <span class="err">Ошибаются: думают, что можно убрать ложные тревоги бесплатно.</span></li>' +
+          '<li><b>Пропущенный инцидент</b><br>С порога 9.5% (самый плохой день инцидента — 9.0%) тревоги нет вовсе, а при 2 днях подряд инцидент пропущен уже с порога 8%. Ложная тревога стоит дежурному несколько минут, а пропущенный инцидент — дни плохих ответов клиентам. <span class="err">Ошибаются: поднимают порог, «чтобы не беспокоили».</span></li>' +
+          '<li><b>«Нет в документах» и PSI</b><br>Обе метрики ловят инцидент в день 18. Но после обновления индекса (день 22) «нет в документах» возвращается в норму, а PSI остаётся высоким: клиенты по-прежнему спрашивают о новом тарифе. PSI показывает, что вопросы изменились, а не что ответы плохие, — после такого изменения эталон обновляют. <span class="err">Ошибаются: считают дрейф ошибкой модели.</span></li>' +
+          '<li><b>Задержка p95, 3.5 секунды</b><br>При 1 дне — ложная тревога в день 15 (разовые 3.9 с). Правило «2 дня подряд» её убирает, а медленную модель ловит в день 27 — через день; до тревоги бот медленно ответил на 453 вопроса. <span class="err">Ошибаются: реагируют на каждый всплеск задержки откатом.</span></li>' +
+          '<li><b>Промпт v1.1 и проверка</b><br>Golden set на 92% — и у v1.1 91%: в нём не было вопросов, где короткий ответ скрывает важные условия. Операторы увидели это в живых диалогах. После разбора такие вопросы добавляют в golden set. <span class="err">Ошибаются: «прошёл golden set — значит, безопасен».</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Дни сгенерированы заранее и лежат в JSON страницы. Тревоги, задержка, число вопросов до тревоги, ложные тревоги по сетке порогов × k для всех четырёх метрик, PSI по дням и правило игры (все 16 сочетаний признаков ситуации) сверяются с расчётом на Python — <code>tools/check_pro.py</code>.</p></details>',
+        footer: 'Раздел «Для профи». Все расчёты выполняются прямо в браузере, без интернета и без настоящей модели.'
+      }
+    };
+
+    var T = MLPro.init(STR), el = MLPro.el, esc = MLPro.esc;
+    el('cv').setAttribute('aria-label', T('cvLabel'));
+
+    // ======================= Данные =======================
+    // 30 дней бота: n — вопросов, down — отметок «плохой ответ», nf — «нет в документах», p95 — задержка, с;
+    // t — вопросы по темам: тарифы, карты, переводы, кредиты, новый тариф. Инциденты — периоды для каждой метрики
+    var DATA = /* data:start */{
+     "ref": [1, 7],
+     "metrics": {
+      "down": {"min": 3, "max": 12, "step": 0.5, "def": 6, "inc": [9, 11]},
+      "nf":   {"min": 4, "max": 20, "step": 1, "def": 10, "inc": [18, 21]},
+      "psi":  {"min": 0.05, "max": 1.5, "step": 0.05, "def": 0.25, "inc": [18, 21]},
+      "p95":  {"min": 2.5, "max": 6, "step": 0.25, "def": 3.5, "inc": [26, 28]}},
+     "releases": [
+      {"d": 1, "v": "v1.0", "w": "r10", "p": "p1", "m": "M1", "i": "i1"},
+      {"d": 9, "v": "v1.1", "w": "r11", "p": "p2", "m": "M1", "i": "i1"},
+      {"d": 12, "v": "v1.2", "w": "r12", "p": "p1", "m": "M1", "i": "i1", "back": 1},
+      {"d": 22, "v": "v1.3", "w": "r13", "p": "p1", "m": "M1", "i": "i2"},
+      {"d": 26, "v": "v1.4", "w": "r14", "p": "p1", "m": "M2", "i": "i2"},
+      {"d": 29, "v": "v1.5", "w": "r15", "p": "p1", "m": "M1", "i": "i2", "back": 1}],
+     "days": [
+      {"d": 1, "n": 455, "down": 18, "nf": 25, "p95": 2.14, "t": [148, 112, 122, 73, 0]},
+      {"d": 2, "n": 430, "down": 11, "nf": 17, "p95": 2.14, "t": [137, 117, 98, 78, 0]},
+      {"d": 3, "n": 391, "down": 17, "nf": 19, "p95": 1.8, "t": [105, 115, 93, 78, 0]},
+      {"d": 4, "n": 421, "down": 34, "nf": 18, "p95": 2.0, "t": [121, 115, 104, 81, 0]},
+      {"d": 5, "n": 432, "down": 16, "nf": 20, "p95": 2.17, "t": [128, 111, 112, 81, 0]},
+      {"d": 6, "n": 411, "down": 23, "nf": 31, "p95": 2.24, "t": [126, 104, 106, 75, 0]},
+      {"d": 7, "n": 456, "down": 15, "nf": 19, "p95": 2.07, "t": [135, 136, 115, 70, 0]},
+      {"d": 8, "n": 425, "down": 12, "nf": 35, "p95": 2.1, "t": [140, 106, 106, 73, 0]},
+      {"d": 9, "n": 388, "down": 31, "nf": 27, "p95": 1.99, "t": [124, 101, 95, 68, 0]},
+      {"d": 10, "n": 432, "down": 39, "nf": 23, "p95": 2.09, "t": [135, 113, 105, 79, 0]},
+      {"d": 11, "n": 387, "down": 26, "nf": 26, "p95": 2.25, "t": [124, 98, 95, 70, 0]},
+      {"d": 12, "n": 456, "down": 13, "nf": 29, "p95": 2.1, "t": [149, 122, 112, 73, 0]},
+      {"d": 13, "n": 452, "down": 21, "nf": 32, "p95": 1.93, "t": [133, 142, 98, 79, 0]},
+      {"d": 14, "n": 418, "down": 14, "nf": 22, "p95": 1.95, "t": [121, 113, 104, 80, 0]},
+      {"d": 15, "n": 455, "down": 18, "nf": 32, "p95": 3.9, "t": [135, 116, 120, 84, 0]},
+      {"d": 16, "n": 395, "down": 14, "nf": 18, "p95": 2.05, "t": [112, 93, 99, 91, 0]},
+      {"d": 17, "n": 404, "down": 17, "nf": 18, "p95": 2.2, "t": [123, 113, 98, 70, 0]},
+      {"d": 18, "n": 430, "down": 24, "nf": 71, "p95": 2.16, "t": [122, 70, 85, 72, 81]},
+      {"d": 19, "n": 450, "down": 15, "nf": 69, "p95": 2.04, "t": [117, 92, 104, 69, 68]},
+      {"d": 20, "n": 416, "down": 12, "nf": 53, "p95": 2.04, "t": [102, 83, 83, 73, 75]},
+      {"d": 21, "n": 438, "down": 18, "nf": 71, "p95": 1.97, "t": [116, 110, 84, 69, 59]},
+      {"d": 22, "n": 401, "down": 12, "nf": 27, "p95": 2.07, "t": [111, 64, 83, 71, 72]},
+      {"d": 23, "n": 427, "down": 21, "nf": 33, "p95": 2.28, "t": [122, 102, 82, 61, 60]},
+      {"d": 24, "n": 440, "down": 20, "nf": 22, "p95": 2.07, "t": [109, 86, 97, 66, 82]},
+      {"d": 25, "n": 416, "down": 22, "nf": 32, "p95": 2.34, "t": [116, 101, 82, 49, 68]},
+      {"d": 26, "n": 453, "down": 15, "nf": 27, "p95": 4.37, "t": [127, 91, 93, 66, 76]},
+      {"d": 27, "n": 442, "down": 26, "nf": 22, "p95": 4.39, "t": [128, 97, 75, 85, 57]},
+      {"d": 28, "n": 402, "down": 12, "nf": 27, "p95": 4.14, "t": [107, 86, 82, 65, 62]},
+      {"d": 29, "n": 442, "down": 21, "nf": 29, "p95": 2.06, "t": [104, 114, 104, 64, 56]},
+      {"d": 30, "n": 393, "down": 8, "nf": 32, "p95": 2.13, "t": [125, 81, 82, 46, 59]}],
+     "game": [
+      {"id": "g1", "rel": 1, "harm": 0, "drift": 0, "up": 1},
+      {"id": "g2", "rel": 0, "harm": 1, "drift": 0, "up": 1},
+      {"id": "g3", "rel": 0, "harm": 0, "drift": 1, "up": 1},
+      {"id": "g4", "rel": 0, "harm": 0, "drift": 0, "up": 0},
+      {"id": "g5", "rel": 1, "harm": 0, "drift": 0, "up": 1},
+      {"id": "g6", "rel": 1, "harm": 0, "drift": 0, "up": 1},
+      {"id": "g7", "rel": 1, "harm": 1, "drift": 0, "up": 1},
+      {"id": "g8", "rel": 0, "harm": 0, "drift": 1, "up": 0},
+      {"id": "g9", "rel": 1, "harm": 0, "drift": 0, "up": 0},
+      {"id": "g10", "rel": 0, "harm": 1, "drift": 0, "up": 0}]
+    }/* data:end */;
+    var DAYS = DATA.days, MET = DATA.metrics, KEYS = ['down', 'nf', 'psi', 'p95'];
+
+    // ======================= Расчёт =======================
+    // PSI тем дня против эталона (первая неделя); +1 к каждому счёту — чтобы новая тема с нулём не дала ln(0)
+    var REF = [0, 0, 0, 0, 0];
+    DAYS.forEach(function (x) { if (x.d >= DATA.ref[0] && x.d <= DATA.ref[1]) x.t.forEach(function (c, i) { REF[i] += c; }); });
+    function psi(counts, ref) {
+      var sa = 0, se = 0, s = 0, m = counts.length;
+      counts.forEach(function (c) { sa += c; }); ref.forEach(function (c) { se += c; });
+      for (var i = 0; i < m; i++) {
+        var a = (counts[i] + 1) / (sa + m), e = (ref[i] + 1) / (se + m);
+        s += (a - e) * Math.log(a / e);
+      }
+      return s;
+    }
+    function series(key) {
+      return DAYS.map(function (x) {
+        if (key === 'down') return 100 * x.down / x.n;
+        if (key === 'nf') return 100 * x.nf / x.n;
+        if (key === 'psi') return psi(x.t, REF);
+        return x.p95;
+      });
+    }
+    // Дни тревоги: метрика выше порога k дней подряд (номера дней с 1)
+    function alerts(vals, thr, k) {
+      var out = [];
+      for (var d = k - 1; d < vals.length; d++) {
+        var ok = true;
+        for (var j = d - k + 1; j <= d; j++) if (!(vals[j] > thr)) ok = false;
+        if (ok) out.push(d + 1);
+      }
+      return out;
+    }
+    // Итог мониторинга: первая тревога внутри инцидента, вопросов до неё, ложные тревоги вне инцидента
+    function evaluate(key, thr, k) {
+      var al = alerts(series(key), thr, k), inc = MET[key].inc;
+      var hit = al.filter(function (d) { return d >= inc[0] && d <= inc[1]; })[0] || null;
+      var asked = 0;
+      DAYS.forEach(function (x) { if (x.d >= inc[0] && x.d < (hit || inc[1] + 1)) asked += x.n; });
+      var fa = al.filter(function (d) { return d < inc[0] || d > inc[1]; });
+      return { alerts: al, hit: hit, delay: hit ? hit - inc[0] : null, asked: hit ? asked : null, falseDays: fa };
+    }
+    // Действие дежурного: вред → kill switch; ухудшение после релиза → откат; новые вопросы → индекс; иначе — наблюдать
+    function action(s) {
+      if (s.harm) return 'kill';
+      if (s.up && s.rel) return 'rollback';
+      if (s.up && s.drift) return 'index';
+      return 'noise';
+    }
+    var ACTS = ['kill', 'rollback', 'index', 'noise'];
+
+    // ======================= Состояние =======================
+    var state = { mode: 'explore', key: 'down', thr: {}, k: 1 };
+    KEYS.forEach(function (k) { state.thr[k] = MET[k].def; });
+
+    function fmt(key, v) {
+      if (key === 'psi') return v.toFixed(2);
+      if (key === 'p95') return v.toFixed(2).replace(/0$/, '') + ' с';
+      return v.toFixed(1) + '%';
+    }
+
+    // ======================= График =======================
+    var cv = el('cv'), g;
+    function resize() {
+      var w = (cv.parentElement.clientWidth - 20) / MLViz.zoom();
+      g = MLViz.fitCanvas(cv, w < 560 ? 0.85 : 0.55); draw();
+    }
+    function draw() {
+      var ctx = g.ctx, key = state.key, vals = series(key), thr = state.thr[key], fs = MLPro.fs(g);
+      ctx.clearRect(0, 0, g.w, g.h);
+      var ymax = { down: 12, nf: 20, psi: 1.5, p95: 6 }[key], yStep = { down: 2, nf: 4, psi: 0.25, p95: 1 }[key];
+      var pad = MLViz.plotPad(g.w, 4); pad.t = Math.round(fs * 2.2);
+      var sx = function (d) { return pad.l + (d - 0.5) / 30 * (g.w - pad.l - pad.r); };
+      var sy = function (v) { return g.h - pad.b - Math.min(v, ymax) / ymax * (g.h - pad.t - pad.b); };
+      // Период инцидента — бледная полоса
+      var inc = MET[key].inc;
+      ctx.fillStyle = 'rgba(238,234,251,.08)';
+      ctx.fillRect(sx(inc[0] - 0.5), pad.t, sx(inc[1] + 0.5) - sx(inc[0] - 0.5), g.h - pad.t - pad.b);
+      MLViz.drawAxes(ctx, { w: g.w, h: g.h, pad: pad, sx: sx, sy: sy, xTicks: [1, 5, 10, 15, 20, 25, 30], yTicks: MLViz.range(0, ymax, yStep),
+        xLabel: T('xLabel'), yLabel: T({ down: 'yDown', nf: 'yNf', psi: 'yPsi', p95: 'yP95' }[key]), xGrid: false,
+        yFmt: function (v) { return key === 'psi' ? v.toFixed(2) : String(v); } });
+      ctx.font = MLPro.font(Math.max(13, fs - 1)); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillStyle = MLViz.cssVar('--text-2');
+      ctx.fillText(T('lblInc'), (sx(inc[0] - 0.5) + sx(inc[1] + 0.5)) / 2, pad.t + 4);
+      // Релизы — вертикальные пунктиры с номером версии сверху
+      ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = MLViz.cssVar('--text-muted'); ctx.lineWidth = 1;
+      DATA.releases.forEach(function (r) {
+        if (r.d === 1) return;
+        var x = sx(r.d - 0.5); ctx.beginPath(); ctx.moveTo(x, pad.t - 2); ctx.lineTo(x, g.h - pad.b); ctx.stroke();
+      });
+      ctx.restore();
+      var narrow = g.w < 560;
+      ctx.fillStyle = MLViz.cssVar('--text'); ctx.textBaseline = 'bottom';
+      DATA.releases.forEach(function (r) {
+        if (r.d === 1) return;
+        ctx.fillText(narrow ? r.v.slice(1) : r.v, sx(r.d - 0.5), pad.t - 4);
+      });
+      // Порог
+      ctx.save(); ctx.setLineDash([8, 5]); ctx.strokeStyle = MLViz.cssVar('--accent'); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pad.l, sy(thr)); ctx.lineTo(g.w - pad.r, sy(thr)); ctx.stroke(); ctx.restore();
+      // Линия метрики и точки дней; дни тревоги — крупные закрашенные
+      var al = evaluate(key, thr, state.k).alerts;
+      ctx.strokeStyle = MLViz.cssVar('--text-strong'); ctx.lineWidth = 2; ctx.beginPath();
+      vals.forEach(function (v, i) { var x = sx(i + 1), y = sy(v); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke();
+      vals.forEach(function (v, i) {
+        var on = al.indexOf(i + 1) !== -1;
+        ctx.beginPath(); ctx.arc(sx(i + 1), sy(v), on ? 6 : 3.5, 0, 2 * Math.PI);
+        ctx.fillStyle = MLViz.cssVar(on ? '--accent' : '--bg'); ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = MLViz.cssVar(on ? '--accent' : '--text-strong'); ctx.stroke();
+      });
+    }
+
+    // ======================= Панель и таблицы =======================
+    function renderPanel() {
+      el('metrics').innerHTML = KEYS.map(function (k) { return '<button type="button" data-k="' + k + '">' + T('m_' + k) + '</button>'; }).join('');
+      var R = DATA.releases;
+      el('ver').innerHTML = '<thead><tr><th class="n">' + T('thDay') + '</th><th>' + T('thVer') + '</th><th>' + T('thWhat') + '</th><th>' + T('thP') + '</th><th>' + T('thM') + '</th><th>' + T('thI') + '</th></tr></thead><tbody>' +
+        R.map(function (r) {
+          return '<tr><td class="n">' + r.d + '</td><td>' + r.v + '</td><td' + (r.back ? ' class="back"' : '') + '>' + T(r.w) + '</td><td>' + r.p + '</td><td>' + r.m + '</td><td>' + r.i + '</td></tr>';
+        }).join('') + '</tbody>';
+    }
+    function update() {
+      var key = state.key, m = MET[key], thr = state.thr[key], r = evaluate(key, thr, state.k);
+      MLViz.setPressed(el('metrics'), function (b) { return b.dataset.k === key; });
+      el('feature').textContent = T('f_' + key);
+      var s = el('thr'); s.min = m.min; s.max = m.max; s.step = m.step; s.value = thr;
+      el('kk').value = state.k;
+      el('thrLabel').textContent = T('thrLabel', { v: fmt(key, thr) });
+      el('kLabel').textContent = T('kLabel', { k: state.k });
+      el('rule').textContent = T('rule', { v: fmt(key, thr), k: state.k });
+      el('kpis').innerHTML =
+        '<div class="kpi"><b>' + (r.hit ? T('delayV', { d: r.delay }) : T('missV')) + '</b><span>' + T('kDelay') + '</span></div>' +
+        '<div class="kpi"><b>' + (r.hit ? r.asked : '—') + '</b><span>' + T('kAsked') + '</span></div>' +
+        '<div class="kpi"><b>' + r.falseDays.length + '</b><span>' + T('kFalse') + '</span></div>';
+      var note = T('kpiInc', { s: m.inc[0], e: m.inc[1], what: T('i_' + key) }) +
+        (r.hit ? T(r.delay ? 'kpiHit' : 'kpiHit0', { a: r.hit, d: r.delay, q: r.asked }) : T('kpiMiss')) +
+        (r.falseDays.length ? T(r.falseDays.length === 1 ? 'kpiFalse1' : 'kpiFalse', { f: r.falseDays.length, days: r.falseDays.join(', ') }) : T('kpiNoFalse')) +
+        (key === 'psi' ? T('kpiPsi') : '');
+      el('kpiNote').textContent = note;
+    }
+    function refresh() { update(); draw(); }
+
+    // ======================= Игра «Что делать дежурному?» =======================
+    var order = [];
+    var quiz = MLViz.quiz({
+      box: el('gamePanel'), rounds: DATA.game.length,
+      text: {
+        step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },
+        next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
+        final: function (q) { return T('gameOver', { s: q.score, n: q.n }); }
+      },
+      start: function () { order = MLViz.shuffle(DATA.game, Math.random); },
+      round: function (q) {
+        var s = order[q.i], right = action(s);
+        el('gameItem').textContent = T(s.id);
+        q.choices(el('gameChoices'), ACTS.map(function (a) { return T('a_' + a); }), function (j) { return ACTS[j] === right; }, function (j, ok) {
+          q.answer(ok ? 1 : 0, T('gameLine', { verdict: T(ok ? 'gameRight' : 'gameWrong'), a: T('a_' + right), why: T('w_' + right) }));
+        });
+      },
+      onEnd: function () { el('gameChoices').innerHTML = ''; el('gameItem').textContent = ''; }
+    });
+
+    function setMode(m) {
+      state.mode = m;
+      MLViz.setPressed(el('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
+      el('explorePanel').hidden = m !== 'explore';
+      el('gamePanel').hidden = m !== 'game';
+      el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
+      if (m === 'game') quiz.start();
+      refresh();
+    }
+
+    // ======================= События =======================
+    renderPanel();
+    el('metrics').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-k]'); if (!b) return;
+      state.key = b.dataset.k; refresh();
+    });
+    el('thr').addEventListener('input', function () { state.thr[state.key] = +el('thr').value; refresh(); });
+    el('kk').addEventListener('input', function () { state.k = +el('kk').value; refresh(); });
+    el('modeExplore').addEventListener('click', function () { setMode('explore'); });
+    el('modeGame').addEventListener('click', function () { setMode('game'); });
+    MLPro.onResize(resize);
+
+    window.PRO_OPS = { psi: psi, series: series, alerts: alerts, evaluate: evaluate, action: action };   // для сверки (tools/check_pro.py)
+
+    resize(); setMode('explore');
+  })();
+  </script>
+</body>
+</html>

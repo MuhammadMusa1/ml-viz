@@ -27,6 +27,8 @@
   П11 отбор инструментов по требованиям (все 32 набора) и ступень задач игры ↔ тот же отбор на Python
   П12 класс риска и обязательные проверки: все 128 сочетаний семи свойств и 12 систем реестра, числа из текстов
                                                             ↔ те же правила политики на Python
+  П13 PSI тем по дням, тревоги «выше порога k дней подряд»: задержка, вопросы до тревоги, ложные тревоги
+      для 4 метрик × все пороги ползунка × k=1..3; действие дежурного (16 сочетаний) ↔ numpy
 
 Пример сверки (П5, порог 0.5):
   >>> model = GaussianNB().fit(X_train[['bill_length_mm', 'body_mass_g']], y_train)
@@ -442,12 +444,71 @@ def check_p12(pg):
     report('П12', n, bad)
 
 
+# ---------------------------------------------------------------- П13
+def check_p13(pg):
+    import itertools
+    D = data('pro-llmops'); bad = n = 0
+    days = D['days']
+    ref = np.array([sum(x['t'][i] for x in days if D['ref'][0] <= x['d'] <= D['ref'][1]) for i in range(5)])
+
+    def psi(c):
+        a = (np.array(c) + 1) / (sum(c) + len(c)); e = (ref + 1) / (ref.sum() + len(ref))
+        return float(np.sum((a - e) * np.log(a / e)))
+
+    S = {'down': [100 * x['down'] / x['n'] for x in days], 'nf': [100 * x['nf'] / x['n'] for x in days],
+         'psi': [psi(x['t']) for x in days], 'p95': [x['p95'] for x in days]}
+
+    def evaluate(key, thr, k):
+        v = S[key]; s, e = D['metrics'][key]['inc']
+        al = [d + 1 for d in range(k - 1, len(v)) if all(x > thr for x in v[d - k + 1:d + 1])]
+        hit = next((d for d in al if s <= d <= e), None)
+        asked = sum(x['n'] for x in days if s <= x['d'] < hit) if hit else None
+        return {'alerts': al, 'hit': hit, 'delay': hit - s if hit else None, 'asked': asked,
+                'falseDays': [d for d in al if d < s or d > e]}
+
+    for key in S:
+        got = pg.evaluate(f'PRO_OPS.series({json.dumps(key)})')
+        n += 1; bad += not np.allclose(got, S[key], atol=1e-9)
+        m = D['metrics'][key]
+        for thr in np.arange(m['min'], m['max'] + 1e-9, m['step']):
+            thr = round(float(thr), 6)
+            for k in (1, 2, 3):
+                n += 1; bad += pg.evaluate(f'PRO_OPS.evaluate({json.dumps(key)}, {thr}, {k})') != evaluate(key, thr, k)
+
+    def action(s):
+        if s['harm']: return 'kill'
+        if s['up'] and s['rel']: return 'rollback'
+        if s['up'] and s['drift']: return 'index'
+        return 'noise'
+    for bits in itertools.product([0, 1], repeat=4):
+        s = dict(zip(['rel', 'harm', 'drift', 'up'], bits))
+        n += 1; bad += pg.evaluate(f'PRO_OPS.action({json.dumps(s)})') != action(s)
+    acts = [action(s) for s in D['game']]
+    # Числа из текстов страницы, мифов и кода «Для любопытных»
+    texts = [(evaluate('down', 6, 1)['falseDays'], [4]), (evaluate('down', 6, 1)['delay'], 0),
+             (evaluate('down', 6, 2)['falseDays'], []), (evaluate('down', 6, 2)['delay'], 1), (evaluate('down', 6, 2)['asked'], 388),
+             (evaluate('down', 9.0, 1)['hit'] is not None, True), (evaluate('down', 9.5, 1)['hit'], None),
+             (evaluate('down', 7.5, 2)['hit'] is not None, True), (evaluate('down', 8.0, 2)['hit'], None),
+             (round(max(S['down'][8:11]), 1), 9.0),
+             (evaluate('nf', 10, 1)['hit'], 18), (evaluate('nf', 10, 1)['falseDays'], []),
+             (evaluate('psi', 0.25, 1)['hit'], 18), (min(S['psi'][21:]) > 0.25, True),
+             (evaluate('p95', 3.5, 1)['falseDays'], [15]), (evaluate('p95', 3.5, 2)['falseDays'], []),
+             (evaluate('p95', 3.5, 2)['hit'], 27), (evaluate('p95', 3.5, 2)['asked'], 453),
+             (round(float(np.mean(S['p95'][25:28])), 1), 4.3),
+             ([round(x, 1) for x in S['down'][:12]], [4.0, 2.6, 4.3, 8.1, 3.7, 5.6, 3.3, 2.8, 8.0, 9.0, 6.7, 2.9]),
+             (ref.tolist(), [900, 810, 750, 536, 0]), (round(psi(days[17]['t']), 2), 1.26),
+             (sorted(set(acts)), ['index', 'kill', 'noise', 'rollback'])]
+    for got, want in texts:
+        n += 1; bad += got != want
+    report('П13', n, bad)
+
+
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
     checks = [('pro-llm-basics', check_p0), ('pro-embeddings', check_p1), ('pro-rag', check_p2), ('pro-sampling', check_p3), ('pro-hallucinations', check_p4),
               ('pro-metrics', check_p5), ('pro-guardrails', check_p6), ('pro-architecture', check_p8), ('pro-ai-sdlc', check_p9),
               ('pro-tech-radar', check_p10), ('pro-ide-assistants', check_p11),
-              ('pro-governance', check_p12)]
+              ('pro-governance', check_p12), ('pro-llmops', check_p13)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for pid, fn in checks:
