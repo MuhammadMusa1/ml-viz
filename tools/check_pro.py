@@ -33,6 +33,8 @@
       все k из n до 60, раунды игры ↔ scipy.stats.binomtest(...).proportion_ci(method='wilson')
   П15 стоимость облака и своего сервера, число GPU: 3 модели × 8 объёмов × 5 входов × 8 выходов × запас; точка окупаемости
       (и что это правда граница); раунды игры ↔ тот же расчёт на Python
+  П16 срок удаления данных клиента по 7 местам хранения для всех 1728 политик, раунды игры;
+      выдача ретривера с правами (3 роли × 3 режима проверки × k=1..5) ↔ тот же расчёт на Python
 
 Пример сверки (П5, порог 0.5):
   >>> model = GaussianNB().fit(X_train[['bill_length_mm', 'body_mass_g']], y_train)
@@ -628,6 +630,60 @@ def check_p15(pg):
     report('П15', n, bad)
 
 
+# ---------------------------------------------------------------- П16
+def check_p16(pg):
+    import itertools
+    D = data('pro-rag-data'); bad = n = 0
+
+    def erase(p):
+        d = {'source': D['sourceDays'], 'index': p['idx'], 'backup': p['idx'] + p['bk'], 'cache': p['cache'],
+             'logs': 0 if p['mask'] else (1 if p['byreq'] else p['logs']), 'provider': 0 if p['zero'] else D['providerDays'],
+             'golden': 0 if p['anon'] else None}
+        val = {s: math.inf if d[s] is None else d[s] for s in D['stores']}
+        mx = max(val.values())
+        worst = [s for s in D['stores'] if val[s] == mx and mx > 0]
+        over = [s for s in D['stores'] if d[s] is None or d[s] > D['deadline']]
+        return {'days': d, 'max': None if mx == math.inf else mx, 'worst': worst, 'over': over}
+
+    def bucket(mx):
+        return 'd' if mx is None else 'a' if mx <= 30 else 'b' if mx <= 90 else 'c'
+
+    O = D['opts']
+    for idx, bk, cache, logs, mask, byreq, zero, anon in itertools.product(O['idx'], O['bk'], O['cache'], O['logs'], *[(0, 1)] * 4):
+        p = dict(idx=idx, bk=bk, cache=cache, logs=logs, mask=mask, byreq=byreq, zero=zero, anon=anon)
+        n += 1; bad += pg.evaluate(f'PRO_RAGDATA.eraseDays({json.dumps(p)})') != erase(p)
+    answers = []
+    for p in D['game']:
+        b = bucket(erase(p)['max']); answers.append(b)
+        n += 1; bad += pg.evaluate(f"PRO_RAGDATA.bucket(PRO_RAGDATA.eraseDays({json.dumps(p)}).max)") != b
+
+    def retrieve(role, mode, k):
+        ok = D['roles'][role]; srt = sorted(D['chunks'], key=lambda c: -c['s'])
+        top = [c for c in srt if c['acl'] in ok][:k] if mode == 'pre' else srt[:k]
+        given = [c for c in top if c['acl'] in ok] if mode == 'post' else top
+        return {'top': [c['id'] for c in top], 'given': [c['id'] for c in given],
+                'leaks': sum(c['acl'] not in ok for c in given), 'useful': sum(c['acl'] in ok and c['rel'] for c in given),
+                'usefulAll': sum(c['acl'] in ok and c['rel'] for c in D['chunks'])}
+    for role in D['roles']:
+        for mode in ('none', 'post', 'pre'):
+            for k in range(1, 6):
+                n += 1; bad += pg.evaluate(f'PRO_RAGDATA.retrieve({json.dumps(role)}, {json.dumps(mode)}, {k})') != retrieve(role, mode, k)
+    # Числа из текстов страницы и мифов
+    now = D['now']
+    texts = [(erase(now)['max'], None), (erase(now)['worst'], ['golden']),
+             (erase(dict(now, anon=1))['worst'], ['logs']), (erase(dict(now, anon=1))['days']['logs'], 90),
+             (erase(dict(now, anon=1, mask=1))['max'], 37), (erase(dict(now, anon=1, byreq=1))['max'], 37),
+             (erase(dict(now, idx=1, bk=30))['days']['backup'], 31), (erase(dict(now, idx=1, bk=7))['days']['backup'], 8),
+             (retrieve('client', 'none', 3)['leaks'], 2), (retrieve('client', 'none', 3)['given'], ['c1', 'c2', 'c3']),
+             (retrieve('client', 'post', 3)['given'], ['c2']), (retrieve('client', 'pre', 3)['given'], ['c2', 'c5', 'c7']),
+             (retrieve('credit', 'pre', 5)['given'], ['c1', 'c2', 'c3', 'c4', 'c5']),
+             (len(list(itertools.product(O['idx'], O['bk'], O['cache'], O['logs'], *[(0, 1)] * 4))), 1728),
+             (sorted(set(answers)), ['a', 'b', 'c', 'd'])]
+    for got, want in texts:
+        n += 1; bad += got != want
+    report('П16', n, bad)
+
+
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
     checks = [('pro-llm-basics', check_p0), ('pro-embeddings', check_p1), ('pro-rag', check_p2), ('pro-sampling', check_p3), ('pro-hallucinations', check_p4),
@@ -635,7 +691,8 @@ if __name__ == '__main__':
               ('pro-tech-radar', check_p10), ('pro-ide-assistants', check_p11),
               ('pro-governance', check_p12), ('pro-llmops', check_p13),
               ('pro-redteam', check_p14),
-              ('pro-cost', check_p15)]
+              ('pro-cost', check_p15),
+              ('pro-rag-data', check_p16)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for pid, fn in checks:

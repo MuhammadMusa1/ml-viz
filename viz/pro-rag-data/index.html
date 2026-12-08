@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Жизненный цикл данных в RAG · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    .feature { font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text-strong); margin: 0 0 8px; }
+    .chk { display: flex; gap: 10px; align-items: center; min-height: var(--tap); cursor: pointer; font-size: var(--fs-label); line-height: var(--lh-label); }
+    .chk input { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
+    .panel h3.ctl { font-size: var(--fs-label); margin: 12px 0 4px; color: var(--text-2); font-weight: 700; }
+    .acl-ctl { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin: 8px 0 12px; }
+    .acl-ctl > div { min-width: 200px; flex: 1; }
+    /* Выпадающий список вне панели — как в панели (.panel select) */
+    .acl-ctl select { font: inherit; font-size: var(--fs-small); color: var(--text); background: var(--bg-2); border: 1px solid var(--n-400);
+                      border-radius: 8px; padding: 8px 6px; min-height: 44px; }
+    .projector .acl-ctl select { font-size: var(--fs-label); min-height: 56px; }
+    .acl td.leak { font-weight: 700; color: var(--text-strong); }
+    .acl td.drop { color: var(--text-muted); text-decoration: line-through; }
+    .cfg { margin: 6px 0 0; padding-left: 18px; font-size: var(--fs-label); line-height: var(--lh-label); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout">
+      <div class="viz-main">
+        <div class="stage">
+          <p class="feature" data-i18n="feature"></p>
+          <canvas id="cv"></canvas>
+          <div class="hint" id="hint"></div>
+        </div>
+        <p class="sim-note" data-i18n="simNote"></p>
+        <div class="stage viz-extra">
+          <h2 class="h3 sub" data-i18n="delTitle"></h2>
+          <div class="kpis" id="kpis"></div>
+          <p class="note" id="delNote"></p>
+        </div>
+        <div class="stage viz-extra">
+          <h2 class="h3 sub" data-i18n="aclTitle"></h2>
+          <p class="mb-0" data-i18n-html="aclIntro"></p>
+          <div class="acl-ctl">
+            <div><label for="role" class="h3" data-i18n="roleL"></label><select id="role" class="mt-2" style="width:100%"></select></div>
+            <div><span class="h3" data-i18n="modeL"></span><div class="seg wrapping mt-2" id="aclModes"></div></div>
+            <div><label for="kk" id="kLabel"></label><input type="range" id="kk" min="1" max="5" step="1" value="3" style="width:100%"></div>
+          </div>
+          <div class="tbl-wrap"><table class="ptab acl" id="acl"></table></div>
+          <p class="note" id="aclNote"></p>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="seg modes" id="modes">
+          <button type="button" id="modeExplore" data-i18n="modeExplore"></button>
+          <button type="button" id="modeGame" data-i18n="modeGame"></button>
+        </div>
+
+        <div id="explorePanel">
+          <h2 data-i18n="polTitle"></h2>
+          <h3 class="ctl" data-i18n="idxL"></h3>
+          <div class="seg" id="idx"></div>
+          <h3 class="ctl" data-i18n="bkL"></h3>
+          <div class="seg" id="bk"></div>
+          <h3 class="ctl" data-i18n="cacheL"></h3>
+          <div class="seg" id="cache"></div>
+          <h3 class="ctl" data-i18n="logsL"></h3>
+          <div class="seg" id="logs"></div>
+          <label class="chk mt-2"><input type="checkbox" data-o="mask"><span data-i18n="o_mask"></span></label>
+          <label class="chk"><input type="checkbox" data-o="byreq"><span data-i18n="o_byreq"></span></label>
+          <label class="chk"><input type="checkbox" data-o="zero"><span data-i18n="o_zero"></span></label>
+          <label class="chk"><input type="checkbox" data-o="anon"><span data-i18n="o_anon"></span></label>
+          <button type="button" class="mt-2" id="resetBtn" style="width:100%" data-i18n="reset"></button>
+        </div>
+
+        <div id="gamePanel" class="game-box" hidden>
+          <h2 id="gameStep"></h2>
+          <div class="mt-2" id="gameItem"></div>
+          <p class="mt-2 mb-0" data-i18n="gameAsk"></p>
+          <div class="choices one" id="gameChoices"></div>
+          <p id="gameResult" role="status" class="mt-3 mb-0"></p>
+          <button type="button" id="nextBtn" class="primary" hidden></button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="freshTitle"></h2>
+      <div data-i18n-html="freshBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="mathTitle"></summary>
+      <div data-i18n-html="mathBody"></div>
+    </details>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pro.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    var STR = {
+      ru: {
+        title: 'Жизненный цикл данных в RAG: обновление, права, удаление',
+        analogy: '<b>Данные в RAG — как документ, размноженный на ксероксе.</b> Оригинал в шкафу, копии у операторов, в архиве, в папке «на проверку». Выбросить оригинал мало: клиент просит удалить свои данные — значит, найти и уничтожить все копии, и у каждой свой срок. Так и с RAG: документ живёт в источнике, в индексе, в бэкапах, в кеше, в логах и даже в тестовых примерах.',
+        feature: 'Клиент попросил удалить свои данные: через сколько дней они исчезнут из всех копий?',
+        cvLabel: 'Полосы для семи мест, где хранятся данные клиента: через сколько дней после запроса данные оттуда исчезнут; черта — срок политики банка 30 дней.',
+        simNote: 'Упрощённая модель: места хранения, сроки и правила придуманы для примера; срок 30 дней — пример внутренней политики банка, а не норма закона. Сроки по местам и итог считаются по этим правилам по-настоящему; дни — худший случай.',
+        modeExplore: 'Исследуй', modeGame: 'Игра: когда данные исчезнут?',
+        polTitle: 'Политика хранения',
+        idxL: 'Удаление из индекса', i1: 'по событию', i7: 'раз в неделю', i30: 'раз в месяц',
+        bkL: 'Бэкапы индекса хранятся', cacheL: 'Кеш готовых ответов', logsL: 'Логи диалогов хранятся',
+        d0: 'нет', dN: '{n} дн.',
+        o_mask: 'Маскировать ПДн в логах до записи', o_byreq: 'Удалять из логов по запросу клиента',
+        o_zero: 'Провайдер модели не хранит запросы (zero retention)', o_anon: 'Golden set — только из обезличенных примеров',
+        reset: 'Как в банке сейчас ↺',
+        st_source: 'Источник (база знаний)', st_index: 'Индекс: чанки и векторы', st_backup: 'Бэкапы индекса', st_cache: 'Кеш готовых ответов',
+        st_logs: 'Логи диалогов', st_provider: 'Логи у провайдера модели', st_golden: 'Golden set и тесты',
+        never: 'никогда', none: 'нет', deadline: 'срок 30 дн.', axDays: 'Дней после запроса клиента',
+        delTitle: 'Итог по запросу на удаление',
+        kMax: 'Данные исчезнут везде через', kOver: 'Мест сверх срока', kWorst: 'Дольше всего',
+        maxV: '{n} дн.',
+        noteOk: 'Все копии исчезнут за {n} дн. — в срок политики (30 дней).',
+        noteOver: 'Сверх срока: {list}. Исправь политику для этих мест.',
+        noteNever: 'Данные не исчезнут никогда: {list}. Такой копией нельзя управлять по запросу клиента.',
+        aclTitle: 'Права доступа: кто что найдёт в поиске',
+        aclIntro: 'Вопрос: <b>«Можно ли отсрочить платёж по кредиту?»</b> В индексе 10 чанков с разными правами. Ретривер находит k самых похожих — но показывать модели можно только то, что разрешено этому пользователю.',
+        roleL: 'Кто спрашивает', modeL: 'Как проверяются права', kLabel: 'Чанков в ответ (k): {k}',
+        r_client: 'Клиент на сайте', r_operator: 'Оператор колл-центра', r_credit: 'Кредитный специалист',
+        m_none: 'Не проверяются', m_post: 'После поиска', m_pre: 'В поиске',
+        a_public: 'всем', a_staff: 'сотрудникам', a_credit: 'кредитному отделу', a_security: 'только ИБ',
+        thRank: '№', thChunk: 'Чанк', thScore: 'Сходство', thAcl: 'Доступ', thRes: 'В ответ модели',
+        res_ok: 'да', res_leak: 'да — утечка', res_drop: 'выброшен', res_no: '—',
+        aclNote: 'Чанков в ответ модели: {n}; полезных — {u} из {all} возможных; утечек: {l}.',
+        aclMode_none: ' Без проверки модель видит закрытые чанки и может пересказать их клиенту.',
+        aclMode_post: ' Проверка после поиска не допускает утечек, но выбрасывает закрытые чанки из top-k — ответ строится на меньшем числе кусков.',
+        aclMode_pre: ' Проверка в поиске сразу ищет только среди разрешённого — и утечек нет, и чанков полный набор.',
+        c1: 'Внутренняя инструкция по реструктуризации: лимиты одобрения', c2: 'Отсрочка платежа: условия для клиентов', c3: 'Скрипт оператора: как оформить заявку на отсрочку',
+        c4: 'Список клиентов с одобренной отсрочкой за март', c5: 'Штрафы за просрочку: тарифы', c6: 'Антифрод-правила по заявкам на отсрочку',
+        c7: 'Вопросы и ответы: кредитные каникулы', c8: 'Регламент взыскания задолженности', c9: 'Памятка оператора по жалобам', c10: 'Ставки по вкладам',
+        hintExplore: 'Меняй политику хранения: какое место держит данные клиента дольше всего? Задача — уложить все полосы левее черты 30 дней.',
+        hintGame: 'Прочитай политику раунда и найди место, где данные задержатся дольше всего. Полосы откроются после ответа.',
+        gameAsk: 'Через сколько дней данные клиента исчезнут из всех копий?',
+        g_a: 'До 30 дней', g_b: '31–90 дней', g_c: 'Больше 90 дней', g_d: 'Никогда',
+        gameRight: 'Верно!', gameWrong: 'Не так.',
+        gameLine: '{verdict} Ответ: <b>{a}</b> ({n}). Дольше всего: {w}.',
+        gameNever: 'никогда',
+        gIdx: 'Индекс: удаление {v}', gBk: 'Бэкапы индекса: {v}', gCache: 'Кеш ответов: {v}',
+        gLogs: 'Логи: {v}', gLogsMask: 'ПДн маскируются до записи', gLogsKeep: 'хранятся {n} дн.', gLogsReq: ', удаление по запросу',
+        gProv: 'Провайдер: {v}', gProvZero: 'не хранит запросы', gProvKeep: 'хранит 30 дн.',
+        gGold: 'Golden set: {v}', gGoldAnon: 'обезличенный', gGoldRaw: 'из настоящих диалогов',
+        gameStep: 'Раунд {i} из {n}', next: 'Следующая политика →', finish: 'Итог', again: 'Сыграть ещё ↺',
+        gameOver: 'Итог: <b>{s} из {n}</b>. Срок удаления задаёт самая медленная копия: бэкапы после индекса, логи без маскирования, тесты из настоящих диалогов.',
+        howTitle: 'Как это работает',
+        howBody:
+          '<ol>' +
+          '<li><b>Карта копий.</b> Документ с ПДн попадает не в одно место: источник, чанки и векторы в индексе (П1, П2), бэкапы, кеш ответов, логи диалогов, логи у провайдера модели, тестовые примеры. Сначала составляют такую карту — иначе удаление будет неполным.</li>' +
+          '<li><b>Срок для каждой копии.</b> Где-то данные удаляют по событию (запрос клиента), где-то — по истечении срока хранения. Итог удаления — самая медленная копия.</li>' +
+          '<li><b>Удаление из индекса.</b> Удалить документ из источника мало: его чанки остаются в индексе до переиндексации. Нужна связь «документ → его чанки» и удаление по событию.</li>' +
+          '<li><b>Бэкапы.</b> Бэкап не редактируют: данные уходят, когда бэкап истекает. Если индекс восстанавливают из бэкапа, сначала повторяют все удаления из журнала — иначе удалённое «воскреснет».</li>' +
+          '<li><b>Лучше не хранить, чем удалять.</b> Маскировать ПДн до записи в логи, обезличивать примеры для golden set (П5), выбирать провайдера без хранения запросов — тогда удалять нечего.</li>' +
+          '</ol>',
+        freshTitle: 'Обновление индекса и права доступа',
+        freshBody:
+          '<ul>' +
+          '<li><b>Новая версия документа — новые чанки.</b> Старые чанки удаляют в том же шаге, иначе бот найдёт оба тарифа и смешает их. У каждого чанка — документ, версия и дата.</li>' +
+          '<li><b>Срок действия.</b> Документ «действует до 31 декабря» помечают датой окончания: после неё его чанки не ищут, даже если переиндексация ещё не прошла.</li>' +
+          '<li><b>Права наследуются.</b> Чанк получает права своего документа. Поменяли доступ к документу — меняются права всех его чанков.</li>' +
+          '<li><b>Проверка прав — в поиске.</b> Фильтр по правам пользователя ставят в сам поиск. Проверка после поиска не даёт утечек, но обедняет ответ; без проверки модель пересказывает закрытое.</li>' +
+          '<li><b>Журнал.</b> Кто, когда и какой документ загрузил, изменил или удалил — это спросит аудитор (П12) и понадобится при разборе инцидента (П13).</li>' +
+          '</ul>',
+        tryTitle: 'Попробуй сам',
+        tryBody:
+          '<ul>' +
+          '<li>Политика «Как в банке сейчас». Какое место не даёт данным исчезнуть никогда и как это исправить одной галочкой?</li>' +
+          '<li>Исправь golden set. Какое место теперь дольше всего и какие два способа уложить его в срок?</li>' +
+          '<li>Поставь удаление из индекса по событию, бэкапы 30 дней. Почему итог всё равно не уложится в 30 дней?</li>' +
+          '<li>В блоке прав: клиент на сайте, k = 3, «Не проверяются». Какие чанки модель не должна была видеть? Что даст «После поиска» и что — «В поиске»?</li>' +
+          '<li>Кредитный специалист, «В поиске», k = 5. Почему антифрод-правила не попали в ответ, хотя похожи на вопрос?</li>' +
+          '</ul>',
+        mathTitle: 'Для любопытных: как считается срок удаления',
+        mathBody:
+          '<p>Для каждой копии — худший случай, через сколько дней после запроса клиента данных там не останется; итог — максимум. Индекс: 1, 7 или 30 дней. Бэкап: день удаления из индекса + срок хранения бэкапа. Логи: 0, если ПДн маскируются до записи, 1 при удалении по запросу, иначе срок хранения. Golden set из настоящих диалогов — никогда.</p>' +
+          '<pre class="pycode"><code>import math\n\n' +
+          'def erase_days(p):\n' +
+          '    d = {\n' +
+          '        \'source\': 1,\n' +
+          '        \'index\': p[\'idx\'],\n' +
+          '        \'backup\': p[\'idx\'] + p[\'bk\'],\n' +
+          '        \'cache\': p[\'cache\'],\n' +
+          '        \'logs\': 0 if p[\'mask\'] else (1 if p[\'byreq\'] else p[\'logs\']),\n' +
+          '        \'provider\': 0 if p[\'zero\'] else 30,\n' +
+          '        \'golden\': 0 if p[\'anon\'] else math.inf,\n' +
+          '    }\n' +
+          '    return max(d.values()), d\n\n' +
+          'now = dict(idx=7, bk=30, cache=7, logs=90, mask=False, byreq=False, zero=False, anon=False)\n' +
+          'print(erase_days(now)[0])   # inf\n\n' +
+          '# Права: проверка в поиске = сначала фильтр, потом top-k\n' +
+          'chunks = [(0.91, \'credit\'), (0.88, \'public\'), (0.84, \'staff\'), (0.80, \'credit\'), (0.74, \'public\')]\n' +
+          'allowed = {\'public\'}\n' +
+          'top3 = sorted([c for c in chunks if c[1] in allowed], reverse=True)[:3]\n' +
+          'print(top3)</code></pre>',
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> Документ в RAG живёт во многих копиях — источник, индекс, бэкапы, кеш, логи, тесты, — и удалить данные клиента можно только по карте всех копий; права доступа проверяют в самом поиске, а старые версии документов удаляют вместе с их чанками.</p>' +
+          '<p><b>Данные.</b> Семь мест хранения с придуманными правилами и сроком политики 30 дней; 10 чанков с правами доступа и сходством к одному вопросу. Формулы — в «Для любопытных».</p>' +
+          '<p><b>Как использовать на встрече.</b> 0–10 мин: «клиент написал: удалите мои данные. Где они у нас лежат?» — список на доске. Потом политика на странице и блок прав. Игра — всей группой, спор о самой медленной копии.</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Почему удаление документа из источника не удаляет его из ответов бота?</b><br>Бот ищет не в источнике, а в индексе: чанки и векторы — отдельная копия. Пока их не удалили, бот их находит. Плюс кеш готовых ответов и бэкапы индекса. <span class="err">Ошибаются: «удалили файл — значит, удалили данные».</span></li>' +
+          '<li><b>Зачем маскировать ПДн в логах, если логи всё равно удаляются через 90 дней?</b><br>90 дней — дольше срока политики, а удалить конкретного клиента из логов трудно: его данные разбросаны по тысячам диалогов. Если ПДн не попали в логи, удалять нечего. <span class="err">Ошибаются: надеются на срок хранения вместо маскирования.</span></li>' +
+          '<li><b>Почему нельзя просто проверить права после поиска?</b><br>Утечек не будет, но закрытые чанки займут места в top-k и будут выброшены — модель получит меньше полезного и ответит хуже. Фильтр в поиске ищет сразу среди разрешённого. <span class="err">Ошибаются: «главное — не показать лишнего, а качество неважно».</span></li>' +
+          '</ol>' +
+          '<p class="qa-title">Ответы к «Попробуй сам»</p><ol class="qa">' +
+          '<li><b>«Как в банке сейчас»</b><br>Никогда не исчезнут данные из golden set: в нём настоящие диалоги клиентов, и удалять их оттуда никто не собирается. Галочка «Golden set — только из обезличенных примеров» убирает эту копию. <span class="err">Ошибаются: забывают про тестовые данные, когда составляют карту копий.</span></li>' +
+          '<li><b>После golden set</b><br>Дольше всего — логи диалогов: 90 дней. Уложить в срок можно маскированием ПДн до записи (тогда 0 дней) или удалением из логов по запросу (1 день). Итог станет 37 дней — из-за бэкапов. <span class="err">Ошибаются: сокращают срок логов до 30 дней и считают задачу решённой, хотя бэкапы держат дольше.</span></li>' +
+          '<li><b>Индекс по событию, бэкапы 30 дней</b><br>Бэкап живёт 30 дней после удаления из индекса: 1 + 30 = 31 день — на день больше срока. Нужны бэкапы на 7 дней (итог 8) или срок политики с учётом бэкапов. <span class="err">Ошибаются: считают срок бэкапа от запроса клиента, а не от удаления из индекса.</span></li>' +
+          '<li><b>Права, клиент, k = 3</b><br>Без проверки модель видит внутреннюю инструкцию по реструктуризации (кредитный отдел) и скрипт оператора (сотрудникам) — 2 утечки. «После поиска» оставит только 1 чанк (условия для клиентов), «В поиске» даст 3 разрешённых и полезных: условия, штрафы, вопросы и ответы. <span class="err">Ошибаются: считают, что модель «сама не расскажет» закрытое.</span></li>' +
+          '<li><b>Кредитный специалист, k = 5</b><br>Антифрод-правила доступны только ИБ: фильтр в поиске исключил их ещё до выбора top-k. Кредитный специалист получит инструкцию, условия, скрипт, список клиентов с отсрочкой и штрафы. Список клиентов с ПДн ему разрешён, но для ответа не нужен — права не заменяют минимум данных. <span class="err">Ошибаются: дают всем сотрудникам доступ ко всему индексу.</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Срок удаления по каждому месту и итог для всех 3 × 3 × 4 × 3 × 2⁴ = 1728 сочетаний политики, раунды игры и выдача ретривера для 3 ролей × 3 режимов × k = 1…5 сверяются с тем же расчётом на Python — <code>tools/check_pro.py</code>.</p></details>',
+        footer: 'Раздел «Для профи». Все расчёты выполняются прямо в браузере, без интернета и без настоящей модели.'
+      }
+    };
+
+    var T = MLPro.init(STR), el = MLPro.el, esc = MLPro.esc;
+    el('cv').setAttribute('aria-label', T('cvLabel'));
+
+    // ======================= Данные =======================
+    // Политика: варианты для панели, «как в банке сейчас» и раунды игры. Чанки: сходство с вопросом, доступ, полезен ли для ответа
+    var DATA = /* data:start */{
+     "deadline": 30, "providerDays": 30, "sourceDays": 1,
+     "stores": ["source", "index", "backup", "cache", "logs", "provider", "golden"],
+     "opts": {"idx": [1, 7, 30], "bk": [7, 30, 90], "cache": [0, 1, 7, 30], "logs": [30, 90, 365]},
+     "now": {"idx": 7, "bk": 30, "cache": 7, "logs": 90, "mask": 0, "byreq": 0, "zero": 0, "anon": 0},
+     "game": [
+      {"idx": 1, "bk": 7, "cache": 1, "logs": 90, "mask": 1, "byreq": 0, "zero": 1, "anon": 1},
+      {"idx": 7, "bk": 30, "cache": 7, "logs": 90, "mask": 0, "byreq": 0, "zero": 0, "anon": 1},
+      {"idx": 7, "bk": 30, "cache": 7, "logs": 90, "mask": 0, "byreq": 0, "zero": 0, "anon": 0},
+      {"idx": 30, "bk": 90, "cache": 1, "logs": 30, "mask": 1, "byreq": 0, "zero": 1, "anon": 1},
+      {"idx": 1, "bk": 30, "cache": 7, "logs": 365, "mask": 0, "byreq": 1, "zero": 1, "anon": 1},
+      {"idx": 7, "bk": 7, "cache": 30, "logs": 365, "mask": 1, "byreq": 0, "zero": 1, "anon": 1},
+      {"idx": 1, "bk": 90, "cache": 0, "logs": 90, "mask": 1, "byreq": 0, "zero": 1, "anon": 1},
+      {"idx": 7, "bk": 7, "cache": 1, "logs": 365, "mask": 0, "byreq": 0, "zero": 1, "anon": 1},
+      {"idx": 1, "bk": 7, "cache": 7, "logs": 90, "mask": 1, "byreq": 0, "zero": 0, "anon": 0},
+      {"idx": 7, "bk": 7, "cache": 7, "logs": 30, "mask": 0, "byreq": 0, "zero": 1, "anon": 1}],
+     "roles": {"client": ["public"], "operator": ["public", "staff"], "credit": ["public", "staff", "credit"]},
+     "chunks": [
+      {"id": "c1", "s": 0.91, "acl": "credit", "rel": 1}, {"id": "c2", "s": 0.88, "acl": "public", "rel": 1},
+      {"id": "c3", "s": 0.84, "acl": "staff", "rel": 1}, {"id": "c4", "s": 0.80, "acl": "credit", "rel": 0},
+      {"id": "c5", "s": 0.74, "acl": "public", "rel": 1}, {"id": "c6", "s": 0.70, "acl": "security", "rel": 0},
+      {"id": "c7", "s": 0.66, "acl": "public", "rel": 1}, {"id": "c8", "s": 0.45, "acl": "credit", "rel": 0},
+      {"id": "c9", "s": 0.40, "acl": "staff", "rel": 0}, {"id": "c10", "s": 0.30, "acl": "public", "rel": 0}]
+    }/* data:end */;
+    var STORES = DATA.stores;
+
+    // ======================= Расчёт =======================
+    // Худший случай: через сколько дней после запроса клиента данных не останется в каждой копии
+    function eraseDays(p) {
+      var d = {
+        source: DATA.sourceDays,
+        index: p.idx,
+        backup: p.idx + p.bk,                       // бэкап не правят: живёт свой срок после удаления из индекса
+        cache: p.cache,
+        logs: p.mask ? 0 : (p.byreq ? 1 : p.logs),
+        provider: p.zero ? 0 : DATA.providerDays,
+        golden: p.anon ? 0 : null                   // null — никогда
+      };
+      var max = 0, worst = [];
+      STORES.forEach(function (s) {
+        var v = d[s] === null ? Infinity : d[s];
+        if (v > max) { max = v; worst = [s]; } else if (v === max && v > 0) worst.push(s);
+      });
+      return { days: d, max: max === Infinity ? null : max, worst: worst,
+               over: STORES.filter(function (s) { return d[s] === null || d[s] > DATA.deadline; }) };
+    }
+    function bucket(max) { return max === null ? 'd' : max <= 30 ? 'a' : max <= 90 ? 'b' : 'c'; }
+    // Ретривер с правами: none — top-k без проверки; post — top-k, потом выбросить запрещённое; pre — сначала фильтр, потом top-k
+    function retrieve(role, mode, k) {
+      var ok = DATA.roles[role], sorted = DATA.chunks.slice().sort(function (a, b) { return b.s - a.s; });
+      var allowed = function (c) { return ok.indexOf(c.acl) !== -1; };
+      var top = mode === 'pre' ? sorted.filter(allowed).slice(0, k) : sorted.slice(0, k);
+      var given = mode === 'post' ? top.filter(allowed) : top;
+      return {
+        top: top.map(function (c) { return c.id; }), given: given.map(function (c) { return c.id; }),
+        leaks: given.filter(function (c) { return !allowed(c); }).length,
+        useful: given.filter(function (c) { return allowed(c) && c.rel; }).length,
+        usefulAll: DATA.chunks.filter(function (c) { return allowed(c) && c.rel; }).length
+      };
+    }
+
+    // ======================= Состояние =======================
+    function copy(p) { return JSON.parse(JSON.stringify(p)); }
+    var state = { mode: 'explore', p: copy(DATA.now), role: 'client', acl: 'none', k: 3, game: null };
+
+    // ======================= График =======================
+    var cv = el('cv'), g;
+    function resize() {
+      var w = (cv.parentElement.clientWidth - 20) / MLViz.zoom();
+      g = MLViz.fitCanvas(cv, w < 560 ? 1.2 : 0.6);
+      draw();
+    }
+    function draw() {
+      var ctx = g.ctx, fs = MLPro.fs(g), narrow = g.w < 560;
+      ctx.clearRect(0, 0, g.w, g.h);
+      var gm = state.mode === 'game' ? state.game : null, p = gm ? gm.p : state.p, r = eraseDays(p), show = !gm || gm.answered;
+      var XMAX = 120;
+      var pad = MLViz.plotPad(g.w, 1); pad.l = narrow ? 14 : Math.round(fs * 13); pad.r = Math.round(fs * 4.5); pad.t = 10;
+      var sx = function (v) { return pad.l + Math.min(v, XMAX) / XMAX * (g.w - pad.l - pad.r); };
+      MLViz.drawAxes(ctx, { w: g.w, h: g.h, pad: pad, sx: sx, sy: function () { return 0; }, xTicks: [0, 30, 60, 90, 120], yTicks: [], xLabel: T('axDays'), yLabel: '' });
+      // Срок политики
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = MLViz.cssVar('--accent'); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx(DATA.deadline), pad.t); ctx.lineTo(sx(DATA.deadline), g.h - pad.b); ctx.stroke(); ctx.restore();
+      var rowH = (g.h - pad.t - pad.b) / STORES.length;
+      STORES.forEach(function (s, i) {
+        var top = pad.t + i * rowH, y = narrow ? top + rowH * 0.68 : top + rowH / 2, v = r.days[s];
+        ctx.fillStyle = MLViz.cssVar('--text-strong'); ctx.font = MLPro.font(Math.max(13, fs - 1), true); ctx.textBaseline = 'middle';
+        if (narrow) { ctx.textAlign = 'left'; ctx.fillText(T('st_' + s), pad.l, top + rowH * 0.26); }
+        else {
+          ctx.textAlign = 'right';
+          var lines = MLPro.wrap(ctx, T('st_' + s), pad.l - 14);
+          lines.forEach(function (ln, j) { ctx.fillText(ln, pad.l - 10, y + (j - (lines.length - 1) / 2) * fs * 1.15); });
+        }
+        if (!show) return;
+        var bh = Math.max(10, Math.min(20, rowH * 0.36)), inf = v === null, w = inf ? sx(XMAX) - sx(0) : Math.max(3, sx(v) - sx(0));
+        var over = inf || v > DATA.deadline;
+        MLPro.rr(ctx, sx(0), y - bh / 2, w, bh, 4);
+        ctx.fillStyle = MLViz.cssVar(over ? '--paper' : '--accent'); ctx.fill();
+        if (inf) {   // «никогда» — пунктирный хвост за край
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = MLViz.cssVar('--paper'); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(sx(XMAX), y); ctx.lineTo(g.w - 4, y); ctx.stroke(); ctx.restore();
+        }
+        ctx.fillStyle = MLViz.cssVar('--text-strong'); ctx.textAlign = 'left'; ctx.font = MLPro.font(Math.max(13, fs - 1), over);
+        var txt = inf ? T('never') : v === 0 ? T('none') : T('maxV', { n: v });
+        var tx = inf ? sx(XMAX) - ctx.measureText(txt).width - 6 : Math.min(sx(v) + 8, g.w - ctx.measureText(txt).width - 4);
+        if (inf) { ctx.fillStyle = MLViz.cssVar('--ink'); }
+        ctx.fillText(txt, tx, y + 1);
+      });
+      ctx.fillStyle = MLViz.cssVar('--accent-text'); ctx.font = MLPro.font(Math.max(13, fs - 2), true); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    }
+
+    // ======================= Панель и итоги =======================
+    function segHtml(key) {
+      return DATA.opts[key].map(function (v) {
+        var lbl = key === 'idx' ? T('i' + v) : v === 0 ? T('d0') : T('dN', { n: v });
+        return '<button type="button" data-k="' + key + '" data-v="' + v + '">' + lbl + '</button>';
+      }).join('');
+    }
+    function renderPanel() {
+      ['idx', 'bk', 'cache', 'logs'].forEach(function (k) { el(k).innerHTML = segHtml(k); });
+      el('role').innerHTML = Object.keys(DATA.roles).map(function (r) { return '<option value="' + r + '">' + T('r_' + r) + '</option>'; }).join('');
+      el('aclModes').innerHTML = ['none', 'post', 'pre'].map(function (m) { return '<button type="button" data-m="' + m + '">' + T('m_' + m) + '</button>'; }).join('');
+    }
+    function update() {
+      var p = state.p, r = eraseDays(p);
+      ['idx', 'bk', 'cache', 'logs'].forEach(function (k) { MLViz.setPressed(el(k), function (b) { return +b.dataset.v === p[k]; }); });
+      document.querySelectorAll('#explorePanel input[data-o]').forEach(function (i) { i.checked = !!p[i.dataset.o]; });
+      el('logs').querySelectorAll('button').forEach(function (b) { b.disabled = !!p.mask; });
+      var names = function (list) { return list.map(function (s) { return T('st_' + s); }).join(', '); };
+      el('kpis').innerHTML =
+        '<div class="kpi"><b>' + (r.max === null ? T('never') : T('maxV', { n: r.max })) + '</b><span>' + T('kMax') + '</span></div>' +
+        '<div class="kpi"><b>' + r.over.length + '</b><span>' + T('kOver') + '</span></div>' +
+        '<div class="kpi"><b>' + names(r.worst) + '</b><span>' + T('kWorst') + '</span></div>';
+      var nev = r.over.filter(function (s) { return r.days[s] === null; });
+      el('delNote').textContent = nev.length ? T('noteNever', { list: names(nev) }) : r.over.length ? T('noteOver', { list: names(r.over) }) : T('noteOk', { n: r.max });
+      // Права доступа
+      var q = retrieve(state.role, state.acl, state.k), ok = DATA.roles[state.role];
+      el('role').value = state.role; el('kk').value = state.k; el('kLabel').textContent = T('kLabel', { k: state.k });
+      MLViz.setPressed(el('aclModes'), function (b) { return b.dataset.m === state.acl; });
+      var sorted = DATA.chunks.slice().sort(function (a, b) { return b.s - a.s; });
+      el('acl').innerHTML = '<thead><tr><th class="n">' + T('thRank') + '</th><th>' + T('thChunk') + '</th><th class="n">' + T('thScore') + '</th><th>' + T('thAcl') + '</th><th>' + T('thRes') + '</th></tr></thead><tbody>' +
+        sorted.map(function (c, i) {
+          var inTop = q.top.indexOf(c.id) !== -1, given = q.given.indexOf(c.id) !== -1, allowed = ok.indexOf(c.acl) !== -1;
+          var res = given ? (allowed ? 'ok' : 'leak') : inTop ? 'drop' : 'no';
+          return '<tr><td class="n">' + (i + 1) + '</td><td class="' + (res === 'drop' ? 'drop' : '') + '">' + T(c.id) + '</td><td class="n">' + c.s.toFixed(2) + '</td><td>' + T('a_' + c.acl) + '</td><td class="' + (res === 'leak' ? 'leak' : '') + '">' + T('res_' + res) + '</td></tr>';
+        }).join('') + '</tbody>';
+      el('aclNote').textContent = T('aclNote', { n: q.given.length, u: q.useful, all: q.usefulAll, l: q.leaks }) + T('aclMode_' + state.acl);
+    }
+    function refresh() { update(); draw(); }
+
+    // ======================= Игра «Когда данные исчезнут?» =======================
+    function cfgHtml(p) {
+      var dn = function (v) { return v === 0 ? T('d0') : T('dN', { n: v }); };
+      var items = [T('gIdx', { v: T('i' + p.idx) }), T('gBk', { v: dn(p.bk) }), T('gCache', { v: dn(p.cache) }),
+        T('gLogs', { v: p.mask ? T('gLogsMask') : T('gLogsKeep', { n: p.logs }) + (p.byreq ? T('gLogsReq') : '') }),
+        T('gProv', { v: T(p.zero ? 'gProvZero' : 'gProvKeep') }), T('gGold', { v: T(p.anon ? 'gGoldAnon' : 'gGoldRaw') })];
+      return '<ul class="cfg">' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    }
+    var ANS = ['a', 'b', 'c', 'd'], order = [];
+    var quiz = MLViz.quiz({
+      box: el('gamePanel'), rounds: DATA.game.length,
+      text: {
+        step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },
+        next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
+        final: function (q) { return T('gameOver', { s: q.score, n: q.n }); }
+      },
+      start: function () { order = MLViz.shuffle(DATA.game, Math.random); },
+      round: function (q) {
+        var p = order[q.i], r = eraseDays(p), right = bucket(r.max);
+        state.game = { p: p, answered: false };
+        el('gameItem').innerHTML = cfgHtml(p);
+        q.choices(el('gameChoices'), ANS.map(function (a) { return T('g_' + a); }), function (j) { return ANS[j] === right; }, function (j, ok) {
+          state.game.answered = true;
+          q.answer(ok ? 1 : 0, T('gameLine', { verdict: T(ok ? 'gameRight' : 'gameWrong'), a: T('g_' + right),
+            n: r.max === null ? T('gameNever') : T('maxV', { n: r.max }), w: r.worst.map(function (s) { return T('st_' + s); }).join(', ') }));
+          draw();
+        });
+        draw();
+      },
+      onEnd: function () { state.game = null; el('gameChoices').innerHTML = ''; el('gameItem').innerHTML = ''; draw(); }
+    });
+
+    function setMode(m) {
+      state.mode = m;
+      MLViz.setPressed(el('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
+      el('explorePanel').hidden = m !== 'explore';
+      el('gamePanel').hidden = m !== 'game';
+      el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
+      if (m === 'game') quiz.start(); else state.game = null;
+      refresh();
+    }
+
+    // ======================= События =======================
+    renderPanel();
+    el('explorePanel').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-k]'); if (!b) return;
+      state.p[b.dataset.k] = +b.dataset.v; refresh();
+    });
+    el('explorePanel').addEventListener('change', function (e) {
+      var o = e.target.dataset && e.target.dataset.o; if (!o) return;
+      state.p[o] = e.target.checked ? 1 : 0; refresh();
+    });
+    el('resetBtn').addEventListener('click', function () { state.p = copy(DATA.now); refresh(); });
+    el('role').addEventListener('change', function () { state.role = el('role').value; refresh(); });
+    el('aclModes').addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (b) { state.acl = b.dataset.m; refresh(); } });
+    el('kk').addEventListener('input', function () { state.k = +el('kk').value; refresh(); });
+    el('modeExplore').addEventListener('click', function () { setMode('explore'); });
+    el('modeGame').addEventListener('click', function () { setMode('game'); });
+    MLPro.onResize(resize);
+
+    window.PRO_RAGDATA = { eraseDays: eraseDays, bucket: bucket, retrieve: retrieve };   // для сверки (tools/check_pro.py)
+
+    resize(); setMode('explore');
+  })();
+  </script>
+</body>
+</html>
