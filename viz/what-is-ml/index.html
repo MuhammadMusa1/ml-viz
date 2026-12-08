@@ -697,6 +697,18 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_what_is_ml.py): правило компьютера и угаданные из 69 — те же функции, что панель и игра
+    function ruleOut(r, fi) {
+      return { leaf: r.leaf, g: r.g, thr: r.thr, left: r.left, right: r.right,
+               correct: countRight(function (v) { return pcPredict(r, v); }, fi) };
+    }
+    window.LESSON = {
+      pc: function (fi, n) { return ruleOut(pcRule(fi, n), fi); },                                          // ползунок «примеров»
+      game: function (fi, idx) { return ruleOut(fitRule(idx.map(function (i) { return train[i]; }), fi), fi); },  // 8 примеров раунда
+      you: function (fi, side, thr) { return countRight(function (v) { return youPredict({ side: side, thr: thr }, v); }, fi); },
+      lazy: { correct: LAZY, n: test.length }
+    };
+
     resize();
     state.mode = '';
     setMode('explore');

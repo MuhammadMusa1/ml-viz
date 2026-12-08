@@ -6,6 +6,7 @@
 Признаки — длина клюва и масса тела, StandardScaler обучается только на той части, где учится модель.
 Те же числа показывает страница (большие числа в панели и три линии на графике),
 а в конце — лучшее K по validation (как в игре «Выбери K честно») и «ленивая» модель для сравнения.
+Конец скрипта сверяет расчёт самой страницы (window.LESSON) с этими числами.
 """
 from palmerpenguins import load_penguins
 from sklearn.model_selection import train_test_split
@@ -41,9 +42,18 @@ print(f'Ленивая модель (всегда самый частый вид
       f'{int((y_test == y_train.mode()[0]).sum())}/{len(y_test)} на test')
 
 # ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
-from expect import expect, done
+from expect import expect, done, page_js
 expect('K = 1: train / test', TR_TE[1], (273, 63))
 expect('лучшее K по validation', (best_k, val_correct[best_k]), (5, 67))
 expect('K = 5 на test', TR_TE[5][1], 64)
 expect('«ленивая» на test', int((y_test == y_train.mode()[0]).sum()), 35)
+# ---- Расчёт самой страницы (JS) = sklearn
+for i, part in enumerate(('train', 'test')):
+    expect(f'страница: {part}, K = 1…50', page_js('train-test', f'LESSON.{part}'), [TR_TE[k][i] for k in range(1, 51)])
+expect('страница: validation, K = 1…50', page_js('train-test', 'LESSON.val'), [val_correct[k] for k in range(1, 51)])
+expect('страница: лучшее K по validation / по train (итог экзамена)', page_js('train-test', '[LESSON.bestValK, LESSON.bestTrainK]'),
+       [best_k, max(TR_TE, key=lambda k: TR_TE[k][0])])   # при равенстве — меньшее K
+lazy_tr, lazy_small = y_train.mode()[0], y_tr.mode()[0]  # mode() при ничьей — раньше по алфавиту, как на странице
+expect('страница: «ленивая» модель на test', page_js('train-test', 'LESSON.lazy'), {'sp': lazy_tr, 'c': int((y_test == lazy_tr).sum())})
+expect('страница: «ленивая» модель на validation', page_js('train-test', 'LESSON.lazyVal'), {'sp': lazy_small, 'c': int((y_val == lazy_small).sum())})
 done()

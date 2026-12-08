@@ -370,17 +370,19 @@
 
     // ======================= Состояние =======================
     var state = { mode: 'out', feat: 'body_mass_g', group: 'ten', giant: true, giantV: null, strat: 'dropcol', game: null };
+    function groupRows(group) { return group === 'ten' ? ROWS.slice(0, 10) : ROWS; }
     function base() {
       if (state.game) return state.game.vals.map(function (v) { return { v: v, si: -1 }; });   // в игре — 10 чисел раунда
-      var rows = state.group === 'ten' ? ROWS.slice(0, 10) : ROWS;
+      var rows = groupRows(state.group);
       return rows.map(function (r) { return { v: r[FI[state.feat]], si: SPECIES.indexOf(r[0]) }; });
     }
-    function sliderRange() {
-      var vals = ROWS.map(function (r) { return r[FI[state.feat]]; });
+    function sliderRange(feat) {
+      var vals = ROWS.map(function (r) { return r[FI[feat]]; });
       var mx = Math.max.apply(null, vals);
-      return { min: Math.min.apply(null, vals), max: mx * 10, step: state.feat === 'body_mass_g' ? 50 : state.feat === 'flipper_length_mm' ? 1 : 0.1 };
+      return { min: Math.min.apply(null, vals), max: mx * 10, step: feat === 'body_mass_g' ? 50 : feat === 'flipper_length_mm' ? 1 : 0.1 };
     }
-    function resetGiant() { state.giantV = ROWS[0][FI[state.feat]] * 10; }
+    function giantStart(feat) { return ROWS[0][FI[feat]] * 10; }   // опечатка: первый пингвин × 10
+    function resetGiant() { state.giantV = giantStart(state.feat); }
     resetGiant();
 
     // ======================= График: точки, ящик, среднее и медиана =======================
@@ -449,7 +451,7 @@
     function updateOut() {
       MLViz.setPressed(el('featBtns'), function (b) { return b.dataset.f === state.feat; });
       MLViz.setPressed(el('groupBtns'), function (b) { return b.dataset.g === state.group; });
-      var rg = sliderRange(), sl = el('giantSlider');
+      var rg = sliderRange(state.feat), sl = el('giantSlider');
       sl.min = rg.min; sl.max = rg.max; sl.step = rg.step; sl.value = state.giantV; sl.disabled = !state.giant;
       el('giantVal').textContent = num(state.giantV);
       el('giant').checked = state.giant;
@@ -484,6 +486,14 @@
     })();
     var MISS_NAMES = { 0: 'species', 1: 'island', 2: 'bill_length_mm', 3: 'bill_depth_mm', 4: 'flipper_length_mm', 5: 'body_mass_g', 6: 'sex' };
 
+    // Сколько строк остаётся после способа s: dropna() / drop(sex).dropna() / fillna
+    function rowsLeft(s) {
+      return s === 'drop' ? RAW.length - MISS_ROWS.length
+        : s === 'dropcol' ? RAW.filter(function (r) { return r.slice(0, 6).every(function (v) { return v !== null; }); }).length
+        : RAW.length;
+    }
+    function missCounts() { return RCOLS.map(function (c, k) { return RAW.filter(function (r) { return r[k] === null; }).length; }); }
+
     function renderMiss() {
       var s = state.strat;
       var head = '<tr><th>№</th>' + RCOLS.map(function (c, k) { return '<th class="' + (k < 2 || k === 6 ? 'txt' : '') + '">' + c + '</th>'; }).join('') + '</tr>';
@@ -501,15 +511,12 @@
       }).join('');
       el('rtab').innerHTML = head + body;
 
-      var rows = s === 'drop' ? RAW.length - MISS_ROWS.length
-        : s === 'dropcol' ? RAW.filter(function (r) { return r.slice(0, 6).every(function (v) { return v !== null; }); }).length
-        : RAW.length;
-      el('rowsLeft').textContent = rows + ' / ' + RAW.length;
+      el('rowsLeft').textContent = rowsLeft(s) + ' / ' + RAW.length;
       el('colsLeft').textContent = s === 'dropcol' ? RCOLS.length - 1 : RCOLS.length;
       el('stratText').innerHTML = T('st_' + s, { m: num(Math.round(FILL.means[2] * 100) / 100), s: FILL.mode });
       MLViz.setPressed(el('stratBtns'), function (b) { return b.dataset.s === s; });
 
-      var maxc = 0, counts = RCOLS.map(function (c, k) { var n = RAW.filter(function (r) { return r[k] === null; }).length; maxc = Math.max(maxc, n); return n; });
+      var counts = missCounts(), maxc = Math.max.apply(null, counts);
       el('counts').innerHTML = RCOLS.map(function (c, k) {
         return '<div class="bar2"><span>' + c + '</span><span class="track"><span class="fill" style="display:block; width:' + (100 * counts[k] / maxc) + '%"></span></span><b>' + counts[k] + '</b></div>';
       }).join('');
@@ -592,6 +599,17 @@
     el('modes').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_outliers.py): статистика выбросов и пропуски — те же функции, что таблицы страницы
+    window.LESSON = {
+      stats: function (feat, group, giant) {   // giant = null — без великана
+        var vals = groupRows(group).map(function (r) { return r[FI[feat]]; });
+        return stats(giant === null ? vals : vals.concat([giant]));
+      },
+      slider: function (feat) { var rg = sliderRange(feat); rg.giant = giantStart(feat); return rg; },
+      miss: { counts: missCounts(), cols: RCOLS, rows: RAW.length, missRows: MISS_ROWS.length, means: FILL.means, mode: FILL.mode },
+      rowsLeft: rowsLeft
+    };
 
     resize();
     setMode('out');

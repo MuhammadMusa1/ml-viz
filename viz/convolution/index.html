@@ -400,11 +400,13 @@
       win: { r: 8, c: 4 }, relu: false, nums: true, running: false, mode: 'explore', game: null
     };
     function kernel() { return state.game ? KERNELS[state.game.k] : KERNELS[state.kernel]; }
-    function featureMap() {
-      var out = convolve(state.img, kernel());
-      if (state.relu && !state.game) out = out.map(function (r) { return r.map(function (v) { return Math.max(0, v); }); });
+    // Карта признаков: свёртка и (по галочке) ReLU — её же вызывает сверка tools/check_conv.py
+    function mapFor(img, k, relu) {
+      var out = convolve(img, k);
+      if (relu) out = out.map(function (r) { return r.map(function (v) { return Math.max(0, v); }); });
       return out;
     }
+    function featureMap() { return mapFor(state.img, kernel(), state.relu && !state.game); }
 
     // ======================= Рисование =======================
     var cv = document.getElementById('cv'), g, L;
@@ -672,6 +674,14 @@
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_conv.py): карта признаков и экстремумы панели для любой картинки, фильтра и ReLU
+    function shapeImg(id) { return SHAPES.filter(function (x) { return x.id === id; })[0].img; }
+    window.LESSON = {
+      shapes: SHAPES.map(function (x) { return x.id; }),
+      map: function (id, k, relu) { return mapFor(shapeImg(id), KERNELS[k], relu); },
+      extremes: function (id, k, relu) { return extremes(mapFor(shapeImg(id), KERNELS[k], relu)); }
+    };
 
     resize();
     setMode('explore');

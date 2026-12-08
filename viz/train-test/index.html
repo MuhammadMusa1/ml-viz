@@ -665,6 +665,13 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_train_test.py): кривые точности при K = 1…50, лучшие K и «ленивые» модели — то, что видят панель, график и экзамен
+    window.LESSON = {
+      train: CURVE.train.slice(1), val: CURVE.val.slice(1), test: CURVE.test.slice(1),
+      bestValK: BEST_VAL_K, bestTrainK: BEST_TRAIN_K,
+      lazy: { sp: SPECIES[BASE.sp], c: BASE.c }, lazyVal: { sp: SPECIES[BASE_VAL.sp], c: BASE_VAL.c }
+    };
+
     resize();
     setMode('explore');
   })();

@@ -11,6 +11,7 @@
   * дерево решений, max_depth = 1..6, random_state=42.
 Те же числа показывает страница. В конце — проверка «на прочность»: настройки, где sklearn отвечает
 по-разному при другом algorithm у KNN или другом random_state у дерева (ничьи), страница не показывает.
+Конец скрипта сверяет расчёт самой страницы (window.LESSON) на всех её настройках.
 """
 from itertools import combinations
 
@@ -49,16 +50,18 @@ def line(name, model, X_train, X_test):
     model.fit(X_train, y_train)
     t = int((model.predict(X_test) == y_test).sum())
     print(f'  {name:7s} ' + ' '.join(f'{v:2d}' for v in f) + f' | test {t}')
+    return f, t, acc.mean()
 
 
 unstable = []
+RES = {}   # '01 knn5' → (верные в 5 проверках, верные на test, средняя точность)
 for a, b in combinations(range(4), 2):
     cols = [FEATURES[a], FEATURES[b]]
     X_train, X_test = df.loc[idx_train, cols], df.loc[idx_test, cols]
     print(f'{a}{b} {cols[0]} + {cols[1]}')
-    line('base', DummyClassifier(strategy='most_frequent'), X_train, X_test)
+    RES[f'{a}{b} base'] = line('base', DummyClassifier(strategy='most_frequent'), X_train, X_test)
     for k in range(1, 16):
-        line(f'knn{k}', make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)), X_train, X_test)
+        RES[f'{a}{b} knn{k}'] = line(f'knn{k}', make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)), X_train, X_test)
         res = set()
         for alg in ('brute', 'kd_tree', 'ball_tree'):
             m = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k, algorithm=alg))
@@ -68,7 +71,7 @@ for a, b in combinations(range(4), 2):
         if len(res) > 1:
             unstable.append(f'{a}{b} knn{k}')
     for d in range(1, 7):
-        line(f'tree{d}', DecisionTreeClassifier(max_depth=d, random_state=42), X_train, X_test)
+        RES[f'{a}{b} tree{d}'] = line(f'tree{d}', DecisionTreeClassifier(max_depth=d, random_state=42), X_train, X_test)
         res = set()
         for rs in range(10):
             m = DecisionTreeClassifier(max_depth=d, random_state=rs)
@@ -85,3 +88,25 @@ OFFERED = [f'{p} knn{k}' for p in ('01', '02') for k in (1, 3, 5, 11, 15)] + \
 bad = [c for c in OFFERED if c in unstable]
 assert not bad, f'на странице есть настройки с ничьими: {bad}'
 print('Все настройки страницы устойчивы:', len(OFFERED))
+
+# ---- Расчёт самой страницы (JS) = sklearn: все настройки, которые она показывает
+from expect import expect, done, page_js
+PAGE = page_js('project', """(() => {
+  const o = LESSON.offered, out = {};
+  o.pairs.forEach((f, i) => {
+    const run = (m, v) => [LESSON.folds(i, m, v), LESSON.test(i, m, v), LESSON.cv(i, m, v)];
+    o.KS.forEach(k => { out[f.join('') + ' knn' + k] = run('knn', k); });
+    o.DS.forEach(d => { out[f.join('') + ' tree' + d] = run('tree', d); });
+  });
+  return out;
+})()""")
+expect('страница: набор настроек', sorted(PAGE), sorted(OFFERED))
+for name in OFFERED:
+    f, t, cv = RES[name]
+    expect(f'страница: {name}, верные в 5 проверках', PAGE[name][0], f)
+    expect(f'страница: {name}, test', PAGE[name][1], t)
+    expect(f'страница: {name}, средняя', PAGE[name][2], cv, tol=1e-12)
+expect('страница: размеры проверок', page_js('project', 'LESSON.sizes'), folds)
+expect('страница: baseline в 5 проверках', page_js('project', 'LESSON.base'), RES['01 base'][0])
+expect('страница: baseline, средняя', page_js('project', 'LESSON.baseMean'), RES['01 base'][2], tol=1e-12)
+done()

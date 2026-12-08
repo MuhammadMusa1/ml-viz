@@ -871,6 +871,31 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_tree.py): деревья модели, точность, validation, «ленивая» модель и дерево ученика —
+    // те же cart / annotate / correct, что панель и список вопросов
+    function nodeOut(node) {
+      var o = { f: node.f, counts: node.counts, n: node.n, gini: node.gini, pred: node.pred };
+      if (node.f !== null) { o.thr = node.thr; o.l = nodeOut(node.l); o.r = nodeOut(node.r); }
+      return o;
+    }
+    function userTree(spec, rect) {   // spec: null — лист, иначе {f, thr, l, r}; узлы — как в commitCut
+      var node = leaf(rect);
+      if (spec) {
+        var cr = childRects(rect, spec.f, spec.thr);
+        node.f = spec.f; node.thr = spec.thr; node.l = userTree(spec.l, cr.l); node.r = userTree(spec.r, cr.r);
+      }
+      return node;
+    }
+    window.LESSON = {
+      model: function (d) { var t = MODEL[d]; return { tree: nodeOut(t), train: correct(t, train), test: correct(t, test), val: VAL[d], leaves: leaves(t) }; },
+      user: function (spec) {
+        var t = userTree(spec, Object.assign({}, DOM));
+        annotate(t, train, 0);
+        return { tree: nodeOut(t), train: correct(t, train), test: correct(t, test) };
+      },
+      lazy: LZ, gameDepth: GAME_DEPTH
+    };
+
     resize();
     setMode('build');
   })();

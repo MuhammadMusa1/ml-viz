@@ -518,6 +518,9 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_gradio.py): коэффициенты, диапазон train, ответ приложения и «можно ли верить» — те же функции, что в приложении и игре
+    window.LESSON = { a: A, b: B, lo: LO, hi: HI, predict: predict, inData: inData };
+
     state.sent = state.x;
     resize();
     setMode('explore');

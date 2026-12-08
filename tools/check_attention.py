@@ -7,6 +7,7 @@ Self-attention одной «головы»:  Q = X·WQᵀ,  K = X,  веса = s
 Маска «только назад» (как в GPT): слово не видит слова справа.
 Выводит для каждого слова, на кого оно смотрит сильнее всего (и сколько процентов),
 при резкости 1 без маски и с маской, а также полную строку для пары примеров.
+Конец скрипта открывает саму страницу (window.LESSON) и сверяет её веса внимания и ответы игры с numpy.
 """
 import json
 from pathlib import Path
@@ -59,4 +60,26 @@ expect('«он был голоден»: «он»', look(0, 5), ('Пингвин'
 expect('«он» при резкости 2', look(0, 5, 2)[1], '77%')
 expect('«она была вкусной»: «она»', look(1, 5), ('рыбу', '47%'))
 expect('хитрое предложение: «она»', look(3, 6), ('девочке', '34%'))
+
+# ---- Расчёт самой страницы (JS) = numpy: каждое предложение × резкость 0…3 (шаг 0.25, как ползунок) × маска
+from expect import page_js
+for si, s in enumerate(S):
+    X = np.array([t['x'] for t in s['tokens']], dtype=float)
+    for sharp in np.arange(0, 3.01, 0.25):
+        for causal in (False, True):
+            got = page_js('attention', f'LESSON.attention({si}, {sharp}, {str(causal).lower()})')
+            A = attention(X, sharp, causal)
+            where = f'страница: {s["id"]}, резкость {sharp}{", только назад" if causal else ""}'
+            expect(where + ': веса', float(np.abs(np.array([r['w'] for r in got]) - A).max()), 0, tol=1e-12)
+            # самый сильный: при равенстве (до 1e-9) — кто левее
+            expect(where + ': на кого смотрит', [r['best'] for r in got],
+                   [int(np.argmax(np.round(row, 9))) for row in A])
+            if sharp == 1 and not causal:
+                expect(where + ': q·k', [r['raw'] for r in got], (X @ WQ.T @ X.T).tolist())
+ids = [s['id'] for s in S]
+for r, g in zip(data['game'], page_js('attention', 'LESSON.game')):
+    X = np.array([t['x'] for t in S[ids.index(r[0])]['tokens']], dtype=float)
+    row = attention(X, 1.0, bool(r[2:] and r[2]))[r[1]]
+    expect(f'страница: раунд игры {r}: засчитанные ответы', g['right'], np.where(np.abs(row - row.max()) < 1e-9)[0].tolist())
+    expect(f'страница: раунд игры {r}: процент', pct(g['p']), pct(row.max()))
 done()

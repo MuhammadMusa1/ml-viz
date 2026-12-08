@@ -996,6 +996,30 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_neuron.py): точность панели (modelCorrect) при заданных весах, экзамен игры и веса sklearn.
+    // Настройки подставляются в state на время расчёта и сразу возвращаются — экран не меняется
+    function correctWith(patch) {
+      var keep = {};
+      Object.keys(patch).forEach(function (k) { keep[k] = state[k]; state[k] = patch[k]; });
+      var r = [modelCorrect(train), modelCorrect(test)];
+      Object.keys(keep).forEach(function (k) { state[k] = keep[k]; });
+      return r;
+    }
+    window.LESSON = {
+      // Все положения ползунков w1, w2, b (−4…4, шаг 0.1): верных на train и test, порядок — w1, потом w2, потом b
+      oneGrid: function () {
+        var tr = [], te = [];
+        for (var i = 0; i <= 80; i++) for (var j = 0; j <= 80; j++) for (var k = 0; k <= 80; k++) {
+          var r = correctWith({ net: 1, w: { w1: (i - 40) / 10, w2: (j - 40) / 10, b: (k - 40) / 10 } });
+          tr.push(r[0]); te.push(r[1]);
+        }
+        return [tr, te];
+      },
+      net: function (A, B, act) { return correctWith({ net: 2, A: A, B: B, act: act }); },
+      exam: function (w) { return [correct(w, train), correct(w, test)]; },
+      sk: SK, skCorrect: [SK_TRAIN, SK_TEST], lazy: LAZY, preset: PRESET
+    };
+
     resize();
     setMode('explore');
   })();

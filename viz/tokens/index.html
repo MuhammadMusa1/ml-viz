@@ -341,7 +341,9 @@
     // ======================= BPE (настоящий расчёт) =======================
     var SPACE = '▁', MAX_MERGES = 150;
     var WORD = /[a-zа-яё0-9]+|[^\sa-zа-яё0-9]/gu,   // флаг u: смайлик — один символ, а не две половинки UTF-16 (как в Python)
-        ALNUM = /[a-zа-яё0-9]/;
+        // Начало слова — как w[0].isalnum() в Python «Для любопытных»: любая буква или цифра Юникода.
+        // Иначе одиночные «қ», «é», «²» (их нет в WORD) на странице оставались знаком, а в Colab получали «▁».
+        ALNUM = /[\p{L}\p{N}]/u;
 
     // Слова и знаки: слово получает «▁» спереди, знак препинания — один символ
     function pieces(text) {
@@ -541,6 +543,15 @@
 
     el('text').value = T('defaultText');
     el('corpusText').textContent = CORPUS;
+
+    // Для сверки (tools/check_tokenizer.py): выученные слияния (с парами-вариантами игры), словарь, номера токенов и разбиение текста
+    window.LESSON = {
+      merges: MERGES.map(function (m) { return [m.a, m.b, m.n, m.top.map(function (t) { return [t.a, t.b, t.n]; })]; }),
+      base: BASE,
+      ids: Array.from(ID),
+      encode: encode,
+      defaultText: T('defaultText')
+    };
 
     setMode('explore');
   })();

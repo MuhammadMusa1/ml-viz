@@ -584,16 +584,20 @@
     }
 
     // ======================= События =======================
-    el('ramSeg').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      state.ram = +b.dataset.ram;
+    function setRam(gb) {
+      state.ram = gb;
       var ev = makeRoom();   // памяти стало меньше — лишнее уезжает на диск
       if (ev.length) state.last = { kind: 'ram', app: state.active, sec: 0, evicted: ev };
       refresh();
+    }
+    function setDisk(d) { state.disk = d; refresh(); }
+    el('ramSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      setRam(+b.dataset.ram);
     });
     el('diskSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      state.disk = b.dataset.disk; refresh();
+      setDisk(b.dataset.disk);
     });
     el('closeBtn').addEventListener('click', closeApp);
     el('restartBtn').addEventListener('click', restart);
@@ -609,6 +613,15 @@
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_final.py): те же действия, что кнопки панели, и то, что после них видно на схеме и в панели
+    window.LESSON = {
+      setRam: setRam, setDisk: setDisk, use: useApp, close: closeApp, restart: restart, type: typePara, save: save,
+      now: function () {
+        return { used: usedGb(), last: state.last, typed: state.typed, saved: state.saved, lost: state.lost,
+          inRam: state.open.filter(function (id) { return state.inRam[id]; }), onDisk: state.open.filter(function (id) { return !state.inRam[id]; }) };
+      }
+    };
 
     resize();
     setMode('explore');

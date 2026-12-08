@@ -342,6 +342,8 @@
     }
     function neighbors(i, k) { return ranked(WORDS[i].v, [i]).slice(0, k); }
     function analogyVec(a, b, c) { return WORDS[a].v.map(function (x, k) { return x - WORDS[b].v[k] + WORDS[c].v[k]; }); }
+    // Ответ аналогии A − B + C: ближайшее слово, кроме самих A, B и C
+    function analogy(ana) { return ranked(analogyVec(ana[0], ana[1], ana[2]), ana)[0]; }
     function pct(s) { return Math.round(100 * s) + '%'; }
 
     // ======================= PCA на 2 оси (метод Якоби для симметричной матрицы) =======================
@@ -461,7 +463,7 @@
       var ana = null;
       if (!gm) {
         var a = state.ana[0], b = state.ana[1], c = state.ana[2];
-        var v = analogyVec(a, b, c), p = PCA.project(v), res = ranked(v, state.ana)[0];
+        var v = analogyVec(a, b, c), p = PCA.project(v), res = analogy(state.ana);
         ana = res.j;
         arrow(ctx, sx(WORDS[b].xy[0]), sy(WORDS[b].xy[1]), sx(WORDS[c].xy[0]), sy(WORDS[c].xy[1]), C_MUTED);
         arrow(ctx, sx(WORDS[a].xy[0]), sy(WORDS[a].xy[1]), sx(p[0]), sy(p[1]), C_TEXT);
@@ -548,7 +550,7 @@
         return '<li><span>' + WORDS[n.j].w + '</span><span>' + pct(n.s) + '</span></li>';
       }).join('');
       ['anaA', 'anaB', 'anaC'].forEach(function (id, k) { el(id).value = state.ana[k]; });
-      var res = ranked(analogyVec(state.ana[0], state.ana[1], state.ana[2]), state.ana)[0];
+      var res = analogy(state.ana);
       el('anaResult').innerHTML = T('anaResult', { w: WORDS[res.j].w, p: pct(res.s) });
       MLViz.setPressed(el('presets'), function (b) { return PRESETS[+b.dataset.i].map(idxOf).join() === state.ana.join(); });
       el('mapNote').textContent = T('mapNote', { p: pct(PCA.ratio[0] + PCA.ratio[1]) });
@@ -641,6 +643,21 @@
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_embeddings.py): соседи (панель и ответ игры), аналогии и карта PCA — те же функции, что на экране
+    window.LESSON = {
+      words: WORDS.map(function (w) { return w.w; }),
+      neighbors: function (i) { return neighbors(i, 5).map(function (n) { return [n.j, n.s]; }); },
+      // все тройки A, B, C разом: [A, B, C, ответ] — иначе 35 тысяч вызовов через Playwright
+      analogies: function () {
+        var out = [], n = WORDS.length;
+        for (var a = 0; a < n; a++) for (var b = 0; b < n; b++) for (var c = 0; c < n; c++)
+          if (a !== b && a !== c && b !== c) out.push(analogy([a, b, c]).j);
+        return out;
+      },
+      ratio: PCA.ratio,
+      xy: WORDS.map(function (w) { return w.xy; })
+    };
 
     resize();
     setMode('explore');

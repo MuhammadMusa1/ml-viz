@@ -386,13 +386,13 @@
         return '<span class="' + cls + '">' + esc(x) + '</span>';
       }).join(' ');
       el('gen').innerHTML = html + (done() ? '' : ' <span class="cursor">…</span>');
-      var v = '';
-      if (done()) {
-        var body = w.filter(function (x) { return x !== '.'; }).join(' ');
-        var odd = w.some(function (x, k) { return k > 0 && !seen(w[k - 1], x); });
-        v = odd ? T('vOdd') : SENTENCES.indexOf(body) >= 0 ? T('vSeen') : T('vFluent');
-      }
-      el('verdict').innerHTML = v;
+      el('verdict').innerHTML = done() ? T(verdict(w)) : '';
+    }
+    // Вывод про готовый текст: есть пара слов, которой не было в учебном тексте (выдумала), всё предложение из текста (вспомнила) или новое, но гладкое
+    function verdict(w) {
+      var body = w.filter(function (x) { return x !== '.'; }).join(' ');
+      var odd = w.some(function (x, k) { return k > 0 && !seen(w[k - 1], x); });
+      return odd ? 'vOdd' : SENTENCES.indexOf(body) >= 0 ? 'vSeen' : 'vFluent';
     }
 
     // ======================= Рисунок: столбики и рулетка =======================
@@ -555,6 +555,22 @@
     el('corpusText').textContent = LM_CORPUS.text;
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_temperature.py): вероятности, текст игры (generate) и текст кнопок «Шаг» / «До конца» (step) с выводом
+    window.LESSON = {
+      vocab: VOCAB,
+      dist: dist,
+      generate: generate,
+      // то же, что «До конца» в «Исследуй»: restart + step, состояние ученика потом возвращаем
+      explore: function (start, t, seed) {
+        var sv = { start: state.start, t: state.t, seed: state.seed, words: state.words, rnd: state.rnd, lastU: state.lastU, lastK: state.lastK, hist: state.hist };
+        state.start = start; state.t = t; state.seed = seed; restart();
+        while (!done()) step();
+        var res = { words: state.words, verdict: verdict(state.words) };
+        Object.keys(sv).forEach(function (k) { state[k] = sv[k]; });
+        return res;
+      }
+    };
 
     restart();   // текст нужен до первого рисунка
     resize();

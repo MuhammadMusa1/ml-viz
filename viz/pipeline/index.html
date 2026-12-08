@@ -878,6 +878,18 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_pipeline.py): те же конвейеры, что у панели, кросс-валидации и игры.
+    // p — K у KNN или max_depth у дерева
+    function cfgOf(s, leak, model, p) { return { scaler: s, leak: leak, model: model, k: p, d: p }; }
+    window.LESSON = {
+      test: function (s, leak, model, p) { return testCorrect(cfgOf(s, leak, model, p)); },
+      val: function (s, model, p) { return valCorrect(cfgOf(s, false, model, p)); },
+      cv: function (s, model, p) { return cvOf(cfgOf(s, false, model, p)).map(function (f) { return f.c; }); },
+      cvLazy: CVP.map(function (f) { return f.lazy; }),
+      cvTies: CV_TIES,
+      scalers: SCALERS, best: BEST, lazy: LZ
+    };
+
     resize();
     setMode('explore');
   })();

@@ -7,6 +7,7 @@ StandardScaler + KNN с 10 соседями. Порог t: тревога, ес�
 (то же, что predict_proba(X)[:, 1] >= t / 10). Обычный model.predict() — это t = 6 (больше половины).
 Для каждого t выводится матрица (TN FP / FN TP) на test (модель учится на 273 train)
 и на validation (модель учится на 204), как в игре «Настрой тревогу».
+Конец скрипта сверяет расчёт самой страницы (window.LESSON) с этими числами.
 """
 import numpy as np
 from palmerpenguins import load_penguins
@@ -61,7 +62,7 @@ print(f'Задание 1 (recall >= 90%, меньше ложных тревог)
 print(f'Задание 2 (не больше 5 ложных тревог, больше найденных): t = {b}')
 
 # ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
-from expect import expect, done
+from expect import expect, done, page_js
 def cm(votes, truth, t):
     return tuple(int(v) for v in confusion_matrix(truth, (votes >= t).astype(int), labels=[0, 1]).ravel())
 expect('Chinstrap в test / validation', (int(y_test.sum()), int(y_val.sum())), (11, 14))
@@ -69,4 +70,30 @@ expect('test, порог 1: TN FP FN TP', cm(votes_test, y_test, 1), (25, 33, 0,
 expect('test, порог 7: TN FP FN TP', cm(votes_test, y_test, 7), (56, 2, 7, 4))
 expect('«ленивая»: верных из 69', int((lazy == y_test).sum()), 58)
 expect('пороги заданий игры', (a, b), (2, 4))
+# ---- Расчёт самой страницы (JS) = sklearn
+from sklearn.metrics import accuracy_score, precision_score, recall_score
+expect('страница: соседей-Chinstrap из 10 у каждого пингвина test', page_js('confusion', 'LESSON.votes.test'), votes_test.tolist())
+expect('страница: соседей-Chinstrap из 10 у каждого пингвина validation', page_js('confusion', 'LESSON.votes.val'), votes_val.tolist())
+for part, votes, truth in (('test', votes_test, y_test), ('val', votes_val, y_val)):
+    js = page_js('confusion', f'LESSON.cm.{part}')
+    expect(f'страница: матрица {part} (TN FP FN TP) при t = 1…10', [(m['tn'], m['fp'], m['fn'], m['tp']) for m in js],
+           [cm(votes, truth, t) for t in range(1, K + 1)])
+    js = page_js('confusion', f'LESSON.metrics.{part}')
+    err = 0
+    for t, m in zip(range(1, K + 1), js):
+        pred = (votes >= t).astype(int)
+        err = max(err, abs(m['acc'] - accuracy_score(truth, pred)), abs(m['rec'] - recall_score(truth, pred)))
+        if pred.sum():
+            err = max(err, abs(m['prec'] - precision_score(truth, pred)))
+        else:
+            expect(f'страница: precision {part} при t = {t} без тревог — «нет»', m['prec'], None)
+    expect(f'страница: accuracy / precision / recall {part} при t = 1…10', err, 0, tol=1e-12)
+lz = page_js('confusion', 'LESSON.lazy')
+expect('страница: «ленивая» модель (TN FP FN TP)', (lz['tn'], lz['fp'], lz['fn'], lz['tp']), tuple(int(v) for v in confusion_matrix(y_test, lazy, labels=[0, 1]).ravel()))
+lm = page_js('confusion', 'LESSON.lazyMetrics')
+expect('страница: «ленивая» accuracy / recall / precision', (round(lm['acc'], 12), lm['rec'], lm['prec']),
+       (round(accuracy_score(y_test, lazy), 12), 0, None))
+expect('страница: Chinstrap в test / validation, нужно найти в задании 1', page_js('confusion', '[LESSON.pos.test, LESSON.pos.val, LESSON.need]'),
+       [int(y_test.sum()), int(y_val.sum()), need])
+expect('страница: лучшие пороги заданий игры', page_js('confusion', 'LESSON.taskBest'), [a, b])
 done()

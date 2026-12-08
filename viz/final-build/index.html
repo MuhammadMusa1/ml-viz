@@ -391,17 +391,23 @@
         ctx.textBaseline = 'top'; ctx.fillStyle = '#C9C3E6';
         ctx.fillText(T('barFold', { i: i + 1 }), x + w / 2, g.h - PAD.b + 6);
       }
-      updateVerdict(A, B);
+      updateVerdict();
     }
-    function updateVerdict(A, B) {
+    // Вывод для пары версий A и B: какой текст показать и числа для него
+    function verdict(ia, ib) {
+      var A = folds(ia), B = folds(ib);
       var d = mean(B) - mean(A), wins = B.filter(function (b, i) { return b > A[i]; }).length;
       var sign = (d >= 0 ? '+' : '−') + pct(Math.abs(d)) + '%';
-      var leak = [state.a, state.b].filter(function (i) { return mean(folds(i)) > 0.995; })[0];
-      var html = d < -0.01 ? T('vWorse', { d: sign }) : wins === 5 && d > 0.01 ? T('vBetter', { w: wins, d: sign })
-        : T('vNoise', { d: sign, w: wins, n: Math.abs(B.reduce(function (s, b, i) { return s + Math.round((b - A[i]) * parts[i].val.length); }, 0)) });
+      var leak = [ia, ib].filter(function (i) { return mean(folds(i)) > 0.995; })[0];
       // с утечкой сравнивать версии бессмысленно: показываем только тревогу, без вердикта «шум / лучше / хуже»
-      if (leak !== undefined) html = T('vLeak', { v: T('m' + leak), cv: pct(mean(folds(leak))) });
-      el('verdict').innerHTML = html;
+      if (leak !== undefined) return { key: 'vLeak', leak: leak, v: T('m' + leak), cv: pct(mean(folds(leak))) };
+      if (d < -0.01) return { key: 'vWorse', d: sign };
+      if (wins === 5 && d > 0.01) return { key: 'vBetter', w: wins, d: sign };
+      return { key: 'vNoise', d: sign, w: wins, n: Math.abs(B.reduce(function (s, b, i) { return s + Math.round((b - A[i]) * parts[i].val.length); }, 0)) };
+    }
+    function updateVerdict() {
+      var r = verdict(state.a, state.b);
+      el('verdict').innerHTML = T(r.key, r);
       el('selA').value = state.a; el('selB').value = state.b;
     }
     el('selA').addEventListener('change', function (e) { state.a = +e.target.value; draw(); });
@@ -466,6 +472,14 @@
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_final.py): верные ответы версии в каждой из 5 проверок и вывод для пары — тот же расчёт, что на графике и в панели
+    window.LESSON = {
+      versions: VERSIONS.length,
+      sizes: parts.map(function (pt) { return pt.val.length; }),
+      correct: function (vi) { return folds(vi).map(function (a, i) { return Math.round(a * parts[i].val.length); }); },
+      verdict: verdict
+    };
 
     resize(); updateReadme();
     setMode('explore');

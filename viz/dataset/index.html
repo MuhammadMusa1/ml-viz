@@ -467,16 +467,18 @@
     var cv = el('cv'), g;
     function resize() { g = MLViz.fitCanvas(cv, cv.parentElement.clientWidth < 600 ? 0.75 : 0.45); draw(); }
 
-    function draw() {
-      var col = colOf(state.col), ctx = g.ctx;
-      ctx.clearRect(0, 0, g.w, g.h);
-      var bins, labels, edges = null;
+    // Столбики гистограммы: для чисел 12 равных корзин от min до max, для категорий — по значению; внутри — по видам
+    function hist(col) {
+      var bins, labels = null, edges = null;
       if (col.num) {
         var st = stats(col), nb = 12, w = (st.max - st.min) / nb;
         edges = []; for (var k = 0; k <= nb; k++) edges.push(st.min + k * w);
         bins = []; for (k = 0; k < nb; k++) bins.push([0, 0, 0]);
         ROWS.forEach(function (r) {
-          var b = Math.min(nb - 1, Math.floor((r[col.i] - st.min) / w));
+          // Деление даёт ошибку округления: 15.2 мм на границе корзин уходило в левую. Сверяем с краями, как np.histogram
+          var v = r[col.i], b = Math.min(nb - 1, Math.floor((v - st.min) / w));
+          if (b > 0 && v < edges[b]) b--;
+          else if (b < nb - 1 && v >= edges[b + 1]) b++;
           bins[b][SPECIES.indexOf(r[0])]++;
         });
       } else {
@@ -484,6 +486,12 @@
         bins = labels.map(function () { return [0, 0, 0]; });
         ROWS.forEach(function (r) { bins[labels.indexOf(r[col.i])][SPECIES.indexOf(r[0])]++; });
       }
+      return { bins: bins, labels: labels, edges: edges };
+    }
+    function draw() {
+      var col = colOf(state.col), ctx = g.ctx;
+      ctx.clearRect(0, 0, g.w, g.h);
+      var h = hist(col), bins = h.bins, labels = h.labels, edges = h.edges;
       var maxH = Math.max.apply(null, bins.map(function (b) { return b[0] + b[1] + b[2]; }));
       var yMax = Math.ceil(maxH / 10) * 10 + 5;
       var PAD = MLViz.plotPad(g.w, 3), n = bins.length;
@@ -600,6 +608,16 @@
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_dataset.py): размер таблицы, тип задачи, статистика и гистограмма столбца — те же функции, что панель и график
+    window.LESSON = {
+      rows: ROWS.length, features: COLS.length - 1,
+      column: function (key) {
+        var col = colOf(key), h = hist(col);
+        return { num: col.num, stats: stats(col), bins: h.bins, labels: h.labels, edges: h.edges };
+      },
+      row: function (i) { return COLS.map(function (c) { return ROWS[i][c.i]; }); }
+    };
 
     resize();
     setMode('explore');

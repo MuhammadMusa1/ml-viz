@@ -835,6 +835,15 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_confusion.py): соседи-Chinstrap, матрицы и метрики при t = 1…10, «ленивая» модель, пороги заданий игры
+    window.LESSON = {
+      votes: { test: test.map(function (p) { return p.v; }), val: va.map(function (p) { return p.v; }) },
+      cm: { test: CM.test.slice(1), val: CM.val.slice(1) },
+      metrics: { test: CM.test.slice(1).map(metrics), val: CM.val.slice(1).map(metrics) },
+      lazy: LAZY, lazyMetrics: metrics(LAZY), pos: { test: P_TEST, val: P_VAL }, need: NEED,
+      taskBest: TASKS.map(function (task) { return task.best; })
+    };
+
     resize();
     setMode('explore');
   })();

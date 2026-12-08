@@ -466,6 +466,13 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_mnist.py): та же сеть forward, что отвечает на экране и в игре
+    window.LESSON = {
+      correct: CORRECT, n: N, lazy: LAZY,
+      test: function (k) { return forward(image(TEST, k)).p; },   // вероятности 10 цифр для картинки test № k
+      err: function (k) { return forward(image(ERR, k)).p; }      // то же для галереи ошибок
+    };
+
     // Начинаем с первой картинки test — сразу видно, как это работает
     state.idx = 0; state.src = 'test'; state.raw = new Uint8Array(image(TEST, 0));
     resize();

@@ -516,6 +516,13 @@
 
     // ======================= Игра «Куда смотрит слово» (общий компонент MLViz.quiz) =======================
     var GAME = ATTN_DATA.game;
+    // Раунд [предложение, слово, только назад?]: строка внимания, самый сильный и какие ответы засчитать (равные по силе — тоже)
+    function gameRound(r) {
+      var s = SENTS.map(function (x) { return x.id; }).indexOf(r[0]), causal = !!r[2];
+      var row = attention(SENTS[s].tokens, 1, causal)[r[1]], best = argmax(row.w);
+      return { s: s, w: r[1], causal: causal, row: row, best: best,
+               right: function (k) { return Math.abs(row.w[k] - row.w[best]) < 1e-9; } };
+    }
     var quiz = MLViz.quiz({
       myths: true,   // в конце — вопрос «правда или миф» по мифам урока (E12)
       box: el('gamePanel'), rounds: 10,
@@ -527,16 +534,13 @@
       // 10 случайных раундов из списка: в повторной игре порядок и набор другие, ответ не вспоминается по номеру
       start: function (q) { q.data.order = MLViz.shuffle(GAME, Math.random).slice(0, 10); },
       round: function (q) {
-        var r = q.data.order[q.i];
+        var gr = gameRound(q.data.order[q.i]), row = gr.row, best = gr.best;
         // state.game — какое предложение и слово показать; до ответа линии и расчёт скрыты.
         // Третий элемент раунда — «смотреть только назад», как GPT
-        state.game = { s: SENTS.map(function (s) { return s.id; }).indexOf(r[0]), w: r[1], causal: !!r[2], answered: false };
+        state.game = { s: gr.s, w: gr.w, causal: gr.causal, answered: false };
         var tokens = SENTS[state.game.s].tokens;
-        var row = attention(tokens, 1, state.game.causal)[state.game.w], best = argmax(row.w);
         el('gameAsk').innerHTML = T(state.game.causal ? 'gameAskCausal' : 'gameAsk', { w: tokens[state.game.w].t });
-        // Равные по силе слова тоже засчитываем
-        q.choices(el('choices'), tokens.map(function (t) { return t.t; }),
-          function (k) { return Math.abs(row.w[k] - row.w[best]) < 1e-9; },
+        q.choices(el('choices'), tokens.map(function (t) { return t.t; }), gr.right,
           function (k, ok) {
             state.game.answered = true;
             q.answer(ok ? 1 : 0, T(ok ? 'gameRight' : 'gameWrong', { to: tokens[best].t, p: pct(row.w[best]) }));
@@ -568,6 +572,18 @@
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_attention.py): матрица внимания при любой резкости и маске и ответы раундов игры
+    window.LESSON = {
+      // строка i: q·k (столбец «совпадение»), веса и на кого смотрит сильнее всего; под маской веса 0
+      attention: function (s, sharp, causal) {
+        return attention(SENTS[s].tokens, sharp, causal).map(function (r) { return { raw: r.raw, w: r.w, best: argmax(r.w) }; });
+      },
+      game: GAME.map(function (r) {
+        var g = gameRound(r);
+        return { best: g.best, p: g.row.w[g.best], right: SENTS[g.s].tokens.map(function (t, k) { return k; }).filter(g.right) };
+      })
+    };
 
     setMode('explore');
   })();

@@ -8,6 +8,7 @@
 Аналогия A − B + C: ближайшее по косинусу слово, кроме A, B и C.
 Карта — PCA на 2 оси: собственные векторы ковариации; знак оси выбран так,
 чтобы самый большой по модулю коэффициент был положительным (sklearn может отразить карту зеркально).
+Конец скрипта открывает саму страницу (window.LESSON) и сверяет её соседей, аналогии и карту с numpy.
 """
 import json
 from pathlib import Path
@@ -65,4 +66,28 @@ skip = {words.index(w) for w in ('король', 'мужчина', 'женщин
 j = min((j for j in range(len(words)) if j not in skip), key=lambda j: (-round(s[j], 9), j))
 expect('король − мужчина + женщина', (words[j], round(100 * s[j])), ('королева', 100))
 expect('карта сохраняет разброса, %', round(100 * vals[:2].sum() / vals.sum()), 57)
+
+# ---- Расчёт самой страницы (JS) = numpy
+from expect import page_js
+n = len(words)
+expect('страница: список слов', page_js('embeddings', 'LESSON.words'), words)
+js_nb = page_js('embeddings', f'[...Array({n}).keys()].map(LESSON.neighbors)')
+for i in range(n):
+    want = [(words.index(w), s) for w, s in neighbors(i)]
+    expect(f'страница: 5 соседей «{words[i]}»', [j for j, _ in js_nb[i]], [j for j, _ in want])
+    expect(f'страница: похожесть соседей «{words[i]}»', max(abs(a[1] - b[1]) for a, b in zip(js_nb[i], want)), 0, tol=1e-9)
+# Аналогии: все упорядоченные тройки разных слов; при равенстве (до 1e-9) — кто раньше в списке
+want = []
+for a in range(n):
+    for b in range(n):
+        for c in range(n):
+            if a != b and a != c and b != c:
+                sims = np.round(cos_to(V[a] - V[b] + V[c]), 9)
+                sims[[a, b, c]] = -np.inf
+                want.append(int(np.argmax(sims)))
+got = page_js('embeddings', 'LESSON.analogies()')
+expect(f'страница: аналогии A − B + C, все {len(want)} троек', got, want)
+expect('страница: доля разброса на осях карты', float(np.abs(np.array(page_js('embeddings', 'LESSON.ratio')) - vals[:2] / vals.sum()).max()), 0, tol=1e-9)
+# Якоби на странице и eigh в numpy — разные методы: точность собственных векторов ~1e-12, допуск 1e-9
+expect('страница: координаты слов на карте', float(np.abs(np.array(page_js('embeddings', 'LESSON.xy')) - xy).max()), 0, tol=1e-9)
 done()

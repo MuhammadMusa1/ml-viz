@@ -640,6 +640,17 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_project.py): верные в каждой проверке, средняя и test при всех настройках панели, baseline — те же функции, что в панели и экзамене
+    function cfgOf(pair, m, v) { return { pair: pair, model: m, k: v, d: v }; }
+    window.LESSON = {
+      folds: function (pair, m, v) { var c = cfgOf(pair, m, v); return [0, 1, 2, 3, 4].map(function (i) { return correct(c, i, parts[i].val); }); },
+      cv: function (pair, m, v) { return cvOf(cfgOf(pair, m, v)).mean; },
+      test: function (pair, m, v) { return correct(cfgOf(pair, m, v), 'all', test); },
+      base: [0, 1, 2, 3, 4].map(baseCorrect), baseMean: BASE_MEAN,
+      sizes: parts.map(function (p) { return p.val.length; }),
+      offered: { pairs: PAIRS.map(function (p) { return p.f; }), KS: KS, DS: DS }
+    };
+
     resize();
     setMode('explore');
   })();

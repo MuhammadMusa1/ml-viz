@@ -430,6 +430,12 @@
       return parts.join('.');
     }
 
+    // Доля одного выброса во всей ошибке, %: в MSE ошибка в квадрате, поэтому доля намного больше
+    function outlierShare(pts, o, c) {
+      var m = metrics(pts, c), n = pts.length, e = o.y - (c.a * o.x + c.b);
+      return { n: n, mae: Math.round(100 * Math.abs(e) / (m.mae * n)), mse: Math.round(100 * e * e / (m.mse * n)) };
+    }
+
     function updatePanel() {
       var c = coef(state.line);
       document.getElementById('eq').textContent = T('eq', { a: fmt(c.a, 2), s: c.b < 0 ? '−' : '+', b: fmt(Math.abs(c.b), 1) });
@@ -447,14 +453,7 @@
       // Какую долю всей ошибки даёт один выброс: в MSE ошибка в квадрате, поэтому доля намного больше
       var on = document.getElementById('outlierNote');
       on.hidden = !state.outlierOn;
-      if (state.outlierOn) {
-        var n = fitPts().length, e = state.outlier.y - (c.a * state.outlier.x + c.b);
-        on.innerHTML = T('outlierNote', {
-          n: n,
-          mae: Math.round(100 * Math.abs(e) / (m.mae * n)),
-          mse: Math.round(100 * e * e / (m.mse * n))
-        });
-      }
+      if (state.outlierOn) on.innerHTML = T('outlierNote', outlierShare(fitPts(), state.outlier, c));
       document.getElementById('legOutlier').hidden = !state.outlierOn;
 
       MLViz.setPressed(document.getElementById('residBtns'), function (b) { return b.dataset.v === state.view; });
@@ -504,12 +503,15 @@
         refresh();
       }
     });
+    // Очки игры: во сколько раз MSE лучшей прямой меньше твоей, в процентах
+    function gameScore(line) {
+      var you = metrics(train, coef(line)).mse, bc = ols(train), best = metrics(train, bc).mse;
+      return { you: you, best: best, score: Math.round(100 * best / you), bc: bc };
+    }
     function checkGame() {
       var gm = state.game;
       if (gm.done) return;
-      var you = metrics(train, coef(state.line)).mse;
-      var bc = ols(train), best = metrics(train, bc).mse;
-      var score = Math.round(100 * best / you);
+      var gs = gameScore(state.line), you = gs.you, best = gs.best, score = gs.score, bc = gs.bc;
       gm.done = true;
       state.record = Math.max(state.record, score);
       document.getElementById('record').textContent = T('record', { r: state.record });
@@ -598,6 +600,16 @@
     document.getElementById('checkBtn').addEventListener('click', checkGame);
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_linreg.py): «Лучшая прямая», метрики, доля выброса и очки игры — те же функции, что панель
+    function ptsWith(out) { return out ? train.concat([out]) : train; }   // out = null — выброс выключен
+    window.LESSON = {
+      best: function (out) { var b = ols(ptsWith(out)); return coef(lineThrough(b.a, b.b)); },   // кнопка ставит ручки, панель читает их
+      metrics: function (line, out) { var c = coef(line); return { fit: metrics(ptsWith(out), c), test: metrics(test, c), coef: c }; },
+      share: function (line, out) { return outlierShare(ptsWith(out), out, coef(line)); },
+      game: function (line) { var g = gameScore(line); return { you: g.you, best: g.best, score: g.score }; },
+      outlier: state.outlier
+    };
 
     resize();
     setMode('explore');

@@ -8,6 +8,7 @@
   * дерево, max_depth = 1..6: без масштаба и с масштабом.
 Кросс-валидация (урок 10): верных в каждой из 5 частей train, как cross_val_score(cv=5);
 настройки, где sklearn по частям зависит от разбора ничьих, должны совпасть со списком CV_TIES на странице.
+Конец скрипта сверяет расчёт самой страницы (window.LESSON) со всеми этими числами.
 """
 from pathlib import Path
 
@@ -91,7 +92,7 @@ for d in range(1, 7):
           f'{cv_counts(make_pipeline(StandardScaler(), DecisionTreeClassifier(max_depth=d, random_state=42)))}')
 
 # ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
-from expect import expect, done
+from expect import expect, done, page_js
 expect('std массы и длины клюва по train', (round(sc.scale_[1]), round(sc.scale_[0], 1)), (813, 5.5))
 expect('средняя масса: train / все', (round(sc.mean_[1]), round(leak.mean_[1])), (4208, 4202))
 raw5 = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)
@@ -114,17 +115,75 @@ expect('кросс-валидация = cross_val_score', round(cross_val_score(
     make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5)), X_train, y_train, cv=5).mean() * 100), 95)
 # Ничьи: где результат по частям зависит от algorithm у KNN или random_state у дерева, страница пишет об этом (CV_TIES)
 import re
-ties = []
+ties, VARIANTS = [], {}   # VARIANTS — все варианты sklearn по частям для каждой настройки
 for sc_on in (0, 1):
     wrap = (lambda m: make_pipeline(StandardScaler(), m)) if sc_on else (lambda m: m)
     for k in range(1, 26):
-        if len({tuple(cv_counts(wrap(KNeighborsClassifier(n_neighbors=k, algorithm=a)))) for a in ('brute', 'kd_tree', 'ball_tree')}) > 1:
-            ties.append(f'knn {sc_on} {k}')
+        VARIANTS[f'knn {sc_on} {k}'] = {tuple(cv_counts(wrap(KNeighborsClassifier(n_neighbors=k, algorithm=a)))) for a in ('brute', 'kd_tree', 'ball_tree')}
     for d in range(1, 7):
-        if len({tuple(cv_counts(wrap(DecisionTreeClassifier(max_depth=d, random_state=rs)))) for rs in range(50)}) > 1:
-            ties.append(f'tree {sc_on} {d}')
+        VARIANTS[f'tree {sc_on} {d}'] = {tuple(cv_counts(wrap(DecisionTreeClassifier(max_depth=d, random_state=rs)))) for rs in range(50)}
+ties = [key for key, v in VARIANTS.items() if len(v) > 1]
 page = open(Path(__file__).resolve().parent.parent / 'viz' / 'pipeline' / 'index.html', encoding='utf-8').read()
 expect('настройки с ничьими в кросс-валидации = CV_TIES на странице', sorted(ties),
        sorted(re.findall(r"'([a-z]+ \d \d+)'", re.search(r'var CV_TIES = \[(.*?)\]', page).group(1))))
 expect('размер train и частей', (len(y_train), [len(v) for _, v in FOLDS]), (273, [55, 55, 55, 54, 54]))
+# ---- Расчёт самой страницы (JS) = sklearn
+P = lambda js: page_js('pipeline', js)
+for d1, a1 in ((sc, 'train'), (leak, 'all')):
+    js = P(f'LESSON.scalers.{a1}')
+    err = max(abs(js['x']['m'] - d1.mean_[0]), abs(js['x']['s'] - d1.scale_[0]), abs(js['y']['m'] - d1.mean_[1]), abs(js['y']['s'] - d1.scale_[1]))
+    expect(f'страница: StandardScaler по {"train" if a1 == "train" else "всем данным"} (mean, std)', err, 0, tol=1e-9)
+
+
+def leak_knn(k):
+    m = KNeighborsClassifier(n_neighbors=k).fit(leak.transform(X_train), y_train)
+    return int((m.predict(leak.transform(X_test)) == y_test).sum())
+
+
+def knn(s, k, **kw):
+    m = KNeighborsClassifier(n_neighbors=k, **kw)
+    return make_pipeline(StandardScaler(), m) if s else m
+
+
+def tree(s, d, **kw):
+    m = DecisionTreeClassifier(max_depth=d, random_state=42, **kw)
+    return make_pipeline(StandardScaler(), m) if s else m
+
+
+for s_on in (False, True):
+    name = 'с масштабом' if s_on else 'без масштаба'
+    expect(f'страница: test, KNN {name}, K = 1…25', P(f'[...Array(25).keys()].map(i => LESSON.test({str(s_on).lower()}, false, "knn", i + 1))'),
+           [score(knn(s_on, k).fit(X_train, y_train)) for k in range(1, 26)])
+    expect(f'страница: test, дерево {name}, max_depth = 1…6', P(f'[...Array(6).keys()].map(i => LESSON.test({str(s_on).lower()}, false, "tree", i + 1))'),
+           [score(tree(s_on, d).fit(X_train, y_train)) for d in range(1, 7)])
+    expect(f'страница: validation, KNN {name}, K = 1…25', P(f'[...Array(25).keys()].map(i => LESSON.val({str(s_on).lower()}, "knn", i + 1))'),
+           [val_score(knn(s_on, k)) for k in range(1, 26)])
+    expect(f'страница: validation, дерево {name}, max_depth = 1…6', P(f'[...Array(6).keys()].map(i => LESSON.val({str(s_on).lower()}, "tree", i + 1))'),
+           [val_score(tree(s_on, d)) for d in range(1, 7)])
+    # Кросс-валидация по частям. Без ничьих у sklearn один вариант — страница должна совпасть точно.
+    # С ничьими (CV_TIES) каждая часть страницы должна быть одним из вариантов sklearn для этой части.
+    # Сравнивать пять частей разом нельзя: страница при ничьей всегда берёт первый признак, а sklearn
+    # перебирает признаки в случайном порядке, общем для всех частей. Например, дерево глубины 6 с масштабом:
+    # страница [50, 52, 53, 48, 46], каждая часть встречается у sklearn, но такой пятёрки нет и среди 300 random_state.
+    for model, top in (('knn', 25), ('tree', 6)):
+        js = P(f'[...Array({top}).keys()].map(i => LESSON.cv({str(s_on).lower()}, "{model}", i + 1))')
+        bad = [p + 1 for p, parts in enumerate(js)
+               if any(c not in {v[f] for v in VARIANTS[f'{model} {int(s_on)} {p + 1}']} for f, c in enumerate(parts))]
+        expect(f'страница: кросс-валидация по частям, {model} {name}, все настройки (номера мимо sklearn)', bad, [])
+expect('страница: test, KNN с утечкой, K = 1…25', P('[...Array(25).keys()].map(i => LESSON.test(true, true, "knn", i + 1))'),
+       [leak_knn(k) for k in range(1, 26)])
+expect('страница: «ленивая» в каждой части кросс-валидации', P('LESSON.cvLazy'), cv_lazy)
+lazy_sp = y_train.value_counts().sort_index().idxmax()
+expect('страница: «ленивая» модель', P('LESSON.lazy'), {'sp': lazy_sp, 'tr': int((y_train == lazy_sp).sum()), 'te': int((y_test == lazy_sp).sum())})
+# Лучший по validation (итог игры): тот же порядок перебора — сначала с масштабом, KNN K = 1…25, потом дерево; при равенстве — первый
+best = {'c': -1}
+for s_on in (True, False):
+    for model, top, mk in (('knn', 25, knn), ('tree', 6, tree)):
+        for p in range(1, top + 1):
+            c = val_score(mk(s_on, p))
+            if c > best['c']:
+                best = {'c': c, 'scaler': s_on, 'model': model, 'p': p}
+js = P('LESSON.best')
+expect('страница: лучший конвейер по validation (итог игры)',
+       {'c': js['c'], 'scaler': js['cfg']['scaler'], 'model': js['cfg']['model'], 'p': js['cfg'].get('k', js['cfg'].get('d'))}, best)
 done()

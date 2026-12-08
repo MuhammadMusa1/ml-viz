@@ -322,6 +322,11 @@
         return d || a.i - b.i;
       }).map(function (x) { return x.r; });
     }
+    // Перебор AutoML: все кандидаты по кросс-валидации и их рейтинг (общий для «Исследуй» и игры)
+    function board(leak) {
+      var rows = candidates(leak).map(function (c) { return { cfg: c, cv: cvOf(c) }; });
+      return { rows: rows, ranked: rank(rows) };
+    }
 
     // ======================= Состояние =======================
     var state = { mode: 'explore', leak: false, run: null, game: null };
@@ -331,9 +336,8 @@
     function runAutoML() {
       clearTimeout(timer);
       cvCache = {};   // каждый запуск учит модели заново — иначе время перебора было бы нечестным
-      var t0 = performance.now(), list = candidates(state.leak);
-      var rows = list.map(function (c) { return { cfg: c, cv: cvOf(c) }; });   // настоящий расчёт: 16 × 5 обучений
-      var ranked = rank(rows), best = ranked[0];
+      var t0 = performance.now(), b = board(state.leak);   // настоящий расчёт: 16 × 5 обучений
+      var rows = b.rows, best = b.ranked[0];
       var run = { rows: rows, shown: 0, done: false, ms: Math.max(1, Math.round(performance.now() - t0)), leak: state.leak,
                   win: { cfg: best.cfg, cv: best.cv, t: testOf(best.cfg) } };
       state.run = run;
@@ -440,7 +444,7 @@
       var gm = state.game; if (!gm || gm.done || !gm.tries.length) return;
       // Лучшая попытка — по кросс-валидации (при равенстве — более ранняя); test — один раз
       gm.best = gm.tries.reduce(function (b, t) { return Math.round(1000 * t.cv) > Math.round(1000 * b.cv) ? t : b; });
-      var rows = candidates(false).map(function (c) { return { cfg: c, cv: cvOf(c) }; }), win = rank(rows)[0];
+      var bd = board(false), rows = bd.rows, win = bd.ranked[0];
       gm.auto = { rows: rows, shown: rows.length, done: true, win: win };
       var yt = testOf(gm.best.cfg), at = testOf(win.cfg), d = yt - at;
       gm.done = true;
@@ -472,6 +476,16 @@
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_automl.py): рейтинг с утечкой и без, test каждой модели, baseline — те же функции, что в панели и игре
+    window.LESSON = {
+      board: function (leak) {
+        return board(leak).ranked.map(function (r) {
+          return { pair: r.cfg.pair, model: r.cfg.model, p: r.cfg.model === 'knn' ? r.cfg.k : r.cfg.d, cv: r.cv, t: testOf(r.cfg) };
+        });
+      },
+      base: BASE
+    };
 
     resize();
     setMode('explore');

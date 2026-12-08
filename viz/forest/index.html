@@ -830,6 +830,16 @@
 
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
+    // Для сверки (tools/check_forest.py): те же деревья и функции, что у карты, панели, игры и экзамена
+    function hits(set, pred) { return set.filter(function (p) { return pred(p.v) === p.si; }).length; }
+    window.LESSON = {
+      forestTest: forestTest, forestVal: forestVal, treeVal: TREE_VAL,
+      treeTest: FOREST.map(function (_, t) { return hits(test, function (v) { return argmax(treeProba(t, v)); }); }),
+      bagUnique: FOREST.map(function (t) { return t.w.filter(function (c) { return c > 0; }).length; }),
+      proba: function (n) { return test.map(function (p) { return forestProba(n, p.v); }); },
+      lazy: LZ
+    };
+
     resize();
     setMode('explore');
   })();

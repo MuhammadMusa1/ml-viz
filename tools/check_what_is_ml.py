@@ -6,6 +6,7 @@
 так же, как DecisionTreeClassifier(max_depth=1), по первым n обучающим пингвинам (порядок как в X_train).
 Для каждого признака и n печатает порог, сторону Gentoo и сколько из 69 новых пингвинов угадано.
 Те же числа показывает панель «Правило компьютера» на странице.
+Конец скрипта открывает саму страницу и сверяет её расчёт (window.LESSON) с sklearn.
 """
 from palmerpenguins import load_penguins
 from sklearn.model_selection import train_test_split
@@ -50,8 +51,52 @@ for f in FEATURES:
         print(f'  n={n:3d}: {rule:22s} {correct}/{len(y_test)}')
 
 # ---- Числа из текстов страницы, карточки урока и мифов (catalog.js): разошлись — переписать тексты
-from expect import expect, done
+from expect import expect, done, page_js
 expect('«ленивая» (всегда «не Gentoo»)', int((~y_test).sum()), 46)
 m = DecisionTreeClassifier(max_depth=1).fit(X_train[['flipper_length_mm']], y_train)
 expect('крыло, все 273 примера: порог и верных', (m.tree_.threshold[0], int((m.predict(X_test[['flipper_length_mm']]) == y_test).sum())), (207.5, 68))
+
+# ---- Расчёт самой страницы (JS) = sklearn
+import numpy as np
+
+
+def sk_rule(f, rows):
+    """Правило DecisionTreeClassifier(max_depth=1) в виде, как его отдаёт страница, и верных из 69."""
+    model = DecisionTreeClassifier(max_depth=1).fit(X_train[[f]].iloc[rows], y_train.iloc[rows])
+    t = model.tree_
+    correct = int((model.predict(X_test[[f]]) == y_test).sum())
+    cls = lambda node: bool(model.classes_[t.value[node][0].argmax()])
+    if t.node_count == 1:
+        return ('всегда', cls(0), correct)
+    return (float(t.threshold[0]), cls(t.children_left[0]), cls(t.children_right[0]), correct)
+
+
+def js_rule(r):
+    return ('всегда', r['g'], r['correct']) if r['leaf'] else (r['thr'], r['left'], r['right'], r['correct'])
+
+
+expect('страница: ленивая модель', page_js('what-is-ml', 'LESSON.lazy'), {'correct': int((~y_test).sum()), 'n': len(y_test)})
+rng = np.random.default_rng(1)
+gentoo = y_train.to_numpy()
+for fi, f in enumerate(FEATURES):
+    # Ползунок «примеров»: n = 1…273 (порог сравниваем точно: оба считают его из float32 одинаково)
+    got = [js_rule(r) for r in page_js('what-is-ml', f'[...Array({len(X_train)}).keys()].map(i => LESSON.pc({fi}, i + 1))')]
+    want = [sk_rule(f, list(range(n))) for n in range(1, len(X_train) + 1)]
+    expect(f'страница: {f}, правило и верных при n = 1…{len(X_train)}', got, want)
+    # Игра: 8 случайных примеров (2…6 Gentoo, как sample8) — 100 раундов на признак
+    rounds = []
+    while len(rounds) < 100:
+        idx = sorted(int(i) for i in rng.choice(len(X_train), 8, replace=False))
+        if 2 <= gentoo[idx].sum() <= 6:
+            rounds.append(idx)
+    got = [js_rule(r) for r in page_js('what-is-ml', f'{rounds}.map(idx => LESSON.game({fi}, idx))')]
+    expect(f'страница: {f}, игра, 100 раундов по 8 примеров', got, [sk_rule(f, idx) for idx in rounds])
+    # Своё правило ученика: все положения ползунка порога, обе стороны
+    lo, hi, step = {0: (170, 234, 0.5), 1: (2600, 6400, 25), 2: (31, 61, 0.05), 3: (12.8, 22, 0.05)}[fi]
+    thrs = [round(lo + i * step, 4) for i in range(round((hi - lo) / step) + 1)]
+    v = X_test[f].to_numpy()
+    for side in (1, -1):
+        got = page_js('what-is-ml', f'{thrs}.map(t => LESSON.you({fi}, {side}, t))')
+        want = [int((((v > t) if side > 0 else (v < t)) == y_test.to_numpy()).sum()) for t in thrs]
+        expect(f'страница: {f}, правило ученика «{"больше" if side > 0 else "меньше"}», {len(thrs)} порогов', got, want)
 done()

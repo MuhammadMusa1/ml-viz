@@ -11,9 +11,11 @@ AutoML здесь — перебор моделей и настроек по к�
 
 Режим «утечка»: к длине клюва добавлен столбец «номер вида в базе» — это сам ответ, записанный числом.
 Печатает тот же рейтинг и проверяет «на прочность» (algorithm у KNN, random_state у дерева).
+Конец скрипта сверяет расчёт самой страницы (window.LESSON): рейтинг с утечкой и без, test, baseline.
 """
 import numpy as np
 from palmerpenguins import load_penguins
+from sklearn.dummy import DummyClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
@@ -81,4 +83,16 @@ expect('победитель AutoML', (top[0], round(100 * top[1], 1), top[2]), 
 expect('ручная модель урока 12 (KNN, K = 5)', round(100 * dict((n, c) for n, c, _ in BOARD)['01 knn5'], 1), 96.3)
 expect('деревья глубины 1 внизу', sorted(round(100 * c, 1) for n, c, _ in BOARD if n.endswith('tree1')), [74.7, 78.0])
 expect('с утечкой 100%: вариантов', sum(round(100 * c, 1) == 100.0 for _, c, _ in LEAK), 7)
+
+# ---- Расчёт самой страницы (JS) = sklearn: тот же рейтинг (порядок), средняя по 5 проверкам, test
+from expect import page_js
+PAIR_ID = ['01', '02', 'leak']
+for leak, want in ((False, BOARD), (True, LEAK)):
+    got = page_js('automl', f'LESSON.board({str(leak).lower()})')
+    what = 'страница: рейтинг ' + ('с утечкой' if leak else 'без утечки')
+    expect(what + ' (порядок)', [f"{PAIR_ID[r['pair']]} {r['model']}{r['p']}" for r in got], [r[0] for r in want])
+    expect(what + ' (средняя точность)', max(abs(g['cv'] - w[1]) for g, w in zip(got, want)), 0, tol=1e-12)
+    expect(what + ' (test)', [r['t'] for r in got], [r[2] for r in want])
+base = cross_val_score(DummyClassifier(strategy='most_frequent'), df.loc[idx_train, PAIRS['01']], y_train, cv=5).mean()
+expect('страница: baseline', page_js('automl', 'LESSON.base'), base, tol=1e-12)
 done()
