@@ -191,6 +191,7 @@
         axisStep: 'Шаг',
         axisLoss: 'Ошибка',
         gameStep: 'Попытка {i} из {n}',
+        passRule: 'хотя бы одна попытка дойдёт до дна',
         gameDone: 'Итог',
         nextAttempt: 'Следующая попытка',
         finish: 'Итог',
@@ -664,7 +665,8 @@
     // ======================= Игра «Спустись быстрее» (общий компонент MLViz.quiz) =======================
     // Раунд = попытка: выбрать размер шага и запустить спуск со старта. Попыток три.
     var quiz = MLViz.quiz({
-      pass: function (q) { return q.data.log.some(function (a) { return a.n; }); },   // урок засчитан, если хоть одна попытка дошла до цели (E10)
+      pass: function (q) { return q.data.log.some(function (a) { return a.n; }); },
+      passRule: function () { return T('passRule'); },   // урок засчитан, если хоть одна попытка дошла до цели (E10)
       box: el('gamePanel'), rounds: 3,
       text: {
         step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },

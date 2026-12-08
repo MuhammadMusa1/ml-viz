@@ -80,7 +80,10 @@
           nextTitle: 'Что дальше', nextGo: 'Дальше: {l} · {t} ›', toHome: 'На главную ›',
           doneYes: '✓ Урок пройден: ты доиграл игру до конца. Отметка видна на главной.',
           doneNo: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — урок отметится как пройденный на главной.',
-          passNeed: 'Урок отметится как пройденный, когда верна будет хотя бы половина ответов. Сыграй ещё!',
+          passNeed: 'Урок отметится как пройденный, когда {rule}. Сыграй ещё!',
+          passNeedPage: 'Страница отметится на главной, когда {rule}. Сыграй ещё!',
+          passRight: 'верных будет хотя бы {need} из {n} (сейчас {s})', passPoints: 'наберёшь хотя бы {need} из {max} очков (сейчас {s})',
+          warmupNext: 'Сначала Python-разминка к уроку {n}',
           mythStep: 'Последний вопрос: правда или миф?', mythTrue: 'Правда', mythFalse: 'Миф',
           mythOk: '<b>Верно.</b> ', mythNo: '<b>Неверно.</b> ',
           mythIsMyth: 'Это миф — так думают многие новички. На самом деле: {t}', mythIsTrue: 'Это правда. {t}',
@@ -103,7 +106,7 @@
           proLabel: 'П {n}', proEyebrow: 'П {n} · Для профи', proPrev: 'Предыдущая страница: {t}', proNext: 'Следующая страница: {t}',
           proDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', proNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Для профи».',
           proOnlyRu: 'Этот раздел пока доступен только на русском', proHome: 'К разделу «Для профи» на главной ›',
-          mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›',
+          mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›', mathHomeQuiet: 'К разделу «Математика для ML» на главной',
           mathDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Математика для ML».',
           mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}',
           ownProject: 'Свой проект после урока',
@@ -318,14 +321,16 @@
         // Главы учебника и ноутбуки Colab — к урокам 1–24; у урока 0 (подготовка) их нет
         (it.lesson >= 1 ? '<a class="btn" href="' + chapterUrl(root, it.lesson) + '">' + icon('book') + t(UI, 'readChapter', { n: it.lesson }) + '</a>' : '') +
         (it.lesson >= 1 && colabUrl(it.lesson) ? '<a class="btn" href="' + colabUrl(it.lesson) + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + ' ' + t(UI, 'needNet') + '</a>' + notebookFile(root, it.lesson) : '') +
-        (hasWarmup(it.lesson) ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + it.lesson + '">' + icon('code') + t(UI, 'warmup') + '</a>' : '') +
         // Свой проект после урока (projects/index.html): список уроков — COURSE.projects в catalog.js
         (!isExtraItem(it) && window.COURSE && (window.COURSE.projects || []).indexOf(it.lesson) !== -1 && lessonPart(it).k === 1
           ? '<a class="btn" href="' + root + 'projects/index.html#after-' + it.lesson + '">' + icon('flask') + t(UI, 'ownProject') + '</a>' : '') +
         mathLinks(it, root, back ? back.it.lesson : null) +
+        // Разминка идёт перед уроком (REVIEW4 N1): у кнопки «Дальше» — разминка следующего урока, а не этого
+        (!isExtraItem(it) && next && next.lesson !== it.lesson && hasWarmup(next.lesson)
+          ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + next.lesson + '">' + icon('code') + t(UI, 'warmupNext', { n: next.lesson }) + '</a>' : '') +
         // На странице математики следующая тема — тихая кнопка, главная — назад к уроку
         (back ? (next ? '<a class="btn" href="' + root + 'viz/' + next.id + '/index.html">' + t(UI, 'mathNext', { l: lessonLabel(next), t: tx(next.title) }) + '</a>'
-                      : '<a class="btn" href="' + root + 'index.html#math">' + t(UI, 'mathHome') + '</a>') : '') +
+                      : '<a class="btn" href="' + root + 'index.html#math">' + t(UI, 'mathHomeQuiet') + '</a>') : '') +
       '</div>' + (back
         ? '<a class="btn primary" href="' + root + 'viz/' + back.it.id + '/index.html">' + t(UI, back.key, { l: lessonLabel(back.it), t: tx(back.it.title) }) + '</a>'
         : next
@@ -452,10 +457,12 @@
     var G = window.GLOSSARY;
     if (!G || document.body.hasAttribute('data-terms')) return;
     document.body.setAttribute('data-terms', '');
-    var roots = document.querySelectorAll('main .analogy-box, main .section, main details.box');
+    // «Для учителя» ученик не открывает: первое упоминание там «съедало» подсказку в тексте для ученика (REVIEW4 M8)
+    function forTeacher(e) { return e.tagName === 'DETAILS' && (e.classList.contains('teacher') || !!e.querySelector(':scope > summary[data-i18n="teacherTitle"]')); }
+    var roots = [].filter.call(document.querySelectorAll('main .analogy-box, main .section, main details.box'), function (r) { return !forTeacher(r); });
     var SKIP = /^(CODE|A|BUTTON|H1|H2|H3|SUMMARY|SCRIPT|STYLE)$/;
     function skipped(node, root) {
-      for (var e = node.parentElement; e && e !== root; e = e.parentElement) if (SKIP.test(e.tagName)) return true;
+      for (var e = node.parentElement; e && e !== root; e = e.parentElement) if (SKIP.test(e.tagName) || forTeacher(e)) return true;
       return false;
     }
     G.forEach(function (g, gi) {
@@ -501,22 +508,30 @@
     // skip — урок, к которому уже ведёт главная кнопка (на странице математики), второй раз его не ставим
     var out = '', helper = isMathItem(it) || isPyItem(it) || isProItem(it);
     readyItems().forEach(function (x) {
-      if (helper && x.lesson != null && x.lesson !== skip && !isExtraItem(x) && (it.forLessons || []).indexOf(x.lesson) !== -1 && lessonPart(x).k === 1)
+      if (helper && x.lesson != null && x.lesson !== skip && !isExtraItem(x) && (it.forLessons || []).indexOf(x.lesson) !== -1 && isLessonTarget(it, x))
         out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon('arrow') + t(UI, isProItem(it) ? 'proBase' : 'forLesson', { l: lessonLabel(x), t: tx(x.title) }) + '</a>';
+      // ?from= — с какого урока пришли: с file:// браузер не передаёт referrer, а «Вернуться к уроку» без него не работает
       if (!isExtraItem(it) && (isMathItem(x) || isPyItem(x)) && (x.forLessons || []).indexOf(it.lesson) !== -1)
-        out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon(isPyItem(x) ? 'code' : 'flask') + t(UI, isPyItem(x) ? 'pyFor' : 'mathFor', { t: tx(x.title) }) + '</a>';
+        out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html' + (isMathItem(x) ? '?from=' + it.id : '') + '">' + icon(isPyItem(x) ? 'code' : 'flask') + t(UI, isPyItem(x) ? 'pyFor' : 'mathFor', { t: tx(x.title) }) + '</a>';
     });
     return out;
+  }
+  // Какую страницу урока x показывать со страницы-помощника it: по умолчанию первую часть урока,
+  // а поле forPages (catalog.js) выбирает нужную часть: М 05 — «Как учится сеть», а не «Нейрон» (REVIEW4 N4)
+  function isLessonTarget(it, x) {
+    var fp = it.forPages || [], same = readyItems().filter(function (y) { return y.lesson === x.lesson && fp.indexOf(y.id) !== -1; });
+    return same.length ? fp.indexOf(x.id) !== -1 : lessonPart(x).k === 1;
   }
   // Математика — «открывай, когда понадобится» (REVIEW3 E13): главная кнопка ведёт обратно к уроку.
   // Если пришли со страницы урока из forLessons — к ней («Вернуться»), иначе к первому уроку из forLessons
   function mathBack(it) {
     var fl = it.forLessons || [], from = null, first = null;
-    var m = /\/viz\/([^\/?#]+)\//.exec(document.referrer || '');
+    var q = /[?&]from=([\w-]+)/.exec(location.search), m = /\/viz\/([^\/?#]+)\//.exec(document.referrer || '');
+    var src = q ? q[1] : m ? m[1] : null;
     readyItems().forEach(function (x) {
       if (x.lesson == null || isExtraItem(x) || fl.indexOf(x.lesson) === -1) return;
-      if (m && x.id === m[1]) from = x;
-      if (lessonPart(x).k === 1 && (!first || fl.indexOf(x.lesson) < fl.indexOf(first.lesson))) first = x;
+      if (x.id === src) from = x;
+      if (isLessonTarget(it, x) && (!first || fl.indexOf(x.lesson) < fl.indexOf(first.lesson))) first = x;
     });
     return from ? { it: from, key: 'mathBack' } : first ? { it: first, key: 'mathToLesson' } : null;
   }
@@ -910,7 +925,7 @@
           (how ? '<a class="btn" href="#' + how.id + '">' + t(UI, 'howLink') + '</a>' : '');
       win.innerHTML = '<p class="game-win-label">' + (o.text.finishTitle || '') + '</p>' +
         '<div class="game-win-body">' + o.text.final(q) + '</div>' +
-        (q.passed() || !pageId() ? '' : '<p class="note pass-need">' + t(UI, 'passNeed') + '</p>') +
+        (q.passed() || !pageId() ? '' : '<p class="note pass-need">' + passNote(q) + '</p>') +
         (q.myth && q.myth.ok !== null ? '<p class="note">' + t(UI, 'mythWin', { r: t(UI, q.myth.ok ? 'mythRight' : 'mythWrong') }) + '</p>' : '') +
         (acts ? '<div class="row game-win-actions">' + acts + '</div>' : '');
       // Без .viz-layout (разминки, «Python с нуля») итог встаёт в начало блока игры — там его стили
@@ -944,6 +959,15 @@
     }
     // Урок отмечается, если верна хотя бы половина (E10). o.pass(q) — своё правило; o.maxPoints — очки за раунд (по умолчанию 1).
     // Игра из одного раунда (экзамен, проект) засчитывается всегда: там проигрыш — тоже нормальный итог урока
+    // Что нужно, чтобы засчитали, — числом (REVIEW4 N3): o.passRule(q) — своё правило словами
+    function passNote(q) {
+      var mp = o.maxPoints || 1, need = Math.ceil(q.n * mp / 2);
+      var rule = o.passRule ? o.passRule(q)
+        : t(UI, o.maxPoints ? 'passPoints' : 'passRight', { need: need, n: q.n, max: q.n * mp, s: q.score });
+      var cur = null;
+      readyItems().forEach(function (x) { if (x.id === pageId()) cur = x; });
+      return t(UI, isExtraItem(cur) ? 'passNeedPage' : 'passNeed', { rule: rule });
+    }
     q.passed = function () {
       if (o.pass) return !!o.pass(q);
       return q.n <= 1 || q.score >= q.n * (o.maxPoints || 1) / 2;

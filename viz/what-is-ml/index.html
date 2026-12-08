@@ -175,7 +175,8 @@
         capTestHidden: 'Новые пингвины — экзамен: откроются после проверки',
         tagYou: 'ты', tagPc: 'компьютер',
         hintExplore: 'Каждая точка — пингвин: Gentoo или нет (Adelie и Chinstrap вместе — «не Gentoo»). Белая линия — твоя граница: тяни её по графику или ползунком в панели. Фиолетовая — граница компьютера.',
-        hintGame: 'Видно только 8 примеров. Поставь белую линию так, чтобы отделить Gentoo от остальных, и нажми «Проверить».',
+        hintGame: 'Видно только 8 примеров. Поставь белую линию так, чтобы отделить Gentoo от остальных, и нажми «Проверить». Урок засчитан, если твоё правило не хуже компьютера хотя бы в 3 раундах из 5 (ничья тоже считается).',
+        passRule: 'твоё правило будет не хуже компьютера хотя бы в {need} раундах из {n} (сейчас {s}; ничья тоже считается)',
         gameStep: 'Раунд {i} из {n}',
         gameAsk: 'Признак: <b>{f}</b>. Чьё правило лучше угадает новых пингвинов — твоё или компьютера?',
         check: 'Проверить',
@@ -606,6 +607,9 @@
     function score(a, b) { el('scoreYou').textContent = a; el('scorePc').textContent = b; }
     var quiz = MLViz.quiz({
       box: el('gamePanel'), rounds: 5,
+      // Компьютер почти всегда сильнее на 8 примерах: засчитываем раунды «не хуже» (победа или ничья), а не только победы
+      pass: function (q) { return q.n - q.data.pc >= q.n / 2; },
+      passRule: function (q) { return T('passRule', { need: Math.ceil(q.n / 2), n: q.n, s: q.n - q.data.pc }); },
       text: {
         step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },
         next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
