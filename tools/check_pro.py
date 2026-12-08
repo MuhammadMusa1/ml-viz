@@ -19,6 +19,8 @@
                                                             ↔ sklearn (GaussianNB, confusion_matrix, f1_score, roc_auc_score)
       согласие судьи-LLM и человека, каппа Коэна            ↔ sklearn.metrics.cohen_kappa_score
   П6  доля остановленных атак и ложных блокировок, 256 комбинаций защит ↔ recall_score и FPR из confusion_matrix
+  П7  шаги цепочки и агента (с исправным и сломанным курсом валют), вызовы, стоимость, время, шанс без сбоя
+      на каждом шаге и числа из текстов ↔ тот же подсчёт на Python
   П8  среднее, медиана, p95 задержки                        ↔ numpy.percentile
   П9  время цикла, часы человека, дефекты в проде: 4096 комбинаций агент/проверка × 4 уровня контекста
                                                             ↔ та же модель на numpy
@@ -294,6 +296,50 @@ def check_p6(pg):
         pred = np.array(m['blocked']); tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
         bad += abs(recall_score(y, pred) - m['stop']) > 1e-12 or abs(fp / (fp + tn) - m['fb']) > 1e-12
     report('П6', len(res), bad)
+
+
+# ---------------------------------------------------------------- П7
+def check_p7(pg):
+    D = data('pro-orchestration'); bad = n = 0
+    # Шаги независимо от страницы: (тип, сбой, риск). Курс при сбое агент берёт из найденного документа
+    def steps(who, broken):
+        if who == 'chain':
+            return ([('code', 0, 0), ('tool', 1, 0), ('code', 0, 0)] if broken else
+                    [('code', 0, 0), ('tool', 0, 0), ('tool', 0, 0), ('tool', 0, 0), ('llm', 0, 0)])
+        mid = [('tool', 1, 0), ('llm', 0, 1), ('tool', 0, 1)] if broken else [('tool', 0, 0)]
+        return [('llm', 0, 0), ('tool', 0, 0), ('llm', 0, 0)] + mid + [('llm', 0, 0), ('tool', 0, 0), ('llm', 0, 0), ('tool', 0, 0), ('llm', 0, 0)]
+
+    def totals(st):
+        k = D['kind']
+        return {'calls': sum(s[0] == 'llm' for s in st), 'tools': sum(s[0] == 'tool' for s in st),
+                'cost': sum(k[s[0]]['tokens'] * D['price'] + (D['toolCost'] if s[0] == 'tool' else 0) for s in st),
+                'ms': sum(k[s[0]]['ms'] for s in st), 'points': len(st),
+                'rel': float(np.prod([k[s[0]]['rel'] for s in st])), 'failed': any(s[1] for s in st), 'risky': any(s[2] for s in st)}
+
+    T = {}
+    for who in ('chain', 'agent'):
+        for broken in (False, True):
+            js = pg.evaluate(f'PRO_ORCH.scenario({json.dumps(who)}, {json.dumps(broken)}).map(s => [s.kind, +s.fail, +s.risk])')
+            want = steps(who, broken)
+            n += 1; bad += [tuple(s) for s in js] != want
+            for up in range(len(want) + 1):
+                got = pg.evaluate(f'PRO_ORCH.totals(PRO_ORCH.scenario({json.dumps(who)}, {json.dumps(broken)}), {up})')
+                t = totals(want[:up])
+                n += 1; bad += any(abs(got[c] - t[c]) > 1e-9 for c in ('calls', 'tools', 'cost', 'ms', 'points', 'rel')) \
+                    or got['failed'] != t['failed'] or bool(got.get('risky')) != t['risky']
+            T[who, broken] = totals(want)
+    # Числа из текстов страницы (ответы учителя, «Для любопытных»)
+    c, a, ab = T['chain', False], T['agent', False], T['agent', True]
+    texts = [((c['points'], c['calls'], round(c['cost'], 1), round(c['ms'] / 1000, 1)), (5, 1, 1.5, 2.3)),
+             ((a['points'], a['calls'], round(a['cost'], 1), round(a['ms'] / 1000, 1)), (9, 5, 6.4, 8.2)),
+             ((round(a['cost'] / c['cost'], 1), round(a['ms'] / c['ms'], 1)), (4.3, 3.6)),
+             ((ab['points'], ab['calls'], round(ab['cost'], 1), round(ab['ms'] / 1000, 1)), (11, 6, 7.7, 9.9)),
+             ((round(100 * c['rel'], 1), round(100 * a['rel'], 1)), (97.4, 93.2)),
+             (round(D['usd'] * D['rate'], 2), 2730), (round(D['usd'] * D['rate'] - D['tour'], 2), 30),
+             (round(100 * 0.99 ** 9), 91), ([round(100 * 0.99 ** k) for k in (5, 10, 20, 50, 100)], [95, 90, 82, 61, 37])]
+    for got, want in texts:
+        n += 1; bad += got != want
+    report('П7', n, bad)
 
 
 # ---------------------------------------------------------------- П8
@@ -687,7 +733,7 @@ def check_p16(pg):
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
     checks = [('pro-llm-basics', check_p0), ('pro-embeddings', check_p1), ('pro-rag', check_p2), ('pro-sampling', check_p3), ('pro-hallucinations', check_p4),
-              ('pro-metrics', check_p5), ('pro-guardrails', check_p6), ('pro-architecture', check_p8), ('pro-ai-sdlc', check_p9),
+              ('pro-metrics', check_p5), ('pro-guardrails', check_p6), ('pro-orchestration', check_p7), ('pro-architecture', check_p8), ('pro-ai-sdlc', check_p9),
               ('pro-tech-radar', check_p10), ('pro-ide-assistants', check_p11),
               ('pro-governance', check_p12), ('pro-llmops', check_p13),
               ('pro-redteam', check_p14),
