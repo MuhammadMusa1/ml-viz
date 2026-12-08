@@ -48,6 +48,7 @@
             <span><i style="background:rgba(238,234,251,.3); border-radius:2px"></i><span data-i18n="legRow"></span></span>
           </div>
           <div class="hint" data-i18n="hint"></div>
+          <p class="note narrow-only" data-i18n="swipeNote"></p>
         </div>
 
         <div class="stage viz-extra">
@@ -147,6 +148,7 @@
         analogy: '<b>Датасет — это стопка анкет.</b> Учёные поймали 342 пингвина и на каждого заполнили анкету: на каком острове живёт, какой длины клюв, сколько весит. Каждая анкета — <b>строка</b> таблицы, каждый вопрос — <b>столбец</b>. А один столбец особенный: это <b>ответ</b>, который модель будет учиться угадывать по остальным.',
         cvLabel: 'Гистограмма выбранного столбца: сколько пингвинов с каждым значением, цвет — вид',
         hint: 'Нажми на строку — ниже появится анкета этого пингвина. Нажми на заголовок столбца — увидишь, какие в нём бывают значения.',
+        swipeNote: 'Столбцов 7 — листай таблицу пальцем вбок →',
         legTarget: 'столбец-ответ (y)',
         legRow: 'выбранная строка — один пингвин',
         legMark: 'значение выбранного пингвина',
@@ -600,7 +602,12 @@
     buildTable();
     el('tbl').addEventListener('click', function (e) {
       var b = e.target.closest('th button[data-col]');
-      if (b) { state.col = b.dataset.col; refresh(); return; }
+      if (b) {
+        state.col = b.dataset.col; refresh();
+        // На телефоне гистограмма далеко под панелью — покажем её, иначе кажется, что ничего не произошло (REVIEW4 L11)
+        if (window.innerWidth <= 900) el('cv').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
       var tr = e.target.closest('tr[data-row]');
       if (tr) { state.row = +tr.dataset.row; var td = e.target.closest('td[data-col]'); if (td) state.col = td.dataset.col; refresh(); }
     });

@@ -556,6 +556,8 @@ a.card:hover, .card:has(.card-link:hover) { background: var(--surface-2); border
 /* B1: в игре на телефоне график и кнопки ответа должны быть на одном экране — подсказку, которая повторяет
    вопрос из панели, страница помечает .narrow-off (math-distance, what-is-ml) */
 @media (max-width: 600px) { .stage .hint.narrow-off, .narrow-off { display: none; } }
+/* Наоборот — только на телефоне (подсказка «листай вбок» у широкой таблицы) */
+@media (min-width: 601px) { .narrow-only { display: none; } }
 .panel {
   background: var(--surface-2);
   border: 1px solid var(--line); border-radius: var(--r-l); padding: 20px;
@@ -968,7 +970,10 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 /* «Повтори» и виды заданий — номер в кружке, как у разделов (бирка только у задания) */
 .pytask .repeat-list .n, .warm-types .n { flex: none; width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center;
   border: 2px solid var(--control-line); font-size: 15px; line-height: 1; font-weight: 700; color: var(--text-strong); }
+/* Счёт «1 из 4» в круг не влезает (REVIEW4 L3) — овальная бирка по ширине текста */
+.pytask .repeat-list .n.pill { width: auto; min-width: 36px; padding: 0 10px; border-radius: 18px; white-space: nowrap; }
 .projector .pytask .repeat-list .n, .projector .warm-types .n { width: 52px; height: 52px; font-size: 22px; border-width: 3px; }
+.projector .pytask .repeat-list .n.pill { width: auto; min-width: 52px; padding: 0 14px; border-radius: 26px; }
 .pytask .repeat-list b, .warm-types b { color: var(--text-strong); }
 .pytask .repeat-list small, .warm-types small { display: block; color: var(--text-muted); font-size: var(--fs-label); }
 
@@ -983,6 +988,23 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .step-info { margin: 10px 4px 2px; color: var(--text); min-height: 3em; }
 .step-info b { color: var(--text-strong); }
 .py-mem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 4px; }
+/* «Python с нуля» на телефоне (REVIEW4 P2): пример и кнопки шага — над кодом, переменные и вывод — сразу под ним.
+   Иначе после «Шаг» стрелка двигалась, а что изменилось и что напечаталось, было почти на экран ниже */
+@media (max-width: 900px) {
+  .py-layout > .panel { order: 0; }
+  .py-layout .viz-extra { order: 2; }
+}
+/* Длинная строка кода на телефоне (P11): тень у края, за которым есть продолжение (тени «уезжают» вместе с прокруткой) */
+@media (max-width: 600px) {
+  .pytask pre.code {
+    background:
+      linear-gradient(to right, var(--n-950) 40%, transparent) left / 28px 100% no-repeat local,
+      linear-gradient(to left, var(--n-950) 40%, transparent) right / 28px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(238, 234, 251, .35), transparent) left / 12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(238, 234, 251, .35), transparent) right / 12px 100% no-repeat scroll,
+      var(--n-950);
+  }
+}
 @media (max-width: 600px) { .py-mem { grid-template-columns: minmax(0, 1fr); } }
 .py-vars { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .py-vars li { display: grid; gap: 2px; min-width: 112px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface-1); }

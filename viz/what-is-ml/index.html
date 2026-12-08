@@ -28,6 +28,7 @@
           <span><i style="background:var(--gentoo)"></i>Gentoo</span>
           <span id="legUnseen"><i class="dash"></i><span data-i18n="legUnseen"></span></span>
           <span><i class="ring"></i><span data-i18n="legTest"></span></span>
+          <span><i style="background:var(--gentoo); opacity:.35; border-radius:2px"></i><span data-i18n="legZone"></span></span>
         </div>
         <div class="hint" id="hint"></div>
       </div>
@@ -137,7 +138,7 @@
       ru: {
         title: 'Что такое машинное обучение',
         analogy: '<b>Правило не пишут — его находят по примерам.</b> Обычную программу пишет человек: «если…, то…». В машинном обучении компьютер получает примеры с готовыми ответами и находит правило сам — это и есть <b>модель</b>. Наши примеры — 342 пингвина трёх видов: Adelie, Chinstrap и Gentoo.',
-        cvLabel: 'Пингвины на одной оси признака: сверху примеры для учёбы, снизу новые пингвины. Белая линия — граница твоего правила, фиолетовая — граница правила компьютера.',
+        cvLabel: 'Пингвины на одной оси признака: сверху примеры для учёбы, снизу новые пингвины. Белая линия — граница твоего правила, серая пунктирная — граница правила компьютера.',
         modeExplore: 'Исследуй',
         modeGame: 'Игра: правило по 8 примерам',
         featTitle: 'Признак (свойство пингвина)',
@@ -173,8 +174,10 @@
         capTrain: 'Примеры для учёбы',
         capTest: 'Новые пингвины — экзамен',
         capTestHidden: 'Новые пингвины — экзамен: откроются после проверки',
+        capTestShort: 'Экзамен: после «Проверить»',
+        legZone: 'сторона «Gentoo» по твоему правилу',
         tagYou: 'ты', tagPc: 'компьютер',
-        hintExplore: 'Каждая точка — пингвин: Gentoo или нет (Adelie и Chinstrap вместе — «не Gentoo»). Белая линия — твоя граница: тяни её по графику или ползунком в панели. Фиолетовая — граница компьютера.',
+        hintExplore: 'Каждая точка — пингвин: Gentoo или нет (Adelie и Chinstrap вместе — «не Gentoo»). Белая линия — твоя граница: тяни её по графику или ползунком в панели. Серая пунктирная — граница компьютера.',
         hintGame: 'Видно только 8 примеров. Поставь белую линию так, чтобы отделить Gentoo от остальных, и нажми «Проверить». Урок засчитан, если твоё правило не хуже компьютера хотя бы в 3 раундах из 5 (ничья тоже считается).',
         passRule: 'твоё правило будет не хуже компьютера хотя бы в {need} раундах из {n} (сейчас {s}; ничья тоже считается)',
         gameStep: 'Раунд {i} из {n}',
@@ -359,7 +362,7 @@
     // ======================= Данные =======================
     var SPECIES = ['Adelie', 'Chinstrap', 'Gentoo'];
     var COLORS = SPECIES.map(function (s) { return MLViz.cssVar('--' + s.toLowerCase()); });
-    var C_PC = MLViz.cssVar('--violet'), C_TEXT = MLViz.cssVar('--text'), C_MUTED = MLViz.cssVar('--muted');
+    var C_PC = MLViz.cssVar('--n-300'), C_TEXT = MLViz.cssVar('--text'), C_MUTED = MLViz.cssVar('--muted');
 
     // Признаки: столбец в PENGUINS, диапазон оси, ширина «стопки» и шаг ползунка
     var FEATS = [
@@ -488,9 +491,9 @@
       ctx.fillText(text, x0 + 7, y + (fs + 6) / 2 + 1);
     }
 
-    function vline(ctx, x, color, width) {
-      ctx.strokeStyle = color; ctx.lineWidth = width;
-      ctx.beginPath(); ctx.moveTo(x, L.tagY); ctx.lineTo(x, L.teBase + 2); ctx.stroke();
+    function vline(ctx, x, color, width, dash) {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+      ctx.beginPath(); ctx.moveTo(x, L.tagY); ctx.lineTo(x, L.teBase + 2); ctx.stroke(); ctx.setLineDash([]);
     }
 
     function draw() {
@@ -513,7 +516,9 @@
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText(T('capTrain'), PAD.l, L.trCap);
       var showTest = inGame ? (gm && gm.checked) : state.checked;
-      ctx.fillText(T(showTest ? 'capTest' : 'capTestHidden'), PAD.l, L.teCap);
+      var capT = T(showTest ? 'capTest' : 'capTestHidden');
+      if (!showTest && ctx.measureText(capT).width > g.w - PAD.l - 4) capT = T('capTestShort');   // на телефоне не влезает
+      ctx.fillText(capT, PAD.l, L.teCap);
 
       var r = Math.max(2, L.d / 2 - 0.6);
       function cx(it) { return sx(f.lo + (it.b + 0.5) * f.bw); }
@@ -538,7 +543,7 @@
 
       // Правило компьютера (в игре — только после проверки)
       var pr = inGame ? (gm.checked ? gm.rule : null) : pcRule(fi, state.n);
-      if (pr && !pr.leaf) { var px = sx(pr.thr); vline(ctx, px, C_PC, 3); tag(ctx, px, 1, T('tagPc') + ' ' + fmt(pr.thr, f.dec), C_PC); }
+      if (pr && !pr.leaf) { var px = sx(pr.thr); vline(ctx, px, C_PC, 3, [7, 5]); tag(ctx, px, 1, T('tagPc') + ' ' + fmt(pr.thr, f.dec), C_PC); }
 
       // Правило ученика — белая линия с «ручкой»
       vline(ctx, ux, C_TEXT, 3);
@@ -662,7 +667,6 @@
       el('gameFoot').hidden = m !== 'game';
       el('hint').classList.toggle('narrow-off', m === 'game');      // B1: на телефоне задание — в панели
       el('youTitle').classList.toggle('narrow-off', m === 'game');  // заголовок «Твоё правило» там лишний: правило под вопросом
-      el('youRule').classList.toggle('narrow-off', m === 'game');   // текст правила на телефоне повторяет линию на графике
       el('featBox').hidden = m !== 'explore';
       el('legUnseen').hidden = m !== 'explore';
       el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');

@@ -334,7 +334,7 @@
       var areas = AREAS.map(function (a) {
         var all = QUESTIONS.filter(function (it) { return it.area === a; });
         var c = all.filter(function (it) { return ok[it.id]; }).length;
-        return '<li><span class="n">' + T('areaScore', { c: c, n: all.length }) + '</span><b>' + T('area_' + a) + '</b></li>';
+        return '<li><span class="n pill">' + T('areaScore', { c: c, n: all.length }) + '</span><b>' + T('area_' + a) + '</b></li>';
       }).join('');
 
       return '<div class="final"><div>' +
