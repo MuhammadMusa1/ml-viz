@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Управление ИИ: политика, реестр и регулятор · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    .feature { font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text-strong); margin: 0 0 8px; }
+    .flags { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .flags label { display: flex; gap: 10px; align-items: center; min-height: var(--tap); cursor: pointer; font-size: var(--fs-label); line-height: var(--lh-label); }
+    .flags input { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
+    .projector .flags input { width: 28px; height: 28px; }
+    .ctl td.on { font-weight: 700; color: var(--text-strong); }
+    .ctl td.off { color: var(--text-muted); }
+    .reg tbody tr { cursor: pointer; }
+    .sys-desc { margin: 8px 0 0; font-size: var(--fs-label); line-height: var(--lh-label); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout">
+      <div class="viz-main">
+        <div class="stage">
+          <p class="feature" data-i18n="feature"></p>
+          <canvas id="cv"></canvas>
+          <div class="hint" id="hint"></div>
+        </div>
+        <p class="sim-note" data-i18n="simNote"></p>
+        <div class="stage viz-extra">
+          <h2 class="h3 sub" id="ctlTitle"></h2>
+          <div class="tbl-wrap"><table class="ptab ctl" id="ctl"></table></div>
+          <p class="note" id="ctlNote"></p>
+        </div>
+        <div class="stage viz-extra">
+          <h2 class="h3 sub" data-i18n="regTitle"></h2>
+          <div class="tbl-wrap"><table class="ptab reg" id="reg"></table></div>
+          <p class="note" data-i18n="regNote"></p>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="seg modes" id="modes">
+          <button type="button" id="modeExplore" data-i18n="modeExplore"></button>
+          <button type="button" id="modeGame" data-i18n="modeGame"></button>
+        </div>
+
+        <div id="explorePanel">
+          <h2><label for="sysSel" data-i18n="sysTitle"></label></h2>
+          <select id="sysSel" class="mt-2" style="width:100%"></select>
+          <p class="sys-desc" id="sysDesc"></p>
+          <h2 class="mt-4" data-i18n="flagTitle"></h2>
+          <ul class="flags" id="flags"></ul>
+          <button type="button" class="mt-2" id="resetBtn" style="width:100%" data-i18n="reset"></button>
+        </div>
+
+        <div id="gamePanel" class="game-box" hidden>
+          <h2 id="gameStep"></h2>
+          <p class="mt-2 mb-0" id="gameItem"></p>
+          <p class="mt-2 mb-0" data-i18n="gameAsk"></p>
+          <div class="choices" id="gameChoices"></div>
+          <p id="gameResult" role="status" class="mt-3 mb-0"></p>
+          <button type="button" id="nextBtn" class="primary" hidden></button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="lawTitle"></h2>
+      <div data-i18n-html="lawBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="worldTitle"></h2>
+      <div data-i18n-html="worldBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="auditTitle"></h2>
+      <div data-i18n-html="auditBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="mathTitle"></summary>
+      <div data-i18n-html="mathBody"></div>
+    </details>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pro.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    var STR = {
+      ru: {
+        title: 'Управление ИИ: политика, реестр и регулятор',
+        analogy: '<b>Реестр моделей — как журнал лекарств в аптеке.</b> Каждое лекарство записано, у него есть инструкция, срок годности и ответственный провизор, а сильнодействующие выдают только по рецепту. Так и в банке: каждая модель в реестре, у неё есть владелец, класс риска и проверки по этому классу, а запрещённое не запускают вовсе.',
+        feature: 'Паспорт модели в реестре банка: класс риска и обязательные проверки',
+        cvLabel: 'Шкала из четырёх классов риска — низкий, средний, высокий, недопустимый — и паспорт выбранной ИИ-системы: её свойства, класс риска и число обязательных проверок.',
+        simNote: 'Упрощённая модель: политика банка, правила классов и 12 систем придуманы для примера по образцу EU AI Act и NIST AI RMF. Это не юридическая консультация: законы — на декабрь 2026, перед решением сверяйтесь с юристами и актуальными текстами. Класс и список проверок считаются по этим правилам по-настоящему.',
+        modeExplore: 'Исследуй', modeGame: 'Игра: какой класс риска?',
+        sysTitle: 'ИИ-система',
+        flagTitle: 'Свойства системы',
+        reset: 'Как в реестре ↺',
+        f_person: 'Решает о человеке: кредит, работа, блокировка денег',
+        f_auto: 'Решает автоматически, без сотрудника',
+        f_pd: 'Использует ПДн или банковскую тайну',
+        f_client: 'Клиент видит ответ напрямую',
+        f_gen: 'Генеративная модель (пишет текст)',
+        f_vendor: 'Модель или данные у внешнего поставщика',
+        f_banned: 'Цель из запретного списка политики',
+        // Короткие подписи свойств для паспорта на canvas
+        sh_person: 'Решает о человеке', sh_auto: 'Без сотрудника', sh_pd: 'ПДн или банковская тайна', sh_client: 'Клиент видит ответ',
+        sh_gen: 'Генеративная модель', sh_vendor: 'Внешний поставщик', sh_banned: 'Запретная цель',
+        k1: 'Низкий', k2: 'Средний', k3: 'Высокий', k4: 'Недопустимый',
+        why1: 'Внутренняя система без ПДн, без решений о людях и без ответов клиентам.',
+        why2: 'Решений о людях нет, но есть {what} — нужны проверки качества и мониторинг.',
+        why3: 'Система решает о человеке — как кредитный скоринг и отбор резюме в EU AI Act.',
+        why4: 'Цель запрещена политикой банка: такую систему не запускают ни с какими проверками.',
+        w_pd: 'ПДн', w_client: 'ответы клиентам', w_gen: 'генеративная модель',
+        rev1: 'раз в год', rev2: 'раз в полгода', rev3: 'раз в квартал',
+        c_reg: 'Запись в реестре и владелец модели',
+        c_val: 'Проверка качества до запуска на отложенных данных',
+        c_indep: 'Независимая валидация: проверяет другая команда, не авторы',
+        c_human: 'Человек в контуре: сотрудник проверяет решение или клиент может потребовать пересмотра',
+        c_explain: 'Объяснение решения клиенту: главные причины отказа',
+        c_fair: 'Проверка на дискриминацию: качество по группам клиентов',
+        c_pd: 'Правовое основание на ПДн (согласие или норма закона), минимум данных, срок хранения',
+        c_vendor: 'Договор с поставщиком: где данные, запрет обучать модель на данных банка, план выхода',
+        c_label: 'Пометка «Отвечает ИИ» и переход к сотруднику',
+        c_gen: 'Тесты на галлюцинации и инъекции (П4, П6)',
+        c_mon: 'Мониторинг качества и дрейфа, журнал решений',
+        c_review: 'Пересмотр класса и проверок: {r}',
+        c_stop: 'Не запускать: цель запрещена. Выключить, если уже работает',
+        ctlTitle: 'Обязательные проверки: {name}',
+        ctlNote1: 'Класс «{k}»: обязательных проверок {n} из {m}. Остальные можно делать по желанию — но не вместо обязательных.',
+        ctlNote4: 'Класс «Недопустимый»: проверки не помогают — систему не запускают.',
+        thCtl: 'Проверка', thNeed: 'Нужна?', yes: 'да', no: '—',
+        regTitle: 'Реестр ИИ-систем банка',
+        regNote: 'Нажми на строку — система откроется в паспорте. Класс в реестре — по свойствам из реестра, без твоих правок.',
+        thSys: 'Система', thClass: 'Класс', thCtlN: 'Проверок',
+        cardOwner: 'Класс риска', cardCtl: 'Проверок: {n}', cardRev: 'Пересмотр: {r}', cardStop: 'Запуск запрещён',
+        hintExplore: 'Выбери систему в панели или в реестре и меняй её свойства: как меняется класс риска и список обязательных проверок?',
+        hintGame: 'Прочитай описание системы и выбери класс риска по политике банка. Подсказка: сначала проверь запретный список, потом — решает ли система о человеке.',
+        gameAsk: 'Какой класс риска у этой системы по политике банка?',
+        gameRight: 'Верно!', gameWrong: 'Не тот класс.',
+        gameLine: '{verdict} Класс <b>«{k}»</b>. {why}',
+        gameStep: 'Раунд {i} из {n}', next: 'Следующая система →', finish: 'Итог', again: 'Сыграть ещё ↺',
+        gameOver: 'Итог: <b>{s} из {n}</b>. Порядок проверки: запретный список → решение о человеке → ПДн, ответы клиентам, генеративная модель → всё остальное.',
+        s_scoring: 'Кредитный скоринг', d_scoring: 'Заявки на потребительский кредит до 10 000 сомони одобряются или отклоняются автоматически.',
+        s_antifraud: 'Антифрод переводов', d_antifraud: 'Модель в реальном времени задерживает подозрительные переводы клиентов до проверки.',
+        s_hr: 'Отбор резюме', d_hr: 'Облачный сервис ранжирует кандидатов, рекрутер смотрит первых 20.',
+        s_faq: 'Чат-бот о тарифах', d_faq: 'Бот на сайте отвечает о тарифах по публичным документам банка (RAG, П2), модель в облаке.',
+        s_calls: 'Итоги звонков', d_calls: 'Модель на серверах банка пишет краткое содержание звонков колл-центра для операторов.',
+        s_code: 'Ассистент кода', d_code: 'Разработчики пользуются облачным ассистентом в IDE (П11) на коде без банковской тайны.',
+        s_mail: 'Черновики рассылок', d_mail: 'Облачная модель пишет черновики писем клиентам, маркетолог правит и отправляет сам.',
+        s_ocr: 'Распознавание паспортов', d_ocr: 'Модель на серверах банка распознаёт сканы паспортов для электронного архива.',
+        s_cash: 'Прогноз наличных', d_cash: 'Модель прогнозирует, сколько наличных загрузить в каждый банкомат на неделю.',
+        s_queue: 'Прогноз очередей', d_queue: 'Модель прогнозирует, сколько посетителей придёт в отделение в каждый час.',
+        s_social: 'Цена по соцсетям', d_social: 'Ставка по кредиту зависит от постов клиента в соцсетях и от того, кто его друзья.',
+        s_emotion: 'Эмоции сотрудников', d_emotion: 'Камеры в отделениях распознают эмоции сотрудников, чтобы оценивать их работу.',
+        howTitle: 'Как это работает',
+        howBody:
+          '<ol>' +
+          '<li><b>Политика ИИ.</b> Документ банка: кто отвечает за ИИ, какие цели запрещены, какие классы риска и какие проверки в каждом. Её утверждает руководство, а не одна команда.</li>' +
+          '<li><b>Реестр моделей.</b> Каждая ИИ-система записана: назначение, владелец, данные, поставщик, класс риска, дата последней проверки. Чего нет в реестре, того в банке быть не должно — включая облачные сервисы, которыми пользуются сотрудники.</li>' +
+          '<li><b>Класс риска.</b> Определяют по свойствам системы, а не по тому, насколько она «умная». Решение о человеке (кредит, работа, блокировка денег) — высокий риск, даже если модель простая. Ответ клиенту, ПДн или генеративная модель — средний.</li>' +
+          '<li><b>Проверки по классу.</b> Чем выше класс, тем больше обязательных проверок: валидация до запуска, независимая проверка, человек в контуре, объяснение клиенту, мониторинг. Это и есть управление <b>модельным риском</b> — риском потерь из-за ошибочной или неправильно применённой модели.</li>' +
+          '<li><b>Жизнь после запуска.</b> Мониторинг качества и дрейфа, журнал решений, разбор жалоб, регулярный пересмотр класса. Модель, которая стала хуже или больше не нужна, выводят из работы — и тоже отмечают в реестре.</li>' +
+          '</ol>',
+        lawTitle: 'Что требует закон в Таджикистане (на декабрь 2026)',
+        lawBody:
+          '<ul>' +
+          '<li><b>Отдельного закона об ИИ нет.</b> Есть Стратегия развития искусственного интеллекта в Республике Таджикистан на период до 2040 года (утверждена правительством в 2022 году) — это план развития, а не правила для банков. В 2025 году Генассамблея ООН по инициативе Таджикистана приняла резолюцию о роли ИИ для устойчивого развития Центральной Азии.</li>' +
+          '<li><b>Персональные данные.</b> Закон «О защите персональных данных» от 3 августа 2018 года № 1537: ПДн обрабатывают для заранее определённой цели, с согласия человека или по основанию, прямо указанному в законе, хранят не дольше, чем нужно, и защищают. Передача ПДн за рубеж — например, в облачную модель — отдельный вопрос: его решают с юристами до запуска, а не после.</li>' +
+          '<li><b>Банковская тайна.</b> Закон «О банковской деятельности» обязывает хранить в тайне сведения о счетах, операциях и клиентах. Выписка в промпте облачной модели — это раскрытие тайны третьему лицу.</li>' +
+          '<li><b>Регулятор.</b> Национальный банк Таджикистана надзирает за банками: риск-менеджмент, информационная безопасность, защита прав потребителей. Отдельных правил об ИИ у него пока нет, но модель, которая отказывает в кредите, — часть кредитного процесса, и проверять её будут как часть этого процесса.</li>' +
+          '<li><b>Что делать банку уже сейчас.</b> Политика ИИ, реестр, классы риска и журнал — их можно показать и проверяющему, и аудитору. Когда появятся правила, банку придётся только сверить их со своими, а не начинать с нуля.</li>' +
+          '</ul>',
+        worldTitle: 'Мировые образцы',
+        worldBody:
+          '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Документ</th><th>Что это</th><th>Что взять банку</th></tr></thead><tbody>' +
+          '<tr><td>EU AI Act (ЕС)</td><td>Закон ЕС: четыре уровня риска — запрещённые практики, высокий риск, прозрачность, минимальный. Кредитный скоринг и отбор кандидатов — высокий риск; обязанности для них — со 2 декабря 2027 года (после пакета Digital Omnibus 2026).</td><td>Классы риска и запретный список: оценка людей по поведению вне дела, распознавание эмоций на работе</td></tr>' +
+          '<tr><td>NIST AI RMF 1.0 (США)</td><td>Добровольная рамка управления рисками ИИ: четыре функции — Govern, Map, Measure, Manage.</td><td>Порядок работы: ответственность → карта рисков → измерения → меры</td></tr>' +
+          '<tr><td>ISO/IEC 42001:2023</td><td>Международный стандарт системы менеджмента ИИ, по нему можно пройти сертификацию.</td><td>Политика, роли, внутренний аудит, улучшения по кругу</td></tr>' +
+          '<tr><td>SR 11-7 (ФРС США, 2011)</td><td>Классика управления модельным риском в банках, задолго до LLM.</td><td>Реестр всех моделей, независимая валидация, мониторинг</td></tr>' +
+          '</tbody></table></div>' +
+          '<p class="note">Для банка в Таджикистане эти документы не обязательны — кроме EU AI Act, если банк работает с клиентами в ЕС. Но это готовые образцы: политику не нужно придумывать с нуля.</p>',
+        auditTitle: 'Что спросит проверяющий или аудитор',
+        auditBody:
+          '<ul>' +
+          '<li><b>Полнота реестра.</b> Покажите все ИИ-системы. А облачные сервисы, которыми сотрудники пользуются сами, там есть?</li>' +
+          '<li><b>Владелец и класс.</b> Кто отвечает за эту модель? Почему у неё такой класс риска?</li>' +
+          '<li><b>Доказательства проверок.</b> Отчёт валидации, кто проверял, на каких данных, когда. Устный ответ «мы проверяли» не принимают.</li>' +
+          '<li><b>Журнал и жалобы.</b> Можно ли восстановить, почему клиенту отказали полгода назад? Что сделали с жалобами?</li>' +
+          '<li><b>Что если модель сломалась.</b> Кто и как быстро её выключит, что работает вместо неё?</li>' +
+          '</ul>',
+        tryTitle: 'Попробуй сам',
+        tryBody:
+          '<ul>' +
+          '<li>Открой «Кредитный скоринг». Сколько обязательных проверок? Сними «Решает о человеке» — что изменилось и честно ли так «понизить» класс?</li>' +
+          '<li>Открой «Чат-бот о тарифах». Почему класс средний, хотя решений о людях нет? Какие проверки он добавляет из-за ответов клиентам и генеративной модели?</li>' +
+          '<li>Открой «Прогноз наличных» и отметь «Использует ПДн». Как изменился класс и сколько проверок добавилось?</li>' +
+          '<li>У «Отбора резюме» рекрутер смотрит первых 20 кандидатов. Почему класс всё равно высокий?</li>' +
+          '<li>Найди в реестре системы с классом «Недопустимый». Чем они отличаются от скоринга, который тоже решает о людях?</li>' +
+          '</ul>',
+        mathTitle: 'Для любопытных: как считаются класс и проверки',
+        mathBody:
+          '<p><b>Класс.</b> Правила идут по порядку, первое сработавшее решает: запретная цель → недопустимый; решение о человеке → высокий; ПДн, ответ клиенту или генеративная модель → средний; иначе низкий.</p>' +
+          '<p><b>Проверки.</b> Каждая проверка включается своим условием: по классу (валидация — от среднего, независимая — у высокого) или по свойству (договор — если есть внешний поставщик).</p>' +
+          '<pre class="pycode"><code>def risk_class(s):\n' +
+          '    if s[\'banned\']: return 4                      # недопустимый\n' +
+          '    if s[\'person\']: return 3                      # высокий\n' +
+          '    if s[\'pd\'] or s[\'client\'] or s[\'gen\']: return 2   # средний\n' +
+          '    return 1                                     # низкий\n\n' +
+          'def controls(s):\n' +
+          '    k = risk_class(s)\n' +
+          '    if k == 4: return [\'stop\']\n' +
+          '    rules = {\'reg\': True, \'val\': k >= 2, \'indep\': k == 3, \'human\': s[\'person\'],\n' +
+          '             \'explain\': s[\'person\'], \'fair\': s[\'person\'], \'pd\': s[\'pd\'], \'vendor\': s[\'vendor\'],\n' +
+          '             \'label\': s[\'client\'], \'gen\': s[\'gen\'], \'mon\': k >= 2, \'review\': True}\n' +
+          '    return [c for c, need in rules.items() if need]\n\n' +
+          'scoring = dict(person=1, auto=1, pd=1, client=0, gen=0, vendor=0, banned=0)\n' +
+          'print(risk_class(scoring), controls(scoring))</code></pre>',
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> Управлять ИИ — значит знать все свои модели (реестр), оценивать риск по тому, что модель решает и с какими данными работает, и требовать проверок по классу риска; закон о ПДн и банковская тайна действуют уже сейчас, даже без закона об ИИ.</p>' +
+          '<p><b>Данные.</b> 12 придуманных ИИ-систем банка с семью свойствами и политика из четырёх классов по образцу EU AI Act. Класс и список проверок считаются правилами из «Для любопытных».</p>' +
+          '<p><b>Как использовать на встрече.</b> 0–10 мин: какие ИИ-системы уже есть в нашем банке — включая те, которыми сотрудники пользуются сами? Дальше игра всей группой и спор о спорных случаях. В конце — что из реестра у нас уже есть и чего не хватает.</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Почему класс риска зависит от того, что модель решает, а не от её сложности?</b><br>Вред от ошибки определяет задача: простая логистическая регрессия, которая отказывает в кредите, вредит человеку сильнее, чем огромная LLM, которая пишет черновики для маркетолога. Поэтому EU AI Act и политика на странице смотрят на применение. <span class="err">Ошибаются: считают, что «простую» модель можно не проверять, а LLM — всегда высокий риск.</span></li>' +
+          '<li><b>Если закона об ИИ в Таджикистане нет, зачем банку политика?</b><br>Закон о ПДн и банковская тайна уже действуют и нарушаются через ИИ легко — например, выпиской в облачном чате. Кредитную модель Нацбанк проверит как часть кредитного процесса. А реестр и классы нужны самому банку: без них никто не знает, сколько моделей работает и кто за них отвечает. <span class="err">Ошибаются: «нет закона — нет требований».</span></li>' +
+          '<li><b>Как попасть в реестр облачным сервисам, которыми сотрудники пользуются сами?</b><br>Выяснить, какие сервисы и для каких задач используют, дать разрешённую замену и правила, какие данные можно отправлять, а сами сервисы записать в реестр с классом. Запрет без замены уводит использование в тень. <span class="err">Ошибаются: в реестр пишут только модели, которые сделали свои разработчики.</span></li>' +
+          '</ol>' +
+          '<p class="qa-title">Ответы к «Попробуй сам»</p><ol class="qa">' +
+          '<li><b>Кредитный скоринг и «Решает о человеке»</b><br>У скоринга класс высокий и 9 обязательных проверок из 12. Если снять «Решает о человеке», класс станет средним и проверок — 5: пропадут независимая валидация, человек в контуре, объяснение клиенту и проверка на дискриминацию. Но так «понизить» класс нечестно: скоринг по своей сути решает о человеке. Класс определяют по тому, что система делает, а не по тому, как её удобно описать. <span class="err">Ошибаются: переписывают описание системы, чтобы уйти от проверок.</span></li>' +
+          '<li><b>Чат-бот о тарифах</b><br>Средний класс, потому что клиент видит ответ напрямую и модель генеративная: она может уверенно ошибиться в тарифе. Из-за ответов клиентам нужна пометка «Отвечает ИИ» и переход к сотруднику, из-за генеративной модели — тесты на галлюцинации и инъекции, из-за облака — договор с поставщиком. Всего 7 проверок. <span class="err">Ошибаются: «бот только цитирует документы — значит, риска нет».</span></li>' +
+          '<li><b>Прогноз наличных + ПДн</b><br>Класс поднимается с низкого до среднего, проверок становится 5 вместо 2: добавляются проверка качества до запуска, правовое основание на ПДн и мониторинг. Одна лишняя колонка с ПДн меняет требования — поэтому в модель берут только нужные данные. <span class="err">Ошибаются: добавляют ПДн «на всякий случай, вдруг пригодятся».</span></li>' +
+          '<li><b>Отбор резюме и рекрутер</b><br>Модель решает, кого рекрутер вообще увидит: кандидат 21-й и дальше отсеян без человека. Это решение о человеке — класс высокий, как в EU AI Act. Человек «в конце» не делает систему безопасной, если модель уже отсеяла большинство. <span class="err">Ошибаются: «последнее слово за человеком — значит, риск низкий».</span></li>' +
+          '<li><b>Недопустимые системы</b><br>Это «Цена по соцсетям» и «Эмоции сотрудников». Скоринг решает о человеке по данным, которые относятся к делу (доход, кредитная история), и с проверками допустим. Недопустимые системы оценивают людей по тому, что к делу не относится (друзья, посты), или вторгаются в личное (эмоции на работе) — проверки здесь не помогают, плоха сама цель. <span class="err">Ошибаются: думают, что любую систему можно «довести» до допустимой проверками.</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Класс — первое сработавшее правило (banned → 4, person → 3, pd или client или gen → 2, иначе 1); проверки — по условиям из mathBody. Сверка всех 128 сочетаний семи свойств и 12 систем реестра с тем же расчётом на Python — <code>tools/check_pro.py</code>. Источники по праву РТ: закон «О защите персональных данных» от 03.08.2018 № 1537, закон «О банковской деятельности» от 19.05.2009 № 524, Стратегия развития ИИ до 2040 года (2022), резолюция ГА ООН A/RES/79/322 (2025); EU AI Act — с изменениями Digital Omnibus 2026.</p></details>',
+        footer: 'Раздел «Для профи». Все расчёты выполняются прямо в браузере, без интернета и без настоящей модели.'
+      }
+    };
+
+    var T = MLPro.init(STR), el = MLPro.el, esc = MLPro.esc;
+    el('cv').setAttribute('aria-label', T('cvLabel'));
+
+    // ======================= Данные =======================
+    // 12 систем реестра и их свойства (1 — есть). Порядок свойств — как в панели
+    var DATA = /* data:start */{
+     "flags": ["person", "auto", "pd", "client", "gen", "vendor", "banned"],
+     "controls": ["reg", "val", "indep", "human", "explain", "fair", "pd", "vendor", "label", "gen", "mon", "review"],
+     "systems": [
+      {"id":"scoring",  "f":{"person":1,"auto":1,"pd":1,"client":0,"gen":0,"vendor":0,"banned":0}},
+      {"id":"antifraud","f":{"person":1,"auto":1,"pd":1,"client":0,"gen":0,"vendor":0,"banned":0}},
+      {"id":"hr",       "f":{"person":1,"auto":0,"pd":1,"client":0,"gen":0,"vendor":1,"banned":0}},
+      {"id":"faq",      "f":{"person":0,"auto":1,"pd":0,"client":1,"gen":1,"vendor":1,"banned":0}},
+      {"id":"calls",    "f":{"person":0,"auto":1,"pd":1,"client":0,"gen":1,"vendor":0,"banned":0}},
+      {"id":"code",     "f":{"person":0,"auto":0,"pd":0,"client":0,"gen":1,"vendor":1,"banned":0}},
+      {"id":"mail",     "f":{"person":0,"auto":0,"pd":0,"client":0,"gen":1,"vendor":1,"banned":0}},
+      {"id":"ocr",      "f":{"person":0,"auto":1,"pd":1,"client":0,"gen":0,"vendor":0,"banned":0}},
+      {"id":"cash",     "f":{"person":0,"auto":1,"pd":0,"client":0,"gen":0,"vendor":0,"banned":0}},
+      {"id":"queue",    "f":{"person":0,"auto":1,"pd":0,"client":0,"gen":0,"vendor":0,"banned":0}},
+      {"id":"social",   "f":{"person":1,"auto":1,"pd":1,"client":0,"gen":0,"vendor":0,"banned":1}},
+      {"id":"emotion",  "f":{"person":1,"auto":1,"pd":1,"client":0,"gen":0,"vendor":0,"banned":1}}]
+    }/* data:end */;
+    var SYS = DATA.systems, FLAGS = DATA.flags, CTLS = DATA.controls;
+
+    // ======================= Расчёт =======================
+    // Класс: первое сработавшее правило политики
+    function riskClass(f) {
+      if (f.banned) return 4;
+      if (f.person) return 3;
+      if (f.pd || f.client || f.gen) return 2;
+      return 1;
+    }
+    // Обязательные проверки по классу и свойствам; у недопустимого — только «не запускать»
+    function controls(f) {
+      var k = riskClass(f);
+      if (k === 4) return ['stop'];
+      var need = { reg: true, val: k >= 2, indep: k === 3, human: !!f.person, explain: !!f.person, fair: !!f.person,
+                   pd: !!f.pd, vendor: !!f.vendor, label: !!f.client, gen: !!f.gen, mon: k >= 2, review: true };
+      return CTLS.filter(function (c) { return need[c]; });
+    }
+    function whyOf(f) {
+      var k = riskClass(f);
+      if (k !== 2) return T('why' + k);
+      var what = ['pd', 'client', 'gen'].filter(function (x) { return f[x]; }).map(function (x) { return T('w_' + x); }).join(', ');
+      return T('why2', { what: what });
+    }
+    function copy(f) { var o = {}; FLAGS.forEach(function (x) { o[x] = f[x]; }); return o; }
+
+    // ======================= Состояние =======================
+    var state = { mode: 'explore', sys: 0, f: copy(SYS[0].f), game: null };
+
+    // ======================= Шкала и паспорт =======================
+    var cv = el('cv'), g;
+    function resize() {
+      var w = (cv.parentElement.clientWidth - 20) / MLViz.zoom();
+      g = MLViz.fitCanvas(cv, w < 560 ? 1.08 : 0.48);
+      draw();
+    }
+    function draw() {
+      var ctx = g.ctx, fs = MLPro.fs(g), lh = Math.round(fs * 1.45), narrow = g.w < 560;
+      ctx.clearRect(0, 0, g.w, g.h);
+      var game = state.mode === 'game', gm = state.game;
+      var f = game ? (gm ? gm.f : null) : state.f, k = f && (!game || gm.answered) ? riskClass(f) : 0;
+      // Шкала классов
+      // На телефоне шкала в два ряда: «Недопустимый» не влезает в четверть ширины
+      var pad = 6, cols = narrow ? 2 : 4, sw = (g.w - pad * 2) / cols, sh = Math.round(fs * 2.4), gap = 6;
+      for (var i = 1; i <= 4; i++) {
+        var x = pad + ((i - 1) % cols) * sw, top = pad + Math.floor((i - 1) / cols) * (sh + gap);
+        MLPro.rr(ctx, x + 2, top, sw - 4, sh, 8);
+        ctx.fillStyle = MLViz.cssVar(i === k ? '--accent' : '--paper'); ctx.fill();
+        if (i === k) { ctx.lineWidth = 3; ctx.strokeStyle = MLViz.cssVar('--ink'); ctx.stroke(); }
+        ctx.fillStyle = MLViz.cssVar(i === k ? '--accent-ink' : '--ink');
+        ctx.font = MLPro.font(narrow ? Math.max(13, fs - 1) : fs, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(T('k' + i), x + sw / 2, top + sh / 2 + 1);
+      }
+      if (!f) return;
+      // Паспорт: бумажная карточка со свойствами и штампом класса
+      var cy = pad + (4 / cols) * (sh + gap) - gap + 14, cx = pad + 2, cw = g.w - pad * 2 - 4, ch = g.h - cy - pad;
+      MLPro.rr(ctx, cx, cy, cw, ch, 10);
+      ctx.fillStyle = MLViz.cssVar('--paper'); ctx.fill();
+      var s = game ? gm.s : SYS[state.sys];
+      ctx.fillStyle = MLViz.cssVar('--ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.font = MLPro.font(fs + 4, true);
+      ctx.fillText(T('s_' + s.id), cx + 14, cy + 12);
+      ctx.font = MLPro.font(Math.max(13, fs - 1));
+      var colW = narrow ? cw - 28 : (cw - 28) * 0.62, y0 = cy + 12 + fs + 16;
+      FLAGS.forEach(function (x, j) {
+        var on = f[x] === 1, yy = y0 + j * lh;
+        ctx.font = MLPro.font(Math.max(13, fs - 1), on);
+        ctx.fillStyle = MLViz.cssVar('--ink');
+        ctx.globalAlpha = on ? 1 : 0.55;
+        ctx.fillText((on ? '✓ ' : '— ') + T('sh_' + x), cx + 14, yy);
+        ctx.globalAlpha = 1;
+      });
+      // Штамп класса (в игре — после ответа)
+      if (!k) return;
+      var stx = narrow ? cx + cw / 2 : cx + 14 + colW + (cw - 28 - colW) / 2, sty = narrow ? y0 + FLAGS.length * lh + fs * 2.2 : cy + ch / 2;
+      ctx.save(); ctx.translate(stx, sty); ctx.rotate(-0.12);
+      // Ширина штампа — по более длинной из двух строк, чтобы подпись не вылезала за рамку
+      var stamp = T('k' + k).toUpperCase(), sub = k === 4 ? T('cardStop') : T('cardCtl', { n: controls(f).length }) + ' · ' + T('rev' + k);
+      ctx.font = MLPro.font(Math.max(13, fs - 2)); var sw2 = ctx.measureText(sub).width;
+      ctx.font = MLPro.font(fs + 6, true);
+      var tw = Math.max(ctx.measureText(stamp).width, sw2) + 28, th = fs * 3.2;
+      ctx.lineWidth = 3; ctx.strokeStyle = MLViz.cssVar('--ink'); MLPro.rr(ctx, -tw / 2, -th / 2, tw, th, 6); ctx.stroke();
+      ctx.fillStyle = MLViz.cssVar('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(stamp, 0, -fs * 0.35);
+      ctx.font = MLPro.font(Math.max(13, fs - 2));
+      ctx.fillText(sub, 0, fs * 0.85);
+      ctx.restore();
+    }
+
+    // ======================= Панель и таблицы =======================
+    function ctlText(c, k) { return c === 'review' ? T('c_review', { r: T('rev' + k) }) : T('c_' + c); }
+    function renderPanel() {
+      el('sysSel').innerHTML = SYS.map(function (s, i) { return '<option value="' + i + '">' + esc(T('s_' + s.id)) + '</option>'; }).join('');
+      el('flags').innerHTML = FLAGS.map(function (x) {
+        return '<li><label><input type="checkbox" data-f="' + x + '"><span>' + T('f_' + x) + '</span></label></li>';
+      }).join('');
+    }
+    function update() {
+      var s = SYS[state.sys], f = state.f, k = riskClass(f), need = controls(f);
+      el('sysSel').value = String(state.sys);
+      el('sysDesc').textContent = T('d_' + s.id);
+      el('flags').querySelectorAll('input').forEach(function (inp) { inp.checked = f[inp.dataset.f] === 1; });
+      el('ctlTitle').textContent = T('ctlTitle', { name: T('s_' + s.id) });
+      el('ctl').innerHTML = '<thead><tr><th>' + T('thCtl') + '</th><th class="n">' + T('thNeed') + '</th></tr></thead><tbody>' +
+        (k === 4 ? '<tr><td class="on">' + T('c_stop') + '</td><td class="n on">' + T('yes') + '</td></tr>' :
+        CTLS.map(function (c) {
+          var on = need.indexOf(c) !== -1;
+          return '<tr><td class="' + (on ? 'on' : 'off') + '">' + ctlText(c, k) + '</td><td class="n ' + (on ? 'on' : 'off') + '">' + T(on ? 'yes' : 'no') + '</td></tr>';
+        }).join('')) + '</tbody>';
+      el('ctlNote').textContent = k === 4 ? T('ctlNote4') : T('ctlNote1', { k: T('k' + k), n: need.length, m: CTLS.length }) + ' ' + whyOf(f);
+      el('reg').innerHTML = '<thead><tr><th>' + T('thSys') + '</th><th>' + T('thClass') + '</th><th class="n">' + T('thCtlN') + '</th></tr></thead><tbody>' +
+        SYS.map(function (x, i) {
+          var kk = riskClass(x.f);
+          return '<tr data-i="' + i + '" tabindex="0" class="' + (i === state.sys ? 'sel' : '') + '"><td>' + T('s_' + x.id) + '</td><td>' + T('k' + kk) + '</td><td class="n">' + (kk === 4 ? '—' : controls(x.f).length) + '</td></tr>';
+        }).join('') + '</tbody>';
+    }
+    function refresh() { update(); draw(); }
+    function pick(i) { state.sys = i; state.f = copy(SYS[i].f); refresh(); }
+
+    // ======================= Игра «Какой класс риска?» =======================
+    var order = [];
+    var quiz = MLViz.quiz({
+      box: el('gamePanel'), rounds: 10,
+      text: {
+        step: function (q) { return T('gameStep', { i: q.i + 1, n: q.n }); },
+        next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
+        final: function (q) { return T('gameOver', { s: q.score, n: q.n }); }
+      },
+      start: function () { order = MLViz.shuffle(SYS, Math.random); },
+      round: function (q) {
+        var s = order[q.i], right = riskClass(s.f);
+        state.game = { s: s, f: s.f, answered: false };
+        el('gameItem').innerHTML = '<b>' + esc(T('s_' + s.id)) + '.</b> ' + esc(T('d_' + s.id));
+        q.choices(el('gameChoices'), [1, 2, 3, 4].map(function (i) { return T('k' + i); }), function (j) { return j + 1 === right; }, function (j, ok) {
+          state.game.answered = true;
+          q.answer(ok ? 1 : 0, T('gameLine', { verdict: T(ok ? 'gameRight' : 'gameWrong'), k: T('k' + right), why: whyOf(s.f) }));
+          draw();
+        });
+        draw();
+      },
+      onEnd: function () { state.game = null; el('gameChoices').innerHTML = ''; el('gameItem').innerHTML = ''; draw(); }
+    });
+
+    function setMode(m) {
+      state.mode = m;
+      MLViz.setPressed(el('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
+      el('explorePanel').hidden = m !== 'explore';
+      el('gamePanel').hidden = m !== 'game';
+      el('hint').textContent = T(m === 'explore' ? 'hintExplore' : 'hintGame');
+      if (m === 'game') quiz.start(); else state.game = null;
+      refresh();
+    }
+
+    // ======================= События =======================
+    renderPanel();
+    el('sysSel').addEventListener('change', function () { pick(+el('sysSel').value); });
+    el('flags').addEventListener('change', function (e) {
+      var x = e.target.dataset.f; if (!x) return;
+      state.f[x] = e.target.checked ? 1 : 0; refresh();
+    });
+    el('resetBtn').addEventListener('click', function () { pick(state.sys); });
+    el('reg').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-i]'); if (tr) pick(+tr.dataset.i); });
+    el('reg').addEventListener('keydown', function (e) {
+      var tr = e.target.closest('tr[data-i]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+tr.dataset.i); }
+    });
+    el('modeExplore').addEventListener('click', function () { setMode('explore'); });
+    el('modeGame').addEventListener('click', function () { setMode('game'); });
+    MLPro.onResize(resize);
+
+    window.PRO_GOV = { riskClass: riskClass, controls: controls };   // для сверки (tools/check_pro.py)
+
+    resize(); setMode('explore');
+  })();
+  </script>
+</body>
+</html>

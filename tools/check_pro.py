@@ -25,6 +25,8 @@
   П10 оценка по критериям, экономия и 95% интервал Уэлча, кольцо радара: 8 инструментов × 17 размеров пилота × 5 наборов весов
                                                             ↔ scipy.stats.ttest_ind(equal_var=False).confidence_interval
   П11 отбор инструментов по требованиям (все 32 набора) и ступень задач игры ↔ тот же отбор на Python
+  П12 класс риска и обязательные проверки: все 128 сочетаний семи свойств и 12 систем реестра, числа из текстов
+                                                            ↔ те же правила политики на Python
 
 Пример сверки (П5, порог 0.5):
   >>> model = GaussianNB().fit(X_train[['bill_length_mm', 'body_mass_g']], y_train)
@@ -404,11 +406,48 @@ def check_p11(pg):
     report('П11', n, bad)
 
 
+# ---------------------------------------------------------------- П12
+def gov_class(f):
+    if f['banned']: return 4
+    if f['person']: return 3
+    if f['pd'] or f['client'] or f['gen']: return 2
+    return 1
+
+
+def gov_controls(f, order):
+    k = gov_class(f)
+    if k == 4: return ['stop']
+    need = {'reg': True, 'val': k >= 2, 'indep': k == 3, 'human': f['person'], 'explain': f['person'], 'fair': f['person'],
+            'pd': f['pd'], 'vendor': f['vendor'], 'label': f['client'], 'gen': f['gen'], 'mon': k >= 2, 'review': True}
+    return [c for c in order if need[c]]
+
+
+def check_p12(pg):
+    import itertools
+    D = data('pro-governance'); bad = n = 0
+    combos = [dict(zip(D['flags'], bits)) for bits in itertools.product([0, 1], repeat=len(D['flags']))]
+    for f in combos + [s['f'] for s in D['systems']]:
+        n += 1; bad += pg.evaluate(f'PRO_GOV.riskClass({json.dumps(f)})') != gov_class(f)
+        n += 1; bad += pg.evaluate(f'PRO_GOV.controls({json.dumps(f)})') != gov_controls(f, D['controls'])
+    # Числа из текстов страницы: скоринг 9 из 12, без «решает о человеке» — 5; чат-бот — 7; прогноз наличных 2 → 5 с ПДн
+    S = {s['id']: s['f'] for s in D['systems']}
+    texts = [(len(gov_controls(S['scoring'], D['controls'])), 9), (len(D['controls']), 12),
+             (len(gov_controls(dict(S['scoring'], person=0), D['controls'])), 5),
+             (len(gov_controls(S['faq'], D['controls'])), 7), (gov_class(S['faq']), 2),
+             (len(gov_controls(S['cash'], D['controls'])), 2), (len(gov_controls(dict(S['cash'], pd=1), D['controls'])), 5),
+             (gov_class(S['hr']), 3), (sorted(k for k, f in S.items() if gov_class(f) == 4), ['emotion', 'social']),
+             (len(D['systems']), 12)]
+    for got, want in texts:
+        n += 1; bad += got != want
+    report('П12', n, bad)
+
+
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
     checks = [('pro-llm-basics', check_p0), ('pro-embeddings', check_p1), ('pro-rag', check_p2), ('pro-sampling', check_p3), ('pro-hallucinations', check_p4),
               ('pro-metrics', check_p5), ('pro-guardrails', check_p6), ('pro-architecture', check_p8), ('pro-ai-sdlc', check_p9),
-              ('pro-tech-radar', check_p10), ('pro-ide-assistants', check_p11)]
+              ('pro-tech-radar', check_p10), ('pro-ide-assistants', check_p11),
+              ('pro-governance', check_p12)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for pid, fn in checks:
