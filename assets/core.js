@@ -84,6 +84,8 @@
           passNeedPage: 'Страница отметится на главной, когда {rule}. Сыграй ещё!',
           passRight: 'верных будет хотя бы {need} из {n} (сейчас {s})', passPoints: 'наберёшь хотя бы {need} из {max} очков (сейчас {s})',
           warmupNext: 'Сначала Python-разминка к уроку {n}',
+          routeGo: 'Дальше по маршруту: {l} · {t} ›', routeHere: 'Кнопка «Дальше по маршруту» ведёт к следующему шагу маршрута из теста «С чего начать».',
+          pyFirst: 'Не программировал? Сначала «Python с нуля» (Py 01)',
           mythStep: 'Последний вопрос: правда или миф?', mythTrue: 'Правда', mythFalse: 'Миф',
           mythOk: '<b>Верно.</b> ', mythNo: '<b>Неверно.</b> ',
           mythIsMyth: 'Это миф — так думают многие новички. На самом деле: {t}', mythIsTrue: 'Это правда. {t}',
@@ -114,7 +116,7 @@
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
           pyDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Python с нуля».',
-          pyFor: 'Python к уроку: {t}' },
+          pyFor: 'Python к уроку: {t}', pyBefore: 'Сначала Py {n} · {t}' },
     tg: {"all":"Ҳамаи дарсҳо","brand":"Лабораторияи <b>ML</b>","lesson":"Дарси {n}","lessonShort":"Дарси {n} ({k}/{m})","lessonPart":"Дарси {n} · қисми {k} аз {m}","prev":"Дарси гузашта: {t}","next":"Дарси оянда: {t}","home":"Лабораторияи ML — ба саҳифаи асосӣ","mythsTitle":"Хатоҳои маъмули навкор","mythSeems":"Ба назар мерасад:","mythTruth":"Дар асл:","nextTitle":"Баъд чӣ?","nextGo":"Баъд: {l} · {t} ›","toHome":"Ба саҳифаи асосӣ ›","doneYes":"✓ Дарс гузашта шуд: ту бозиро то охир бозидӣ. Нишона дар саҳифаи асосӣ намоён аст.","doneNo":"Бозии ин саҳифаро то охир бозӣ кун — он гоҳ дарс дар саҳифаи асосӣ ҳамчун гузашташуда қайд мешавад.","book":"Китоби дарсӣ","readChapter":"Боби {n}-и китоби дарсӣ","colab":"Кушодани дафтар дар Colab","warmup":"Машқи гармкунии Python пеш аз дарс","bookLinksTitle":"Ба ин боб","vizLink":"Интерактив: {l} · {t}","copy":"Нусхабардорӣ","copied":"Нусхабардорӣ шуд ✓","projector":"Проектор","projectorTip":"Реҷаи проектор: ҳама калонтар ва равшантар","less":"Камтар","more":"Бештар"}
   };
 
@@ -312,11 +314,14 @@
       var firstDetails = main.querySelector(':scope > details');
       main.insertBefore(sec, firstDetails || null);
     }
-    var br = document.createElement('section'), back = isMathItem(it) ? mathBack(it) : pyToLesson(it);
+    // Маршрут из теста «С чего начать» важнее обычного порядка: со страницы маршрута — к следующему его шагу (REVIEW5 S1)
+    var rs = routeStep(it);
+    var br = document.createElement('section'), back = rs || (isMathItem(it) ? mathBack(it) : pyToLesson(it));
     br.className = 'section bridge';
     br.innerHTML = '<h2>' + t(UI, 'nextTitle') + '</h2>' +
       (it.bridge ? '<p>' + tx(it.bridge) + '</p>' : '') +
-      (isMathItem(it) ? '<p class="note">' + t(UI, 'mathWhen') + '</p>' : '') +
+      (isMathItem(it) && !rs ? '<p class="note">' + t(UI, 'mathWhen') + '</p>' : '') +
+      (rs ? '<p class="note">' + t(UI, 'routeHere') + '</p>' : '') +
       // Главная кнопка — первой, тихие за ней (REVIEW5 X4): на телефоне ряд переносится, и главная не должна оказаться в самом низу
       '<div class="row next-row">' + (back
         ? '<a class="btn primary" href="' + root + 'viz/' + back.it.id + '/index.html">' + t(UI, back.key, { l: lessonLabel(back.it), t: tx(back.it.title) }) + '</a>'
@@ -330,6 +335,11 @@
           ? '<a class="btn primary" href="' + root + 'index.html#python">' + t(UI, 'pyHome') + '</a>'
           : '<a class="btn primary" href="' + root + 'roadmap/index.html">' + icon('map') + t(UI, 'roadmap') + '</a>') +
       '<div class="row">' +
+        // Урок 0 без маршрута: тому, кто не программировал, сначала «Python с нуля», а не разминка с if (REVIEW5 S1)
+        (it.lesson === 0 && !rs && byId('py-print') ? '<a class="btn" href="' + root + 'viz/py-print/index.html">' + icon('code') + t(UI, 'pyFirst') + '</a>' : '') +
+        // Страница «Python с нуля», которая впервые нужна на следующем уроке, — перед его разминкой:
+        // разминка 9 спрашивает про словари, а Py 07 до неё нигде не предлагался (REVIEW5 S4)
+        (!isExtraItem(it) && it.lesson >= 1 && next && next.lesson !== it.lesson ? pyBefore(next.lesson, root) : '') +
         // Разминка идёт перед уроком (REVIEW4 N1): у кнопки «Дальше» — разминка следующего урока, а не этого
         (!isExtraItem(it) && next && next.lesson !== it.lesson && hasWarmup(next.lesson)
           ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + next.lesson + '">' + icon('code') + t(UI, 'warmupNext', { n: next.lesson }) + '</a>' : '') +
@@ -545,6 +555,24 @@
     readyItems().forEach(function (x) { if (!to && x.lesson === it.toLesson && !isExtraItem(x) && lessonPart(x).k === 1) to = x; });
     return to ? { it: to, key: 'mathToLesson' } : null;
   }
+  // Следующий непройденный шаг маршрута из теста (start/, localStorage mlviz.route), если эта страница в нём есть
+  function routeStep(it) {
+    var r = null;
+    try { r = JSON.parse(localStorage.getItem('mlviz.route') || 'null'); } catch (e) {}
+    var ids = r && r.now || [], k = ids.indexOf(it.id), done = [];
+    if (k === -1) return null;
+    try { done = JSON.parse(localStorage.getItem('mlviz.done') || '[]'); } catch (e) {}
+    for (var j = k + 1; j < ids.length; j++) if (done.indexOf(ids[j]) === -1 && byId(ids[j])) return { it: byId(ids[j]), key: 'routeGo' };
+    return null;
+  }
+  // Py-страницы, которые впервые нужны на уроке n (первый номер в forLessons) и ещё не пройдены
+  function pyBefore(n, root) {
+    var done = [];
+    try { done = JSON.parse(localStorage.getItem('mlviz.done') || '[]'); } catch (e) {}
+    return readyItems().filter(function (x) { return isPyItem(x) && (x.forLessons || [])[0] === n && done.indexOf(x.id) === -1; })
+      .map(function (x) { return '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon('code') + t(UI, 'pyBefore', { n: pad2(x.py), t: tx(x.title) }) + '</a>'; }).join('');
+  }
+  function byId(id) { var f = null; readyItems().forEach(function (x) { if (x.id === id) f = x; }); return f; }
   function lessonNav(root) {
     var id = pageId();
     if (!id || !window.CATALOG) return '';

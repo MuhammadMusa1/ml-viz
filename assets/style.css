@@ -889,6 +889,8 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .pytask .task-sub { margin: 0; color: var(--text-muted); font-size: var(--fs-small); }
 .pytask .task-hint { color: var(--text-2); margin: 8px 0 0; }
 .pytask .task-hint:empty { display: none; }
+/* «Новый приём» в разминке (REVIEW5 S6): отдельной строкой над подсказкой, плашкой как «Как это работает» */
+.pytask .task-tip { display: block; margin-bottom: 6px; padding: 6px 10px; border-radius: 8px; background: var(--accent-soft, rgba(80,120,255,.08)); color: var(--text); }
 .pytask .task-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 20px; }
 .pytask .task-grid.wide { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 900px) { .pytask .task-grid { grid-template-columns: minmax(0, 1fr); } }

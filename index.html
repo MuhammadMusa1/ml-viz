@@ -136,6 +136,12 @@
     // Урок 0 (подготовка) предлагаем только совсем новичку. Кто уже начал курс, продолжает с первого
     // непройденного урока 1–24, даже если урок 0 пропустил.
     function nextItem() {
+      // Есть маршрут из теста «С чего начать» — пока его шаги «до урока 1» не пройдены, следующий шаг берём из него,
+      // а не просто «Урок 0»: иначе главная давала две разные подсказки «куда дальше» (REVIEW5 S2)
+      var r = null;
+      try { r = JSON.parse(localStorage.getItem('mlviz.route') || 'null'); } catch (e) {}
+      var rn = r && r.now ? r.now.filter(function (id) { return ITEM[id] && !isDone(id); }) : [];
+      if (rn.length) return ITEM[rn[0]];
       for (var i = 0; i < LESSONS.length; i++) {
         if (LESSONS[i] < 1 && mainDone()) continue;
         var ids = BY_LESSON[LESSONS[i]];

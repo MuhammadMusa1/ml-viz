@@ -30,7 +30,7 @@
       poolLabel: 'Строки (нажми, чтобы добавить)', slot: '— нажми строку —', undo: '← Убрать последнюю', check: 'Проверить',
       rightOrder: 'Правильная программа:', right: 'Верно', wrong: 'Не так',
       finalScore: '<b>{s}</b> из {n}',
-      repeatTitle: 'Повтори', repeatItem: 'Задание {i}', repeatLinks: 'Нажми на тему — откроется страница, где её объясняют.', okTopics: 'Верно: {t}.', retry: 'Пройти ошибки ещё раз',
+      repeatTitle: 'Повтори', repeatItem: 'Задание {i}', repeatLinks: 'Тема-ссылка открывает страницу, где её объясняют.', tip: 'Новый приём:', okTopics: 'Верно: {t}.', retry: 'Пройти ошибки ещё раз',
       // Пошаговый показ («Python с нуля»)
       stepStart: 'Python ещё ничего не выполнил. Стрелка ▶ — строка, которую он выполнит следующей.',
       stepNext: 'Шаг {k} из {n}. Следующей Python выполнит строку {line}.',
@@ -164,8 +164,8 @@
       var keys = !window.matchMedia('(pointer: coarse)').matches;
       // На проекторе отвечает класс: «Голосуйте руками: A, B, C или D?», учитель выбирает вариант большинства
       var ls = LETTERS.slice(0, opts.length).split('');
-      el('hint').textContent = MLViz.isProjector() ? U('hintVote', { l: ls.slice(0, -1).join(', ') + ' ' + U('or') + ' ' + ls[ls.length - 1] }) :
-        recap ? U('hintRecap', { n: t.lesson }) : U('hintOut');
+      el('hint').innerHTML = tipHtml(t) + esc(MLViz.isProjector() ? U('hintVote', { l: ls.slice(0, -1).join(', ') + ' ' + U('or') + ' ' + ls[ls.length - 1] }) :
+        recap ? U('hintRecap', { n: t.lesson }) : U('hintOut'));
       box.innerHTML = '<div class="choices mono' + (recap ? ' prose' : '') + '"></div>' +
         '<div class="row check-row"><button type="button" class="primary" id="checkBtn" disabled>' + U('check') + '</button></div>' +
         (keys ? '<p class="note keys-note">' + U('keysOut', { last: LETTERS[opts.length - 1] }) + '</p>' : '');
@@ -217,11 +217,17 @@
       if (k < 0 || k >= pick.n) return;
       e.preventDefault(); pick.select(k);
     });
+    // «Новый приём: …» — приём, которого не было на страницах «Python с нуля» (REVIEW5 S6).
+    // Текст — tip_<id> в STR страницы, по желанию; нет ключа — нет строки
+    function tipHtml(t) {
+      var k = 'tip_' + t.id, s = T(k);
+      return s && s !== k ? '<span class="task-tip"><b>' + U('tip') + '</b> ' + s + '</span>' : '';
+    }
     // «В какой строке ошибка?»: строки кода — сами кнопки
     function roundBug(q, t) {
       layout();
       el('ask').textContent = U('askBug');
-      el('hint').textContent = U('hintBug');
+      el('hint').innerHTML = tipHtml(t) + esc(U('hintBug'));
       el('answerLabel').textContent = U('bugLabel');
       var code = el('code'), lines = t.code.split('\n'), done = false, noBtn;
       code.innerHTML = '';
@@ -260,7 +266,7 @@
     function roundParsons(q, t) {
       layout();
       el('ask').textContent = U('askParsons');
-      el('hint').innerHTML = U('hintParsons', { g: T('g_' + t.id) });
+      el('hint').innerHTML = tipHtml(t) + U('hintParsons', { g: T('g_' + t.id) });
       el('answerLabel').textContent = U('poolLabel');
       var n = t.lines.length, built = [], pool, done = false;
       function isValid(order) { return t.orders.some(function (x) { return x.join() === order.join(); }); }
