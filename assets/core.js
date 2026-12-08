@@ -78,8 +78,8 @@
           mythsTitle: 'Типичные ошибки новичка', mythSeems: 'Кажется:', mythTruth: 'На самом деле:',
           howLink: 'Как это работает',
           nextTitle: 'Что дальше', nextGo: 'Дальше: {l} · {t} ›', toHome: 'На главную ›',
-          doneYes: '✓ Урок пройден: ты доиграл игру до конца. Отметка видна на главной.',
-          doneNo: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — урок отметится как пройденный на главной.',
+          doneYes: '✓ Урок пройден: игра доиграна до конца. Отметка видна на главной.',
+          doneNo: 'Доиграй игру на этой странице до конца — что нужно для зачёта, написано в её итоге. Тогда урок отметится как пройденный на главной.',
           passNeed: 'Урок отметится как пройденный, когда {rule}. Сыграй ещё!',
           passNeedPage: 'Страница отметится на главной, когда {rule}. Сыграй ещё!',
           passRight: 'верных будет хотя бы {need} из {n} (сейчас {s})', passPoints: 'наберёшь хотя бы {need} из {max} очков (сейчас {s})',
@@ -104,16 +104,16 @@
           bookLinksTitle: 'К этой главе', vizLink: 'Интерактив: {l} · {t}', copy: 'Скопировать', copied: 'Скопировано ✓',
           projector: 'Проектор', projectorTip: 'Режим проектора: всё крупнее и контрастнее', less: 'Меньше', more: 'Больше', roadmap: 'Что учить дальше: дорога в ML-инженеры ›',
           proLabel: 'П {n}', proEyebrow: 'П {n} · Для профи', proPrev: 'Предыдущая страница: {t}', proNext: 'Следующая страница: {t}',
-          proDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', proNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Для профи».',
+          proDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', proNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Для профи».',
           proOnlyRu: 'Этот раздел пока доступен только на русском', proHome: 'К разделу «Для профи» на главной ›',
           mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›', mathHomeQuiet: 'К разделу «Математика для ML» на главной',
-          mathDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Математика для ML».',
+          mathDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Математика для ML».',
           mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}',
           ownProject: 'Свой проект после урока',
           mathBack: 'Вернуться к уроку: {l} · {t} ›', mathToLesson: 'К уроку: {l} · {t} ›', mathNext: 'Следующая тема: {l} · {t}',
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
-          pyDone: 'Страница пройдена: ты доиграл игру до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца и ответь верно хотя бы на половину — страница отметится на главной в разделе «Python с нуля».',
+          pyDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Python с нуля».',
           pyFor: 'Python к уроку: {t}' },
     tg: {"all":"Ҳамаи дарсҳо","brand":"Лабораторияи <b>ML</b>","lesson":"Дарси {n}","lessonShort":"Дарси {n} ({k}/{m})","lessonPart":"Дарси {n} · қисми {k} аз {m}","prev":"Дарси гузашта: {t}","next":"Дарси оянда: {t}","home":"Лабораторияи ML — ба саҳифаи асосӣ","mythsTitle":"Хатоҳои маъмули навкор","mythSeems":"Ба назар мерасад:","mythTruth":"Дар асл:","nextTitle":"Баъд чӣ?","nextGo":"Баъд: {l} · {t} ›","toHome":"Ба саҳифаи асосӣ ›","doneYes":"✓ Дарс гузашта шуд: ту бозиро то охир бозидӣ. Нишона дар саҳифаи асосӣ намоён аст.","doneNo":"Бозии ин саҳифаро то охир бозӣ кун — он гоҳ дарс дар саҳифаи асосӣ ҳамчун гузашташуда қайд мешавад.","book":"Китоби дарсӣ","readChapter":"Боби {n}-и китоби дарсӣ","colab":"Кушодани дафтар дар Colab","warmup":"Машқи гармкунии Python пеш аз дарс","bookLinksTitle":"Ба ин боб","vizLink":"Интерактив: {l} · {t}","copy":"Нусхабардорӣ","copied":"Нусхабардорӣ шуд ✓","projector":"Проектор","projectorTip":"Реҷаи проектор: ҳама калонтар ва равшантар","less":"Камтар","more":"Бештар"}
   };
@@ -317,21 +317,8 @@
     br.innerHTML = '<h2>' + t(UI, 'nextTitle') + '</h2>' +
       (it.bridge ? '<p>' + tx(it.bridge) + '</p>' : '') +
       (isMathItem(it) ? '<p class="note">' + t(UI, 'mathWhen') + '</p>' : '') +
-      '<div class="row next-row"><div class="row">' +
-        // Главы учебника и ноутбуки Colab — к урокам 1–24; у урока 0 (подготовка) их нет
-        (it.lesson >= 1 ? '<a class="btn" href="' + chapterUrl(root, it.lesson) + '">' + icon('book') + t(UI, 'readChapter', { n: it.lesson }) + '</a>' : '') +
-        (it.lesson >= 1 && colabUrl(it.lesson) ? '<a class="btn" href="' + colabUrl(it.lesson) + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + ' ' + t(UI, 'needNet') + '</a>' + notebookFile(root, it.lesson) : '') +
-        // Свой проект после урока (projects/index.html): список уроков — COURSE.projects в catalog.js
-        (!isExtraItem(it) && window.COURSE && (window.COURSE.projects || []).indexOf(it.lesson) !== -1 && lessonPart(it).k === 1
-          ? '<a class="btn" href="' + root + 'projects/index.html#after-' + it.lesson + '">' + icon('flask') + t(UI, 'ownProject') + '</a>' : '') +
-        mathLinks(it, root, back ? back.it.lesson : null) +
-        // Разминка идёт перед уроком (REVIEW4 N1): у кнопки «Дальше» — разминка следующего урока, а не этого
-        (!isExtraItem(it) && next && next.lesson !== it.lesson && hasWarmup(next.lesson)
-          ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + next.lesson + '">' + icon('code') + t(UI, 'warmupNext', { n: next.lesson }) + '</a>' : '') +
-        // На странице математики следующая тема — тихая кнопка, главная — назад к уроку
-        (back ? (next ? '<a class="btn" href="' + root + 'viz/' + next.id + '/index.html">' + t(UI, 'mathNext', { l: lessonLabel(next), t: tx(next.title) }) + '</a>'
-                      : '<a class="btn" href="' + root + 'index.html#math">' + t(UI, 'mathHomeQuiet') + '</a>') : '') +
-      '</div>' + (back
+      // Главная кнопка — первой, тихие за ней (REVIEW5 X4): на телефоне ряд переносится, и главная не должна оказаться в самом низу
+      '<div class="row next-row">' + (back
         ? '<a class="btn primary" href="' + root + 'viz/' + back.it.id + '/index.html">' + t(UI, back.key, { l: lessonLabel(back.it), t: tx(back.it.title) }) + '</a>'
         : next
         ? '<a class="btn primary" href="' + root + 'viz/' + next.id + '/index.html">' + t(UI, 'nextGo', { l: lessonLabel(next), t: tx(next.title) }) + '</a>'
@@ -341,7 +328,22 @@
           ? '<a class="btn primary" href="' + root + 'index.html#math">' + t(UI, 'mathHome') + '</a>'
           : isPyItem(it)
           ? '<a class="btn primary" href="' + root + 'index.html#python">' + t(UI, 'pyHome') + '</a>'
-          : '<a class="btn primary" href="' + root + 'roadmap/index.html">' + icon('map') + t(UI, 'roadmap') + '</a>') + '</div>' +
+          : '<a class="btn primary" href="' + root + 'roadmap/index.html">' + icon('map') + t(UI, 'roadmap') + '</a>') +
+      '<div class="row">' +
+        // Разминка идёт перед уроком (REVIEW4 N1): у кнопки «Дальше» — разминка следующего урока, а не этого
+        (!isExtraItem(it) && next && next.lesson !== it.lesson && hasWarmup(next.lesson)
+          ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + next.lesson + '">' + icon('code') + t(UI, 'warmupNext', { n: next.lesson }) + '</a>' : '') +
+        // Главы учебника и ноутбуки Colab — к урокам 1–24; у урока 0 (подготовка) их нет
+        (it.lesson >= 1 ? '<a class="btn" href="' + chapterUrl(root, it.lesson) + '">' + icon('book') + t(UI, 'readChapter', { n: it.lesson }) + '</a>' : '') +
+        (it.lesson >= 1 && colabUrl(it.lesson) ? '<a class="btn" href="' + colabUrl(it.lesson) + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + ' ' + t(UI, 'needNet') + '</a>' + notebookFile(root, it.lesson) : '') +
+        // Свой проект после урока (projects/index.html): список уроков — COURSE.projects в catalog.js
+        (!isExtraItem(it) && window.COURSE && (window.COURSE.projects || []).indexOf(it.lesson) !== -1 && lessonPart(it).k === 1
+          ? '<a class="btn" href="' + root + 'projects/index.html#after-' + it.lesson + '">' + icon('flask') + t(UI, 'ownProject') + '</a>' : '') +
+        mathLinks(it, root, back ? back.it.lesson : null) +
+        // На странице математики следующая тема — тихая кнопка, главная — назад к уроку
+        (back ? (next ? '<a class="btn" href="' + root + 'viz/' + next.id + '/index.html">' + t(UI, 'mathNext', { l: lessonLabel(next), t: tx(next.title) }) + '</a>'
+                      : '<a class="btn" href="' + root + 'index.html#math">' + t(UI, 'mathHomeQuiet') + '</a>') : '') +
+      '</div></div>' +
       '<p class="note" id="doneNote"></p>';
     main.appendChild(br);
     updateDoneNote();
@@ -797,7 +799,9 @@
   // o: {w, h, pad, sx, sy, xTicks, yTicks, xLabel, yLabel, xGrid (по умолчанию true), xFmt, yFmt}
   function drawAxes(ctx, o) {
     var fs = fontPx(o.w), pad = o.pad;
-    var fx = o.xFmt || String, fy = o.yFmt || String;
+    // Минус в делениях — «−», как в тексте, а не дефис (REVIEW5 X6); свой формат страницы тоже приводим
+    function minus(f) { return function (v) { return String(f(v)).replace(/^-/, '−'); }; }
+    var fx = minus(o.xFmt || String), fy = minus(o.yFmt || String);
     ctx.save();
     ctx.strokeStyle = 'rgba(169,162,204,.16)'; ctx.fillStyle = '#C9C3E6'; ctx.lineWidth = 1;
     ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif';
@@ -930,8 +934,13 @@
       win.className = 'game-win'; win.setAttribute('role', 'status'); win.tabIndex = -1;
       // o.text.actions(q) — свои кнопки итога вместо «Сыграть ещё / Как это работает» ('' — кнопки уже внутри final).
       // Кнопка с классом again (если есть) начинает игру заново
+      // Урок засчитан — главная кнопка итога ведёт дальше, туда же, куда главная в «Что дальше», а «Сыграть ещё» тихая (REVIEW5 X3).
+      // Иконка у кнопки уже есть — «↺» из текста убираем, чтобы не было двух значков
+      var go = q.passed() && pageId() ? document.querySelector('.bridge .btn.primary') : null;
+      var againTxt = String(o.text.again).replace(/\s*↺\s*$/, '');
       var acts = o.text.actions ? o.text.actions(q)
-        : '<button type="button" class="primary again">' + icon('arrow') + o.text.again + '</button>' +
+        : (go ? '<a class="btn primary" href="' + go.getAttribute('href') + '">' + go.innerHTML + '</a>' : '') +
+          '<button type="button" class="' + (go ? 'btn' : 'primary') + ' again">' + icon('arrow') + againTxt + '</button>' +
           (how ? '<a class="btn" href="#' + how.id + '">' + t(UI, 'howLink') + '</a>' : '');
       win.innerHTML = '<p class="game-win-label">' + (o.text.finishTitle || '') + '</p>' +
         '<div class="game-win-body">' + o.text.final(q) + '</div>' +

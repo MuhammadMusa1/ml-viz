@@ -763,7 +763,7 @@ button.term:active:not(:disabled) { transform: none; }
 .myth .k { display: block; font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
 @media (max-width: 600px) { .myth { grid-template-columns: 1fr; } }
 .bridge .row { gap: 12px; }
-.bridge .next-row { justify-content: space-between; margin-top: 16px; }
+.bridge .next-row { justify-content: flex-start; margin-top: 16px; }   /* главная — первой, тихие за ней (REVIEW5 X4) */
 
 /* ---------- Учебник (страницы book/*, собираются tools/build_book.py) ---------- */
 .book-page h1 { max-width: 900px; }
@@ -893,11 +893,12 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .pytask .task-grid.wide { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 900px) { .pytask .task-grid { grid-template-columns: minmax(0, 1fr); } }
 /* Код: тёмное поле, номера строк, подсветка */
-.pytask pre.code { font-family: var(--font-code); font-size: calc(var(--fs-code) + 2px); line-height: 1.55; color: var(--n-100); background: var(--n-950);
+.pytask pre.code, .py-write pre.code { font-family: var(--font-code); font-size: calc(var(--fs-code) + 2px); line-height: 1.55; color: var(--n-100); background: var(--n-950);
   border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 0; margin: 0; overflow-x: auto; }
-.pytask pre.code .ln { display: grid; grid-template-columns: 3.2em 1fr; min-height: 1.55em; white-space: pre; width: 100%; padding-right: 14px;
+/* .py-write — «Показать решение» в «Напиши сам»: блок стоит вне .pytask (REVIEW5 X1) */
+.pytask pre.code .ln, .py-write pre.code .ln { display: grid; grid-template-columns: 3.2em 1fr; min-height: 1.55em; white-space: pre; width: 100%; padding-right: 14px;
   font: inherit; color: inherit; text-align: left; background: transparent; border: 0; border-radius: 0; }
-.pytask pre.code .no { color: var(--n-400); text-align: right; padding-right: 1em; user-select: none; }
+.pytask pre.code .no, .py-write pre.code .no { color: var(--n-400); text-align: right; padding-right: 1em; user-select: none; }
 .pytask pre.code button.ln { cursor: pointer; min-height: 44px; align-items: center; border-top: 1px solid rgba(255, 255, 255, .04); transition: background-color .15s; }
 .pytask pre.code button.ln:hover:not(:disabled) { background: var(--surface-2); }
 .pytask pre.code button.ln:disabled { cursor: default; opacity: 1; color: inherit; background: transparent; }
@@ -946,7 +947,7 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .projector .pytask .final .score b { font-size: 104px; }
 /* Разминка на проекторе: бирка задания и подпись урока — в полосе проектора; код 34 px, варианты 44 px в столбик */
 .projector .pytask.has-bar .task-tagrow, .projector .pytask.has-bar .task-sub, .projector #gameView > .back-link { display: none; }
-.projector .pytask pre.code { font-size: 34px; line-height: 1.6; padding: 24px 0; }
+.projector .pytask pre.code, .projector .py-write pre.code { font-size: 34px; line-height: 1.6; padding: 24px 0; }
 .projector .pytask pre.code button.ln, .projector .pytask pre.code .ln.slot { min-height: 64px; }
 .projector .pytask .choices.mono { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .projector .pytask .choices.mono button { font-size: 44px; line-height: 1.2; min-height: 96px; padding: 12px 28px; }
@@ -996,7 +997,7 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 }
 /* Длинная строка кода на телефоне (P11): тень у края, за которым есть продолжение (тени «уезжают» вместе с прокруткой) */
 @media (max-width: 600px) {
-  .pytask pre.code {
+  .pytask pre.code, .py-write pre.code {
     background:
       linear-gradient(to right, var(--n-950) 40%, transparent) left / 28px 100% no-repeat local,
       linear-gradient(to left, var(--n-950) 40%, transparent) right / 28px 100% no-repeat local,
@@ -1065,6 +1066,9 @@ details.box ol.qa li { margin: 8px 0; }
 details.box ol.qa .err { color: var(--text-2); }
 details.dev { margin-top: var(--s-4); border-top: 1px solid var(--line); padding-top: var(--s-2); font-size: var(--fs-small); color: var(--text-2); }
 details.dev code { overflow-wrap: anywhere; }
+/* Код в «Для любопытных» вставлен как <p><code>…<br>: длинная строка не переносится и раздвигала страницу на телефоне.
+   Блок не шире колонки, прокрутка — внутри него (REVIEW5 X5) */
+details p > code { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: top; }
 details.dev > summary { cursor: pointer; font-weight: 700; color: var(--text-2); min-height: 44px; display: flex; align-items: center; }
 /* Отступы-утилиты по шкале --s-* вместо style="margin…" в разметке (G15); !important — как у инлайн-стиля, который они заменили */
 .mt-2 { margin-top: var(--s-2) !important; }

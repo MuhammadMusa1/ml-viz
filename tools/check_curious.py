@@ -36,9 +36,10 @@ SKIP = {
 }
 
 # Код выбирается из DOM: блок <pre> или многострочный <code> (у уроков код — <p><code> с <br>)
+# Решения «Напиши сам» (details.write-sol) не берём: в них номера строк, а эталоны прогоняет build_pystart.py
 JS = r"""(() => { document.querySelectorAll('details').forEach(d => d.open = true);
   return [...document.querySelectorAll('details pre, details code')]
-    .filter(c => !c.closest('details.dev') && !(c.tagName === 'CODE' && c.closest('pre')))
+    .filter(c => !c.closest('details.dev') && !c.closest('details.write-sol') && !(c.tagName === 'CODE' && c.closest('pre')))
     .map(c => c.innerText.replace(/ /g, ' '))
     .filter(t => t.includes('\n') && /print|import/.test(t)); })()"""
 

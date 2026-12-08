@@ -44,7 +44,7 @@
       gameTitle: 'Игра: прочитай код раньше Python',
       gameRules: '8 заданий: «что выведет?», «где ошибка?», «собери программу». За верный ответ — 1 очко, попытка одна. После ответа — объяснение, в конце — итог и темы, которые стоит повторить.',
       pyFinish: 'Итог игры',
-      pyAll: 'Все 8 — отлично! Эта тема у тебя в кармане.',
+      pyAll: 'Все {n} — отлично! Эта тема у тебя в кармане.',
       pySome: 'Неплохо. Пройди ошибки ещё раз или вернись к примерам выше и пошагай их.',
       pyFew: 'Ничего страшного: вернись к примерам выше, пошагай каждый и угадывай следующую строку, прежде чем нажать «Шаг».',
       type_int: 'целое число', type_float: 'дробное число', type_str: 'текст (строка)', type_list: 'список', type_bool: 'да / нет',
@@ -651,7 +651,7 @@
     var g = game({
       T: T, rand: MLViz.rng(Date.now()), finishTitle: U('pyFinish'),
       list: function () { return data.tasks; },
-      finalMsg: function (q) { return U(q.score === q.n ? 'pyAll' : q.score >= q.n / 2 ? 'pySome' : 'pyFew'); }
+      finalMsg: function (q) { return U(q.score === q.n ? 'pyAll' : q.score >= q.n / 2 ? 'pySome' : 'pyFew', { n: q.n }); /* «Все 5» после «Пройти ошибки ещё раз» (REVIEW5 X8) */ }
     });
     g.start();
     if (data.writes && data.writes.length) writer(T, data.writes, el('game'));

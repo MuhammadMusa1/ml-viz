@@ -172,8 +172,8 @@
     // Пример для урока 10: самый тяжёлый Adelie в стандартных отклонениях
     var ad = masses('Adelie').map(function (d) { return d.v; }), hx = Math.max.apply(null, ad), hm = mean(ad), hs = std(ad);
     STR.ru.typo = STR.ru.typo.replace('{v}', TYPO);
+    el('mlBody').innerHTML = T('mlBody', { v: TYPO, hx: hx, hm: r0(hm), hs: r0(hs), hz: ((hx - hm) / hs).toFixed(1) });   // до applyI18n — ради подсветки терминов (REVIEW5 X7)
     MLViz.applyI18n(STR);
-    el('mlBody').innerHTML = T('mlBody', { v: TYPO, hx: hx, hm: r0(hm), hs: r0(hs), hz: ((hx - hm) / hs).toFixed(1) });
     el('cv').setAttribute('aria-label', T('cvLabel'));
 
     // Вопросы игры: mean — среднее набора, spread — у какой группы разброс больше (ответы считаются)

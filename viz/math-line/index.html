@@ -180,8 +180,8 @@
       return sa + sb;
     }
     STR.ru.mlBody = STR.ru.mlBody.replace(/\{a\}/g, num(BEST.a, 2)).replace('{b}', (BEST.b < 0 ? '− ' : '+ ') + num(Math.abs(BEST.b), 2));
+    el('mlBody').innerHTML = T('mlBody');   // до applyI18n: тогда словарь подсветит и термины этого блока (REVIEW5 X7)
     MLViz.applyI18n(STR);
-    el('mlBody').innerHTML = T('mlBody');
     el('cv').setAttribute('aria-label', T('cvLabel'));
 
     // Раунды игры: val — подставить x, pick — узнать уравнение по графику
