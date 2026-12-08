@@ -169,6 +169,7 @@
         legData: 'пингвины train', legLine: 'прямая модели', legNeg: 'масса меньше нуля — бессмыслица',
         zoneNote: 'Модель училась на крыльях от {lo} до {hi} мм (светлая полоса). Вне полосы прямая просто продолжается — и может выдать что угодно, даже отрицательную массу. Тяни по графику, чтобы ввести длину крыла.',
         codeTitle: 'Код приложения: app.py',
+        cRow: '# Таблица из одной строки — с тем же столбцом, на котором училась модель',
         cColab: '# Запускать в Google Colab (сначала: !pip install gradio)', cSpaces: '# app.py — файл для Hugging Face Spaces',
         cShare: '# временная ссылка *.gradio.live', cLaunch: '# на Spaces адрес выдаётся сам',
         copy: 'Скопировать код', copied: 'Скопировано ✓',
@@ -208,6 +209,8 @@
           '<li><b>Интерфейс.</b> <code>gr.Interface</code> строит вокруг функции страницу: поле ввода (ползунок или число), кнопку и поле ответа. HTML писать не нужно.</li>' +
           '<li><b>Временная ссылка.</b> <code>demo.launch(share=True)</code> в Colab даёт ссылку *.gradio.live примерно на 72 часа — пока открыт блокнот.</li>' +
           '<li><b>Постоянный адрес.</b> На Hugging Face Spaces загружают <code>app.py</code> и <code>requirements.txt</code> — приложение работает всегда, по адресу huggingface.co/spaces/имя/название. Такая выкладка на сервер и называется <b>деплой</b>.</li>' +
+          '<li><b>Как выложить на Spaces.</b> 1) Заведи аккаунт на huggingface.co — вместе с родителями: у сайта есть возрастные правила. 2) New Space → SDK «Gradio», бесплатное железо «CPU basic». 3) Files → загрузи <code>app.py</code> (код справа, если выбрать «Hugging Face Spaces») и <code>requirements.txt</code> (по библиотеке на строку). 4) Подожди 1–3 минуты сборки — приложение откроется по адресу huggingface.co/spaces/имя/название.</li>' +
+          '<li><b>Если нет интернета.</b> Запусти приложение на своём компьютере: <code>demo.launch()</code> без <code>share</code> откроет его по адресу http://127.0.0.1:7860 — только на этом компьютере (как поставить Python и Gradio — по ссылке ниже). Для защиты сними видео, как приложение работает, или сделай скриншоты.</li>' +
           '<li><b>Защита от глупостей.</b> Пользователь может ввести что угодно. Пределы ползунка как в данных не дают спросить модель о том, чего она не видела.</li>' +
           '</ol>',
         setupMore: '<b>Глубже.</b> Как запустить такое приложение не в Colab, а на своём компьютере: окружение, <code>requirements.txt</code>, пароль в <code>.env</code> — пошагово на странице <a href="../../setup/index.html">«Свой проект на компьютере»</a>.',
@@ -367,6 +370,7 @@
       var lines = [
         T(state.host === 'share' ? 'cColab' : 'cSpaces'),
         'import gradio as gr',
+        'import pandas as pd',
         'from palmerpenguins import load_penguins',
         'from sklearn.model_selection import train_test_split',
         'from sklearn.linear_model import LinearRegression',
@@ -377,7 +381,9 @@
         'model = LinearRegression().fit(X_train, y_train)',
         '',
         'def predict(flipper):',
-        "    return round(float(model.predict(X_train.iloc[:1].assign(flipper_length_mm=flipper))[0]))",
+        '    ' + T('cRow'),
+        "    row = pd.DataFrame({'flipper_length_mm': [flipper]})",
+        '    return round(float(model.predict(row)[0]))',
         '',
         'demo = gr.Interface(fn=predict,',
         '                    inputs=' + inp + ',',

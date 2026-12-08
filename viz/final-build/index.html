@@ -185,7 +185,7 @@
           '<li>Сыграй «Игра: какую метрику выбрать?». Какой сценарий был самым коварным?</li>' +
           '<li>Заполни README для своего проекта. Поймёт ли его человек, который не был на уроках?</li>' +
           '</ul>',
-        mathTitle: 'Для любопытных: сравнение версий в Colab',
+        mathTitle: 'Для любопытных: сравнение версий и приложение в Colab',
         mathBody:
           '<p>Одинаковое разбиение на 5 частей для обеих версий — тогда проверки можно сравнивать попарно.</p>' +
           '<p><code>from palmerpenguins import load_penguins<br>' +
@@ -201,7 +201,40 @@
           'b = cross_val_score(make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3)), X_train, y_train, cv=5)<br>' +
           'print(a.round(3), a.mean())<br>' +
           'print(b.round(3), b.mean())<br>' +
-          'print(\'B лучше в проверках:\', (b > a).sum(), \'из 5\')</code></p>',
+          'print(\'B лучше в проверках:\', (b > a).sum(), \'из 5\')</code></p>' +
+          // Приложение для классификатора на нескольких признаках: урок 20 показывает только один ползунок и регрессию (REVIEW5 F3)
+          '<p><b>Приложение для своей модели.</b> Шаблон из ноутбука урока — для текста. Если у тебя таблица с числами, нужно по одному полю на признак: четыре <code>gr.Number</code> → модель → <code>gr.Label</code> с вероятностью каждого вида. Скопируй в Colab целиком:</p>' +
+          '<p><code>!pip install gradio palmerpenguins<br>' +
+          'import gradio as gr<br>' +
+          'import pandas as pd<br>' +
+          'from palmerpenguins import load_penguins<br>' +
+          'from sklearn.pipeline import make_pipeline<br>' +
+          'from sklearn.preprocessing import StandardScaler<br>' +
+          'from sklearn.neighbors import KNeighborsClassifier<br>' +
+          '<br>' +
+          'FEATURES = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]<br>' +
+          'df = load_penguins().dropna(subset=FEATURES + ["species"])<br>' +
+          '# Экзамен на test уже сдан: модель для приложения учим на всех пингвинах<br>' +
+          'model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))<br>' +
+          'model.fit(df[FEATURES], df["species"])<br>' +
+          '<br>' +
+          'def predict(bill_length, bill_depth, flipper, mass):<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;# Одна строка таблицы — с теми же столбцами, на которых училась модель<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;row = pd.DataFrame([[bill_length, bill_depth, flipper, mass]], columns=FEATURES)<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;proba = model.predict_proba(row)[0]<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;return {sp: float(p) for sp, p in zip(model.classes_, proba)}<br>' +
+          '<br>' +
+          'demo = gr.Interface(<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;fn=predict,<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;inputs=[gr.Number(label="Длина клюва, мм", value=45),<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gr.Number(label="Глубина клюва, мм", value=17),<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gr.Number(label="Длина крыла, мм", value=200),<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gr.Number(label="Масса, г", value=4200)],<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;outputs=gr.Label(label="Вид пингвина"),<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;title="Определитель пингвинов",<br>' +
+          ')<br>' +
+          'demo.launch(share=True)</code></p>' +
+          '<p>Для своего проекта поменяй список <code>FEATURES</code>, поля ввода (по одному на признак, в том же порядке) и модель. На Spaces этот код — файл <code>app.py</code>: без строки <code>!pip</code> и с <code>demo.launch()</code> вместо <code>share=True</code>, а библиотеки — в <code>requirements.txt</code>.</p>',
         teacherTitle: 'Для учителя',
         teacherBody:
           '<p><b>Что здесь настоящее.</b> Версии модели — те же настройки, что в уроках 12 и 19: каждая проверяется кросс-валидацией на 273 пингвинах train (5 проверок по 54–55 пингвинов), числа считаются прямо в браузере. «Похоже на улучшение» — если B лучше во всех 5 проверках и в среднем больше чем на 1 процентный пункт; иначе «похоже на шум». Это простое школьное правило, а не статистический тест.</p>' +

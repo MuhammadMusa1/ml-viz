@@ -1474,10 +1474,18 @@ window.COURSE = {
   // Уроки, к которым есть Python-разминка (warmup/index.html, задания — tools/build_warmup.py, он сверяет этот список)
   // После каких уроков есть свой проект (projects/index.html#after-N): урок ставит кнопку в «Что дальше»
   projects: [4, 7, 9, 16, 20],
+  // Урок, с которого начинается финальный проект: кнопка «Финальный проект: данные и идеи» → projects/index.html#final (REVIEW5 F2)
+  finalProject: 21,
   warmup: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
   // Практика без интернета: что нужно ноутбуку урока (по содержимому notebooks/chNN.ipynb) и совет учителю.
   // core.js показывает это в «Для учителя» рядом с кнопками Colab и «Файл ноутбука».
   // csv — ноутбук скачивает таблицу пингвинов по ссылке; на флешке она лежит в data/penguins.csv
+  // «В ноутбуке осторожно» (REVIEW5 F1): ученику — под кнопками «Что дальше», рядом с Colab
+  nbCaution: {
+    19: 'первая ячейка выводит рейтинг AutoGluon на test (<code>leaderboard(test)</code>). Выбирать модель по test нельзя (урок 6): смотри рейтинг без test — <code>predictor.leaderboard()</code>, он считает качество на validation, — а test открой один раз, для победителя.',
+    20: 'последняя ячейка — это два файла сразу: после <code>demo.launch()</code> идут строки <code>requirements.txt</code> (<code>gradio</code>, <code>scikit-learn</code>, <code>numpy</code>). В Colab на них будет ошибка — удали эти строки из ячейки. На Spaces они лежат в отдельном файле <code>requirements.txt</code>.',
+    22: 'шаблон приложения — для текстовой модели: <code>gr.Textbox</code> и <code>pipe.predict([user_input])</code>. С таблицей чисел (как пингвины) он упадёт: нужно по одному <code>gr.Number</code> на признак — полный пример в «Для любопытных» на этой странице.'
+  },
   offline: {
     csv: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 19, 21],
     needs: {

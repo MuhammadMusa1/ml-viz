@@ -69,7 +69,7 @@
         s2_title: 'Алгоритмы и структуры данных',
         s2_time: 'Примерно 3–6 месяцев, можно вместе с шагом 3',
         s2_link: '<b>Ты уже видел:</b> KNN на уроке 5 сравнивает нового пингвина со всеми — на миллионе примеров это очень медленно. Алгоритмы учат делать то же самое быстрее.',
-        s2_learn: '<ul><li>Сортировка и двоичный поиск.</li><li>Сложность: почему один способ в тысячу раз быстрее другого.</li><li>Стек, очередь, словарь, дерево — как они устроены внутри.</li><li>Олимпиадные задачи по информатике — лучшая тренировка.</li></ul>',
+        s2_learn: '<ul><li>Сортировка и двоичный поиск.</li><li>Сложность: почему один способ в тысячу раз быстрее другого.</li><li>Стек, очередь, словарь, дерево — как они устроены внутри.</li><li>Олимпиадные задачи по информатике — лучшая тренировка.</li><li>Без интернета: напиши сам сортировку списка (как в разминке 4, но без <code>sorted</code>) и поиск числа в списке — и посчитай, сколько сравнений сделала программа.</li></ul>',
         s3_title: 'Математика для ML',
         s3_time: 'Всё время, параллельно с остальными шагами',
         s3_link: '<b>Ты уже видел:</b> векторы и их похожесть (урок 17), шаг против градиента (урок 13), среднее и стандартное отклонение (урок 10).',
@@ -89,7 +89,7 @@
         s7_title: 'Английский для ML',
         s7_time: 'Всё время: хотя бы 15 минут в день',
         s7_link: '<b>Ты уже видел:</b> accuracy, train, validation, test, Pipeline — термины ML по-английски, и ты их уже знаешь.',
-        s7_learn: '<ul><li>Документация, статьи и лучшие курсы по ML — почти всё на английском.</li><li>Начни с документации sklearn: там простые примеры кода.</li><li>Смотри лекции с английскими субтитрами — так быстрее привыкаешь.</li></ul>',
+        s7_learn: '<ul><li>Документация, статьи и лучшие курсы по ML — почти всё на английском.</li><li>Начни с документации sklearn: там простые примеры кода.</li><li>Смотри лекции с английскими субтитрами — так быстрее привыкаешь.</li><li>Без интернета: заведи свой словарик и выписывай английские слова из кода и учебника — accuracy, recall, train, test, feature, predict.</li></ul>',
         s8_title: 'Проекты и портфолио',
         s8_time: 'С первого месяца и дальше всегда',
         s8_link: '<b>Ты уже видел:</b> финальный проект и Demo Day (уроки 21–24), приложение на Gradio (урок 20).',
@@ -100,6 +100,10 @@
         s9_learn: '<ul><li>Таджикский ИИ понимает хуже, чем русский или английский: данных мало. Здесь твой вклад особенно заметен.</li><li>Собрать свой датасет: тексты, речь, фото — и выложить его для всех.</li><li>Данные вокруг тебя: погода, урожай, цены на рынке, школьные задачи — всё это можно предсказывать.</li></ul>',
 
         r_pybook: 'Учебник Python',
+        r_pyzero: '«Python с нуля» на этом сайте (Py 01–10)',
+        r_mathsite: '«Математика для ML» на этом сайте',
+        r_pro: '«Для профи» на этом сайте — следующая ступень',
+        r_data: 'Где взять данные (и данные Таджикистана)',
         r_warmup: 'Python-разминки',
         r_stepik: 'Stepik — бесплатные курсы на русском',
         r_stepikmath: 'Stepik — найди там курсы математики на русском',
@@ -150,15 +154,15 @@
     // par: шаг идёт параллельно со всеми (математика, английский, проекты) — его не предлагаем как «следующий шаг»
     // icon: значок для своей (офлайн) ссылки; по умолчанию 'book'
     var STEPS = [
-      { res: [['r_pybook', '../book/python/index.html'], ['r_warmup', '../warmup/index.html', 'code'], ['r_stepik', 'https://stepik.org/']] },
+      { res: [['r_pyzero', '../index.html#python', 'code'], ['r_pybook', '../book/python/index.html'], ['r_warmup', '../warmup/index.html', 'code'], ['r_stepik', 'https://stepik.org/']] },
       { res: [['r_codeforces', 'https://codeforces.com/']] },
-      { par: true, res: [['r_stepikmath', 'https://stepik.org/catalog'], ['r_khan', 'https://www.khanacademy.org/']] },
+      { par: true, res: [['r_mathsite', '../index.html#math', 'flask'], ['r_stepikmath', 'https://stepik.org/catalog'], ['r_khan', 'https://www.khanacademy.org/']] },
       { res: [['r_setup', '../setup/index.html', 'code'], ['r_github', 'https://github.com/'], ['r_book1', '../book/ml/index.html']] },
-      { res: [['r_book2', '../book/ml2/index.html'], ['r_kagglelearn', 'https://www.kaggle.com/learn'], ['r_sklearn', 'https://scikit-learn.org/']] },
+      { res: [['r_pro', '../index.html#pro', 'flask'], ['r_book2', '../book/ml2/index.html'], ['r_kagglelearn', 'https://www.kaggle.com/learn'], ['r_sklearn', 'https://scikit-learn.org/']] },
       { res: [['r_book2', '../book/ml2/index.html'], ['r_fastai', 'https://course.fast.ai/']] },
       { par: true, res: [['r_sklearn', 'https://scikit-learn.org/'], ['r_mlcc', 'https://developers.google.com/machine-learning/crash-course']] },
       { par: true, res: [['r_projects', '../projects/index.html', 'flask'], ['r_github', 'https://github.com/'], ['r_spaces', 'https://huggingface.co/spaces'], ['r_kaggle', 'https://www.kaggle.com/competitions']] },
-      { res: [['r_hfdata', 'https://huggingface.co/datasets']] }
+      { res: [['r_data', '../projects/index.html#data', 'flask'], ['r_hfdata', 'https://huggingface.co/datasets']] }
     ];
     var KEY = 'mlviz.roadmap';
     function loadDone() {

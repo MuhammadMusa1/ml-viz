@@ -111,12 +111,12 @@
           mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›', mathHomeQuiet: 'К разделу «Математика для ML» на главной',
           mathDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Математика для ML».',
           mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}',
-          ownProject: 'Свой проект после урока',
+          ownProject: 'Свой проект после урока', ownFinal: 'Финальный проект: данные и идеи',
           mathBack: 'Вернуться к уроку: {l} · {t} ›', mathToLesson: 'К уроку: {l} · {t} ›', mathNext: 'Следующая тема: {l} · {t}',
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
           pyDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Python с нуля».',
-          pyFor: 'Python к уроку: {t}', pyBefore: 'Сначала Py {n} · {t}' },
+          pyFor: 'Python к уроку: {t}', pyBefore: 'Сначала Py {n} · {t}', nbCaution: 'В ноутбуке урока осторожно:' },
     tg: {"all":"Ҳамаи дарсҳо","brand":"Лабораторияи <b>ML</b>","lesson":"Дарси {n}","lessonShort":"Дарси {n} ({k}/{m})","lessonPart":"Дарси {n} · қисми {k} аз {m}","prev":"Дарси гузашта: {t}","next":"Дарси оянда: {t}","home":"Лабораторияи ML — ба саҳифаи асосӣ","mythsTitle":"Хатоҳои маъмули навкор","mythSeems":"Ба назар мерасад:","mythTruth":"Дар асл:","nextTitle":"Баъд чӣ?","nextGo":"Баъд: {l} · {t} ›","toHome":"Ба саҳифаи асосӣ ›","doneYes":"✓ Дарс гузашта шуд: ту бозиро то охир бозидӣ. Нишона дар саҳифаи асосӣ намоён аст.","doneNo":"Бозии ин саҳифаро то охир бозӣ кун — он гоҳ дарс дар саҳифаи асосӣ ҳамчун гузашташуда қайд мешавад.","book":"Китоби дарсӣ","readChapter":"Боби {n}-и китоби дарсӣ","colab":"Кушодани дафтар дар Colab","warmup":"Машқи гармкунии Python пеш аз дарс","bookLinksTitle":"Ба ин боб","vizLink":"Интерактив: {l} · {t}","copy":"Нусхабардорӣ","copied":"Нусхабардорӣ шуд ✓","projector":"Проектор","projectorTip":"Реҷаи проектор: ҳама калонтар ва равшантар","less":"Камтар","more":"Бештар"}
   };
 
@@ -349,11 +349,13 @@
         // Свой проект после урока (projects/index.html): список уроков — COURSE.projects в catalog.js
         (!isExtraItem(it) && window.COURSE && (window.COURSE.projects || []).indexOf(it.lesson) !== -1 && lessonPart(it).k === 1
           ? '<a class="btn" href="' + root + 'projects/index.html#after-' + it.lesson + '">' + icon('flask') + t(UI, 'ownProject') + '</a>' : '') +
+        (!isExtraItem(it) && window.COURSE && window.COURSE.finalProject === it.lesson && lessonPart(it).k === 1
+          ? '<a class="btn" href="' + root + 'projects/index.html#final">' + icon('flask') + t(UI, 'ownFinal') + '</a>' : '') +
         mathLinks(it, root, back ? back.it.lesson : null) +
         // На странице математики следующая тема — тихая кнопка, главная — назад к уроку
         (back ? (next ? '<a class="btn" href="' + root + 'viz/' + next.id + '/index.html">' + t(UI, 'mathNext', { l: lessonLabel(next), t: tx(next.title) }) + '</a>'
                       : '<a class="btn" href="' + root + 'index.html#math">' + t(UI, 'mathHomeQuiet') + '</a>') : '') +
-      '</div></div>' +
+      '</div>' + nbCaution(it) + '</div>' +
       '<p class="note" id="doneNote"></p>';
     main.appendChild(br);
     updateDoneNote();
@@ -428,6 +430,11 @@
     if (cl && !cl.hidden && cl.textContent.indexOf(m) === -1) cl.textContent += ' ' + m;
   }
   // Ноутбук лежит на флешке рядом с сайтом: notebooks/chNN.ipynb
+  // Что в ноутбуке урока сломается или научит нечестному (COURSE.nbCaution в catalog.js) — ученику, а не только «Для учителя»
+  function nbCaution(it) {
+    var c = window.COURSE && window.COURSE.nbCaution, x = c && !isExtraItem(it) && it.lesson >= 1 && lessonPart(it).k === 1 ? c[it.lesson] : '';
+    return x ? '<p class="note nb-caution"><b>' + t(UI, 'nbCaution') + '</b> ' + x + '</p>' : '';
+  }
   function notebookFile(root, n) {
     return '<a class="btn" href="' + root + 'notebooks/ch' + pad2(n) + '.ipynb" download>' + icon('code') + t(UI, 'nbFile') + '</a>';
   }
