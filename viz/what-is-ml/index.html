@@ -154,7 +154,7 @@
         rule: 'Если {f} <b>{side} {v} {u}</b> → Gentoo, иначе — не Gentoo.',
         pcTitle: 'Правило компьютера (модель)',
         nLabel: 'Сколько примеров видел компьютер:',
-        nOf: '{n} из 273',
+        nOf: '{n} из 273 учебных (ещё 69 отложены на экзамен)',
         pcAlways: 'Среди этих примеров только «{c}». Правила пока нет: компьютер всегда отвечает «{c}».',
         pcSame: 'Компьютер не нашёл границу, которая помогает: с обеих сторон больше «{c}». Поэтому он всегда отвечает «{c}».',
         notGentoo: 'не Gentoo',
@@ -425,7 +425,7 @@
     };
     var saved = null;                   // настройки «Исследуй» на время игры
 
-    function fmt(v, dec) { return String(+v.toFixed(dec)); }
+    function fmt(v, dec) { return String(+v.toFixed(dec)).replace('.', ','); }   // запятая, как в уроке 0 (REVIEW4 L6)
     function ruleText(fi, side, thr) {
       var f = FEATS[fi];
       return T('rule', { f: T('fl_' + f.id), side: T(side > 0 ? 'more' : 'less'), v: fmt(thr, f.dec), u: T(f.unit) });

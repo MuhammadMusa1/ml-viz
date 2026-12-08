@@ -79,12 +79,12 @@ window.WARMUP = {
   {
    "id": "l2b",
    "type": "out",
-   "topic": "dict",
-   "code": "penguin = {\"species\": \"Adelie\", \"mass\": 3750}\nprint(penguin[\"species\"])",
+   "topic": "list",
+   "code": "row = [\"Adelie\", 39.1, 3750]\nprint(row[2])",
    "choices": [
-    "Adelie",
-    "species",
     "3750",
+    "39.1",
+    "Adelie",
     "!err"
    ]
   },
@@ -316,40 +316,22 @@ window.WARMUP = {
    "lines": [
     "new = 45",
     "bills = [39, 47, 50]",
-    "best = bills[0]",
     "for b in bills:",
-    "    if abs(b - new) < abs(best - new):",
-    "        best = b",
-    "print(best)"
+    "    print(abs(b - new))"
    ],
-   "out": "47",
+   "out": "6\n2\n5",
    "orders": [
     [
      0,
      1,
      2,
-     3,
-     4,
-     5,
-     6
+     3
     ],
     [
      1,
      0,
      2,
-     3,
-     4,
-     5,
-     6
-    ],
-    [
-     1,
-     2,
-     0,
-     3,
-     4,
-     5,
-     6
+     3
     ]
    ]
   }

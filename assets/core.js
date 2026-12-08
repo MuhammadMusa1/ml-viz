@@ -312,7 +312,7 @@
       var firstDetails = main.querySelector(':scope > details');
       main.insertBefore(sec, firstDetails || null);
     }
-    var br = document.createElement('section'), back = isMathItem(it) ? mathBack(it) : null;
+    var br = document.createElement('section'), back = isMathItem(it) ? mathBack(it) : pyToLesson(it);
     br.className = 'section bridge';
     br.innerHTML = '<h2>' + t(UI, 'nextTitle') + '</h2>' +
       (it.bridge ? '<p>' + tx(it.bridge) + '</p>' : '') +
@@ -534,6 +534,14 @@
       if (isLessonTarget(it, x) && (!first || fl.indexOf(x.lesson) < fl.indexOf(first.lesson))) first = x;
     });
     return from ? { it: from, key: 'mathBack' } : first ? { it: first, key: 'mathToLesson' } : null;
+  }
+  // Py-страница, после которой пора к уроку (поле toLesson в catalog.js, Py 06 → урок 1, REVIEW4 P3):
+  // главная кнопка — «К уроку», следующая Py — тихая кнопка, как на странице математики
+  function pyToLesson(it) {
+    if (!isPyItem(it) || it.toLesson == null) return null;
+    var to = null;
+    readyItems().forEach(function (x) { if (!to && x.lesson === it.toLesson && !isExtraItem(x) && lessonPart(x).k === 1) to = x; });
+    return to ? { it: to, key: 'mathToLesson' } : null;
   }
   function lessonNav(root) {
     var id = pageId();

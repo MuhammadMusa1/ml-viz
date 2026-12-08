@@ -26,6 +26,12 @@ from sklearn.model_selection import train_test_split
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FAILS = []
+
+
+def num(t):  # варианты ответа на странице пишут минус как «−» (U+2212)
+    return float(str(t).replace('−', '-'))
+
+
 df = load_penguins().drop(columns=['sex']).dropna().reset_index(drop=True)
 
 
@@ -96,7 +102,7 @@ def check_m4(pg):
         o = pg.evaluate(f'MATH_LINE.options({json.dumps(q)})'); n += 1
         if q['t'] == 'val':
             y = q['a'] * q['x'] + q['b']
-            bad += float(o['labels'][o['right']]) != y
+            bad += num(o['labels'][o['right']]) != y
         else:
             bad += o['labels'][o['right']] != 'y = ' + pg.evaluate(f"MATH_LINE.eq({q['a']}, {q['b']})")
     print(f"      лучшая прямая на train: масса = {m.coef_[0]:.2f} × крыло {m.intercept_:+.2f}")
@@ -120,7 +126,7 @@ def check_m5(pg):
         if q['t'] == 'dir':
             bad += o['right'] != (0 if s > 0 else 1 if s < 0 else 2)
         else:
-            bad += abs(float(o['labels'][o['right']]) - (q['x'] - q['lr'] * s)) > 1e-9
+            bad += abs(num(o['labels'][o['right']]) - (q['x'] - q['lr'] * s)) > 1e-9
     report('М 05', n, bad)
 
 
@@ -151,7 +157,7 @@ def check_m7(pg):
             c = np.array(q['c'], float); p = c / c.sum()
             ref = round(100 * (p[q['sp']] if q['t'] == 'one' else 1 - p[0]), 1)
         lab = o['labels'][o['right']].rstrip('%')
-        bad += abs(float(lab) - ref) > 1e-9
+        bad += abs(num(lab) - ref) > 1e-9
     report('М 07', n, bad)
 
 

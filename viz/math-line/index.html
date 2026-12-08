@@ -113,7 +113,8 @@
         gameRight: 'Верно!', gameWrong: 'Не так.',
         aVal2: '{verdict} {calc} = <b>{y}</b>.',
         aPick: '{verdict} Прямая пересекает ось y в точке {b} — это b. За шаг вправо она {dir} на {abs} — это a. Уравнение: <b>y = {eq}</b>.',
-        up: 'поднимается', down: 'опускается', flat: 'не меняется',
+        aPickFlat: '{verdict} Прямая пересекает ось y в точке {b} — это b. За шаг вправо она не меняется — a = 0. Уравнение: <b>y = {eq}</b>.',
+        up: 'поднимается', down: 'опускается',
         gameOver: 'Итог: <b>{s} из {n}</b>. Линейная регрессия на уроке 8 подбирает ровно эти два числа: наклон a и сдвиг b.',
         howTitle: 'Как это работает',
         howBody:
@@ -121,7 +122,7 @@
           '<ol>' +
           '<li><b>b — где прямая пересекает ось y</b>, то есть значение y при x = 0.</li>' +
           '<li><b>a — наклон</b>: на сколько меняется y, когда x увеличивается на 1. a &gt; 0 — прямая идёт вверх, a &lt; 0 — вниз, a = 0 — ровно горизонтально.</li>' +
-          '<li><b>Подставить x</b>: y = a · x + b. Для y = 2x + 1 при x = 3: 2 · 3 + 1 = 7.</li>' +
+          '<li><b>Подставить x</b>: y = a · x + b. Знак умножения перед x обычно не пишут: 2x — это 2 · x, 0.5x — это 0.5 · x. А −x значит a = −1, просто x — a = 1. Для y = 2x + 1 при x = 3: 2 · 3 + 1 = 7.</li>' +
           '<li><b>Прямая-предсказание.</b> Если точки (пингвины) лежат примерно вдоль прямой, по x можно угадать y: по длине крыла — массу.</li>' +
           '<li><b>Лучшая прямая</b> — та, у которой средний квадрат промахов по вертикали меньше всего (каждый промах умножают сам на себя, поэтому большие промахи штрафуются сильнее). Её находят по формуле, а не перебором; название формулы — метод наименьших квадратов — можно пока не запоминать.</li>' +
           '</ol>',
@@ -172,7 +173,7 @@
     }
     function mae(rows, a, b) { return rows.reduce(function (s, r) { return s + Math.abs(r.body_mass_g - (a * r.flipper_length_mm + b)); }, 0) / rows.length; }
     var BEST = bestLine(TRAIN);
-    function num(x, d) { var r = (+x).toFixed(d == null ? 2 : d); return r.replace(/\.?0+$/, '') || '0'; }
+    function num(x, d) { var r = (+x).toFixed(d == null ? 2 : d); return (r.replace(/\.?0+$/, '') || '0').replace(/^-0?$/, '0').replace('-', '−'); }   // минус в тексте — «−»
     function eq(a, b, d) {   // «2x + 1», «−x + 8», «0.5x − 2», «5»
       var sa = a === 0 ? '' : (a === 1 ? '' : a === -1 ? '−' : (a < 0 ? '−' : '') + num(Math.abs(a), d)) + 'x';
       var sb = b === 0 ? (a === 0 ? '0' : '') : (a === 0 ? (b < 0 ? '−' : '') + num(Math.abs(b), d) : (b < 0 ? ' − ' : ' + ') + num(Math.abs(b), d));
@@ -295,8 +296,8 @@
         q.choices(el('gameChoices'), o.labels, function (i) { return i === o.right; }, function (i, ok) {
           state.game.answered = true;
           var v = T(ok ? 'gameRight' : 'gameWrong'), html;
-          if (r.t === 'val') html = T('aVal2', { verdict: v, calc: num(r.a) + ' · ' + r.x + (r.b < 0 ? ' − ' : ' + ') + num(Math.abs(r.b)), y: num(lineAt(r, r.x)) });
-          else html = T('aPick', { verdict: v, b: num(r.b), dir: T(r.a > 0 ? 'up' : r.a < 0 ? 'down' : 'flat'), abs: num(Math.abs(r.a)), eq: eq(r.a, r.b) });
+          if (r.t === 'val') html = T('aVal2', { verdict: v, calc: num(r.a) + ' · ' + num(r.x) + (r.b < 0 ? ' − ' : ' + ') + num(Math.abs(r.b)), y: num(lineAt(r, r.x)) });
+          else html = T(r.a ? 'aPick' : 'aPickFlat', { verdict: v, b: num(r.b), dir: T(r.a > 0 ? 'up' : 'down'), abs: num(Math.abs(r.a)), eq: eq(r.a, r.b) });
           q.answer(ok ? 1 : 0, html);
           draw();
         });

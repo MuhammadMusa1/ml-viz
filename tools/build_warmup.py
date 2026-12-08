@@ -58,10 +58,10 @@ else:
 masses = [3750, 3800, 3250, 4500]
 print(masses[1])
 ''', wrong=['3750', '3250', '!err']),
-        dict(id='l2b', type='out', topic='dict', code='''
-penguin = {"species": "Adelie", "mass": 3750}
-print(penguin["species"])
-''', wrong=['species', '3750', '!err']),
+        dict(id='l2b', type='out', topic='list', code='''
+row = ["Adelie", 39.1, 3750]
+print(row[2])
+''', wrong=['39.1', 'Adelie', '!err']),
         dict(id='l2c', type='bug', topic='list', code='''
 masses = [3750, 3800, 3250]
 print(len(masses))
@@ -146,11 +146,8 @@ def dist(a, b):
         dict(id='l5d', type='parsons', topic='loop', code='''
 new = 45
 bills = [39, 47, 50]
-best = bills[0]
 for b in bills:
-    if abs(b - new) < abs(best - new):
-        best = b
-print(best)
+    print(abs(b - new))
 '''),
     ],
     6: [

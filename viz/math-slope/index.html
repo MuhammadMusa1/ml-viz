@@ -112,7 +112,7 @@
         whyPos: 'Наклон положительный — справа выше, значит, вниз — влево.',
         whyNeg: 'Наклон отрицательный — справа ниже, значит, вниз — вправо.',
         whyZero: 'Наклон 0 — склона нет: это дно долины.',
-        aNext: '{verdict} x − шаг · наклон = {x} − {lr} · ({s}) = <b>{nx}</b>.',
+        aNext: '{verdict} x − шаг · наклон = {x} − {lr} · ({s}) = {mid}<b>{nx}</b>.',
         gameOver: 'Итог: <b>{s} из {n}</b>. Правило спуска одно: шагать против наклона — новый x = x − шаг · наклон. Так учится любая нейросеть.',
         howTitle: 'Как это работает',
         howBody:
@@ -120,7 +120,7 @@
           '<ol>' +
           '<li><b>Кривая ошибки.</b> Для каждого значения x (у сети — для каждого веса) есть ошибка. Хотим найти x, где ошибка меньше всего — дно долины.</li>' +
           '<li><b>Наклон</b> — на сколько вырастет ошибка, если чуть сдвинуть x вправо. Плюс — справа выше, минус — справа ниже, ноль — мы на дне.</li>' +
-          '<li><b>Шаг против наклона</b>: новый x = x − шаг · наклон. Наклон плюс — уходим влево, минус — вправо.</li>' +
+          '<li><b>Шаг против наклона</b>: новый x = x − шаг · наклон. Наклон плюс — уходим влево, минус — вправо: минус на минус даёт плюс. Например, x = 1, шаг 0.5, наклон −4: 1 − 0.5 · (−4) = 1 + 2 = 3.</li>' +
           '<li><b>Чем круче склон, тем длиннее шаг</b>, у дна шаги сами становятся маленькими: наклон там почти 0.</li>' +
           '<li><b>Размер шага (learning rate)</b> выбирает человек. Маленький — медленно, слишком большой — перепрыгиваем дно и улетаем.</li>' +
           '</ol>' +
@@ -168,7 +168,7 @@
     function slope(x) { return 2 * (x - 3); }             // наклон (производная)
     function stepFrom(x, lr) { return x - lr * slope(x); }
     function r3(x) { return Math.round(x * 1000) / 1000; }
-    function num(x) { var r = r3(x); return String(Object.is(r, -0) ? 0 : r); }
+    function num(x) { var r = r3(x); return String(Object.is(r, -0) ? 0 : r).replace('-', '−'); }   // минус в тексте — «−», как в учебнике
 
     // Раунды игры: dir — куда шагать, next — где окажемся
     var ROUNDS = [
@@ -176,6 +176,8 @@
       { t: 'next', x: 0, lr: 0.1 }, { t: 'dir', x: 6.5 }, { t: 'next', x: 4, lr: 1 }, { t: 'dir', x: -0.5 }, { t: 'next', x: 2, lr: 1.5 }
     ];
     function dirOf(x) { var s = slope(x); return s > 0 ? 0 : s < 0 ? 1 : 2; }   // 0 — влево, 1 — вправо, 2 — стоять
+    // Промежуточный шаг разбора: «1 − 0.5 · (−4)» → «1 + 2» (минус на минус — плюс)
+    function midStep(x, lr, s) { var d = r3(lr * s); return d ? num(x) + (d < 0 ? ' + ' : ' − ') + num(Math.abs(d)) + ' = ' : ''; }
     function options(q) {
       if (q.t === 'dir') return { right: dirOf(q.x), labels: [T('dLeft'), T('dRight'), T('dStay')] };
       var right = r3(stepFrom(q.x, q.lr)), s = slope(q.x);
@@ -252,7 +254,7 @@
           var v = T(ok ? 'gameRight' : 'gameWrong');
           q.answer(ok ? 1 : 0, r.t === 'dir'
             ? T('aDir', { verdict: v, why: T(s > 0 ? 'whyPos' : s < 0 ? 'whyNeg' : 'whyZero') })
-            : T('aNext', { verdict: v, x: num(r.x), lr: num(r.lr), s: num(s), nx: num(stepFrom(r.x, r.lr)) }));
+            : T('aNext', { verdict: v, x: num(r.x), lr: num(r.lr), s: num(s), mid: midStep(r.x, r.lr, s), nx: num(stepFrom(r.x, r.lr)) }));
           draw();
         });
       },

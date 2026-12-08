@@ -53,8 +53,8 @@
         <div id="pengBox">
           <h2 data-i18n="pairLabel"></h2>
           <div class="pick">
-            <span>X</span><select id="selX"></select>
-            <span>Y</span><select id="selY"></select>
+            <span data-i18n="axX"></span><select id="selX"></select>
+            <span data-i18n="axY"></span><select id="selY"></select>
           </div>
           <label class="toggle" style="margin-top:10px"><input type="checkbox" id="bySpecies"> <span data-i18n="bySpecies"></span></label>
           <ul class="per" id="per"></ul>
@@ -131,15 +131,16 @@
         modePenguins: 'Пингвины',
         modeSandbox: 'Песочница',
         modeGame: 'Игра: угадай r',
-        legLine: 'линия тренда',
+        legLine: 'линия тренда — куда в среднем идёт облако',
+        axX: 'По горизонтали', axY: 'По вертикали',
         hintPenguins: 'Каждая точка — пингвин. Выбери в панели два признака или нажми на клетку таблицы под графиком.',
         hintSandbox: 'Тащи точки мышью или пальцем. Клик по пустому месту добавляет точку, а точку, вытащенную за край графика, мы убираем.',
         hintGame: 'Посмотри на облако точек и угадай r. За раунд до 100 очков: за каждую сотую ошибки минус 1. Всего 8 раундов, максимум 800.',
-        matHint: 'Корреляция каждой пары признаков, как печатает pandas df.corr(). Нажми на клетку, чтобы увидеть эту пару на графике. Диагональ — признак сам с собой, там всегда 1.',
+        matHint: 'Корреляция r для каждой пары признаков. Нажми на клетку, чтобы увидеть эту пару на графике. Диагональ — признак сам с собой, там всегда 1.',
         pairLabel: 'Какие признаки сравниваем',
         bySpecies: 'Показать по видам',
         perAll: 'все вместе',
-        simpson: 'Смотри: вместе r отрицательный, а внутри каждого вида — положительный! Это парадокс Симпсона: виды стоят в разных местах графика и «переворачивают» общую картину.',
+        simpson: 'Смотри: вместе r отрицательный, а внутри каждого вида — положительный! Так бывает, когда смешивают группы: виды стоят в разных местах графика, и общая линия идёт поперёк линий каждого вида. Это называют парадоксом Симпсона.',
         f_bill_length_mm: 'Длина клюва, мм',
         f_bill_depth_mm: 'Глубина клюва, мм',
         f_flipper_length_mm: 'Длина крыла, мм',
@@ -160,8 +161,8 @@
         rWeak: '{dir}, слабая связь.',
         rMid: '{dir}, средняя связь.',
         rStrong: '{dir}, сильная связь.',
-        dirPos: 'Положительная: когда X растёт, Y обычно тоже растёт',
-        dirNeg: 'Отрицательная: когда X растёт, Y обычно уменьшается',
+        dirPos: 'Положительная: чем правее точка, тем обычно она выше',
+        dirNeg: 'Отрицательная: чем правее точка, тем обычно она ниже',
         rNote: 'Точек: {n}. Корреляция — не причина: мороженого и солнечных ожогов летом больше, но мороженое ожоги не вызывает.',
         rHidden: '?',
         gameStep: 'Раунд {i} из {n} · очков {s}',
@@ -497,7 +498,7 @@
     ['selX', 'selY'].forEach(function (id) {
       FEATS.forEach(function (f) { var o = document.createElement('option'); o.value = f; o.textContent = T('f_' + f); el(id).appendChild(o); });
     });
-    el('selX').setAttribute('aria-label', 'X'); el('selY').setAttribute('aria-label', 'Y');
+    el('selX').setAttribute('aria-label', T('axX')); el('selY').setAttribute('aria-label', T('axY'));
     el('selX').addEventListener('change', function (e) { state.a = e.target.value; refresh(); });
     el('selY').addEventListener('change', function (e) { state.b = e.target.value; refresh(); });
     el('bySpecies').addEventListener('change', function (e) { state.bySpecies = e.target.checked; refresh(); });

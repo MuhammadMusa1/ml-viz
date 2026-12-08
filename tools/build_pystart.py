@@ -263,6 +263,8 @@ print(len(birds))
             dict(id='f4x', code='''
 for name in ["Adelie", "Chinstrap", "Gentoo"]:
     print(name)
+for i in range(1, 4):
+    print("шаг", i)
 print("конец")
 '''),
             dict(id='f4y', code='''
@@ -628,8 +630,8 @@ for t in [1, 2, 4]:
         text = api.ask("gentoo", timeout=t)
         print("ответ за", t, "с")
         break
-    except TimeoutError:
-        print("не успел за", t, "с")
+    except TimeoutError as e:
+        print(e)
 print(json.loads(text)["answer"]["text"])
 '''),
         ],
@@ -832,6 +834,8 @@ def value(v):
     if isinstance(v, type):                        # свой класс (Py 10) — «чертёж»; чужой (from pathlib import Path) — не показываем
         return ['', 'class'] if v.__module__ == '__demo__' else None
     if isinstance(v, types.ModuleType):
+        return None
+    if isinstance(v, BaseException):              # except … as e: Python сам стирает e после блока, в коробках его не показываем
         return None
     if type(v).__module__ == '__demo__':          # объект своего класса: имя класса и атрибуты, без адреса в памяти
         attrs = ', '.join(k + '=' + (value(x) or [repr(x)])[0] for k, x in vars(v).items())

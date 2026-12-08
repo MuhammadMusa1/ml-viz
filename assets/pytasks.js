@@ -30,7 +30,7 @@
       poolLabel: 'Строки (нажми, чтобы добавить)', slot: '— нажми строку —', undo: '← Убрать последнюю', check: 'Проверить',
       rightOrder: 'Правильная программа:', right: 'Верно', wrong: 'Не так',
       finalScore: '<b>{s}</b> из {n}',
-      repeatTitle: 'Повтори', repeatItem: 'Задание {i}', okTopics: 'Верно: {t}.', retry: 'Пройти ошибки ещё раз',
+      repeatTitle: 'Повтори', repeatItem: 'Задание {i}', repeatLinks: 'Нажми на тему — откроется страница, где её объясняют.', okTopics: 'Верно: {t}.', retry: 'Пройти ошибки ещё раз',
       // Пошаговый показ («Python с нуля»)
       stepStart: 'Python ещё ничего не выполнил. Стрелка ▶ — строка, которую он выполнит следующей.',
       stepNext: 'Шаг {k} из {n}. Следующей Python выполнит строку {line}.',
@@ -38,7 +38,7 @@
       stepEnd: 'Программа закончилась. Шагов: {n}.',
       varsTitle: 'Переменные', varsEmpty: 'Пока ни одной переменной.', localTitle: 'Внутри функции {fn}()',
       outTitle: 'Вывод (что напечатал print)', outEmpty: 'Пока ничего не напечатано.',
-      changed: 'изменилась',
+      changed: 'изменилась', appeared: 'появилась',
       panelNote: 'Перед каждым «Шагом» угадай: какая коробка изменится и что напечатается?',
       demoTitle: 'Пример', back: '← Назад', stepBtn: 'Шаг →', reset: 'Сначала', end: 'До конца',
       gameTitle: 'Игра: прочитай код раньше Python',
@@ -127,6 +127,7 @@
   // o.rand           — генератор случайных чисел (MLViz.rng)
   // o.finalMsg(q)    — фраза под счётом в итоге
   // o.finalLink()    — { href, text } ссылки в итоге (например, «К уроку 5») или null, по желанию
+  // o.topicHref(t)   — адрес страницы, где повторить тему задания t, или '' (кружки «Повтори» в итоге), по желанию
   // o.subtitle()     — строка под вопросом («Python-разминка · Урок 5»), по желанию
   // o.finishTitle    — заголовок итога, по желанию
   function game(o) {
@@ -312,11 +313,14 @@
       return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'bug' ? 'askBug' : 'askParsons');
     }
     function finalHtml(q) {
-      var list = tasks(), all = o.list(), missed = [], good = [];
+      var list = tasks(), all = o.list(), missed = [], good = [], links = 0;
       var items = list.map(function (t, i) {
         if (q.data.res[i]) { good.push(t); return ''; }
         missed.push(i);
-        return '<li><span class="n">' + missed.length + '</span><div><b>' + T('topic_' + t.topic) + '</b>' +
+        // o.topicHref(t) — куда идти повторять тему (разминка: страница «Python с нуля» или урок); нет — просто название
+        var href = o.topicHref ? o.topicHref(t) : '', name = T('topic_' + t.topic);
+        if (href) links++;
+        return '<li><span class="n">' + missed.length + '</span><div><b>' + (href ? '<a href="' + href + '">' + name + '</a>' : name) + '</b>' +
           '<small>' + U('repeatItem', { i: i + 1 }) + ' · ' + typeLabel(t) + '</small></div></li>';
       }).join('');
       q.data.missed = missed.map(function (i) { return all.indexOf(list[i]); });
@@ -334,7 +338,8 @@
           (o.subtitle ? '<p class="note">' + o.subtitle() + '</p>' : '') +
           '<div class="row final-actions">' + acts + '</div>' +
         '</div>' + (missed.length || goodOnly.length ? '<div>' +
-          (missed.length ? '<h3 class="repeat-title">' + U('repeatTitle') + '</h3><ol class="repeat-list">' + items + '</ol>' : '') +
+          (missed.length ? '<h3 class="repeat-title">' + U('repeatTitle') + '</h3><ol class="repeat-list">' + items + '</ol>' +
+            (links ? '<p class="note">' + U('repeatLinks') + '</p>' : '') : '') +
           (goodOnly.length ? '<p class="note">' + U('okTopics', { t: topicsOf(goodOnly) }) + '</p>' : '') +
         '</div>' : '') + '</div>';
     }
@@ -408,7 +413,7 @@
         var ch = prev && (!old || old[1] !== v[1]);
         return '<li' + (ch ? ' class="changed"' : '') + '><span class="name">' + esc(v[0]) + '</span>' +
           '<span class="val">' + (v[2] === 'function' ? '' : esc(v[1])) + '</span>' +
-          '<span class="type">' + U('type_' + v[2]) + (ch ? ' · ' + U('changed') : '') + '</span></li>';
+          '<span class="type">' + U('type_' + v[2]) + (ch ? ' · ' + U(old ? 'changed' : 'appeared') : '') + '</span></li>';
       }).join('') + '</ul>';
     }
     function draw() {

@@ -104,7 +104,7 @@
         exb_f8y: "CSV и JSON",
         ex_f8y: "Таблицу читает pandas: <code>pd.read_csv</code> — и в <code>df</code> 4 строки и 3 столбца. Настройки лежат в JSON: <code>json.load(f)</code> читает файл сразу в словарь (а <code>json.loads</code> из Py 07 — из строки).",
         exb_f8z: "Папка",
-        ex_f8z: "<code>Path(\"photos\")</code> — путь к папке. <code>glob(\"*.jpg\")</code> находит все файлы, имя которых кончается на .jpg: readme.txt не попал. <code>sorted</code> — чтобы порядок был одинаковым на любом компьютере. <code>p.name</code> — имя файла, <code>p.stem</code> — имя без расширения.",
+        ex_f8z: "<code>from pathlib import Path</code> берёт из библиотеки pathlib только <code>Path</code> — дальше его пишут без <code>pathlib.</code> впереди. <code>Path(\"photos\")</code> — путь к папке. <code>glob(\"*.jpg\")</code> находит все файлы, имя которых кончается на .jpg: readme.txt не попал. <code>sorted</code> — чтобы порядок был одинаковым на любом компьютере. <code>p.name</code> — имя файла, <code>p.stem</code> — имя без расширения.",
         topic_text: "текстовый файл: open и read",
         topic_csv: "таблица из файла: read_csv",
         topic_json: "JSON из файла: json.load",
