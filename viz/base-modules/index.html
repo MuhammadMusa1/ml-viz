@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Модули · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/base.js"></script>
+  <script>
+    // Трек «Основы Python», Б 19. Тексты страницы; программы, шаги, ответы и выводы «Напиши сам» — в data/base.js
+    // (их записал настоящий Python: tools/build_base.py). Ключи — как в «Python с нуля» (ex_, exb_, x_, g_, topic_, w_).
+    var STR = {
+      ru: {
+        title: "Модули",
+        analogy: "<b>Модуль — ящик с инструментами.</b> Python не держит все функции под рукой: квадратный корень лежит в ящике <code>math</code>, кубик — в ящике <code>random</code>. <code>import math</code> приносит ящик, а точка достаёт из него нужный инструмент: <code>math.sqrt(49)</code>. Свой ящик тоже можно сделать — это просто файл <code>.py</code> рядом с программой.",
+        exb_m19x: "Ящик math",
+        ex_m19x: "<code>import math</code> — один раз в начале. Дальше инструменты берутся через точку: <code>math.sqrt</code> — корень (всегда дробь: 7.0), <code>math.ceil</code> — округление <b>вверх</b> (23 ученика по 10 в автобус — нужно 3 автобуса), <code>math.floor</code> — <b>вниз</b>, <code>math.pi</code> — число π. Сам модуль в коробках переменных не показан — это ящик, а не значение.",
+        exb_m19y: "random и зерно",
+        ex_m19y: "<code>random.randint(1, 6)</code> — случайное целое от 1 до 6 <b>включительно</b>, <code>random.choice(список)</code> — случайный элемент. <code>random.seed(7)</code> задаёт «зерно»: с одним и тем же зерном Python выдаёт одни и те же «случайные» числа — на любом компьютере. Посмотри: после второго <code>seed(7)</code> кубик снова показывает то же число.",
+        exb_m19z: "from и as",
+        ex_m19z: "<code>from math import pi</code> берёт из ящика один инструмент — дальше пишем просто <code>pi</code>, без <code>math.</code>. <code>import math as m</code> даёт ящику короткое имя: <code>m.sqrt(49)</code>. Так в ML пишут <code>import pandas as pd</code> и <code>import numpy as np</code>.",
+        gameRules: "10 заданий: «что выведет?», «где ошибка?», «какую ошибку напишет Python?», «собери программу» и трассировка — таблица, что лежит в переменных после каждой строки. За верный ответ — 1 очко, попытка одна. После ответа — объяснение, в конце — итог и темы, которые стоит повторить.",
+        topic_math: "math: sqrt, ceil, floor, pi",
+        topic_random: "random: randint, choice, seed",
+        topic_import: "import, from … import, as",
+        topic_errors: "ошибки импорта: ModuleNotFoundError, AttributeError",
+        x_m19a: "<code>math.sqrt(25)</code> — всегда дробь: 5.0, а не 5. <code>math.floor(3.9)</code> округляет вниз — 3 (а <code>round</code> дал бы 4).",
+        x_m19b: "23 / 5 = 4.6 — четыре полные машины и ещё 3 человека. <code>math.ceil</code> округляет вверх: нужно 5 машин. <code>ceil</code> даёт целое число, поэтому 5, а не 5.0.",
+        x_m19c: "Одно и то же зерно — одна и та же последовательность чисел. После второго <code>seed(3)</code> randint выдаёт то же число, что и в первый раз, поэтому <code>a == b</code> — True.",
+        x_m19d: "Модуля с именем <code>maht</code> нет — опечатка. Python не нашёл ящик: <b>ModuleNotFoundError</b> на строке 1. Проверяй имя модуля буква в букву.",
+        x_m19e: "Ящик <code>math</code> нашёлся, а инструмента <code>squareroot</code> в нём нет — <b>AttributeError</b> («у модуля нет такого атрибута») на строке 2. Корень называется <code>sqrt</code>.",
+        x_m19f: "<code>from math import sqrt</code> принёс только <code>sqrt</code>. Имени <code>pi</code> программа не знает — NameError на строке 3. Нужно <code>from math import sqrt, pi</code> или <code>math.pi</code> после <code>import math</code>.",
+        x_m19g: "<code>as m</code> — просто короткое имя для math. <code>floor</code> округляет вниз, а «вниз» для −2.5 — это −3 (меньшее число), а не −2.",
+        x_m19h: "После <code>from math import pi</code> число π доступно просто как <code>pi</code>. <code>round(pi, 3)</code> — три знака после точки: 3.142.",
+        g_m19i: "Она бросает кубик с зерном 5 и печатает <code>Выпало:</code> и число.",
+        x_m19i: "Сначала <code>import</code>, потом зерно, потом бросок, потом печать. Если поставить <code>seed</code> после <code>randint</code>, зерно не повлияет на этот бросок.",
+        x_m19t: "Строка <code>import math</code> в таблице не нужна — она приносит ящик, а не значение. a = 10 дано. b = корень из 16 = 4.0 (корень — всегда дробь). c = ceil(10 / 4) = ceil(2.5) = 3. Печать: 4.0 + 3 = 7.0.",
+        w_w19a: "Программа читает площадь квадратного участка (целое число) и печатает длину его стороны — квадратный корень из площади, через <code>math.sqrt</code>. Пример: <code>49</code> → <code>7.0</code>.",
+        w_w19b: "Сколько машин нужно, чтобы отвезти всех? Программа читает число людей и сколько мест в одной машине и печатает число машин — делить и округлять <b>вверх</b> через <code>math.ceil</code>. Пример: 23 и 5 → <code>5</code>; 20 и 5 → <code>4</code>.",
+        w_w19c: "Рядом с программой лежит <b>свой модуль</b> — файл <code>shop.py</code> (создай его в той же папке, что и программу, и вставь этот текст):<pre class=\"pycode\"><code>PRICES = {\"хлеб\": 5, \"молоко\": 12, \"сыр\": 40}\n\n\ndef price(name):\n    return PRICES.get(name, 0)</code></pre>Программа читает название товара и количество, берёт цену из модуля (<code>import shop</code>, потом <code>shop.price(name)</code>) и печатает стоимость. Если цена 0 — товара нет: напечатай <code>нет в продаже</code>. Прайс-лист в программу не переписывай — он уже в модуле. Пример: <code>хлеб</code>, 3 → <code>15</code>.",
+        w_w19d: "Честный кубик, который можно проверить. Программа читает <b>зерно</b> и сколько раз бросить кубик <code>n</code>, задаёт <code>random.seed(зерно)</code> один раз, бросает кубик n раз (<code>random.randint(1, 6)</code>), печатает каждый бросок на своей строке и в конце <code>сумма</code> и число. С одним зерном Python на любом компьютере выдаёт одни и те же броски — поэтому вывод можно сверить.",
+        w_w19e: "Сколько банок краски купить на стены комнаты? Программа читает длину, ширину и высоту комнаты (в метрах) и сколько квадратных метров покрывает одна банка. Площадь стен — 2 × (длина + ширина) × высота. Напиши функцию <code>cans(area, per_can)</code>, которая <b>возвращает</b> число банок (округление вверх, <code>math.ceil</code>). Напечатай <code>стены:</code> и площадь, потом <code>банок:</code> и число. Пример: 5, 4, 3, 10 → <code>стены: 54</code>, <code>банок: 6</code>. Сначала на бумаге: сколько банок при 54 м², если одна на 10 м² — 5 или 6?",
+        w_w19f: "Рядом с программой — модуль <code>school.py</code> с готовой функцией перевода баллов в оценку:<pre class=\"pycode\"><code>def mark(score):\n    if score &gt;= 85:\n        return 5\n    if score &gt;= 70:\n        return 4\n    if score &gt;= 50:\n        return 3\n    return 2</code></pre>Программа читает <code>n</code>, потом n баллов. Для каждого печатает оценку (через <code>school.mark</code>, свою функцию не пиши), а в конце — <code>средняя оценка:</code> с двумя знаками после точки (f-строка). Пример: 3, 90, 72, 40 → <code>5</code>, <code>4</code>, <code>2</code>, <code>средняя оценка: 3.67</code>. Сначала на бумаге: среднее чего — баллов или оценок?",
+        chk_b19_importMath: "подключить модуль: <code>import math</code>",
+        chk_b19_sqrt: "корень: <code>math.sqrt(...)</code>",
+        chk_b19_ceil: "округление вверх: <code>math.ceil(...)</code>",
+        chk_b19_importRandom: "подключить модуль: <code>import random</code>",
+        chk_b19_seed: "зерно: <code>random.seed(...)</code>",
+        chk_b19_importShop: "свой модуль: <code>import shop</code>",
+        chk_b19_importSchool: "свой модуль: <code>import school</code>",
+        ban_b19_noDict: "прайс-лист не переписан в программу — он в модуле",
+        ban_b19_noDef: "без своей функции — <code>mark</code> уже есть в модуле",
+        chk_b19_fmt: "два знака после точки: <code>{…:.2f}</code> в f-строке",
+        howTitle: "Как это работает",
+        howBody: "<ol>" +
+          "<li><b>import.</b> <code>import math</code> — подключить модуль целиком; инструменты — через точку: <code>math.sqrt(16)</code>. Пишут в начале программы, один раз.</li>" +
+          "<li><b>from … import и as.</b> <code>from math import sqrt, pi</code> — взять отдельные имена, дальше без <code>math.</code>. <code>import math as m</code> — короткое имя модуля. Что не взял через <code>from</code> — того программа не знает (NameError).</li>" +
+          "<li><b>math:</b> <code>sqrt</code> — корень (дробь), <code>ceil</code> — вверх, <code>floor</code> — вниз, <code>pi</code>. <b>random:</b> <code>randint(a, b)</code> — целое от a до b включительно, <code>choice(список)</code> — случайный элемент, <code>seed(n)</code> — зерно: одно зерно — одни и те же числа. В играх зерно не задают, а при проверке и в ML задают всегда — чтобы результат повторялся.</li>" +
+          "<li><b>Свой модуль</b> — обычный файл <code>.py</code> в той же папке: в <code>shop.py</code> функция <code>price</code>, в программе <code>import shop</code> и <code>shop.price(\"хлеб\")</code>. Имя файла = имя модуля, без <code>.py</code>. Так большую программу раскладывают по файлам.</li>" +
+          "<li><b>Ошибки.</b> <b>ModuleNotFoundError</b> — модуль не найден (опечатка или файл не в той папке). <b>AttributeError</b> — модуль есть, а такого инструмента в нём нет (<code>math.squareroot</code>). <b>Ловушка:</b> свой файл нельзя называть как стандартный модуль. Назовёшь программу <code>random.py</code> — <code>import random</code> подключит <b>твой</b> файл, и <code>random.randint</code> перестанет находиться.</li>" +
+          "</ol>",
+        mlTitle: "Где это пригодится",
+        mlBody: "<ul><li>Каждый ноутбук курса начинается с импортов: <code>import pandas as pd</code>, <code>from sklearn.neighbors import KNeighborsClassifier</code> — это те же <code>import … as</code> и <code>from … import</code>.</li><li><code>random_state=42</code> в <code>train_test_split</code> (урок 6) — то же зерно, что <code>random.seed</code>: разбиение одинаковое при каждом запуске, и результаты можно сверить.</li><li>Свой модуль — первый шаг к проекту вне Colab: модель в <code>model.py</code>, приложение в <code>app.py</code>.</li></ul>",
+        tryTitle: "Попробуй сам",
+        tryBody: "<ol>" +
+          "<li>В примере «Ящик math» замени <code>math.ceil(23 / 10)</code> на <code>round(23 / 10)</code>. Сколько автобусов получится и почему детей не хватит места?</li>" +
+          "<li>В примере «random и зерно» убери обе строки <code>random.seed(7)</code> и запусти программу в Thonny три раза. Что меняется от запуска к запуску?</li>" +
+          "<li>В примере «from и as» замени первую строку на <code>from math import sqrt</code>. Что напишет Python и на какой строке?</li>" +
+          "<li>Создай рядом с программой свой файл <code>greet.py</code> с функцией <code>hello(name)</code>, которая возвращает «Привет, » + name. Как вызвать её из программы?</li>" +
+          "</ol>",
+        teacherTitle: "Для учителя",
+        teacherBody: "<p><b>Главная мысль.</b> Модуль — это готовые функции в отдельном файле: стандартные (<code>math</code>, <code>random</code>) и свои. <code>import</code> подключает, точка достаёт; зерно делает «случайное» повторяемым.</p>" +
+          "<p><b>Данные.</b> Три пошаговых примера (math; random с зерном; from и as), 10 заданий игры (ловушки: корень — дробь, floor у отрицательных, опечатка в имени модуля, инструмента нет в модуле, имя не взято через from) и 6 задач «Напиши сам»: корень, машины с округлением вверх, свой модуль <code>shop.py</code>, кубик с зерном, банки краски (функция + ceil), свой модуль <code>school.py</code>. В двух задачах ученик создаёт файл модуля рядом с программой — текст модуля в условии.</p>" +
+          "<p><b>Как использовать.</b> 0–10 мин: «ящики» на доске — что лежит в math и random; класс угадывает, что вернут <code>ceil(4.1)</code>, <code>floor(4.9)</code>, <code>floor(-2.5)</code>. 10–25: примеры по шагам, особенно зерно: два <code>seed(7)</code> — одно и то же число. 25–40: игра и задачи ★ и ★★ (на <code>shop.py</code> — показать в Thonny, что файлы лежат в одной папке). Дома — ★★★.</p>" +
+          "<p><b>Частая беда в классе:</b> ученик сохраняет свою программу как <code>random.py</code> или <code>math.py</code> — и импорт ломается (AttributeError: у модуля нет randint). Лечится переименованием файла и удалением папки <code>__pycache__</code> рядом с ним.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Чем <code>import math</code> отличается от <code>from math import sqrt</code>?</b><br>Первое подключает весь модуль — пишем <code>math.sqrt</code>. Второе берёт одно имя — пишем просто <code>sqrt</code>, а остального из math программа не знает. <span class=\"err\">Ошибаются: после <code>from math import sqrt</code> пишут <code>math.sqrt</code> или <code>pi</code> — NameError.</span></li>" +
+          "<li><b>Зачем зерно, если числа должны быть случайными?</b><br>Чтобы повторить результат: проверить программу, сверить с товарищем, получить ту же модель в ML. В игре зерно не ставят. <span class=\"err\">Ошибаются: ставят <code>seed</code> внутри цикла — и кубик каждый раз выдаёт одно и то же.</span></li>" +
+          "<li><b>Почему <code>math.ceil(23 / 5)</code>, а не <code>23 // 5 + 1</code>?</b><br>Второе ошибается, когда делится нацело: 20 человек по 5 — 4 машины, а формула даст 5. <span class=\"err\">Ошибаются: проверяют только на «неровном» примере.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>round вместо ceil</b><br><code>round(2.3)</code> = 2 автобуса на 23 ребёнка — троим не хватит места. Для «сколько нужно ёмкостей» всегда округляют вверх. <span class=\"err\">Ошибаются: думают, что round «всегда правильно округляет».</span></li>" +
+          "<li><b>Без зерна</b><br>Кубик и фрукт каждый раз разные, и два броска подряд уже не совпадают. <span class=\"err\">Ошибаются: ждут одинаковых чисел, потому что «программа та же».</span></li>" +
+          "<li><b>from math import sqrt</b><br>NameError на строке 4: имени <code>pi</code> нет — его не взяли. <span class=\"err\">Ошибаются: ищут ошибку в строке с import.</span></li>" +
+          "<li><b>Свой модуль greet</b><br>В <code>greet.py</code>: <code>def hello(name): return \"Привет, \" + name</code>. В программе: <code>import greet</code> и <code>print(greet.hello(\"Аня\"))</code>. Оба файла — в одной папке. <span class=\"err\">Ошибаются: пишут <code>import greet.py</code> или кладут файл в другую папку — ModuleNotFoundError.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Thonny (ставится один раз, работает без интернета) или Colab (нужны интернет и Google-аккаунт; свой модуль — через «Файлы» слева).</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров, ответы заданий, таблицу трассировки и выводы «Напиши сам» пишет <code>tools/build_base.py</code> в <code>data/base.js</code> (урок — <code>tools/base_pages/b19_modules.py</code>): запускает каждую программу настоящим Python, каждую задачу — со всеми наборами (модули <code>shop.py</code> и <code>school.py</code> — поле <code>files</code>, кладутся рядом с программой), и проверяет, что неверные решения (<code>//</code> и <code>round</code> вместо <code>ceil</code>, <code>seed</code> внутри цикла, <code>randint(1, 7)</code>, среднее баллов вместо оценок) ловятся. random — только с зерном: вывод одинаковый на любом компьютере. План трека — <code>PYTRACK.md</code>.</p></details>",
+        footer: "Трек «Основы Python». Шаги примеров, ответы заданий и выводы задач записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

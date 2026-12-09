@@ -833,7 +833,7 @@ def value(v):
     """(показ, тип) для переменной; None — не показывать (модули)."""
     if isinstance(v, type):                        # свой класс (Py 10) — «чертёж»; чужой (from pathlib import Path) — не показываем
         return ['', 'class'] if v.__module__ == '__demo__' else None
-    if isinstance(v, types.ModuleType):
+    if isinstance(v, (types.ModuleType, types.BuiltinFunctionType)):   # from math import sqrt — инструмент, а не значение
         return None
     if isinstance(v, BaseException):              # except … as e: Python сам стирает e после блока, в коробках его не показываем
         return None

@@ -24,7 +24,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_warmup import build, run                # noqa: E402  задания out / bug / parsons
-from build_pystart import trace, CHECKS as PY_CHECKS  # noqa: E402  шаги примеров и проверки «Напиши сам»
+from build_pystart import trace, in_folder, CHECKS as PY_CHECKS  # noqa: E402  шаги примеров и проверки «Напиши сам»
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_LINES = 200000   # предел выполненных строк в одном запуске «Напиши сам» (защита от бесконечного цикла)
@@ -62,8 +62,13 @@ if ONLY:
 def build_trace(t):
     code = t['code'].strip('\n')
     lines = code.split('\n')
-    steps = trace(code)
+    # Функции (блок 6): в таблице только строки основной программы — вызов функции = одна строка,
+    # её результат виден в переменной слева от «=», а напечатанное внутри — в выводе этой строки
+    steps = [s for s in trace(code) if not s.get('local') and 'ret' not in s]
+    for s in steps:
+        s['vars'] = [v for v in s['vars'] if v[2] not in ('function', 'module', 'type', 'builtin_function_or_method')]
     tree = ast.parse(code)
+    defs = {n.lineno for n in tree.body if isinstance(n, (ast.FunctionDef, ast.Import, ast.ImportFrom))}
     # Строка «имя = число» — простое присваивание: такую клетку даём заполненной (это не вычисление)
     # «имя = готовое значение» (число, текст, список / кортеж / словарь из готовых значений) — клетка заполнена заранее
     def literal(v):
@@ -97,7 +102,8 @@ def build_trace(t):
     rows, printed = [], False
     for k in range(len(steps) - 1):
         before, after = steps[k], steps[k + 1]
-        assert not after.get('ret') and not before.get('local'), f"{t['id']}: трассировка пока только без функций"
+        if before['line'] in defs:
+            continue                 # строка def / import: Python только запоминает функцию или модуль — в таблице её нет
         b = {v[0]: v[1] for v in before['vars']}
         a = {v[0]: v[1] for v in after['vars']}
         line = before['line']
@@ -173,7 +179,7 @@ def build_write(w):
     runs = []
     for inp in w['runs']:
         try:
-            out = run_io(code, inp)
+            out = in_folder(w.get('files'), run_io, code, inp)   # files — свой модуль рядом с программой (Б 19)
         except Exception as e:
             raise AssertionError(f"{w['id']}: эталон падает на {inp}: {e!r}")
         runs.append(dict(inp=inp, out=out))
@@ -187,7 +193,7 @@ def build_write(w):
         caught = False
         for r in runs:
             try:
-                caught = caught or run_io(bad, r['inp']) != r['out']
+                caught = caught or in_folder(w.get('files'), run_io, bad, r['inp']) != r['out']
             except Exception:
                 caught = True
         assert caught, f"{w['id']}: неверное решение {k + 1} проходит все проверки и все запуски"
@@ -223,7 +229,7 @@ def main(write=True):
 
     # Страницы трека в каталоге (поле base) = страницы с заданиями
     cat = open(os.path.join(ROOT, 'assets', 'catalog.js'), encoding='utf-8').read()
-    listed = re.findall(r"id:\s*'(base-[a-z-]+)'", cat)
+    listed = re.findall(r"id:\s*'(base-[a-z0-9-]+)'", cat)
     assert ONLY or sorted(listed) == sorted(PAGES), f'в catalog.js страницы {listed}, а заданий — к {sorted(PAGES)}'
     assert set(PAGES) <= set(listed), f'страниц {sorted(set(PAGES) - set(listed))} нет в catalog.js'
 
