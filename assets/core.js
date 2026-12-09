@@ -116,7 +116,7 @@
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
           pyDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Python с нуля».',
-          pyFor: 'Python к уроку: {t}', pyBefore: 'Сначала Py {n} · {t}', nbCaution: 'В ноутбуке урока осторожно:' },
+          pyFor: 'Python к уроку: {t}', pyBefore: 'Сначала Py {n} · {t}', scrollHint: '← Таблица шире экрана: листай её вбок →', nbCaution: 'В ноутбуке урока осторожно:' },
     tg: {"all":"Ҳамаи дарсҳо","brand":"Лабораторияи <b>ML</b>","lesson":"Дарси {n}","lessonShort":"Дарси {n} ({k}/{m})","lessonPart":"Дарси {n} · қисми {k} аз {m}","prev":"Дарси гузашта: {t}","next":"Дарси оянда: {t}","home":"Лабораторияи ML — ба саҳифаи асосӣ","mythsTitle":"Хатоҳои маъмули навкор","mythSeems":"Ба назар мерасад:","mythTruth":"Дар асл:","nextTitle":"Баъд чӣ?","nextGo":"Баъд: {l} · {t} ›","toHome":"Ба саҳифаи асосӣ ›","doneYes":"✓ Дарс гузашта шуд: ту бозиро то охир бозидӣ. Нишона дар саҳифаи асосӣ намоён аст.","doneNo":"Бозии ин саҳифаро то охир бозӣ кун — он гоҳ дарс дар саҳифаи асосӣ ҳамчун гузашташуда қайд мешавад.","book":"Китоби дарсӣ","readChapter":"Боби {n}-и китоби дарсӣ","colab":"Кушодани дафтар дар Colab","warmup":"Машқи гармкунии Python пеш аз дарс","bookLinksTitle":"Ба ин боб","vizLink":"Интерактив: {l} · {t}","copy":"Нусхабардорӣ","copied":"Нусхабардорӣ шуд ✓","projector":"Проектор","projectorTip":"Реҷаи проектор: ҳама калонтар ва равшантар","less":"Камтар","more":"Бештар"}
   };
 
@@ -1103,10 +1103,21 @@
     return q;
   }
 
+  // Таблица шире экрана (REVIEW5 D5): под ней подсказка «← листай таблицу →», пока что-то спрятано за краем.
+  // wrap — блок с overflow-x: auto вокруг таблицы; звать после каждой перерисовки и при resize
+  function scrollHint(wrap) {
+    if (!wrap) return;
+    var n = wrap.nextElementSibling;
+    if (!n || !n.classList.contains('scroll-hint')) {
+      n = document.createElement('p'); n.className = 'note scroll-hint'; n.textContent = t(UI, 'scrollHint');
+      wrap.insertAdjacentElement('afterend', n);
+    }
+    n.hidden = wrap.scrollWidth <= wrap.clientWidth + 2;
+  }
   window.MLViz = {
     lang: lang, t: t, applyI18n: applyI18n, renderHeader: renderHeader, setBar: setBar, lessonLabel: lessonLabel, icon: icon, lessonPart: lessonPart, doneList: doneList, resetDone: resetDone, resetAll: resetAll, hasStudentData: function () { return studentKeys().length > 0; }, renderBook: renderBook,
     isPro: function () { return isProItem(currentItem()); }, isProItem: isProItem, isMathItem: isMathItem, isPyItem: isPyItem, addSteppers: addSteppers, pad2: pad2,
     fitCanvas: fitCanvas, scale: scale, pointer: pointer, rng: rng, shuffle: shuffle, cssVar: cssVar,
-    fontPx: fontPx, isProjector: isProjector, zoom: zoom, range: range, drawAxes: drawAxes, plotPad: plotPad, setPressed: setPressed, compare: compare, quiz: quiz
+    fontPx: fontPx, isProjector: isProjector, zoom: zoom, range: range, drawAxes: drawAxes, plotPad: plotPad, setPressed: setPressed, compare: compare, quiz: quiz, scrollHint: scrollHint
   };
 })();

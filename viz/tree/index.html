@@ -177,6 +177,7 @@
         leaves: 'Листьев (ответов) в дереве: {n}',
         statsLast: 'Последний разрез',
         statsPreview: 'Если разрезать здесь',
+        pvCaption: 'порог {thr} · Gini после разреза {g}',
         statsRoot: 'Первый вопрос модели',
         statsNone: 'Пока нет ни одного разреза.',
         sideL: 'да (≤)',
@@ -601,6 +602,15 @@
         if (pv.f === 0) { ctx.moveTo(sx(pv.thr), sy(Math.max(r.y0, DOM.y0))); ctx.lineTo(sx(pv.thr), sy(Math.min(r.y1, DOM.y1))); }
         else { ctx.moveTo(sx(Math.max(r.x0, DOM.x0)), sy(pv.thr)); ctx.lineTo(sx(Math.min(r.x1, DOM.x1)), sy(pv.thr)); }
         ctx.stroke(); ctx.setLineDash([]);
+        // На телефоне таблица разреза ниже экрана, пока ведёшь пальцем, — порог и Gini пишем прямо над графиком (REVIEW5 K5)
+        if (g.w < 560) {
+          var n = pv.l.length + pv.r.length, gw = n ? (pv.l.length * giniOf(countsOf(pv.l), pv.l.length) + pv.r.length * giniOf(countsOf(pv.r), pv.r.length)) / n : 0;
+          var cap = T('pvCaption', { thr: fmt(pv.thr), g: g2(gw) }), fs = MLViz.fontPx(g.w);
+          ctx.font = 'bold ' + fs + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          var tw = ctx.measureText(cap).width;
+          ctx.fillStyle = 'rgba(22,18,43,.85)'; ctx.fillRect(PAD.l + 4, PAD.t + 4, tw + 12, fs + 10);
+          ctx.fillStyle = '#EEEAFB'; ctx.fillText(cap, PAD.l + 10, PAD.t + 9);
+        }
       }
     }
 

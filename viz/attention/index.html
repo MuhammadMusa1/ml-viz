@@ -489,14 +489,16 @@
       el('calcTitle').textContent = T('calcTitle', { w: word });
       var seeks = featList(row.q, true);
       el('seeks').textContent = T('seeks', { w: word, list: seeks.length ? seeks.join(', ') : T('seeksNone') });
-      var html = '<tr><th>' + T('colWord') + '</th><th>' + T('colHas') + '</th><th>' + T('colScore') + '</th><th>' + T('colScaled') + '</th><th>' + T('colW') + '</th></tr>';
+      // «что в нём есть» и «÷ √8 × резкость» — вспомогательные: на телефоне прячем, ответ («внимание») помещается (REVIEW5 D5)
+      var html = '<tr><th>' + T('colWord') + '</th><th class="aux">' + T('colHas') + '</th><th>' + T('colScore') + '</th><th class="aux">' + T('colScaled') + '</th><th>' + T('colW') + '</th></tr>';
       c.tokens.forEach(function (t, j) {
         var masked = row.z[j] === -Infinity;
-        html += '<tr class="' + (j === best ? 'top' : '') + '"><td class="w">' + t.t + '</td><td style="text-align:left; color:var(--muted)">' +
-          featList(t.x, false).join(', ') + '</td><td>' + row.raw[j] + '</td><td>' + (masked ? T('masked') : row.z[j].toFixed(2)) +
+        html += '<tr class="' + (j === best ? 'top' : '') + '"><td class="w">' + t.t + '</td><td class="aux" style="text-align:left; color:var(--muted)">' +
+          featList(t.x, false).join(', ') + '</td><td>' + row.raw[j] + '</td><td class="aux">' + (masked ? T('masked') : row.z[j].toFixed(2)) +
           '</td><td><span class="bar" style="width:' + Math.round(60 * row.w[j]) + 'px"></span>' + (masked ? '—' : pct(row.w[j])) + '</td></tr>';
       });
       el('calc').innerHTML = html;
+      MLViz.scrollHint(el('calc').parentElement);
     }
 
     function refresh() { updatePanel(); draw(); drawHeat(); }
@@ -571,7 +573,7 @@
     el('modeExplore').addEventListener('click', function () { setMode('explore'); });
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
-    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { resize(); MLViz.scrollHint(el('calc').parentElement); }, 120); });
 
     // Для сверки (tools/check_attention.py): матрица внимания при любой резкости и маске и ответы раундов игры
     window.LESSON = {

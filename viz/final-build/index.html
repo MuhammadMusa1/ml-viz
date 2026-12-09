@@ -254,7 +254,7 @@
           '<details class="dev"><summary>Для разработчика</summary><p>Кросс-валидация — <code>cv=5</code> (StratifiedKFold без перемешивания, <code>assets/models.js</code>) на train из <code>train_test_split(test_size=0.2, random_state=42)</code>. Числа совпадают с sklearn: <code>tools/check_project.py</code>, <code>tools/check_automl.py</code>. По проверкам (верных из 55/55/55/54/54): KNN K = 5 — 51, 55, 54, 51, 52; K = 3 — 52, 55, 54, 51, 52; дерево глубины 1 — 42, 42, 42, 40, 38; утечка — 100% везде. Правило вывода в коде: «лучше» — B лучше во всех 5 проверках и среднее больше на 0.01; «хуже» — среднее меньше на 0.01; иначе «шум».</p></details>',
         colab: 'Открыть ноутбук урока в Colab',
         footer: 'Данные: Palmer Penguins (Horst, Hill, Gorman, 2020). Все расчёты выполняются прямо в браузере.',
-        barFold: 'Проверка {i}'
+        barFold: 'Проверка {i}', barFoldShort: '№ {i}'
       },
       /* tg:start — перевод вставлен tools/i18n.js, не правьте руками */
       tg: {
@@ -414,15 +414,25 @@
       MLViz.drawAxes(ctx, { w: g.w, h: g.h, pad: PAD, sx: function (v) { return v; }, sy: y, xTicks: [], yTicks: [0, 0.25, 0.5, 0.75, 1],
         xLabel: '', yLabel: '', yFmt: function (v) { return Math.round(v * 100) + '%'; } });
       ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textAlign = 'center';
+      // На телефоне «100%» над соседними столбиками и «Проверка 1» под ними слипались (REVIEW5 F9):
+      // тогда проценты пишем вдоль столбика, внутри него, а подпись проверки — коротко «№ 1»
+      var tight = ctx.measureText('100%').width + 6 > w * 0.4, foldKey = ctx.measureText(T('barFold', { i: 5 })).width + 8 > w ? 'barFoldShort' : 'barFold';
       for (var i = 0; i < 5; i++) {
         var x = PAD.l + i * w, bw = w * 0.32;
         [[A[i], '#A9A2CC', 0.14], [B[i], '#EEEAFB', 0.54]].forEach(function (s) {
           ctx.fillStyle = s[1]; ctx.fillRect(x + w * s[2], y(s[0]), bw, y(0) - y(s[0]));
-          ctx.fillStyle = '#EEEAFB'; ctx.textBaseline = 'bottom';
-          ctx.fillText(Math.round(100 * s[0]) + '%', x + w * s[2] + bw / 2, y(s[0]) - 3);
+          var txt = Math.round(100 * s[0]) + '%', cx = x + w * s[2] + bw / 2;
+          if (tight) {
+            ctx.save(); ctx.translate(cx, y(s[0]) + 4); ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = '#16122B'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            ctx.fillText(txt, 0, 0); ctx.restore();
+          } else {
+            ctx.fillStyle = '#EEEAFB'; ctx.textBaseline = 'bottom';
+            ctx.fillText(txt, cx, y(s[0]) - 3);
+          }
         });
         ctx.textBaseline = 'top'; ctx.fillStyle = '#C9C3E6';
-        ctx.fillText(T('barFold', { i: i + 1 }), x + w / 2, g.h - PAD.b + 6);
+        ctx.fillText(T(foldKey, { i: i + 1 }), x + w / 2, g.h - PAD.b + 6);
       }
       updateVerdict();
     }

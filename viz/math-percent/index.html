@@ -220,13 +220,15 @@
       var ctx = g.ctx, fs = MLViz.fontPx(g.w), narrow = g.w < 560;
       ctx.clearRect(0, 0, g.w, g.h);
       var n = state.n, k = state.k, r = Math.round(pct(k, n));
-      var boxW = narrow ? g.w : (g.w - 24) / 2, boxH = narrow ? (g.h - fs * 4) / 2 : g.h - fs * 2.4;
+      var boxW = narrow ? g.w : (g.w - 24) / 2, boxH = narrow ? (g.h - fs * 5.2) / 2 : g.h - fs * 2.4 - 4;   // обе сетки целиком
       var cols = n <= 100 ? 10 : 20;
       ctx.fillStyle = MLViz.cssVar('--text-strong'); ctx.font = font(fs, true);
+      // Отступ сверху: у подписи «35 из 69» на телефоне обрезался верх (REVIEW5 M3)
+      var top = Math.ceil(fs * 0.3);
       ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-      ctx.fillText(T('leftTitle', { k: k, n: n }), 0, 0);
-      grid(ctx, 0, fs * 1.8, boxW, boxH, n, k, cols);
-      var x2 = narrow ? 0 : boxW + 24, y2 = narrow ? fs * 1.8 + boxH + fs * 1.2 : 0;
+      ctx.fillText(T('leftTitle', { k: k, n: n }), 0, top);
+      grid(ctx, 0, top + fs * 1.8, boxW, boxH - top, n, k, cols);
+      var x2 = narrow ? 0 : boxW + 24, y2 = narrow ? top + fs * 1.8 + boxH + fs * 1.2 - top : top;
       ctx.fillStyle = MLViz.cssVar('--text-strong');
       ctx.fillText(T('rightTitle', { r: r + '%' }), x2, y2);
       grid(ctx, x2, y2 + fs * 1.8, boxW, boxH, 100, r, 10);

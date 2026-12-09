@@ -165,7 +165,7 @@
         f_food: 'съедобное',
         f_sweet: 'сладкое',
         f_fast: 'быстрое',
-        hintExplore: 'Кликни по слову на карте или выбери его в списке справа. Линии ведут к пяти самым похожим словам.',
+        hintExplore: 'Кликни по слову на карте или выбери его в выпадающем списке. Линии ведут к пяти самым похожим словам.',
         hintGame: 'Какое слово ближе всего к выделенному? Смотри не только на карту: она сплющена из 11 чисел в 2.',
         hintNarrow: 'На узком экране подписаны только нужные слова. Коснись точки, чтобы узнать слово.',
         wordLabel: 'Слово и его соседи',
@@ -542,6 +542,7 @@
           '</td><td class="res' + (v < 0 ? ' neg' : '') + '">' + num(v) + '</td><td>' + num(r.v[k]) + '</td></tr>';
       });
       el('anaTable').innerHTML = html;
+      MLViz.scrollHint(el('anaTable').parentElement);
     }
 
     function updatePanel() {
@@ -642,7 +643,7 @@
     el('modeExplore').addEventListener('click', function () { setMode('explore'); });
     el('modeGame').addEventListener('click', function () { setMode('game'); });
 
-    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { resize(); MLViz.scrollHint(el('anaTable').parentElement); }, 120); });
 
     // Для сверки (tools/check_embeddings.py): соседи (панель и ответ игры), аналогии и карта PCA — те же функции, что на экране
     window.LESSON = {
