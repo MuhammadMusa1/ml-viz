@@ -27,11 +27,17 @@ from build_warmup import build, run                # noqa: E402  задания 
 from build_pystart import trace, CHECKS as PY_CHECKS  # noqa: E402  шаги примеров и проверки «Напиши сам»
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAX_LINES = 200000   # предел выполненных строк в одном запуске «Напиши сам» (защита от бесконечного цикла)
 
 # Проверки признаков решения: общие с «Python с нуля» + общие для трека; свои проверки урока — CHECKS в его модуле.
 # Подписи — chk_<ключ> / ban_<ключ> в UI pytasks.js или в STR страницы
 CHECKS = dict(PY_CHECKS, **{
     'input': r'\binput\s*\(', 'intInput': r'\bint\s*\(\s*input\s*\(',
+    # циклы (блок 3): общие для уроков Б 08–Б 11 и проекта 2
+    'while': r'^\s*while\b', 'break': r'^\s*break\b', 'continue': r'^\s*continue\b',
+    'forIn': r'^\s*for\s+\w+\s+in\b',
+    'nestedFor': r'^([ \t]*)for\b[^\n]*:[ \t]*\n(?:\1[ \t]+[^\n]*\n|[ \t]*\n)*?\1[ \t]+for\b',   # for в теле for
+    'random': r'\brandom\.randint\s*\(',
 })
 
 # Уроки трека — модули tools/base_pages/bNN_*.py: PAGE (id страницы), DEMOS, TASKS, WRITES, CHECKS.
@@ -68,6 +74,12 @@ def build_trace(t):
                 for x in ast.walk(tg):
                     if isinstance(x, ast.Name):
                         assigned.setdefault(n.lineno, set()).add(x.id)
+    # Строка for присваивает переменной цикла очередное значение, только когда дальше идёт тело (а не выход из цикла)
+    loops = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.For):
+            loops[n.lineno] = ({x.id for x in ast.walk(n.target) if isinstance(x, ast.Name)},
+                               n.body[0].lineno, max(getattr(b, 'end_lineno', b.lineno) for b in n.body))
     names = []
     for st in steps:
         for v in st['vars']:
@@ -82,7 +94,9 @@ def build_trace(t):
         line = before['line']
         cells = []
         for nm in names:
-            if nm in a and (b.get(nm) != a[nm] or nm in assigned.get(line, ())):
+            loop = loops.get(line)
+            into_body = loop and nm in loop[0] and loop[1] <= after['line'] <= loop[2]
+            if nm in a and (b.get(nm) != a[nm] or nm in assigned.get(line, ()) or into_body):
                 cells.append(dict(v=a[nm], given=line in given_lines))
             else:
                 cells.append(None)
@@ -117,8 +131,23 @@ def run_io(src, inp):
         except StopIteration:
             raise AssertionError('программа просит больше чисел, чем в наборе')
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
-        exec(compile(src, '<write>', 'exec'), {'__name__': '__base__', 'input': fake_input})
+    # Неверное решение с циклом может не остановиться: после MAX_LINES выполненных строк — ошибка (= «попалось»)
+    left = [MAX_LINES]
+
+    def guard(frame, event, arg):
+        if frame.f_code.co_filename != '<write>':
+            return None
+        if event == 'line':
+            left[0] -= 1
+            if left[0] < 0:
+                raise AssertionError('бесконечный цикл')
+        return guard
+    sys.settrace(guard)
+    try:
+        with contextlib.redirect_stdout(out):
+            exec(compile(src, '<write>', 'exec'), {'__name__': '__base__', 'input': fake_input})
+    finally:
+        sys.settrace(None)
     rest = list(it)
     assert not rest, f'программа не прочитала числа {rest}'
     return out.getvalue().rstrip('\n')

@@ -98,6 +98,7 @@
       chk_class: 'класс <code>class Имя:</code>', chk_init: '<code>def __init__(self, ...)</code>', chk_self: 'атрибут <code>self.имя = ...</code>',
       ban_sum: 'без готовой <code>sum()</code> — посчитай циклом', ban_manyprint: 'один <code>print</code> внутри цикла, а не пять',
       ban_literal: 'ответ посчитан, а не напечатан готовым текстом',
+      chk_while: 'цикл <code>while ...:</code>', chk_break: '<code>break</code> — выйти из цикла', ban_break: 'без <code>break</code>', chk_continue: '<code>continue</code> — к следующему шагу цикла', chk_forIn: 'цикл <code>for ... in ...:</code>', chk_nestedFor: 'цикл внутри цикла: <code>for</code> в теле <code>for</code>', ban_nestedFor: 'без цикла внутри цикла', chk_random: 'случайное число: <code>random.randint(...)</code>', ban_while: 'без <code>while</code> — здесь нужен <code>for</code>',
       chk_input: 'ввод: <code>input()</code>', chk_intInput: 'число из ввода: <code>int(input())</code> — <code>input</code> всегда даёт текст',
       chk_floordiv: 'целая часть от деления: <code>//</code>', chk_mod: 'остаток: <code>%</code>', chk_round: '<code>round(...)</code>',
       ban_strDigits: 'цифры — арифметикой (<code>//</code> и <code>%</code>), а не через текст <code>str(...)</code>',
