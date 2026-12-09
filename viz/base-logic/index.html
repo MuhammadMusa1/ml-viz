@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Логика: and, or, not · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/base.js"></script>
+  <script>
+    // Трек «Основы Python», Б 06. Тексты страницы; программы, шаги, ответы и выводы «Напиши сам» — в data/base.js
+    // (их записал настоящий Python: tools/build_base.py). Ключи — как в «Python с нуля» (ex_, exb_, x_, g_, topic_, w_).
+    var STR = {
+      ru: {
+        title: "Логика: and, or, not",
+        analogy: "<b>Охранник на входе в кинозал:</b> «есть билет <b>и</b> есть 12 лет» — пускает, только когда верно оба. Кассир говорит иначе: «скидка, если ты школьник <b>или</b> тебе больше 65» — хватит одного. А «<b>не</b> опоздал» переворачивает ответ. В Python это три слова: <code>and</code>, <code>or</code>, <code>not</code>.",
+        exb_l6x: "and, or, not",
+        ex_l6x: "Каждое сравнение даёт <code>True</code> (правда) или <code>False</code> (ложь). <code>and</code> — правда, только если правда обе части; <code>or</code> — если правда хоть одна; <code>not</code> меняет ответ на противоположный. Угадай каждую строку до того, как нажмёшь «Шаг».",
+        exb_l6y: "if внутри if",
+        ex_l6y: "Сначала проверяем, что оценка вообще бывает (<code>0 &lt;= score &lt;= 100</code> — «от 0 до 100», как в математике), и только внутри — сдал или нет. Следи за стрелкой: какие строки Python пропускает.",
+        exb_l6z: "Ловушка or",
+        ex_l6z: "Вторая строка читается по-русски как «день 6 или 7», но Python понимает её как <code>(day == 6) or 7</code>. Первая часть — ложь, поэтому ответ — вторая часть, число 7. А любое число, кроме 0, в <code>if</code> считается правдой — и выходной наступает в среду.",
+        gameRules: "9 заданий: «что выведет?», «где ошибка?», «какую ошибку напишет Python?», «собери программу» и трассировка — таблица, что лежит в переменных после каждой строки. За верный ответ — 1 очко, попытка одна. После ответа — объяснение, в конце — итог и темы, которые стоит повторить.",
+        topic_andor: "and, or, not",
+        topic_chain: "двойное сравнение a <= x <= b",
+        topic_trap: "ловушка: x == 1 or 2",
+        topic_andvsor: "and вместо or",
+        topic_nested: "if внутри if",
+        topic_err: "ошибки в условиях",
+        x_l6a: "<code>5 &gt; 3</code> — правда, <code>2 &gt; 4</code> — ложь; с <code>and</code> нужны обе, поэтому <code>False</code>. <code>not 5 &gt; 3</code> — «не правда», то есть <code>False</code>: <code>not</code> срабатывает после сравнения.",
+        x_l6b: "<code>18 &lt;= t &lt;= 24</code> значит «t от 18 до 24», то же, что <code>18 &lt;= t and t &lt;= 24</code>. 25 больше 24 — ответ <code>False</code>.",
+        x_l6c: "Python читает условие как <code>(color == \"красный\") or \"зелёный\"</code>. Первая часть — ложь, вторая — непустой текст, а он в <code>if</code> считается правдой. Поэтому «стоп» при любом цвете. Правильно: <code>color == \"красный\" or color == \"зелёный\"</code>.",
+        x_l6d: "Возраст не может быть сразу меньше 7 <b>и</b> больше 65 — условие с <code>and</code> ложно всегда. Здесь нужен <code>or</code>: «меньше 7 или больше 65». По-русски мы часто говорим «и» («детям и пенсионерам»), а в коде это <code>or</code>.",
+        x_l6e: "Денег 300 — внешнее условие выполнено, входим внутрь. Возраст 15 — внутреннее <code>age &gt;= 16</code> ложно, срабатывает его <code>else</code>: «мультфильм». Внешний <code>else</code> («домой») пропущен.",
+        x_l6f: "После <code>and</code> снова нужно полное сравнение: <code>age &gt;= 12 and age &lt;= 18</code> или короче <code>12 &lt;= age &lt;= 18</code>. Обрывок <code>and &lt;= 18</code> — ошибка записи (SyntaxError) в строке 2.",
+        x_l6g: "Переменной <code>umbrella</code> нигде не дали значения — Python не знает такого имени: NameError. Он дошёл до неё потому, что <code>rain</code> — правда и <code>and</code> должен проверить вторую часть.",
+        g_l6h: "Она печатает <code>скидка</code>: скидку дают, если покупателю меньше 18 или он студент.",
+        x_l6h: "Сначала заводим <code>age</code> и <code>student</code> (их можно поменять местами), потом <code>if</code> с печатью внутри, потом <code>else</code> со своей печатью.",
+        x_l6t: "ok = 14 &gt;= 12 and True — обе части правда, <code>True</code>. vip = not True — <code>False</code>. both = True or False — хватает одной правды, <code>True</code>. Переменная может хранить не только число, но и ответ «правда / ложь».",
+        w_w6a: "Столовая даёт скидку 10% (<code>price // 10</code>), если чек не меньше 100 сомони <b>и</b> день — будний (номер дня от 1 до 5; 6 и 7 — выходные). Программа читает сумму <code>price</code> и номер дня <code>day</code> и печатает, сколько платить. Пример: 200 и 3 → <code>180</code>.",
+        w_w6b: "Такси: ночью (час меньше 6 <b>или</b> 22 и больше) — 8 сомони за километр, днём — 5. Программа читает час <code>hour</code> (0–23) и расстояние <code>km</code> и печатает цену поездки. Пример: 23 и 10 → <code>80</code>.",
+        w_w6c: "Баллы <code>s</code> переводятся в оценку: 85 и больше — 5, от 70 — 4, от 50 — 3, меньше 50 — 2. Если баллов меньше 0 или больше 100 — напечатай <code>ошибка</code>. Используй двойное сравнение <code>0 &lt;= s &lt;= 100</code>. Пример: 90 → <code>5</code>, 120 → <code>ошибка</code>.",
+        w_w6d: "Доставка: если заказ <code>order</code> от 500 сомони — бесплатно. Иначе до 5 км включительно — 20 сомони, дальше — 20 и ещё 3 за каждый километр сверх 5. Программа читает сумму заказа и расстояние <code>km</code> и печатает, сколько платить всего. Пример: 300 и 8 → <code>329</code>. Подсказка: if внутри else.",
+        w_w6e: "Три отрезка <code>a</code>, <code>b</code>, <code>c</code>. Из них получится треугольник, только если каждый короче суммы двух других. Напечатай <code>не треугольник</code>, <code>равносторонний</code> (все равны), <code>равнобедренный</code> (равны какие-то два) или <code>разносторонний</code>. Пример: 5, 8, 5 → <code>равнобедренный</code>. Сначала на бумаге: сколько проверок нужно, чтобы понять «треугольник или нет»?",
+        w_w6f: "Високосный год: делится на 4, но не делится на 100 — или делится на 400. Программа читает год и печатает его и число дней в нём. Пример: 2024 → <code>2024 366</code>, 1900 → <code>1900 365</code>. Сначала на бумаге проверь правило на 2000 и 1900. Подсказка: «делится на 4» — это <code>year % 4 == 0</code>.",
+        chk_logAnd: "«и»: <code>and</code>", chk_logOr: "«или»: <code>or</code>",
+        chk_chainCmp: "двойное сравнение: <code>0 &lt;= s &lt;= 100</code>",
+        ban_orBare: "после <code>or</code> — полное сравнение: <code>day == 6 or day == 7</code>, а не <code>day == 6 or 7</code> (это всегда правда)",
+        howTitle: "Как это работает",
+        howBody: "<ol>" +
+          "<li><b>Сравнение даёт ответ «правда / ложь»:</b> <code>5 &gt; 3</code> — <code>True</code>, <code>2 &gt; 4</code> — <code>False</code>. Такой ответ можно напечатать или положить в переменную.</li>" +
+          "<li><b><code>and</code> — правда, если правда обе части; <code>or</code> — если хоть одна; <code>not</code> — наоборот.</b> Порядок: сначала сравнения, потом <code>not</code>, потом <code>and</code>, потом <code>or</code>. Сомневаешься — ставь скобки.</li>" +
+          "<li><b>Двойное сравнение — как в математике:</b> <code>10 &lt;= t &lt;= 25</code> значит «t от 10 до 25 включительно».</li>" +
+          "<li><b>После <code>or</code> и <code>and</code> — полное сравнение:</b> <code>day == 6 or day == 7</code>. Запись <code>day == 6 or 7</code> всегда правда: число 7 в <code>if</code> считается правдой.</li>" +
+          "<li><b>if внутри if</b> — вторая проверка только для тех, кто прошёл первую. Каждый уровень — ещё 4 пробела отступа; <code>else</code> стоит под своим <code>if</code>.</li>" +
+          "</ol>",
+        mlTitle: "Где это пригодится",
+        mlBody: "<ul><li>Любая проверка ввода: «число от 1 до 7», «возраст не меньше 0 и не больше 120» — следующий проект «Билет в кино».</li><li>Урок 3 курса ML (дерево решений): дерево — это и есть цепочка вопросов «если… то…», вложенных друг в друга.</li><li>Урок 4 (pandas): строки таблицы отбирают по условию с «и» и «или», только вместо слов там значки <code>&amp;</code> и <code>|</code>.</li></ul>",
+        tryTitle: "Попробуй сам",
+        tryBody: "<ol>" +
+          "<li>В примере «Ловушка or» поменяй <code>day = 3</code> на <code>day = 6</code>. Что изменится в выводе — и что не изменится? Почему?</li>" +
+          "<li>Чему равно <code>True and False or True</code>? А <code>True and (False or True)</code>? Сначала ответь, потом проверь в Thonny.</li>" +
+          "<li>Как записать «x <b>не</b> от 1 до 10» двумя способами: с <code>not</code> и без него?</li>" +
+          "<li>В примере «if внутри if» какой балл нужно поставить, чтобы напечаталось «Нет такой оценки»? Найди два разных числа.</li>" +
+          "</ol>",
+        teacherTitle: "Для учителя",
+        teacherBody: "<p><b>Главная мысль.</b> Условие — это выражение со значением <code>True</code> или <code>False</code>, его можно собирать из частей словами <code>and</code>, <code>or</code>, <code>not</code>. Ученик должен уметь перевести фразу задачи («детям и пенсионерам», «от 1 до 7») в условие — и проверить его на граничных числах.</p>" +
+          "<p><b>Данные.</b> Три пошаговых примера, 9 заданий игры (среди них трассировка с переменными-ответами <code>True</code> / <code>False</code>) и 6 задач «Напиши сам» трёх уровней. У задач — по 3–4 набора входных чисел, включая граничные (ровно 100, ровно 22 часа, 70 баллов): неверные решения с <code>&gt;</code> вместо <code>&gt;=</code>, с <code>and</code> вместо <code>or</code> или с <code>day == 6 or 7</code> на одном из наборов дают другой ответ — это проверено при сборке. Слово <code>in</code> здесь не вводим: оно понадобится со списками и строками.</p>" +
+          "<p><b>Как использовать.</b> 0–10 мин: «охранник» на доске — класс сам решает, кого пускать: 13 лет без билета, 11 лет с билетом. 10–25: примеры по шагам, на «Ловушке or» класс сначала голосует, что напечатается. 25–40: игра и задачи ★ и ★★. Дома — ★★★ и проект «Билет в кино».</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Почему <code>day == 6 or 7</code> — всегда правда?</b><br>Python делит запись на <code>(day == 6)</code> и <code>7</code>; если первая часть ложь, ответ — 7, а число, не равное 0, в <code>if</code> считается правдой. <span class=\"err\">Ошибаются: читают запись по-русски — «день 6 или 7».</span></li>" +
+          "<li><b>«Бесплатно детям до 7 и пенсионерам от 65» — <code>and</code> или <code>or</code>?</b><br><code>or</code>: одному человеку достаточно одного из условий. С <code>and</code> условие ложно всегда — нельзя быть сразу младше 7 и старше 65. <span class=\"err\">Ошибаются: переносят «и» из русской фразы прямо в код.</span></li>" +
+          "<li><b>Чем отличаются два <code>if</code> подряд от <code>if</code> внутри <code>if</code>?</b><br>Второй <code>if</code> подряд проверяется всегда, вложенный — только когда первое условие правда. <span class=\"err\">Ошибаются: забывают отступ, и вложенный <code>if</code> «выпадает» наружу.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>Пример «Ловушка or» с <code>day = 6</code></b><br>Первые две строки станут <code>True</code> и <code>True</code>, «Выходной?» печатается и раньше, и теперь. Ловушка в том, что при 3 оно тоже печаталось. <span class=\"err\">Ошибаются: считают, что при 3 «Выходной?» не печаталось.</span></li>" +
+          "<li><b><code>True and False or True</code></b><br><code>True</code>: сначала <code>and</code> (<code>False</code>), потом <code>or</code>. Со скобками — тоже <code>True</code>, но по другой причине: <code>False or True</code> = <code>True</code>, потом <code>True and True</code>. <span class=\"err\">Ошибаются: считают слева направо без старшинства <code>and</code>.</span></li>" +
+          "<li><b>«x не от 1 до 10»</b><br><code>not 1 &lt;= x &lt;= 10</code> или <code>x &lt; 1 or x &gt; 10</code>. <span class=\"err\">Ошибаются: пишут <code>x &lt; 1 and x &gt; 10</code> — такое условие ложно всегда.</span></li>" +
+          "<li><b>«Нет такой оценки»</b><br>Любое число меньше 0 или больше 100: например, −5 и 101. 100 и 0 — ещё нормальные оценки. <span class=\"err\">Ошибаются: называют 100 — двойное сравнение с <code>&lt;=</code> его включает.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Thonny (ставится один раз, работает без интернета) или Colab (нужны интернет и Google-аккаунт).</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров, ответы заданий, таблицу трассировки и выводы «Напиши сам» пишет <code>tools/build_base.py</code> в <code>data/base.js</code> из модуля <code>tools/base_pages/b06_logic.py</code>: запускает каждую программу настоящим Python, каждую задачу — со всеми наборами входных чисел, и проверяет, что неверные решения из списка ловятся проверкой признаков или хотя бы одним набором. План трека — <code>PYTRACK.md</code>.</p></details>",
+        footer: "Трек «Основы Python». Шаги примеров, ответы заданий и выводы задач записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

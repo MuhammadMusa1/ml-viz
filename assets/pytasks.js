@@ -21,7 +21,7 @@
       step: 'Задание {i} из {n}', next: 'Дальше', finish: 'Итог', finishTitle: 'Итог', again: 'Сыграть ещё',
       askOut: 'Что выведет программа?', askBug: 'В какой строке ошибка?', askParsons: 'Собери программу', askTrace: 'Заполни таблицу: что в переменных после каждой строки?',
       hintTrace: 'Выполни программу сам, строка за строкой. Пустая клетка — на этой строке переменной присвоили значение (новое или то же самое): впиши его. «—» — на этой строке переменная не менялась. Текст пиши без кавычек. Enter — следующая клетка.',
-      traceLabel: 'Таблица значений', traceLine: '№', traceOut: 'Вывод', traceAria: 'Строка {line}: {v}', askRecap: 'Вспомни прошлые уроки', recapOf: 'Вопрос по уроку {n}',
+      traceLabel: 'Таблица значений', askErr: 'Какую ошибку напишет Python?', hintErr: 'Найди строку, на которой Python остановится, и подумай, что там не так. Типы ошибок — в «Как это работает».', traceLine: '№', traceOut: 'Вывод', traceAria: 'Строка {line}: {v}', askRecap: 'Вспомни прошлые уроки', recapOf: 'Вопрос по уроку {n}',
       hintRecap: 'Вопрос по уроку {n}. Сначала вспомни, потом выбирай.',
       hintOut: 'Сначала подумай, потом выбирай.', keysOut: 'Можно нажать A–{last} на клавиатуре, Enter — проверить.',
       markRight: 'Правильно', markYours: 'Твой ответ', hintVote: 'Голосуйте руками: {l}?', or: 'или',
@@ -168,7 +168,8 @@
     function roundOut(q, t) {
       layout();
       var recap = t.type === 'recap';
-      el('ask').textContent = recap ? T('q_' + t.id) : U('askOut');
+      var errq = t.type === 'errname';   // варианты — названия ошибок
+      el('ask').textContent = recap ? T('q_' + t.id) : U(errq ? 'askErr' : 'askOut');
       el('answerLabel').textContent = U('answerLabel');
       el('code').innerHTML = recap ? '' : codeHtml(t.code);
       if (recap) { el('code').hidden = true; el('taskGrid').classList.add('wide'); }
@@ -181,7 +182,7 @@
       // На проекторе отвечает класс: «Голосуйте руками: A, B, C или D?», учитель выбирает вариант большинства
       var ls = LETTERS.slice(0, opts.length).split('');
       el('hint').innerHTML = tipHtml(t) + esc(MLViz.isProjector() ? U('hintVote', { l: ls.slice(0, -1).join(', ') + ' ' + U('or') + ' ' + ls[ls.length - 1] }) :
-        recap ? U('hintRecap', { n: t.lesson }) : U('hintOut'));
+        recap ? U('hintRecap', { n: t.lesson }) : U(errq ? 'hintErr' : 'hintOut'));
       box.innerHTML = '<div class="choices mono' + (recap ? ' prose' : '') + '"></div>' +
         '<div class="row check-row"><button type="button" class="primary" id="checkBtn" disabled>' + U('check') + '</button></div>' +
         (keys ? '<p class="note keys-note">' + U('keysOut', { last: LETTERS[opts.length - 1] }) + '</p>' : '');
@@ -245,8 +246,8 @@
     function traceNorm(s) { return String(s).trim().replace(/^(['"])(.*)\1$/, '$2').replace(/\s+/g, ' '); }
     function roundTrace(q, t) {
       layout();
-      el('ask').textContent = U('askTrace');
-      el('hint').innerHTML = tipHtml(t) + U('hintTrace');
+      el('ask').textContent = T('askTrace') !== 'askTrace' ? T('askTrace') : U('askTrace');   // свой вопрос страницы (Б 01: переменных нет)
+      el('hint').innerHTML = tipHtml(t) + (T('hintTrace') !== 'hintTrace' ? T('hintTrace') : U('hintTrace'));
       el('answerLabel').textContent = U('traceLabel');
       el('code').innerHTML = codeHtml(t.code);
       var box = el('answer'), done = false, inputs = [];
@@ -386,7 +387,7 @@
     // Итог: счёт, «Повтори» с заданиями, где ошибся, и кнопки. Главная кнопка одна:
     // есть ошибки — «Пройти ошибки ещё раз», нет — «К уроку N» (или «Сыграть ещё», если урока нет)
     function typeLabel(t) {
-      return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'bug' ? 'askBug' : t.type === 'trace' ? 'traceLabel' : 'askParsons');
+      return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'errname' ? 'askErr' : t.type === 'bug' ? 'askBug' : t.type === 'trace' ? 'traceLabel' : 'askParsons');
     }
     function finalHtml(q) {
       var list = tasks(), all = o.list(), missed = [], good = [], links = 0;
@@ -438,7 +439,7 @@
         var t = tasks()[q.i];
         // Проектор: «Задание 3 из 8» и «Python-разминка · Урок 5» — в полосе вместо шапки
         if (o.subtitle) MLViz.setBar(U('step', { i: q.i + 1, n: q.n }), o.subtitle());
-        if (t.type === 'out' || t.type === 'recap') roundOut(q, t);
+        if (t.type === 'out' || t.type === 'recap' || t.type === 'errname') roundOut(q, t);
         else if (t.type === 'bug') roundBug(q, t);
         else if (t.type === 'trace') roundTrace(q, t);
         else roundParsons(q, t);
@@ -728,10 +729,12 @@
     while (a.length && !a[0]) a.shift();
     return a;
   }
-  function writer(T, list, after) {
+  // after — блок, за которым встаёт «Напиши сам»; onSolved(id) — задача сверена с настоящим Python
+  function writer(T, list, after, onSolved) {
+    var L = function (k, v) { return T(k) !== k ? T(k, v) : U(k, v); };   // своя подпись страницы, иначе общая
     var box = document.createElement('div');
     box.className = 'py-game py-write'; box.id = 'write';
-    box.innerHTML = '<h2>' + U('writeTitle') + '</h2><p class="note">' + U('writeRules') + '</p>' +
+    box.innerHTML = '<h2>' + L('writeTitle') + '</h2><p class="note">' + L('writeRules') + '</p>' +
       (list.some(function (w) { return w.level; }) ? '<p class="note">' + U('writeLevelNote') + '</p>' : '');
     after.insertAdjacentElement('afterend', box);
     list.forEach(function (w, i) {
@@ -740,7 +743,7 @@
       var card = document.createElement('div');
       card.className = 'write-task';
       var lvl = w.level ? ' <span class="write-level" title="' + U('writeLevel') + '">' + new Array(w.level + 1).join('★') + '</span>' : '';
-      card.innerHTML = '<p class="task-tag">' + U('writeTag', { i: i + 1, n: list.length }) + lvl + '</p>' +
+      card.innerHTML = '<p class="task-tag">' + L('writeTag', { i: i + 1, n: list.length }) + lvl + '</p>' +
         '<p class="write-goal">' + T('w_' + w.id) + '</p>' +
         '<textarea class="write-code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + U('writeAria', { i: i + 1 }) + '"></textarea>' +
         '<p class="note mt-2">' + U('writeKeys') + '</p>' +
@@ -781,8 +784,8 @@
         var code = ta.value.replace(/\t/g, '    ').replace(/\s+$/, '');
         if (!code.trim()) { res.innerHTML = '<p>' + U('writeEmpty') + '</p>'; return; }
         var syn = syntaxIssues(code);
-        var checks = w.need.map(function (c) { return { ok: new RegExp(c[1], 'm').test(code), label: U('chk_' + c[0]) }; })
-          .concat(w.ban.map(function (c) { return { ok: !new RegExp(c[1], 'm').test(code), label: U('ban_' + c[0]) }; }));
+        var checks = w.need.map(function (c) { return { ok: new RegExp(c[1], 'm').test(code), label: L('chk_' + c[0]) }; })
+          .concat(w.ban.map(function (c) { return { ok: !new RegExp(c[1], 'm').test(code), label: L('ban_' + c[0]) }; }));
         if (w.literal) checks.push({ ok: !new RegExp(w.literal).test(code), label: U('ban_literal') });
         var allOk = !syn.length && checks.every(function (c) { return c.ok; });
         var html = (syn.length ? '<ul class="write-syn">' + syn.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' : '') +
@@ -811,6 +814,7 @@
             if (m) { all = false; msgs.push('<li>' + U('writeRun', { i: k + 1, inp: runInp(r) }) + ': ' + m + '</li>'); }
           });
           res.querySelector('.write-cmp').innerHTML = all ? '<p>' + U('writeRunsAll', { n: w.runs.length }) + '</p>' : '<ul class="write-syn">' + msgs.join('') + '</ul>';
+          if (all && onSolved) onSolved(w.id);
         });
         if (cmp && !w.runs) cmp.addEventListener('click', function () {
           var norm = function (s) { return s.replace(/\r/g, '').split('\n').map(function (l) { return l.replace(/\s+$/, ''); }).filter(function (l, k, all) { return l || k < all.length - 1; }); };
@@ -818,6 +822,7 @@
           if (want.length !== got.length) msg = U('writeDiffLen', { a: want.length, b: got.length });
           else for (var k = 0; k < want.length; k++) if (want[k] !== got[k]) { msg = U('writeDiff', { n: k + 1, a: esc(want[k]), b: esc(got[k]) }); break; }
           res.querySelector('.write-cmp').innerHTML = msg;
+          if (msg === U('writeSame') && onSolved) onSolved(w.id);
         });
       });
     });
@@ -833,18 +838,25 @@
     var data = (window.PYBASE || {})[id] || window.PYSTART[id];   // трек «Основы Python» — data/base.js
     // Подписи кнопок и игры — общие для всех страниц раздела
     [['demoTitle', 'demoTitle'], ['backBtn', 'back'], ['stepBtn', 'stepBtn'], ['resetBtn', 'reset'], ['endBtn', 'end'],
-      ['gameTitle', 'gameTitle'], ['gameRules', 'gameRules'], ['panelNote', 'panelNote']].forEach(function (x) { el(x[0]).textContent = U(x[1]); });
+      ['gameTitle', 'gameTitle'], ['gameRules', 'gameRules'], ['panelNote', 'panelNote']].forEach(function (x) { if (el(x[0])) el(x[0]).textContent = U(x[1]); });   // у проекта трека примеров и игры нет
     // Своё описание игры (в треке «Основы Python» есть трассировка) — gameRules в STR страницы
-    if (T('gameRules') !== 'gameRules') el('gameRules').textContent = T('gameRules');
+    if (T('gameRules') !== 'gameRules' && el('gameRules')) el('gameRules').textContent = T('gameRules');
     if (data.files && el('files')) filesBox(data.files);
-    var st = stepper({ T: T, demos: data.demos });
-    var g = game({
+    var st = data.demos.length ? stepper({ T: T, demos: data.demos }) : null;
+    var g = data.tasks.length ? game({
       T: T, rand: MLViz.rng(Date.now()), finishTitle: U('pyFinish'),
       list: function () { return data.tasks; },
       finalMsg: function (q) { return U(q.score === q.n ? 'pyAll' : q.score >= q.n / 2 ? 'pySome' : 'pyFew', { n: q.n }); /* «Все 5» после «Пройти ошибки ещё раз» (REVIEW5 X8) */ }
-    });
-    g.start();
-    if (data.writes && data.writes.length) writer(T, data.writes, el('game'));
+    }) : null;
+    if (g) g.start();
+    // Сверенные задачи помним (mlviz.wsolved): у проекта без игры урок засчитывается, когда сверены все его шаги
+    function solved(wid) {
+      var s = [];
+      try { s = JSON.parse(localStorage.getItem('mlviz.wsolved') || '[]'); } catch (e) {}
+      if (s.indexOf(wid) === -1) { s.push(wid); try { localStorage.setItem('mlviz.wsolved', JSON.stringify(s)); } catch (e) {} }
+      if (!g && data.writes.every(function (w) { return s.indexOf(w.id) !== -1; })) MLViz.markDone(id);
+    }
+    if (data.writes && data.writes.length) writer(T, data.writes, el('game') || el('writeAnchor'), solved);
     window.PY_PAGE = { data: data, stepper: st, game: g };   // для проверки в браузере
   }
 

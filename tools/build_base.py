@@ -14,6 +14,8 @@
 """
 import ast
 import contextlib
+import glob
+import importlib
 import io
 import json
 import os
@@ -21,180 +23,33 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_warmup import build                     # noqa: E402  задания out / bug / parsons
+from build_warmup import build, run                # noqa: E402  задания out / bug / parsons
 from build_pystart import trace, CHECKS as PY_CHECKS  # noqa: E402  шаги примеров и проверки «Напиши сам»
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Проверки признаков решения: общие с «Python с нуля» + свои. Подписи — chk_<ключ> / ban_<ключ> в UI pytasks.js
+# Проверки признаков решения: общие с «Python с нуля» + общие для трека; свои проверки урока — CHECKS в его модуле.
+# Подписи — chk_<ключ> / ban_<ключ> в UI pytasks.js или в STR страницы
 CHECKS = dict(PY_CHECKS, **{
     'input': r'\binput\s*\(', 'intInput': r'\bint\s*\(\s*input\s*\(',
-    'floordiv': r'//', 'mod': r'%', 'round': r'\bround\s*\(',
-    'strDigits': r'\bstr\s*\(',          # цифры числа — арифметикой, а не через текст
 })
 
-PAGES = {
-    # ---------- Б 03: арифметика ----------
-    'base-arith': dict(
-        demos=[
-            dict(id='a3x', code='''
-a = 17
-b = 5
-print(a / b)
-print(a // b)
-print(a % b)
-print(b * (a // b) + a % b)
-'''),
-            dict(id='a3y', code='''
-minutes = 135
-hours = minutes // 60
-rest = minutes % 60
-print(hours, "ч", rest, "мин")
-'''),
-            dict(id='a3z', code='''
-n = 472
-last = n % 10
-n = n // 10
-middle = n % 10
-first = n // 10
-print(first, middle, last)
-print(first + middle + last)
-'''),
-        ],
-        tasks=[
-            dict(id='a3a', type='out', topic='floordiv', code='''
-print(17 // 5, 17 % 5)
-''', wrong=['3.4 2', '3 0.4', '2 3']),
-            dict(id='a3b', type='out', topic='div', code='''
-print(10 / 2)
-''', wrong=['5', '5,0', '2']),
-            dict(id='a3c', type='out', topic='order', code='''
-print(2 + 3 * 4)
-''', wrong=['20', '24', '9']),
-            dict(id='a3d', type='out', topic='pow', code='''
-x = 2 ** 3
-print(x)
-''', wrong=['6', '9', '23']),
-            dict(id='a3e', type='out', topic='round', code='''
-print(round(7 / 3, 2))
-''', wrong=['2.3', '2.333', '2']),
-            dict(id='a3f', type='bug', topic='err', code='''
-apples = 10
-kids = 0
-each = apples // kids
-print(each)
-'''),
-            dict(id='a3g', type='bug', topic='err', code='''
-price = 120
-count = 3
-total = price * count
-print("Итого:", total
-'''),
-            dict(id='a3h', type='parsons', topic='floordiv', code='''
-minutes = 200
-hours = minutes // 60
-rest = minutes % 60
-print(hours, rest)
-'''),
-            dict(id='a3t', type='trace', topic='mod', code='''
-a = 23
-b = a // 5
-c = a % 5
-a = b * 5 + c
-print(a, b, c)
-'''),
-        ]),
-}
-
-# «Напиши сам»: level — ★ по образцу / ★★ сообразить / ★★★ сначала на бумаге.
-# runs — наборы входных данных (числа, которые ученик вводит по одному); wrong — типичные неверные решения
-WRITES = {
-    'base-arith': [
-        dict(id='w3a', level=1, need=['intInput', 'floordiv', 'mod', 'print'], starter='pieces = int(input())\npeople = int(input())\n',
-             runs=[['8', '3'], ['12', '4'], ['7', '10']], solution='''
-pieces = int(input())
-people = int(input())
-print(pieces // people, pieces % people)
-''', wrong=['''
-pieces = int(input())
-people = int(input())
-print(pieces / people, pieces % people)
-''', '''
-pieces = int(input())
-people = int(input())
-print(pieces % people, pieces // people)
-''']),
-        dict(id='w3b', level=1, need=['intInput', 'print'], starter='a = int(input())\nb = int(input())\n',
-             runs=[['3', '4'], ['5', '5'], ['10', '1']], solution='''
-a = int(input())
-b = int(input())
-print(a * b, 2 * (a + b))
-''', wrong=['''
-a = int(input())
-b = int(input())
-print(a * b, 2 * a + b)
-''', '''
-a = int(input())
-b = int(input())
-print(a * b, a + b)
-''']),
-        dict(id='w3c', level=2, need=['intInput', 'mod', 'print'], starter='n = int(input())\n',
-             runs=[['2024'], ['77'], ['5']], solution='''
-n = int(input())
-print(n % 10, n % 2)
-''', wrong=['''
-n = int(input())
-print(n // 10, n % 2)
-''', '''
-n = int(input())
-print(n % 10, n // 2)
-''']),
-        dict(id='w3d', level=2, need=['intInput', 'round', 'print'], starter='price = int(input())\npercent = int(input())\n',
-             runs=[['1000', '15'], ['250', '10'], ['99', '50']], solution='''
-price = int(input())
-percent = int(input())
-print(round(price * (100 - percent) / 100, 2))
-''', wrong=['''
-price = int(input())
-percent = int(input())
-print(round(price - percent, 2))
-''', '''
-price = int(input())
-percent = int(input())
-print(round(price * percent / 100, 2))
-''']),
-        dict(id='w3e', level=3, need=['intInput', 'floordiv', 'mod', 'print'], ban=['strDigits'], starter='n = int(input())\n',
-             runs=[['472'], ['100'], ['999']], solution='''
-n = int(input())
-a = n // 100
-b = n // 10 % 10
-c = n % 10
-print(a + b + c)
-''', wrong=['''
-n = int(input())
-print(n // 100 + n // 10 + n % 10)
-''', '''
-n = int(input())
-print(n % 100 + n % 10)
-''']),
-        dict(id='w3f', level=3, need=['intInput', 'floordiv', 'mod', 'print'], starter='s = int(input())\n',
-             runs=[['380'], ['90'], ['1000'], ['170']], solution='''
-s = int(input())
-n100 = s // 100
-s = s % 100
-n50 = s // 50
-s = s % 50
-n10 = s // 10
-print(n100, n50, n10)
-''', wrong=['''
-s = int(input())
-print(s // 100, s // 50, s // 10)
-''', '''
-s = int(input())
-print(s // 100, s % 100 // 50, s % 100 // 10)
-''']),
-    ],
-}
+# Уроки трека — модули tools/base_pages/bNN_*.py: PAGE (id страницы), DEMOS, TASKS, WRITES, CHECKS.
+# Каждый урок в своём файле: так уроки можно писать и править независимо
+PAGES, WRITES = {}, {}
+for _f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'base_pages', 'b*.py'))):
+    _m = importlib.import_module('base_pages.' + os.path.basename(_f)[:-3])
+    assert _m.PAGE not in PAGES, f'страница {_m.PAGE} в двух модулях'
+    PAGES[_m.PAGE] = dict(demos=getattr(_m, 'DEMOS', []), tasks=getattr(_m, 'TASKS', []), project=getattr(_m, 'PROJECT', False))
+    WRITES[_m.PAGE] = _m.WRITES
+    for _k, _v in getattr(_m, 'CHECKS', {}).items():
+        assert CHECKS.get(_k, _v) == _v, f'проверка {_k} в {_f} отличается от уже заданной'
+        CHECKS[_k] = _v
+# BASE_ONLY=base-run,base-types — собрать и проверить только эти уроки (файл данных не пишется): так уроки проверяют по одному
+ONLY = [x for x in os.environ.get('BASE_ONLY', '').split(',') if x]
+if ONLY:
+    PAGES = {k: v for k, v in PAGES.items() if k in ONLY}
+    WRITES = {k: v for k, v in WRITES.items() if k in ONLY}
 
 
 # ---------- трассировка ----------
@@ -239,6 +94,16 @@ def build_trace(t):
     blanks = sum(1 for r in rows for c in r['cells'] + [r['out']] if c and not c['given'])
     assert blanks >= 3, f"{t['id']}: в таблице мало клеток для ученика ({blanks})"
     return dict(id=t['id'], type='trace', topic=t['topic'], code=code, vars=names, rows=rows, printed=printed)
+
+
+# ---------- «Какую ошибку напишет Python?» (type='errname') ----------
+def build_errname(t):
+    """Варианты — названия ошибок; верное — то, что напишет настоящий Python. wrong — правдоподобные другие ошибки."""
+    code = t['code'].strip('\n')
+    out, err = run(code)
+    assert err is not None, f"{t['id']}: программа не падает"
+    assert err[1] not in t['wrong'] and len(set(t['wrong'])) == len(t['wrong']), f"{t['id']}: неверные варианты"
+    return dict(id=t['id'], type='errname', topic=t['topic'], code=code, choices=[err[1]] + t['wrong'], line=err[0])
 
 
 # ---------- «Напиши сам» с наборами входных данных ----------
@@ -289,8 +154,12 @@ def build_write(w):
                 caught = True
         assert caught, f"{w['id']}: неверное решение {k + 1} проходит все проверки и все запуски"
     assert w.get('wrong'), f"{w['id']}: нужны неверные решения — без них не видно, что наборы что-то ловят"
-    return dict(id=w['id'], level=w['level'], starter=w.get('starter', ''), solution=code, runs=runs,
-                need=[[k, CHECKS[k]] for k in w['need']], ban=[[k, CHECKS[k]] for k in w.get('ban', [])], literal='')
+    r = dict(id=w['id'], level=w.get('level'), starter=w.get('starter', ''), solution=code, runs=runs,
+             need=[[k, CHECKS[k]] for k in w['need']], ban=[[k, CHECKS[k]] for k in w.get('ban', [])], literal='')
+    if w['runs'] == [[]]:          # без ввода: один запуск, страница сверяет один вывод
+        r['out'] = runs[0]['out']
+        del r['runs']
+    return r
 
 
 def main(write=True):
@@ -298,7 +167,16 @@ def main(write=True):
     data = {}
     for page, spec in PAGES.items():
         demos = [dict(id=d['id'], code=d['code'].strip('\n'), steps=trace(d['code'].strip('\n'))) for d in spec['demos']]
-        tasks = [build_trace(t) if t['type'] == 'trace' else build(t) for t in spec['tasks']]
+        tasks = [build_trace(t) if t['type'] == 'trace' else build_errname(t) if t['type'] == 'errname' else build(t) for t in spec['tasks']]
+        # Устройство урока (PYTRACK.md): 3 примера, игра из 8 заданий + трассировка, 6 задач ★★ ★★ ★★★.
+        # Проект (PROJECT = True) — только шаги «Напиши сам», не меньше трёх
+        ws = WRITES.get(page, [])
+        if spec['project']:
+            assert not spec['demos'] and not spec['tasks'] and len(ws) >= 3, f'{page}: у проекта только шаги, не меньше 3'
+        else:
+            assert len(spec['demos']) == 3, f'{page}: примеров должно быть 3'
+            assert len(tasks) >= 9 and any(t['type'] == 'trace' for t in tasks), f'{page}: игра — 8 заданий + трассировка'
+            assert [w.get('level') for w in ws] == [1, 1, 2, 2, 3, 3], f'{page}: 6 задач уровней 1, 1, 2, 2, 3, 3'
         data[page] = dict(demos=demos, tasks=tasks, writes=[build_write(w) for w in WRITES.get(page, [])])
 
     ids = [d['id'] for s in PAGES.values() for d in s['demos'] + s['tasks']] + [w['id'] for ws in WRITES.values() for w in ws]
@@ -307,8 +185,9 @@ def main(write=True):
 
     # Страницы трека в каталоге (поле base) = страницы с заданиями
     cat = open(os.path.join(ROOT, 'assets', 'catalog.js'), encoding='utf-8').read()
-    listed = re.findall(r"id:\s*'(base-[a-z]+)'", cat)
-    assert sorted(listed) == sorted(PAGES), f'в catalog.js страницы {listed}, а заданий — к {sorted(PAGES)}'
+    listed = re.findall(r"id:\s*'(base-[a-z-]+)'", cat)
+    assert ONLY or sorted(listed) == sorted(PAGES), f'в catalog.js страницы {listed}, а заданий — к {sorted(PAGES)}'
+    assert set(PAGES) <= set(listed), f'страниц {sorted(set(PAGES) - set(listed))} нет в catalog.js'
 
     # Все тексты есть в STR.ru страниц; подписи проверок — в UI движка
     ui = open(os.path.join(ROOT, 'assets', 'pytasks.js'), encoding='utf-8').read()
@@ -325,14 +204,16 @@ def main(write=True):
             assert re.search(r'\b' + k + r':', ru), f'в STR.ru страницы {page} нет ключа {k}'
         for w in WRITES.get(page, []):
             for k in w['need']:
-                assert 'chk_' + k + ':' in ui, f'в UI pytasks.js нет подписи chk_{k}'
+                assert 'chk_' + k + ':' in ui or re.search(r'\bchk_' + k + r':', ru), f'нет подписи chk_{k} (UI pytasks.js или STR {page})'
             for k in w.get('ban', []):
-                assert 'ban_' + k + ':' in ui, f'в UI pytasks.js нет подписи ban_{k}'
+                assert 'ban_' + k + ':' in ui or re.search(r'\bban_' + k + r':', ru), f'нет подписи ban_{k} (UI pytasks.js или STR {page})'
 
     js = ('/* Трек «Основы Python»: пошаговые примеры, задания, трассировка и «Напиши сам» с наборами входных данных.\n'
           '   Сгенерировано tools/build_base.py — руками не править. Все ответы записал настоящий Python. */\n'
           'window.PYBASE = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    if not write:
+    if not write or ONLY:          # BASE_ONLY — проверка одного урока: файл данных не пишем
+        if ONLY:
+            print('BASE_ONLY: проверено', ', '.join(sorted(PAGES)), '— data/base.js не записан')
         return js
     with open(os.path.join(ROOT, 'data', 'base.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(js)
@@ -342,8 +223,10 @@ def main(write=True):
             info.append(f"{t['id']} строка {t['line']} {t['err']}" if t['type'] == 'bug'
                         else f"{t['id']} порядков {len(t['orders'])}" if t['type'] == 'parsons'
                         else f"{t['id']} строк таблицы {len(t['rows'])}" if t['type'] == 'trace'
+                        else f"{t['id']} ошибка {t['choices'][0]} (строка {t['line']})" if t['type'] == 'errname'
                         else f"{t['id']} = {t['choices'][0]!r}")
-        info += [f"{w['id']} ★{w['level']} " + ' | '.join(r['out'].replace('\n', '/') for r in w['runs']) for w in d['writes']]
+        info += [f"{w['id']} {'★' * (w['level'] or 0)} " + (' | '.join(r['out'].replace('\n', '/') for r in w['runs']) if 'runs' in w else w['out'].replace('\n', '/'))
+                 for w in d['writes']]
         print(page + ':\n  ' + '\n  '.join(info))
     print(f'data/base.js записан ({len(js) // 1024} КБ)')
 

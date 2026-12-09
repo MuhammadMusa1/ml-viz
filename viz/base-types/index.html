@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Переменные и типы · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/base.js"></script>
+  <script>
+    // Трек «Основы Python», Б 02. Тексты страницы; программы, шаги, ответы и выводы «Напиши сам» — в data/base.js
+    // (их записал настоящий Python: tools/build_base.py). Ключи — как в «Python с нуля» (ex_, exb_, x_, g_, topic_, w_).
+    var STR = {
+      ru: {
+        title: "Переменные и типы",
+        analogy: "<b>Переменная — коробка с наклейкой.</b> На наклейке имя (<code>age</code>), внутри значение. Но коробки бывают разные: в одной число, в другой текст. <code>\"5\"</code> в кавычках — это текст, как цифра на бумажке, а <code>5</code> — число, с которым можно считать. Поэтому <code>\"5\" + \"5\"</code> даёт <code>55</code>, а <code>5 + 5</code> — 10.",
+        exb_a2x: "Четыре типа",
+        ex_a2x: "Целое число — <code>int</code>, дробное — <code>float</code> (через точку: 1.62), текст — <code>str</code> (в кавычках), «да / нет» — <code>bool</code> (<code>True</code> или <code>False</code>, с большой буквы). <code>type(...)</code> говорит, что лежит в коробке.",
+        exb_a2y: "\"5\" + \"5\"",
+        ex_a2y: "Плюс у текста склеивает: <code>\"5\" + \"5\"</code> = <code>55</code>. <code>int(...)</code> превращает текст из цифр в число — и плюс уже складывает. Угадай вывод строки 6 до того, как нажмёшь «Шаг».",
+        exb_a2z: "Как читать ввод",
+        ex_a2z: "<code>input()</code> всегда отдаёт текст — даже если человек ввёл цифры. Здесь вместо <code>input()</code> сразу записан текст <code>\"12\"</code> — именно его вернул бы <code>input()</code>, если ввести 12. <code>int(...)</code> делает из него целое число, <code>float(...)</code> — дробное, а <code>str(...)</code> — обратно текст, чтобы приклеить к словам.",
+        gameRules: "11 заданий: «что выведет?», «где ошибка?», «какую ошибку напишет Python?», «собери программу» и трассировка — таблица, что лежит в переменных после каждой строки. За верный ответ — 1 очко, попытка одна. После ответа — объяснение, в конце — итог и темы, которые стоит повторить.",
+        topic_concat: "плюс и умножение у текста",
+        topic_convert: "превращение типов: int, float, str",
+        topic_type: "type: какой тип у значения",
+        topic_bool: "True и False",
+        topic_input: "текст из ввода в число",
+        x_a2a: "<code>\"3\"</code> и <code>\"4\"</code> — текст. Плюс у текста склеивает: получается <code>34</code>, а не 7.",
+        x_a2b: "<code>int(\"3\")</code> — уже число 3, <code>int(\"4\")</code> — число 4. Плюс у чисел складывает: 7.",
+        x_a2c: "2.5 — дробное число, его тип <code>float</code>. <code>type</code> печатает тип в виде <code>&lt;class 'float'&gt;</code>.",
+        x_a2d: "<code>\"15\"</code> в кавычках — текст, хоть и из цифр. Его тип — <code>str</code>.",
+        x_a2e: "<code>5 &gt; 3</code> — вопрос «пять больше трёх?». Ответ — значение типа <code>bool</code>: <code>True</code> (да). Пишется с большой буквы.",
+        x_a2f: "Текст, умноженный на целое число, повторяется: <code>\"ха\" * 3</code> = <code>хахаха</code>, без пробелов.",
+        x_a2g: "Текст нельзя сложить с числом: <code>\"Возраст: \" + 13</code> — ошибка TypeError на строке 2. Исправление: <code>\"Возраст: \" + str(age)</code> или <code>print(\"Возраст:\", age)</code>.",
+        x_a2h: "<code>int(...)</code> понимает только целые числа: <code>int(\"7.5\")</code> — ошибка ValueError на строке 2. Для дробного нужен <code>float(\"7.5\")</code>.",
+        x_a2i: "В <code>price</code> лежит текст <code>\"120\"</code>, а текст можно умножить только на целое число (повторить). Умножить на 1.5 нельзя — TypeError: ошибка в типе значения. Сначала <code>price = int(price)</code>.",
+        g_a2j: "Она превращает текст <code>\"8\"</code> в число, умножает на 3 и печатает 24.",
+        x_a2j: "Порядок задают коробки: <code>n</code> делается из <code>text</code>, <code>total</code> — из <code>n</code>. Нельзя взять значение из коробки, которой ещё нет.",
+        x_a2t: "<code>a</code> — текст <code>\"4\"</code>, <code>b</code> — число 4. <code>a + a</code> склеивает текст: <code>\"44\"</code>, а <code>b + b</code> складывает: 8. Потом <code>int(\"44\")</code> = 44, и 44 − 8 = 36. Кавычки в таблице писать не обязательно.",
+        w_w2a: "Программа читает два целых числа и печатает их сумму. Пример: 5 и 7 → <code>12</code>.",
+        w_w2b: "Программа читает возраст и печатает, сколько будет через 5 лет. Пример: 13 → <code>Через 5 лет: 18</code>.",
+        w_w2c: "Цена одной вещи может быть дробной (<code>2.5</code>), количество — целое. Программа читает цену и количество и печатает стоимость. Пример: 2.5 и 4 → <code>10.0</code> (дробное, умноженное на целое, — дробное).",
+        w_w2d: "Программа читает имя и возраст и печатает одной склейкой через <code>+</code>: <code>Ника, через год: 14</code> (пример для «Ника» и 13). Подсказка: число перед склейкой надо превратить в текст.",
+        w_w2e: "Программа читает два числа как текст: <code>a = input()</code>, <code>b = input()</code>. Напечатай в одной строке, что получится, если их склеить, и что — если сложить как числа. Пример: 12 и 34 → <code>1234 46</code>. Сначала на бумаге: где здесь текст, а где число?",
+        w_w2f: "Касса: цена одной вещи (может быть дробной), сколько штук и сколько денег дал покупатель (целое). Напечатай в одной строке стоимость и сдачу. Пример: 2.5, 4 и 20 → <code>10.0 10.0</code>. Сначала на бумаге: из чего считается сдача?",
+        chk_floatInput: "дробное из ввода: <code>float(input())</code>",
+        chk_strConv: "число — в текст: <code>str(...)</code>",
+        chk_intCall: "текст — в число: <code>int(...)</code>",
+        howTitle: "Как это работает",
+        howBody: "<ol>" +
+          "<li><b>Переменная — имя и значение:</b> <code>age = 13</code> кладёт 13 в коробку <code>age</code>. Знак <code>=</code> значит «положи», а не «равно».</li>" +
+          "<li><b>Четыре типа:</b> <code>int</code> — целое (13), <code>float</code> — дробное (1.62, через точку), <code>str</code> — текст в кавычках (<code>\"Ника\"</code>, <code>\"5\"</code>), <code>bool</code> — <code>True</code> или <code>False</code>. Узнать тип — <code>type(значение)</code>.</li>" +
+          "<li><b>От типа зависит действие.</b> Числа <code>+</code> складывает, текст — склеивает: <code>\"5\" + \"5\"</code> = <code>55</code>. Текст можно умножить на целое: <code>\"ха\" * 3</code> = <code>хахаха</code>. Текст с числом сложить нельзя — ошибка TypeError.</li>" +
+          "<li><b>Превращения:</b> <code>int(\"12\")</code> → 12, <code>float(\"2.5\")</code> → 2.5, <code>str(13)</code> → <code>\"13\"</code>. Если текст не похож на число нужного вида — ошибка ValueError: <code>int(\"7.5\")</code>, <code>int(\"пять\")</code>.</li>" +
+          "<li><b><code>input()</code> всегда даёт текст.</b> Чтобы считать, сразу превращай: <code>n = int(input())</code> для целого, <code>float(input())</code> для дробного.</li>" +
+          "</ol>",
+        mlTitle: "Где это пригодится",
+        mlBody: "<ul><li>Каждая программа, которая что-то спрашивает у человека: возраст, цена, количество — всё приходит текстом и превращается в число.</li><li>В курсе ML таблица пингвинов хранит и числа (масса, длина клюва — <code>float</code>), и текст (вид, остров — <code>str</code>). Если число прочиталось как текст, среднее не посчитается.</li><li>Ошибки TypeError и ValueError — самые частые у новичков. Почти всегда это перепутанный тип.</li></ul>",
+        tryTitle: "Попробуй сам",
+        tryBody: "<ol>" +
+          "<li>Что напечатает <code>print(\"5\" * 3)</code>, а что — <code>print(5 * 3)</code>? Сначала ответь, потом проверь в Thonny.</li>" +
+          "<li>Что случится в примере «Как читать ввод», если вместо <code>\"12\"</code> записать <code>\"12.5\"</code>? Как это исправить?</li>" +
+          "<li>Какой тип у <code>True</code>, а какой — у <code>\"True\"</code>?</li>" +
+          "<li>В программе <code>n = input()</code> и <code>print(n + 1)</code>. Человек вводит 5. Что случится и как исправить?</li>" +
+          "</ol>",
+        teacherTitle: "Для учителя",
+        teacherBody: "<p><b>Главная мысль.</b> У каждого значения есть тип, и от типа зависит, что делают с ним <code>+</code> и <code>*</code>; <code>input()</code> всегда даёт текст, поэтому число из ввода надо превратить самому.</p>" +
+          "<p><b>Данные.</b> Три пошаговых примера (коробки показывают значение и тип), 11 заданий игры (среди них трассировка — ученик сам заполняет таблицу значений переменных) и 6 задач «Напиши сам» трёх уровней. У задач — по 3 набора ввода: ученик запускает программу с каждым и вставляет вывод. Неверные решения (забыт <code>int</code>, <code>int</code> вместо <code>float</code>, склейка вместо сложения) на одном из наборов дают другой ответ или падают — это проверено при сборке.</p>" +
+          "<p><b>Как использовать.</b> 0–10 мин: вопрос классу «сколько будет \"5\" + \"5\"?» — ответы на доску, потом проверка в Thonny. 10–25: примеры по шагам, перед каждым «Шагом» класс называет значение и тип коробки. 25–40: игра и задачи ★ и ★★. Дома — ★★★: сначала на бумаге отметить, где текст, а где число, потом код.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Почему <code>\"5\" + \"5\"</code> даёт <code>55</code>?</b><br>Оба значения — текст, а плюс у текста склеивает. <span class=\"err\">Ошибаются: думают, что Python «догадается», что это числа.</span></li>" +
+          "<li><b>Человек ввёл 12. Почему <code>input()</code> вернул текст?</b><br>С клавиатуры приходят символы; Python не знает, что из них нужно — число, слово или номер телефона. Превращать — задача программы. <span class=\"err\">Ошибаются: пишут <code>input() + 1</code> и получают TypeError.</span></li>" +
+          "<li><b>Когда <code>int(...)</code>, а когда <code>float(...)</code>?</b><br><code>int</code> — для целых (возраст, штуки), <code>float</code> — когда может быть дробная часть (цена, рост). <code>int(\"2.5\")</code> — ошибка ValueError. <span class=\"err\">Ошибаются: думают, что <code>int(\"2.5\")</code> отбросит дробную часть.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b><code>\"5\" * 3</code> и <code>5 * 3</code></b><br>Первое — <code>555</code> (текст повторился три раза), второе — 15. <span class=\"err\">Ошибаются: для текста отвечают 15.</span></li>" +
+          "<li><b><code>\"12.5\"</code> в примере «Как читать ввод»</b><br>Строка 3, <code>int(\"12.5\")</code>, упадёт с ошибкой ValueError: <code>int</code> не понимает дробную часть. Исправить: <code>n = float(text)</code> — тогда <code>n * 2</code> = 25.0. <span class=\"err\">Ошибаются: ждут, что <code>int</code> сам округлит до 12.</span></li>" +
+          "<li><b><code>True</code> и <code>\"True\"</code></b><br><code>True</code> — <code>bool</code>, <code>\"True\"</code> в кавычках — <code>str</code>, просто текст из четырёх букв. <span class=\"err\">Ошибаются: считают, что кавычки ничего не меняют.</span></li>" +
+          "<li><b><code>n = input()</code> и <code>print(n + 1)</code></b><br>Ошибка TypeError: в <code>n</code> текст <code>\"5\"</code>, а к тексту нельзя прибавить число. Исправить: <code>n = int(input())</code> — тогда напечатается 6. <span class=\"err\">Ошибаются: ждут 6 или <code>51</code>.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Thonny (ставится один раз, работает без интернета) или Colab (нужны интернет и Google-аккаунт).</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров, ответы заданий, таблицу трассировки и выводы «Напиши сам» пишет <code>tools/build_base.py</code> в <code>data/base.js</code> (модуль урока — <code>tools/base_pages/b02_types.py</code>): запускает каждую программу настоящим Python, каждую задачу — со всеми наборами ввода, и проверяет, что неверные решения из списка ловятся проверкой признаков или хотя бы одним набором. План трека — <code>PYTRACK.md</code>.</p></details>",
+        footer: "Трек «Основы Python». Шаги примеров, ответы заданий и выводы задач записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>
