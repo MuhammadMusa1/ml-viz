@@ -116,6 +116,8 @@
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
           pyDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Python с нуля».',
+          baseLabel: 'Б {n}', baseEyebrow: 'Б {n} · Основы Python', baseHome: 'К треку «Основы Python» на главной ›',
+          baseDone: 'Урок пройден: игра доиграна до конца. Отметка видна на главной.', baseNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — урок отметится на главной в треке «Основы Python». Задачи «Напиши сам» — главная практика урока: решай их все.',
           pyFor: 'Python к уроку: {t}', pyBefore: 'Сначала Py {n} · {t}', scrollHint: '← Таблица шире экрана: листай её вбок →', nbCaution: 'В ноутбуке урока осторожно:' },
     tg: {"all":"Ҳамаи дарсҳо","brand":"Лабораторияи <b>ML</b>","lesson":"Дарси {n}","lessonShort":"Дарси {n} ({k}/{m})","lessonPart":"Дарси {n} · қисми {k} аз {m}","prev":"Дарси гузашта: {t}","next":"Дарси оянда: {t}","home":"Лабораторияи ML — ба саҳифаи асосӣ","mythsTitle":"Хатоҳои маъмули навкор","mythSeems":"Ба назар мерасад:","mythTruth":"Дар асл:","nextTitle":"Баъд чӣ?","nextGo":"Баъд: {l} · {t} ›","toHome":"Ба саҳифаи асосӣ ›","doneYes":"✓ Дарс гузашта шуд: ту бозиро то охир бозидӣ. Нишона дар саҳифаи асосӣ намоён аст.","doneNo":"Бозии ин саҳифаро то охир бозӣ кун — он гоҳ дарс дар саҳифаи асосӣ ҳамчун гузашташуда қайд мешавад.","book":"Китоби дарсӣ","readChapter":"Боби {n}-и китоби дарсӣ","colab":"Кушодани дафтар дар Colab","warmup":"Машқи гармкунии Python пеш аз дарс","bookLinksTitle":"Ба ин боб","vizLink":"Интерактив: {l} · {t}","copy":"Нусхабардорӣ","copied":"Нусхабардорӣ шуд ✓","projector":"Проектор","projectorTip":"Реҷаи проектор: ҳама калонтар ва равшантар","less":"Камтар","more":"Бештар"}
   };
@@ -132,6 +134,7 @@
     if (isProItem(it)) return t(UI, 'proLabel', { n: pad2(it.pro) });   // раздел «Для профи»: «П 03»
     if (isMathItem(it)) return t(UI, 'mathLabel', { n: pad2(it.math) });   // раздел «Математика для ML»: «М 02»
     if (isPyItem(it)) return t(UI, 'pyLabel', { n: pad2(it.py) });   // раздел «Python с нуля»: «Py 03»
+    if (isBaseItem(it)) return t(UI, 'baseLabel', { n: pad2(it.base) });   // трек «Основы Python»: «Б 03»
     var p = lessonPart(it);
     return p.m > 1 ? t(UI, short ? 'lessonShort' : 'lessonPart', p) : t(UI, 'lesson', p);
   }
@@ -147,8 +150,10 @@
   // Страница раздела «Python с нуля» (py: 1, 2, 3…) — основы Python для тех, кто ни разу не программировал
   function isPyItem(it) { return !!it && it.py != null && it.py !== false; }
   // Отдельный раздел, а не урок курса: «Для профи», «Математика», «Python с нуля»
-  function isExtraItem(it) { return isProItem(it) || isMathItem(it) || isPyItem(it); }
-  function sectionOf(it) { return isProItem(it) ? 'pro' : isMathItem(it) ? 'math' : isPyItem(it) ? 'py' : 'main'; }
+  // Трек «Основы Python» (base: 1, 2, 3…) — глубокая база Python до курса ML: циклы, функции, коллекции, решение задач (PYTRACK.md)
+  function isBaseItem(it) { return !!it && it.base != null && it.base !== false; }
+  function isExtraItem(it) { return isProItem(it) || isMathItem(it) || isPyItem(it) || isBaseItem(it); }
+  function sectionOf(it) { return isProItem(it) ? 'pro' : isMathItem(it) ? 'math' : isPyItem(it) ? 'py' : isBaseItem(it) ? 'base' : 'main'; }
   function pageId() {
     var m = location.pathname.match(/\/viz\/([^\/]+)\//);
     return m ? m[1] : null;
@@ -298,7 +303,7 @@
     var it = ready[i], next = ready[i + 1];
     // «Урок 5 · Классические алгоритмы» — из каталога, чтобы номер и фаза не расходились со страницами
     var eb = main.querySelector('.eyebrow');
-    var lbl = isProItem(it) ? t(UI, 'proEyebrow', { n: pad2(it.pro) }) : isMathItem(it) ? t(UI, 'mathEyebrow', { n: pad2(it.math) }) : isPyItem(it) ? t(UI, 'pyEyebrow', { n: pad2(it.py) }) : lessonLabel(it) + ' · ' + phaseName(it);
+    var lbl = isProItem(it) ? t(UI, 'proEyebrow', { n: pad2(it.pro) }) : isMathItem(it) ? t(UI, 'mathEyebrow', { n: pad2(it.math) }) : isPyItem(it) ? t(UI, 'pyEyebrow', { n: pad2(it.py) }) : isBaseItem(it) ? t(UI, 'baseEyebrow', { n: pad2(it.base) }) : lessonLabel(it) + ' · ' + phaseName(it);
     setBar(lbl, tx(it.title));
     if (eb) eb.textContent = lbl;
     // Перевода мифов может не быть (пары из undefined) — тогда показываем русские
@@ -333,6 +338,8 @@
           ? '<a class="btn primary" href="' + root + 'index.html#math">' + t(UI, 'mathHome') + '</a>'
           : isPyItem(it)
           ? '<a class="btn primary" href="' + root + 'index.html#python">' + t(UI, 'pyHome') + '</a>'
+          : isBaseItem(it)
+          ? '<a class="btn primary" href="' + root + 'index.html#base">' + t(UI, 'baseHome') + '</a>'
           : '<a class="btn primary" href="' + root + 'roadmap/index.html">' + icon('map') + t(UI, 'roadmap') + '</a>') +
       '<div class="row">' +
         // Урок 0 без маршрута: тому, кто не программировал, сначала «Python с нуля», а не разминка с if (REVIEW5 S1)
@@ -1116,7 +1123,7 @@
   }
   window.MLViz = {
     lang: lang, t: t, applyI18n: applyI18n, renderHeader: renderHeader, setBar: setBar, lessonLabel: lessonLabel, icon: icon, lessonPart: lessonPart, doneList: doneList, resetDone: resetDone, resetAll: resetAll, hasStudentData: function () { return studentKeys().length > 0; }, renderBook: renderBook,
-    isPro: function () { return isProItem(currentItem()); }, isProItem: isProItem, isMathItem: isMathItem, isPyItem: isPyItem, addSteppers: addSteppers, pad2: pad2,
+    isPro: function () { return isProItem(currentItem()); }, isProItem: isProItem, isMathItem: isMathItem, isPyItem: isPyItem, isBaseItem: isBaseItem, addSteppers: addSteppers, pad2: pad2,
     fitCanvas: fitCanvas, scale: scale, pointer: pointer, rng: rng, shuffle: shuffle, cssVar: cssVar,
     fontPx: fontPx, isProjector: isProjector, zoom: zoom, range: range, drawAxes: drawAxes, plotPad: plotPad, setPressed: setPressed, compare: compare, quiz: quiz, scrollHint: scrollHint
   };

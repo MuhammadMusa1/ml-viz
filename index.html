@@ -72,6 +72,9 @@
         pyProgress: 'Python с нуля: <b>{d} из {n}</b>',
         pyProgressPlain: 'Python с нуля: {d} из {n}',
         pyHint: 'Раздел «Python с нуля» — для тех, кто ни разу не программировал, в 24 урока не входит.',
+        baseProgress: 'Основы Python: <b>{d} из {n}</b>',
+        baseProgressPlain: 'Основы Python: {d} из {n}',
+        baseHint: 'Трек «Основы Python» — глубокая база: решать задачи, читать ошибки, циклы, функции, коллекции. В 24 урока не входит.',
         extraHint: 'Это отдельные разделы, в 24 урока они не входят.',
         resetAsk: 'Стереть всё, что ученик сохранил в этом браузере: отметки о пройденных уроках, маршрут из теста, питч, README, чек-лист репетиции, дорогу в ML-инженеры и разминки? Язык и режим проектора останутся.',
         footer: 'Данные: Palmer Penguins (Horst, Hill, Gorman, 2020). Работает офлайн: скачайте папку и откройте <code>index.html</code>.'
@@ -107,7 +110,7 @@
     var L = MLViz.lang;
     var DONE = MLViz.doneList();
     // Отметки основного курса без раздела «Для профи»: от них зависят «Начать / Продолжить» и урок 0
-    function mainDone() { return DONE.filter(function (id) { return PRO.indexOf(id) === -1 && MATH.indexOf(id) === -1 && PY.indexOf(id) === -1; }).length; }
+    function mainDone() { return DONE.filter(function (id) { return PRO.indexOf(id) === -1 && MATH.indexOf(id) === -1 && PY.indexOf(id) === -1 && BASE.indexOf(id) === -1; }).length; }
 
     // Страницы готовых уроков по номеру урока: у урока 13 две страницы, у урока 17 — три
     var BY_LESSON = {};
@@ -117,11 +120,14 @@
     var MATH = [];
     // «Python с нуля» (it.py) — основы Python для новичка, тоже отдельно
     var PY = [];
+    // «Основы Python» (it.base) — отдельный трек до курса ML
+    var BASE = [];
     CATALOG.forEach(function (ph) { ph.items.forEach(function (it) {
       if (it.status !== 'ready') return;
       if (MLViz.isProItem(it)) { PRO.push(it.id); return; }
       if (MLViz.isMathItem(it)) { MATH.push(it.id); return; }
       if (MLViz.isPyItem(it)) { PY.push(it.id); return; }
+      if (MLViz.isBaseItem(it)) { BASE.push(it.id); return; }
       (BY_LESSON[it.lesson] = BY_LESSON[it.lesson] || []).push(it.id);
     }); });
 
@@ -165,7 +171,8 @@
         '<p class="note">' + (next ? MLViz.t(STR, 'nextLine', { l: MLViz.lessonLabel(next), t: tx(next.title) }) : MLViz.t(STR, 'allDone')) + '</p>' +
         '<p class="note">' + MLViz.t(STR, 'progressHint') + '</p>' +
         routeNote() +
-        ((PY.length || MATH.length || PRO.length) ? '<div class="sections">' +
+        ((BASE.length || PY.length || MATH.length || PRO.length) ? '<div class="sections">' +
+          (BASE.length ? sectionProgress(BASE, 'baseProgress', 'baseProgressPlain', 'baseHint') : '') +
           (PY.length ? sectionProgress(PY, 'pyProgress', 'pyProgressPlain', 'pyHint') : '') +
           (MATH.length ? sectionProgress(MATH, 'mathProgress', 'mathProgressPlain', 'mathHint') : '') +
           (PRO.length ? proProgress() : '') +
@@ -220,7 +227,7 @@
     var tx = function (o) { return (o && (o[L] || o.ru)) || ''; };
     // Номер на бирке: «№ 05», у урока из нескольких страниц — «№ 13.1»
     function numLabel(it) {
-      if (MLViz.isProItem(it) || MLViz.isMathItem(it) || MLViz.isPyItem(it)) return MLViz.lessonLabel(it);   // «П 03», «М 02», «Py 01»
+      if (MLViz.isProItem(it) || MLViz.isMathItem(it) || MLViz.isPyItem(it) || MLViz.isBaseItem(it)) return MLViz.lessonLabel(it);   // «П 03», «М 02», «Py 01»
       var p = MLViz.lessonPart(it), n = (p.n < 10 ? '0' : '') + p.n;
       // «№» — обычным шрифтом: в Consolas этого знака нет, и он рисуется как «IF»
       return '<span class="no">№</span>' + n + (p.m > 1 ? '.' + p.k : '');
@@ -266,7 +273,7 @@
     }
     // Фаза: «Фаза 1 · Данные» → маленькая подпись «Фаза 1» и заголовок «Данные»
     function phaseParts(ph) {
-      var full = tx(ph.phase), main = !(ph.pro != null || ph.math || ph.py), k = full.indexOf(' · ');
+      var full = tx(ph.phase), main = !(ph.pro != null || ph.math || ph.py || ph.base), k = full.indexOf(' · ');
       return main && k > 0 ? { n: full.slice(0, k), t: full.slice(k + 3) } : { n: '', t: full };
     }
     var OPEN = {};   // какие свёрнутые фазы ученик раскрыл (до перезагрузки страницы)
@@ -276,7 +283,7 @@
         // Группируем страницы по уроку: у разделов (профи, математика, Python) каждая страница — своя карточка
         var groups = [], byL = {};
         ph.items.forEach(function (it) {
-          var key = it.lesson != null && !(MLViz.isProItem(it) || MLViz.isMathItem(it) || MLViz.isPyItem(it)) ? 'L' + it.lesson : it.id;
+          var key = it.lesson != null && !(MLViz.isProItem(it) || MLViz.isMathItem(it) || MLViz.isPyItem(it) || MLViz.isBaseItem(it)) ? 'L' + it.lesson : it.id;
           if (!byL[key]) { byL[key] = []; groups.push(byL[key]); }
           byL[key].push(it);
         });
@@ -284,7 +291,7 @@
         var cards = groups.map(function (g, i) { return card(g, next, sp[i]); }).join('');
         var P = phaseParts(ph), id = 'ph' + pi;
         var nDone = groups.filter(function (g) { return g.filter(req).every(function (x) { return x.status === 'ready' && isDone(x.id); }); }).length;
-        var anchor = ph.pro != null ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : '';
+        var anchor = ph.pro != null ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : ph.base ? ' id="base"' : '';
         // Пройденная фаза сворачивается в одну строку; нажатие (или Enter) раскрывает её
         if (nDone === groups.length) {
           var open = !!OPEN[id];
@@ -334,7 +341,7 @@
     renderProgress();
     renderCatalog();
     // Ссылка «К разделу Для профи» (index.html#pro): каталог рисуется скриптом, поэтому прокручиваем сами
-    var anchor = /^#(pro|math|python)$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+    var anchor = /^#(pro|math|python|base)$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
     if (anchor) anchor.scrollIntoView();
   </script>
 </body>

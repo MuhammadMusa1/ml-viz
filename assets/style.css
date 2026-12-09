@@ -1087,6 +1087,25 @@ details.dev > summary { cursor: pointer; font-weight: 700; color: var(--text-2);
 /* Вопрос «правда или миф» в конце игры (E12): блоки раунда страницы на это время скрыты */
 .myth-on > :not(#gameStep):not(.game-progress):not(.myth-round):not(#gameResult):not(#nextBtn) { display: none !important; }
 /* «Напиши сам» (H6, Python с нуля): поле для своего кода, проверки, сверка вывода */
+/* Трассировка (трек «Основы Python»): таблица значений переменных по строкам */
+.trace-tbl { border-collapse: collapse; width: 100%; font-family: var(--font-code); font-size: var(--fs-code); }
+.trace-tbl th, .trace-tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; vertical-align: middle; }
+.trace-tbl thead th { color: var(--text-2); font-family: var(--font); font-weight: 600; }
+.trace-tbl tbody th { color: var(--text-muted); font-weight: 400; }
+.trace-tbl td.same { color: var(--text-muted); }
+.trace-tbl td.given { color: var(--text-2); }
+.trace-tbl .trace-in { width: 100%; min-width: 4.5em; min-height: 40px; box-sizing: border-box; font: inherit; text-align: center;
+  background: var(--surface-1); color: var(--text-strong); border: 1px solid var(--control-line); border-radius: var(--r-xs); padding: 4px; }
+.trace-tbl td.right { box-shadow: inset 0 0 0 2px var(--accent); }
+.trace-tbl td.wrong .trace-in { text-decoration: line-through; border-style: dashed; }
+.trace-tbl .trace-want { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; color: var(--accent-text); }
+.trace-tbl .trace-want svg { width: 14px; height: 14px; }
+@media (max-width: 600px) {
+  .trace-tbl th, .trace-tbl td { padding: 4px; }
+  .trace-tbl .trace-in { min-width: 2.6em; min-height: 44px; }
+}
+.write-task .write-level { margin-left: var(--s-2); letter-spacing: 2px; }
+.write-run { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .write-task { margin-top: var(--s-6); padding: var(--s-5); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-l); }
 .write-task .task-tag { display: inline-block; margin: 0; background: var(--paper); color: var(--ink); border-radius: var(--r-xs);
   font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 700; padding: 5px 12px; }

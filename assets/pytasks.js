@@ -19,7 +19,9 @@
     ru: {
       codeAria: 'Код программы с номерами строк',
       step: 'Задание {i} из {n}', next: 'Дальше', finish: 'Итог', finishTitle: 'Итог', again: 'Сыграть ещё',
-      askOut: 'Что выведет программа?', askBug: 'В какой строке ошибка?', askParsons: 'Собери программу', askRecap: 'Вспомни прошлые уроки', recapOf: 'Вопрос по уроку {n}',
+      askOut: 'Что выведет программа?', askBug: 'В какой строке ошибка?', askParsons: 'Собери программу', askTrace: 'Заполни таблицу: что в переменных после каждой строки?',
+      hintTrace: 'Выполни программу сам, строка за строкой. Пустая клетка — на этой строке переменной присвоили значение (новое или то же самое): впиши его. «—» — на этой строке переменная не менялась. Текст пиши без кавычек. Enter — следующая клетка.',
+      traceLabel: 'Таблица значений', traceLine: '№', traceOut: 'Вывод', traceAria: 'Строка {line}: {v}', askRecap: 'Вспомни прошлые уроки', recapOf: 'Вопрос по уроку {n}',
       hintRecap: 'Вопрос по уроку {n}. Сначала вспомни, потом выбирай.',
       hintOut: 'Сначала подумай, потом выбирай.', keysOut: 'Можно нажать A–{last} на клавиатуре, Enter — проверить.',
       markRight: 'Правильно', markYours: 'Твой ответ', hintVote: 'Голосуйте руками: {l}?', or: 'или',
@@ -56,7 +58,10 @@
       // «Напиши сам» (H6)
       writeTitle: 'Напиши сам',
       writeRules: 'Здесь код пишешь ты. Сайт не запускает Python, поэтому проверяет похожие ошибки и нужные части программы, а настоящую проверку делает твой Python: запусти код в Thonny или Colab и сравни вывод с тем, что напечатал Python у нас. Thonny — простая программа для Python на компьютере (thonny.org, ставится один раз, работает без интернета); Colab — Python прямо в браузере (нужны интернет и Google-аккаунт).',
-      writeTag: 'Задание {i} из {n}', writeCheck: 'Проверить', writeCopy: 'Скопировать код', writeCopied: 'Скопировано',
+      writeTag: 'Задание {i} из {n}', writeLevel: 'Уровень', writeLevelNote: '★ — по образцу из урока, ★★ — нужно сообразить, ★★★ — сначала реши на бумаге: что на входе, что на выходе, какие шаги.',
+      writeRunsOk: 'Похоже на решение! Теперь главная проверка: запусти программу в Thonny или Colab {n} раза — с каждым набором чисел ниже (вводи их по одному, после каждого — Enter) — и вставь, что напечатал Python. Строки с тем, что ты вводил, можно не стирать: сайт сравнит последние строки.',
+      writeRun: 'Запуск {i}: введи {inp}', writeRunWant: 'Python должен напечатать:', writeRunsAll: '✓ Все {n} запуска совпали с настоящим Python. Задание решено!',
+      writeRunsOut: 'Вывод эталона (записан настоящим Python) для каждого набора чисел:', writeRunIn: 'Ввод: {inp}', writeCheck: 'Проверить', writeCopy: 'Скопировать код', writeCopied: 'Скопировано',
       writeSolution: 'Показать решение', writeSolutionNote: 'Сначала попробуй сам — так запоминается лучше.',
       writeKeys: 'Отступ — 4 пробела. После строки с двоеточием Enter сам ставит отступ, а чтобы выйти из блока (например, к <code>else</code>), нажми Backspace — он уберёт все 4 пробела. Tab — отступ; Esc, потом Tab — выйти из поля.', writeAria: 'Твой код, задание {i}',
       writeEmpty: 'Поле пустое — напиши программу.',
@@ -93,6 +98,9 @@
       chk_class: 'класс <code>class Имя:</code>', chk_init: '<code>def __init__(self, ...)</code>', chk_self: 'атрибут <code>self.имя = ...</code>',
       ban_sum: 'без готовой <code>sum()</code> — посчитай циклом', ban_manyprint: 'один <code>print</code> внутри цикла, а не пять',
       ban_literal: 'ответ посчитан, а не напечатан готовым текстом',
+      chk_input: 'ввод: <code>input()</code>', chk_intInput: 'число из ввода: <code>int(input())</code> — <code>input</code> всегда даёт текст',
+      chk_floordiv: 'целая часть от деления: <code>//</code>', chk_mod: 'остаток: <code>%</code>', chk_round: '<code>round(...)</code>',
+      ban_strDigits: 'цифры — арифметикой (<code>//</code> и <code>%</code>), а не через текст <code>str(...)</code>',
       chk_text: 'текст — в кавычках: <code>name = "Gentoo"</code>', chk_range2: '<code>range(1, 6)</code> — два числа: с чего начать и где остановиться (не включая)',
       ban_printInLoop: '<code>print(total)</code> — после цикла, без отступа: иначе он напечатает сумму на каждом шаге',
       chk_range16: '<code>range(1, 6)</code>: с 1 до 6, сама 6 не входит — так напечатается и 5',
@@ -108,7 +116,7 @@
 
   // Подсветка Python: ключевые слова, строки, числа, встроенные функции, комментарии.
   // Цвета пастельные и только внутри кода — интерфейс и данные ими не красим
-  var HL = /(f?"[^"]*"|'[^']*')|(#.*$)|\b(def|return|if|elif|else|for|in|while|not|is|and|or|None|True|False|import|from|as|try|except|finally|raise|with|break|continue)\b|\b(print|len|abs|sorted|sum|range|min|max|round|float|int|str|list|zip|type)\b(?=\()|\b(\d+(?:\.\d+)?)\b/g;
+  var HL = /(f?"[^"]*"|'[^']*')|(#.*$)|\b(def|return|if|elif|else|for|in|while|not|is|and|or|None|True|False|import|from|as|try|except|finally|raise|with|break|continue)\b|\b(print|len|abs|sorted|sum|range|min|max|round|float|int|str|list|zip|type|input)\b(?=\()|\b(\d+(?:\.\d+)?)\b/g;
   function hl(line) {
     var out = '', last = 0, m;
     HL.lastIndex = 0;
@@ -231,6 +239,60 @@
       var k = 'tip_' + t.id, s = T(k);
       return s && s !== k ? '<span class="task-tip"><b>' + U('tip') + '</b> ' + s + '</span>' : '';
     }
+    // «Трассировка» (трек «Основы Python»): ученик сам заполняет таблицу — что лежит в переменных после каждой строки.
+    // Строки таблицы и значения записал настоящий Python (tools/build_base.py). Пустая клетка — переменная изменилась
+    // на этой строке (впиши новое значение), «—» — не изменилась; часть клеток (простое присваивание числа) уже заполнена
+    function traceNorm(s) { return String(s).trim().replace(/^(['"])(.*)\1$/, '$2').replace(/\s+/g, ' '); }
+    function roundTrace(q, t) {
+      layout();
+      el('ask').textContent = U('askTrace');
+      el('hint').innerHTML = tipHtml(t) + U('hintTrace');
+      el('answerLabel').textContent = U('traceLabel');
+      el('code').innerHTML = codeHtml(t.code);
+      var box = el('answer'), done = false, inputs = [];
+      box.className = 'trace-answer';
+      var head = '<tr><th scope="col">' + U('traceLine') + '</th>' + t.vars.map(function (v) { return '<th scope="col"><code>' + esc(v) + '</code></th>'; }).join('') +
+        (t.printed ? '<th scope="col">' + U('traceOut') + '</th>' : '') + '</tr>';
+      var body = t.rows.map(function (r, ri) {
+        var cells = r.cells.concat(t.printed ? [r.out] : []);
+        return '<tr><th scope="row">' + r.line + '</th>' + cells.map(function (c, ci) {
+          if (c == null) return '<td class="same">—</td>';
+          if (c.given) return '<td class="given">' + esc(traceNorm(c.v)) + '</td>';
+          var name = ci < t.vars.length ? t.vars[ci] : U('traceOut');
+          return '<td><input type="text" class="trace-in" data-r="' + ri + '" data-c="' + ci + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
+            U('traceAria', { line: r.line, v: esc(name) }) + '"></td>';
+        }).join('') + '</tr>';
+      }).join('');
+      box.innerHTML = '<div class="tbl-wrap"><table class="trace-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+        '<div class="row check-row"><button type="button" class="primary" id="checkBtn">' + U('check') + '</button></div>';
+      inputs = [].slice.call(box.querySelectorAll('.trace-in'));
+      function want(inp) { var r = t.rows[+inp.dataset.r], c = +inp.dataset.c; return c < t.vars.length ? r.cells[c].v : r.out.v; }
+      function check() {
+        if (done) return;
+        done = true;
+        var ok = true;
+        inputs.forEach(function (inp) {
+          var w = traceNorm(want(inp)), good = traceNorm(inp.value) === w;
+          if (!good) ok = false;
+          inp.disabled = true;
+          var td = inp.parentNode;
+          td.classList.add(good ? 'right' : 'wrong');
+          if (!good) td.insertAdjacentHTML('beforeend', '<span class="trace-want">' + MLViz.icon('check') + esc(w) + '</span>');
+        });
+        el('checkBtn').parentNode.hidden = true;   // после ответа главная кнопка — «Дальше»
+        q.data.res[q.i] = ok;
+        q.answer(ok ? 1 : 0, verdict(ok, T('x_' + t.id)));
+      }
+      el('checkBtn').addEventListener('click', check);
+      // Enter в клетке — к следующей клетке, в последней — проверить
+      inputs.forEach(function (inp, k) {
+        inp.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          if (k < inputs.length - 1) inputs[k + 1].focus(); else check();
+        });
+      });
+    }
     // «В какой строке ошибка?»: строки кода — сами кнопки
     function roundBug(q, t) {
       layout();
@@ -324,7 +386,7 @@
     // Итог: счёт, «Повтори» с заданиями, где ошибся, и кнопки. Главная кнопка одна:
     // есть ошибки — «Пройти ошибки ещё раз», нет — «К уроку N» (или «Сыграть ещё», если урока нет)
     function typeLabel(t) {
-      return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'bug' ? 'askBug' : 'askParsons');
+      return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'bug' ? 'askBug' : t.type === 'trace' ? 'traceLabel' : 'askParsons');
     }
     function finalHtml(q) {
       var list = tasks(), all = o.list(), missed = [], good = [], links = 0;
@@ -378,6 +440,7 @@
         if (o.subtitle) MLViz.setBar(U('step', { i: q.i + 1, n: q.n }), o.subtitle());
         if (t.type === 'out' || t.type === 'recap') roundOut(q, t);
         else if (t.type === 'bug') roundBug(q, t);
+        else if (t.type === 'trace') roundTrace(q, t);
         else roundParsons(q, t);
       },
       onEnd: function (q) {
@@ -656,24 +719,37 @@
     try { document.execCommand('copy'); done(); } catch (e) {}
     ta.remove();
   }
+  // Набор входных данных запуска: «8, потом 3»
+  function runInp(r) { return r.inp.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', '); }
+  // Строки вывода без пробелов в конце и без пустых строк по краям
+  function outLines(s) {
+    var a = String(s).replace(/\r/g, '').split('\n').map(function (l) { return l.replace(/\s+$/, ''); });
+    while (a.length && !a[a.length - 1]) a.pop();
+    while (a.length && !a[0]) a.shift();
+    return a;
+  }
   function writer(T, list, after) {
     var box = document.createElement('div');
     box.className = 'py-game py-write'; box.id = 'write';
-    box.innerHTML = '<h2>' + U('writeTitle') + '</h2><p class="note">' + U('writeRules') + '</p>';
+    box.innerHTML = '<h2>' + U('writeTitle') + '</h2><p class="note">' + U('writeRules') + '</p>' +
+      (list.some(function (w) { return w.level; }) ? '<p class="note">' + U('writeLevelNote') + '</p>' : '');
     after.insertAdjacentElement('afterend', box);
     list.forEach(function (w, i) {
       var key = 'mlviz.write.' + w.id, saved = null;
       try { saved = localStorage.getItem(key); } catch (e) {}
       var card = document.createElement('div');
       card.className = 'write-task';
-      card.innerHTML = '<p class="task-tag">' + U('writeTag', { i: i + 1, n: list.length }) + '</p>' +
+      var lvl = w.level ? ' <span class="write-level" title="' + U('writeLevel') + '">' + new Array(w.level + 1).join('★') + '</span>' : '';
+      card.innerHTML = '<p class="task-tag">' + U('writeTag', { i: i + 1, n: list.length }) + lvl + '</p>' +
         '<p class="write-goal">' + T('w_' + w.id) + '</p>' +
         '<textarea class="write-code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + U('writeAria', { i: i + 1 }) + '"></textarea>' +
         '<p class="note mt-2">' + U('writeKeys') + '</p>' +
         '<div class="row mt-2"><button type="button" class="w-check">' + U('writeCheck') + '</button><button type="button" class="w-copy">' + U('writeCopy') + '</button></div>' +
         '<div class="write-result" role="status"></div>' +
         '<details class="write-sol mt-3"><summary>' + U('writeSolution') + '</summary><p class="note">' + U('writeSolutionNote') + '</p>' +
-        '<pre class="code">' + codeHtml(w.solution) + '</pre><p class="sub mt-3">' + U('writeOut') + '</p><pre class="py-out">' + esc(w.out) + '</pre></details>';
+        '<pre class="code">' + codeHtml(w.solution) + '</pre>' + (w.runs
+          ? '<p class="sub mt-3">' + U('writeRunsOut') + '</p>' + w.runs.map(function (r) { return '<p class="note">' + U('writeRunIn', { inp: runInp(r) }) + '</p><pre class="py-out">' + esc(r.out) + '</pre>'; }).join('')
+          : '<p class="sub mt-3">' + U('writeOut') + '</p><pre class="py-out">' + esc(w.out) + '</pre>') + '</details>';
       box.appendChild(card);
       var ta = card.querySelector('textarea'), res = card.querySelector('.write-result'), escNext = false;
       ta.value = saved != null ? saved : w.starter;
@@ -713,14 +789,30 @@
           '<p class="sub mt-2">' + U('writeNeedTitle') + '</p><ul class="write-checks">' + checks.map(function (c) {
             return '<li class="' + (c.ok ? 'ok' : 'no') + '"><span aria-hidden="true">' + (c.ok ? '✓' : '✕') + '</span> ' + c.label + '</li>';
           }).join('') + '</ul>';
-        if (allOk) html += '<p class="mt-3">' + U('writeOk') + '</p><pre class="py-out">' + esc(w.out) + '</pre>' +
+        if (allOk && w.runs) html += '<p class="mt-3">' + U('writeRunsOk', { n: w.runs.length }) + '</p>' + w.runs.map(function (r, k) {
+            return '<div class="write-run"><p class="sub mt-3">' + U('writeRun', { i: k + 1, inp: runInp(r) }) + '</p><p class="note">' + U('writeRunWant') + '</p><pre class="py-out">' + esc(r.out) + '</pre>' +
+              '<label class="sub mt-2" for="paste_' + w.id + '_' + k + '">' + U('writePaste') + '</label>' +
+              '<textarea class="write-paste mt-2" id="paste_' + w.id + '_' + k + '" data-k="' + k + '" rows="3" spellcheck="false"></textarea></div>';
+          }).join('') + '<div class="row mt-2"><button type="button" class="w-compare">' + U('writeCompare') + '</button></div><div class="write-cmp"></div>';
+        else if (allOk) html += '<p class="mt-3">' + U('writeOk') + '</p><pre class="py-out">' + esc(w.out) + '</pre>' +
           '<label class="sub mt-3" for="paste_' + w.id + '">' + U('writePaste') + '</label>' +
           '<textarea class="write-paste mt-2" id="paste_' + w.id + '" rows="3" spellcheck="false"></textarea>' +
           '<div class="row mt-2"><button type="button" class="w-compare">' + U('writeCompare') + '</button></div><p class="write-cmp"></p>';
         else html += '<p class="mt-3">' + U('writeNotYet') + '</p>';
         res.innerHTML = html;
         var cmp = res.querySelector('.w-compare');
-        if (cmp) cmp.addEventListener('click', function () {
+        if (cmp && w.runs) cmp.addEventListener('click', function () {
+          // Сравниваем последние строки: выше в окне Thonny — числа, которые ученик вводил
+          var msgs = [], all = true;
+          w.runs.forEach(function (r, k) {
+            var want = outLines(r.out), got = outLines(res.querySelector('textarea[data-k="' + k + '"]').value), m = null;
+            if (got.length < want.length) m = U('writeDiffLen', { a: want.length, b: got.length });
+            else { got = got.slice(got.length - want.length); for (var j = 0; j < want.length; j++) if (want[j] !== got[j]) { m = U('writeDiff', { n: j + 1, a: esc(want[j]), b: esc(got[j]) }); break; } }
+            if (m) { all = false; msgs.push('<li>' + U('writeRun', { i: k + 1, inp: runInp(r) }) + ': ' + m + '</li>'); }
+          });
+          res.querySelector('.write-cmp').innerHTML = all ? '<p>' + U('writeRunsAll', { n: w.runs.length }) + '</p>' : '<ul class="write-syn">' + msgs.join('') + '</ul>';
+        });
+        if (cmp && !w.runs) cmp.addEventListener('click', function () {
           var norm = function (s) { return s.replace(/\r/g, '').split('\n').map(function (l) { return l.replace(/\s+$/, ''); }).filter(function (l, k, all) { return l || k < all.length - 1; }); };
           var want = norm(w.out), got = norm(res.querySelector('.write-paste').value.replace(/\s+$/, '')), msg = U('writeSame');
           if (want.length !== got.length) msg = U('writeDiffLen', { a: want.length, b: got.length });
@@ -738,10 +830,12 @@
     MLViz.applyI18n(STR);
     var T = function (k, v) { return MLViz.t(STR, k, v); };
     var id = (location.pathname.match(/\/viz\/([^\/]+)\//) || [])[1];
-    var data = window.PYSTART[id];
+    var data = (window.PYBASE || {})[id] || window.PYSTART[id];   // трек «Основы Python» — data/base.js
     // Подписи кнопок и игры — общие для всех страниц раздела
     [['demoTitle', 'demoTitle'], ['backBtn', 'back'], ['stepBtn', 'stepBtn'], ['resetBtn', 'reset'], ['endBtn', 'end'],
       ['gameTitle', 'gameTitle'], ['gameRules', 'gameRules'], ['panelNote', 'panelNote']].forEach(function (x) { el(x[0]).textContent = U(x[1]); });
+    // Своё описание игры (в треке «Основы Python» есть трассировка) — gameRules в STR страницы
+    if (T('gameRules') !== 'gameRules') el('gameRules').textContent = T('gameRules');
     if (data.files && el('files')) filesBox(data.files);
     var st = stepper({ T: T, demos: data.demos });
     var g = game({
