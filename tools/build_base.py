@@ -65,7 +65,16 @@ def build_trace(t):
     steps = trace(code)
     tree = ast.parse(code)
     # Строка «имя = число» — простое присваивание: такую клетку даём заполненной (это не вычисление)
-    given_lines = {n.lineno for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)}
+    # «имя = готовое значение» (число, текст, список / кортеж / словарь из готовых значений) — клетка заполнена заранее
+    def literal(v):
+        try:
+            ast.literal_eval(v)
+            return True
+        except (ValueError, TypeError, SyntaxError, RecursionError):
+            return False
+    # только «имя = …»: у d["k"] = 1 или a[0] = 5 клетка — это вопрос, а не подсказка
+    given_lines = {n.lineno for n in tree.body if isinstance(n, ast.Assign) and literal(n.value)
+                   and all(isinstance(tg, ast.Name) for tg in n.targets)}
     # Какие переменные строка присваивает (a = …, a += …): такая клетка — для ученика, даже если значение не поменялось
     assigned = {}
     for n in ast.walk(tree):

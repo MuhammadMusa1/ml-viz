@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Списки глубже · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/base.js"></script>
+  <script>
+    // Трек «Основы Python», Б 13. Тексты страницы; программы, шаги, ответы и выводы «Напиши сам» — в data/base.js
+    // (их записал настоящий Python: tools/build_base.py). Ключи — как в «Python с нуля» (ex_, exb_, x_, g_, topic_, w_).
+    var STR = {
+      ru: {
+        title: "Списки глубже",
+        analogy: "<b>Список — поезд из вагонов.</b> У каждого вагона номер с нуля, в вагоне лежит значение. Вагоны можно прицепить в конец (<code>append</code>), вставить в середину (<code>insert</code>), отцепить (<code>pop</code>, <code>remove</code>) и переставить по порядку (<code>sort</code>). А <code>b = a</code> — не второй поезд, а вторая табличка на том же самом поезде.",
+        exb_l13x: "Добавить и убрать",
+        ex_l13x: "<code>append</code> цепляет «сыр» в конец, <code>insert(0, ...)</code> вставляет «чай» на место 0 — остальные сдвигаются. <code>remove(\"молоко\")</code> убирает по значению, <code>pop()</code> — последний элемент и отдаёт его: он попадает в <code>last</code>. Список меняется на месте — присваивать результат <code>append</code> не нужно.",
+        exb_l13y: "sorted и sort",
+        ex_l13y: "<code>sorted(prices)</code> делает <b>новый</b> отсортированный список, старый не трогает. <code>prices.sort()</code> сортирует <b>сам список</b> и ничего не возвращает: в <code>res</code> попадает <code>None</code>. Поэтому <code>print(prices.sort())</code> печатает None.",
+        exb_l13z: "b = a — не копия",
+        ex_l13z: "<code>b = a</code> — второе имя того же списка: после <code>a.append(4)</code> b тоже «вырос». <code>a.copy()</code> — настоящая копия, отдельный список: c остался <code>[1, 2, 3]</code>. Посмотри на коробки переменных после строки 4: меняются сразу a и b.",
+        gameRules: "10 заданий: «что выведет?», «где ошибка?», «какую ошибку напишет Python?», «собери программу» и трассировка — таблица, что лежит в переменных после каждой строки. За верный ответ — 1 очко, попытка одна. После ответа — объяснение, в конце — итог и темы, которые стоит повторить.",
+        topic_slice: "срезы и номера: конец не входит, номера с нуля",
+        topic_sort: "sort меняет список и возвращает None, sorted — новый список",
+        topic_copy: "b = a — не копия; копия — a.copy()",
+        topic_change: "append, insert, remove, pop",
+        topic_search: "in, index, count",
+        x_l13a: "<code>nums[1:3]</code> — элементы с номерами 1 и 2: <code>[20, 30]</code>, номер 3 не входит. <code>nums[-2:]</code> — два последних: <code>[40, 50]</code>.",
+        x_l13b: "<code>sort()</code> сортирует список на месте и возвращает <code>None</code> — его и печатает print. Отсортированный список был бы в nums: <code>nums.sort()</code>, потом <code>print(nums)</code>.",
+        x_l13c: "<code>b = a</code> не копирует: a и b — два имени одного списка. <code>b.append(3)</code> меняет этот список, и print(a) показывает <code>[1, 2, 3]</code>.",
+        x_l13d: "<code>remove(5)</code> убирает только <b>первую</b> пятёрку. Вторая остаётся: <code>[3, 5, 4]</code>. Убрать все — цикл <code>while 5 in marks: marks.remove(5)</code>.",
+        x_l13e: "<code>pop(0)</code> снимает элемент с номером 0 — «Али» — и отдаёт его в first. В очереди остаются двое: <code>Али 2</code>. <code>pop()</code> без числа снял бы последнего.",
+        x_l13f: "<code>index</code> находит номер <b>первого</b> «вт» — 1. <code>count</code> считает все «вт» — 2. «пт» в списке нет — False. Вывод: <code>1 2 False</code>.",
+        x_l13g: "Числа 16 в списке нет — <code>remove(16)</code> падает: на строке 3 ValueError (list.remove(x): x not in list). Перед remove проверяют: <code>if 16 in nums</code>.",
+        x_l13h: "В списке 3 элемента, номера 0, 1, 2. <code>len(marks)</code> = 3 — такого номера нет: IndexError. Последний — <code>marks[-1]</code> или <code>marks[len(marks) - 1]</code>.",
+        g_l13i: "Она добавляет в список цену 10, сортирует и печатает самую маленькую и самую большую цену: <code>10 40</code>.",
+        x_l13i: "Сначала список, потом <code>append(10)</code>, потом <code>sort()</code> — иначе 10 окажется в конце, и <code>prices[0]</code>, <code>prices[-1]</code> будут не минимумом и максимумом.",
+        x_l13t: "Строка 2: b — то же, что a: [5, 2]. Строка 3: <code>a.append(7)</code> меняет <b>и a, и b</b> — это один список: [5, 2, 7]. Строка 4: c — копия [5, 2, 7]. Строка 5: <code>c.pop(0)</code> меняет только копию: [2, 7]. Печать: <code>3 2</code>.",
+        w_w13a: "Программа читает строку чисел через пробел. Напечатай, сколько их, первое и последнее. Пример: <code>4 8 15 16</code> → <code>4 4 16</code>. Подсказка: <code>input().split()</code>.",
+        w_w13b: "В строке — оценки через пробел, на следующей строке — новая оценка. Добавь её в список и напечатай список по возрастанию (числами!). Пример: <code>5 3 4</code> и <code>2</code> → <code>[2, 3, 4, 5]</code>. Помни: <code>sort()</code> возвращает None.",
+        w_w13c: "Список покупок — слова через пробел, на следующей строке — товар, который уже купили. Убери из списка <b>все</b> такие товары и напечатай список. Товара может и не быть в списке — программа не должна падать. Пример: <code>хлеб сыр хлеб чай</code> и <code>хлеб</code> → <code>['сыр', 'чай']</code>.",
+        w_w13d: "Цены через пробел. Напечатай сначала исходный список <b>в том же порядке</b>, потом три самые низкие цены по возрастанию. Пример: <code>50 20 80 10 30</code> → <code>[50, 20, 80, 10, 30]</code>, потом <code>[10, 20, 30]</code>. Подсказка: отсортируй копию.",
+        w_w13e: "Очередь — имена через пробел, потом число <code>k</code>. k раз первый в очереди уходит в конец. Напечатай очередь через пробел. k бывает и больше длины очереди. Пример: <code>1 2 3 4 5</code> и <code>2</code> → <code>3 4 5 1 2</code>. Сначала на бумаге: что делает один «круг» — какой элемент снять и куда поставить?",
+        w_w13f: "Числа через пробел (бывают одинаковые и отрицательные, хотя бы два разных). Напечатай второе по величине <b>разное</b> число. Пример: <code>5 9 3 9 7</code> → <code>7</code> (девятка — самое большое, вторая девятка — то же число). Сначала на бумаге: почему <code>nums[-2]</code> после сортировки здесь не подходит?",
+        chk_b13_split: "список из строки: <code>input().split()</code>",
+        chk_b13_sortAny: "сортировка: <code>.sort()</code> или <code>sorted(...)</code>",
+        ban_b13_printSort: "не печатать результат <code>.sort()</code> — он None",
+        chk_b13_remove: "убрать по значению: <code>.remove(...)</code>",
+        chk_b13_copy: "копия списка: <code>.copy()</code> (или <code>sorted(...)</code>)",
+        chk_b13_pop: "снять элемент: <code>.pop(...)</code>",
+        howTitle: "Как это работает",
+        howBody: "<ol>" +
+          "<li><b>Номера и срезы</b> — как у строк: с нуля, <code>a[-1]</code> — последний, <code>a[1:3]</code> — номера 1 и 2. Номера за концом нет — IndexError. Но список, в отличие от строки, <b>можно менять</b>: <code>a[0] = 7</code>.</li>" +
+          "<li><b>Добавить и убрать.</b> <code>append(x)</code> — в конец, <code>insert(i, x)</code> — на место i. <code>remove(x)</code> — убрать <b>первое</b> x (нет x — ValueError), <code>pop()</code> — снять последний и отдать его, <code>pop(0)</code> — первый.</li>" +
+          "<li><b>Найти.</b> <code>x in a</code> — есть ли (True / False), <code>a.index(x)</code> — номер первого x, <code>a.count(x)</code> — сколько раз. Перед index и remove полезно проверить <code>if x in a</code>.</li>" +
+          "<li><b>sort и sorted.</b> <code>a.sort()</code> меняет сам список и возвращает None. <code>sorted(a)</code> даёт новый список, a не трогает. Числа из <code>split()</code> — это текст: \"10\" &lt; \"9\" (сравнение по буквам), поэтому сначала <code>int</code>.</li>" +
+          "<li><b>b = a — не копия.</b> Обе переменные смотрят на один список: изменение через b видно в a. Отдельный список — <code>b = a.copy()</code> (или <code>a[:]</code>).</li>" +
+          "</ol>",
+        mlTitle: "Где это пригодится",
+        mlBody: "<ul><li>Список — основа таблиц: столбец в pandas (урок 2) — это «умный список» значений.</li><li>Сортировка и срезы — «топ-3», «5 ближайших соседей» в KNN (урок 5): отсортировали расстояния и взяли первые K.</li><li>Ловушка «b = a — не копия» встречается и в pandas: изменил «копию» таблицы — изменилась исходная. Там тоже нужен <code>.copy()</code>.</li></ul>",
+        tryTitle: "Попробуй сам",
+        tryBody: "<ol>" +
+          "<li>В примере «Добавить и убрать» что будет в cart, если <code>remove(\"молоко\")</code> заменить на <code>remove(\"кофе\")</code>?</li>" +
+          "<li>В примере «sorted и sort» как отсортировать цены по убыванию? Найди в «Как это работает» или попробуй <code>sort(reverse=True)</code>.</li>" +
+          "<li>В примере «b = a — не копия» замени <code>c = a.copy()</code> на <code>c = a[:]</code>. Изменится ли вывод?</li>" +
+          "<li>Список <code>[\"10\", \"9\", \"2\"]</code> после <code>sort()</code> стал <code>['10', '2', '9']</code>. Почему и как получить 2, 9, 10?</li>" +
+          "</ol>",
+        teacherTitle: "Для учителя",
+        teacherBody: "<p><b>Главная мысль.</b> Список меняется на месте: методы добавляют, убирают и сортируют сам список; <code>b = a</code> даёт второе имя тому же списку, а копию делает <code>.copy()</code>.</p>" +
+          "<p><b>Данные.</b> Три пошаговых примера (корзина покупок, sort против sorted, копия против второго имени), 10 заданий игры (ловушки: <code>print(a.sort())</code> печатает None, remove убирает только первое, <code>b = a</code> — не копия, номер за концом) и 6 задач «Напиши сам» со списком чисел или слов в одной строке (<code>input().split()</code>). Наборы ловят сортировку текста вместо чисел (\"10\" раньше \"9\"), одиночный remove вместо всех и <code>b = a</code> вместо копии.</p>" +
+          "<p><b>Как использовать.</b> 0–10 мин: «поезд» на доске — класс выполняет append, insert, pop и называет номера вагонов после каждого шага. 10–25: примеры по шагам; в «b = a — не копия» остановиться после строки 4 и спросить, что в b. 25–40: игра и задачи ★ и ★★. Дома — ★★★: сначала на бумаге один «круг» цикла.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Почему <code>print(nums.sort())</code> печатает None?</b><br>sort меняет сам список и ничего не возвращает. Печатать надо список после сортировки: <code>nums.sort()</code>, потом <code>print(nums)</code>. <span class=\"err\">Ошибаются: пишут <code>nums = nums.sort()</code> — и теряют список, в nums оказывается None.</span></li>" +
+          "<li><b>Чем <code>b = a</code> отличается от <code>b = a.copy()</code>?</b><br>Первое — второе имя того же списка, второе — новый список с теми же значениями. <span class=\"err\">Ошибаются: «сохраняют» список через <code>b = a</code>, меняют a и удивляются, что «сохранённое» тоже изменилось.</span></li>" +
+          "<li><b>Почему <code>[\"10\", \"9\"]</code> сортируется «неправильно»?</b><br>Это строки: сравнение по первой букве, «1» раньше «9». Сначала превратить в числа — <code>int</code> в цикле с <code>append</code>. <span class=\"err\">Ошибаются: забывают, что <code>split()</code> даёт текст, и проверяют только на однозначных числах — там ошибка не видна.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>remove(\"кофе\")</b><br>Кофе в списке нет — программа упадёт на этой строке: ValueError. <span class=\"err\">Ошибаются: ждут, что remove «молча ничего не сделает».</span></li>" +
+          "<li><b>По убыванию</b><br><code>prices.sort(reverse=True)</code> или <code>sorted(prices, reverse=True)</code>: <code>[30, 12, 5]</code>. <span class=\"err\">Ошибаются: сортируют и берут <code>[-1]</code> вместо разворота всего списка.</span></li>" +
+          "<li><b>a[:]</b><br>Нет: срез от начала до конца — тоже новый список, c остаётся <code>[1, 2, 3]</code>. <span class=\"err\">Ошибаются: путают <code>a[:]</code> (копия) и <code>a</code> (тот же список).</span></li>" +
+          "<li><b>['10', '2', '9']</b><br>Это строки, их сравнивают по первой букве: «1» &lt; «2» &lt; «9». Превратить в числа: <code>int</code> для каждого (цикл с append), потом sort — <code>[2, 9, 10]</code>. <span class=\"err\">Ошибаются: думают, что Python «сам видит» числа в кавычках.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Thonny (ставится один раз, работает без интернета) или Colab (нужны интернет и Google-аккаунт).</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров, ответы заданий, таблицу трассировки и выводы «Напиши сам» пишет <code>tools/build_base.py</code> в <code>data/base.js</code> (урок — <code>tools/base_pages/b13_list.py</code>): запускает каждую программу настоящим Python, каждую задачу — со всеми наборами ввода, и проверяет, что неверные решения (сортировка текста, <code>b = a</code> вместо копии, один remove, <code>nums[-2]</code> при повторах, срез вместо k кругов при k больше длины) ловятся проверкой признаков или хотя бы одним набором. План трека — <code>PYTRACK.md</code>.</p></details>",
+        footer: "Трек «Основы Python». Шаги примеров, ответы заданий и выводы задач записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

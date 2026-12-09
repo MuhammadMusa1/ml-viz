@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вложенные структуры · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/base.js"></script>
+  <script>
+    // Трек «Основы Python», Б 16. Тексты страницы; программы, шаги, ответы и выводы «Напиши сам» — в data/base.js
+    // (их записал настоящий Python: tools/build_base.py). Ключи — как в «Python с нуля» (ex_, exb_, x_, g_, topic_, w_).
+    var STR = {
+      ru: {
+        title: "Вложенные структуры",
+        analogy: "<b>Шкаф с полками.</b> На каждой полке — несколько коробок. Чтобы достать вещь, нужен адрес из двух частей: номер полки и номер коробки на ней. Список списков устроен так же: <code>t[1][0]</code> — вторая полка, первая коробка. А если на полке не коробки по номерам, а подписанные ящики, — это список словарей: <code>books[0][\"name\"]</code>.",
+        exb_a16x: "Таблица оценок",
+        ex_a16x: "<code>marks</code> — список из трёх списков: три ученика, у каждого две оценки. <code>marks[1]</code> — вся строка второго ученика <code>[3, 5]</code>, <code>marks[1][0]</code> — первая оценка в ней. Цикл <code>for row in marks</code> берёт строки по одной: <code>row</code> на каждом круге — целый список.",
+        exb_a16y: "Список словарей",
+        ex_a16y: "Каждая книга — словарь с полями <code>\"name\"</code> и <code>\"pages\"</code>, а все книги — список. Это та же таблица: строка = запись, столбец = поле. Цикл идёт по записям, <code>b[\"pages\"]</code> берёт поле. Последняя строка — генератор списка: «имя каждой книги, если страниц больше 100».",
+        exb_a16z: "Ловушка: одна строка три раза",
+        ex_a16z: "<code>[[0] * 2] * 2</code> не создаёт две строки — он кладёт в список <b>две ссылки на одну и ту же</b> строку. Меняем <code>g[0][0]</code> — меняется и <code>g[1][0]</code>. Генератор <code>[[0] * 2 for i in range(2)]</code> на каждом круге создаёт новую строку — меняется только одна.",
+        gameRules: "11 заданий: «что выведет?», «где ошибка?», «какую ошибку напишет Python?», «собери программу» и трассировка — таблица, что лежит в переменных после каждой строки. За верный ответ — 1 очко, попытка одна. После ответа — объяснение, в конце — итог и темы, которые стоит повторить.",
+        topic_grid: "таблица: t[строка][столбец]",
+        topic_alias: "[[0] * n] * m — копии одной строки",
+        topic_comp: "генератор списка [... for ... if ...]",
+        topic_records: "список словарей: запись[\"поле\"]",
+        topic_loops: "обход таблицы вложенным циклом",
+        x_a16a: "<code>t[1]</code> — вторая строка <code>[4, 5, 6]</code> (счёт с нуля), <code>[0]</code> — первое число в ней: 4. Сначала строка, потом столбец.",
+        x_a16b: "<code>len(t)</code> — сколько строк (2), <code>len(t[0])</code> — сколько чисел в первой строке (3). Всего чисел 6, но <code>len</code> внешнего списка их не считает.",
+        x_a16c: "<code>* 2</code> повторил <b>ссылку</b> на одну строку: обе строки — один и тот же список. Пятёрка видна в обеих. Чтобы строки были разными: <code>[[0] * 3 for i in range(2)]</code>.",
+        x_a16d: "Генератор берёт из <code>a</code> только числа больше 0 (3 и 4) и каждое удваивает: <code>[6, 8]</code>. Отрицательные не попадают совсем — их не заменяют нулями.",
+        x_a16e: "<code>p</code> на каждом круге — целый словарь-запись. <code>p[\"имя\"]</code> берёт поле по ключу. Печать по строке на человека: <code>Ая 13</code>, <code>Бек 15</code>.",
+        x_a16f: "Цикл по словарю идёт по <b>ключам</b>: печатаются <code>хлеб</code> и <code>сыр</code>, без цен. Нужны пары — <code>for k, v in prices.items()</code>.",
+        x_a16g: "Внешний цикл берёт строку, внутренний — каждое число в ней. Копилка проходит все 4 числа: 1 + 2 + 3 + 4 = 10.",
+        x_a16h: "В <code>t</code> только две строки — индексы 0 и 1. <code>t[2]</code> — третьей строки нет: IndexError на строке 3. Строка 2 успела напечатать 2.",
+        x_a16i: "Ключа <code>\"класс\"</code> в словаре нет — KeyError. Список ругается IndexError на номер, словарь — KeyError на ключ. Безопасно: <code>p.get(\"класс\")</code> вернёт None.",
+        g_a16j: "Она печатает все числа таблицы по одному в строке, а в конце <code>конец</code>.",
+        x_a16j: "Таблица — сначала. Внешний <code>for</code> по строкам, внутренний — под ним с отступом, <code>print(x)</code> — ещё глубже. <code>print(\"конец\")</code> без отступа: он после обоих циклов.",
+        x_a16t: "<code>row</code> на каждом круге — целая строка-список: <code>[1, 2]</code>, потом <code>[3, 4]</code>. <code>row[0]</code> — её первое число. s: 0 → 1 → 4. Строка 3 (<code>for</code>) в таблице ещё раз в конце, когда строки кончились.",
+        w_w16a: "Программа читает <code>n</code> — сколько строк в таблице, потом сами строки (числа через пробел), потом номер строки <code>r</code> и номер столбца <code>c</code>, <b>считая с 1</b>. Сохрани таблицу в список списков и напечатай число на этом месте. Пример: 2, <code>1 2 3</code>, <code>4 5 6</code>, 2, 3 → <code>6</code>.",
+        w_w16b: "Программа читает строку чисел через пробел и печатает список квадратов только <b>положительных</b> чисел — генератором списка, без <code>append</code>. Пример: <code>3 -1 4 -2</code> → <code>[9, 16]</code>. Ноль — не положительное.",
+        w_w16c: "Таблица из <code>n</code> строк (числа через пробел, в каждой строке поровну). Напечатай сумму каждого <b>столбца</b> — каждую на своей строке, без <code>sum</code>. Пример: 2, <code>1 2 3</code>, <code>4 5 6</code> → <code>5</code>, <code>7</code>, <code>9</code>.",
+        w_w16d: "Чек из <code>n</code> строк «товар цена количество». Сохрани каждую строку как словарь <code>{\"name\": ..., \"price\": ..., \"count\": ...}</code> в список. Напечатай <code>Итого:</code> и сумму всего чека, потом <code>Дороже всего:</code> и товар с самой большой суммой «цена × количество» (при равенстве — первый). Пример: 3, <code>хлеб 5 3</code>, <code>сыр 30 2</code>, <code>чай 12 1</code> → <code>Итого: 87</code>, <code>Дороже всего: сыр</code>.",
+        w_w16e: "Кинозал: <code>n</code> рядов, каждый — строка из <code>.</code> (свободно) и <code>X</code> (занято), потом <code>k</code> — сколько мест рядом нужно. Найди первый ряд и первое место (с 1), где <code>k</code> свободных мест подряд, и напечатай <code>ряд 2 место 2</code>, иначе <code>нет мест</code>. Пример: 3, <code>XX..X</code>, <code>X...X</code>, <code>.....</code>, 3 → <code>ряд 2 место 2</code>. Сначала на бумаге: что считать при обходе ряда и когда это обнулять — на <code>X</code>? в начале ряда?",
+        w_w16f: "Крестики-нолики: три строки по три символа (<code>X</code>, <code>O</code> или <code>.</code>). Напечатай победителя и как он выиграл: <code>X строка</code>, <code>O столбец</code>, <code>X диагональ</code> — или <code>нет</code>. Пример: <code>XXX</code>, <code>O.O</code>, <code>...</code> → <code>X строка</code>. Сначала на бумаге: сколько всего линий надо проверить и почему ряд из точек — не победа?",
+        chk_b16_split: "числа из строки: <code>input().split()</code>",
+        chk_b16_grid: "таблица по двум номерам: <code>t[i][j]</code>",
+        chk_b16_comp: "генератор списка: <code>[... for ... in ... if ...]</code>",
+        ban_b16_append: "без <code>append</code> — список собирает генератор",
+        chk_b16_dictLit: "запись-словарь: <code>{\"name\": ...}</code>",
+        howTitle: "Как это работает",
+        howBody: "<ol>" +
+          "<li><b>Список списков — таблица.</b> <code>t = [[1, 2, 3], [4, 5, 6]]</code>: <code>t[i]</code> — строка, <code>t[i][j]</code> — число в ней. Сначала строка, потом столбец. Строк — <code>len(t)</code>, столбцов — <code>len(t[0])</code>.</li>" +
+          "<li><b>Обход вложенным циклом.</b> <code>for row in t:</code> и внутри <code>for x in row:</code> — все числа по строкам. Нужны номера — <code>for i in range(len(t))</code> и <code>for j in range(len(t[0]))</code>. По столбцам: внешний цикл по <code>j</code>, внутренний по <code>i</code>.</li>" +
+          "<li><b>Список словарей — таблица с подписанными столбцами.</b> Каждая строка — словарь <code>{\"name\": \"Атлас\", \"pages\": 80}</code>. Цикл по списку берёт запись, <code>b[\"pages\"]</code> — поле. Цикл по самому словарю идёт по ключам, пары — <code>.items()</code>.</li>" +
+          "<li><b>Генератор списка.</b> <code>[x * 2 for x in a if x &gt; 0]</code> — «для каждого x из a, если x &gt; 0, положить x * 2». Это короткая запись цикла с <code>append</code>. Строка таблицы из ввода: <code>[int(x) for x in input().split()]</code>.</li>" +
+          "<li><b>Ловушка ссылок.</b> <code>[[0] * 3] * 3</code> — три ссылки на одну строку: поменял одну — поменялись все. Пустую таблицу делают генератором: <code>[[0] * 3 for i in range(3)]</code>.</li>" +
+          "</ol>",
+        mlTitle: "Где это пригодится",
+        mlBody: "<ul><li>Таблица pandas (Py 06 и урок 2) — это и есть список записей: строка = пингвин, столбец = признак. <code>df.iloc[i, j]</code> — то же, что <code>t[i][j]</code>.</li><li>Картинка для нейросети (урок 15) — сетка чисел, список списков: <code>img[строка][столбец]</code> — яркость точки.</li><li>Ответ API и JSON (Py 07, Py 09) — список словарей: <code>data[\"items\"][0][\"name\"]</code>.</li></ul>",
+        tryTitle: "Попробуй сам",
+        tryBody: "<ol>" +
+          "<li>В примере «Таблица оценок» как напечатать вторую оценку третьего ученика? Какие два номера нужны и почему не 3 и 2?</li>" +
+          "<li>В примере «Список словарей» как напечатать название самой толстой книги? Какой шаблон из Б 10 здесь подходит?</li>" +
+          "<li>В примере «Ловушка» замени <code>* 2</code> на <code>* 3</code> у внешнего списка. Сколько семёрок напечатает первый <code>print</code>?</li>" +
+          "<li>Как генератором получить из <code>marks</code> список средних оценок каждого ученика? Что будет внутри квадратных скобок?</li>" +
+          "</ol>",
+        teacherTitle: "Для учителя",
+        teacherBody: "<p><b>Главная мысль.</b> Таблица в Python — список строк: строка — список чисел (<code>t[i][j]</code>) или словарь-запись (<code>rows[i][\"поле\"]</code>). Обходят её вложенным циклом, а простые преобразования пишут генератором списка.</p>" +
+          "<p><b>Данные.</b> Три пошаговых примера (таблица оценок, список словарей с генератором, ловушка <code>[[0] * 2] * 2</code>), 11 заданий игры (среди ловушек — общая строка, цикл по словарю даёт ключи, IndexError и KeyError) и 6 задач «Напиши сам»: строки таблицы вводятся числами через пробел. Функций ещё нет (Б 17).</p>" +
+          "<p><b>Как использовать.</b> 0–10 мин: на доске сетка 3 × 3 — класс называет «адреса» клеток <code>t[i][j]</code> и спорит, что первое — строка или столбец. 10–25: примеры по шагам, особенно «Ловушка»: перед вторым <code>print</code> класс голосует, где окажется 7. 25–40: игра и задачи ★ и ★★. Дома — ★★★ (кинозал, крестики-нолики): сначала на бумаге.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Что значит <code>t[1][2]</code>?</b><br>Вторая строка (индекс 1), в ней третье число (индекс 2). Сначала строка, потом столбец, счёт с нуля. <span class=\"err\">Ошибаются: читают как «x, y» — сначала столбец — и путают <code>t[i][j]</code> с <code>t[j][i]</code>.</span></li>" +
+          "<li><b>Почему <code>[[0] * 3] * 3</code> — плохая пустая таблица?</b><br>Внешнее <code>* 3</code> повторяет ссылку на одну и ту же строку: изменение одной клетки видно во всех строках. Нужен генератор: <code>[[0] * 3 for i in range(3)]</code>. <span class=\"err\">Ошибаются: думают, что <code>*</code> делает копии, как с числами.</span></li>" +
+          "<li><b>Что даёт <code>for k in d</code>, если <code>d</code> — словарь?</b><br>Только ключи. Значение — <code>d[k]</code>, пары — <code>for k, v in d.items()</code>. <span class=\"err\">Ошибаются: ждут значения или пары «ключ: значение».</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>Вторая оценка третьего ученика</b><br><code>print(marks[2][1])</code> — счёт с нуля: третий ученик — индекс 2, вторая оценка — индекс 1. Выйдет 4. <span class=\"err\">Ошибаются: пишут <code>marks[3][2]</code> — это IndexError.</span></li>" +
+          "<li><b>Самая толстая книга</b><br>Шаблон «максимум» из Б 10: <code>best = books[0]</code>, в цикле <code>if b[\"pages\"] &gt; best[\"pages\"]: best = b</code>, после цикла <code>print(best[\"name\"])</code> — Сказки. <span class=\"err\">Ошибаются: запоминают только число страниц и потом не знают, чьё оно.</span></li>" +
+          "<li><b><code>[[0] * 2] * 3</code></b><br>Три ссылки на одну строку — семёрка во всех трёх: <code>[[7, 0], [7, 0], [7, 0]]</code>, три семёрки. <span class=\"err\">Ошибаются: ждут одну семёрку, как во втором <code>print</code>.</span></li>" +
+          "<li><b>Средние генератором</b><br><code>[(row[0] + row[1]) / 2 for row in marks]</code> или <code>[sum(row) / len(row) for row in marks]</code> → <code>[4.5, 4.0, 4.0]</code>. <span class=\"err\">Ошибаются: пишут <code>for x in row</code> внутри скобок — получается список всех оценок, а не средних.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Thonny (ставится один раз, работает без интернета) или Colab (нужны интернет и Google-аккаунт).</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров, ответы заданий, таблицу трассировки и выводы «Напиши сам» пишет <code>tools/build_base.py</code> в <code>data/base.js</code> (урок — <code>tools/base_pages/b16_nested_data.py</code>): запускает каждую программу настоящим Python, каждую задачу — со всеми наборами ввода, и проверяет, что неверные решения (<code>t[c][r]</code>, счёт с нуля, суммы строк вместо столбцов, копилка вне цикла, <code>&gt;=</code> при равенстве, счётчик без сброса на <code>X</code>, без побочной диагонали, ряд из точек как победа) ловятся проверкой признаков или хотя бы одним набором. План трека — <code>PYTRACK.md</code>.</p></details>",
+        footer: "Трек «Основы Python». Шаги примеров, ответы заданий и выводы задач записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

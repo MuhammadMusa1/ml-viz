@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Строки · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/base.js"></script>
+  <script>
+    // Трек «Основы Python», Б 12. Тексты страницы; программы, шаги, ответы и выводы «Напиши сам» — в data/base.js
+    // (их записал настоящий Python: tools/build_base.py). Ключи — как в «Python с нуля» (ex_, exb_, x_, g_, topic_, w_).
+    var STR = {
+      ru: {
+        title: "Строки",
+        analogy: "<b>Строка — бусы из букв.</b> У каждой бусины свой номер, считать начинают с <b>нуля</b>: в слове \"кот\" буква «к» — номер 0, «т» — номер 2. Можно взять одну бусину (<code>word[0]</code>), кусок нити (<code>word[0:2]</code>) или посчитать, сколько бусин (<code>len(word)</code>). А вот заменить бусину на месте нельзя — бусы собирают заново.",
+        exb_s12x: "Номера и срезы",
+        ex_s12x: "В \"Душанбе\" 7 букв, номера от 0 до 6. <code>word[-1]</code> — последняя буква (минус — счёт с конца). <code>word[0:3]</code> — буквы с номерами 0, 1, 2: конец среза <b>не входит</b>, как у <code>range</code>. <code>word[3:]</code> — с номера 3 до конца.",
+        exb_s12y: "Методы строк",
+        ex_s12y: "<code>strip()</code> убирает пробелы по краям, <code>replace(\" \", \"\")</code> заменяет все пробелы на ничего. Строку они не меняют — возвращают новую, поэтому результат кладём в переменную. <code>count</code> считает, <code>in</code> отвечает True / False, <code>lower</code> и <code>upper</code> меняют регистр.",
+        exb_s12z: "split, f-строки, join",
+        ex_s12z: "<code>split()</code> режет строку по пробелам на части — получается список (подробно — в Б 13), части берём по номеру. Числа из частей — через <code>int(...)</code>. <code>f\"...{name}...\"</code> подставляет значения в фигурные скобки, <code>:.2f</code> — ровно два знака после точки. <code>join</code> склеивает части обратно через любой разделитель.",
+        gameRules: "10 заданий: «что выведет?», «где ошибка?», «какую ошибку напишет Python?», «собери программу» и трассировка — таблица, что лежит в переменных после каждой строки. За верный ответ — 1 очко, попытка одна. После ответа — объяснение, в конце — итог и темы, которые стоит повторить.",
+        topic_index: "номера букв: с нуля, минус — с конца",
+        topic_slice: "срезы: конец не входит",
+        topic_methods: "методы строк: strip, replace, count, split",
+        topic_fstr: "f-строки и :.2f",
+        topic_immutable: "строку нельзя изменить по номеру",
+        x_s12a: "Х у д ж а н д: номер 0 — «Х», номер 1 — «у». С конца: −1 — «д», −2 — «н». Вывод: <code>у н</code>.",
+        x_s12b: "Срез <code>[0:4]</code> — номера 0, 1, 2, 3: «п», «р», «о», «г». Номер 4 не входит. Вывод: <code>прог</code>.",
+        x_s12c: "В строке по 2 пробела слева и справа: 2 + 6 + 2 = 10 символов. <code>strip()</code> убирает пробелы по краям — остаётся «Привет», 6 букв. Вывод: <code>10 6</code>.",
+        x_s12d: "«ма» встречается в «мама» дважды, в «мыла» и «раму» — нет (в «раму» есть «ам», а не «ма»). <code>split()</code> режет по пробелам — 3 слова. Вывод: <code>2 3</code>.",
+        x_s12e: "7 · 3 / 2 = 10.5, а <code>:.2f</code> печатает ровно два знака после точки: <code>Итого: 10.50</code>. Без буквы <code>f</code> перед кавычкой фигурные скобки напечатались бы как есть.",
+        x_s12f: "<code>\"z\" in name</code>: в \"Zarina\" большая Z, а маленькой z нет — False. <code>name.lower()</code> — \"zarina\", в ней две «a». Вывод: <code>False 2</code>.",
+        x_s12g: "В \"кот\" три буквы — номера 0, 1, 2. Номера 3 нет: на строке 3 IndexError (string index out of range). Последняя буква — <code>word[2]</code> или <code>word[-1]</code>.",
+        x_s12h: "Строку нельзя изменить по номеру: TypeError ('str' object does not support item assignment). Новую строку собирают: <code>word = \"п\" + word[1:]</code> или <code>word.replace(\"м\", \"п\")</code>.",
+        g_s12i: "Она убирает пробелы по краям, печатает слово большими буквами (<code>ДУШАНБЕ</code>), потом его длину (<code>7</code>).",
+        x_s12i: "Сначала строка, потом <code>strip()</code> с присваиванием обратно в text — иначе пробелы останутся и длина будет 11. Потом печать: большие буквы, затем длина.",
+        x_s12t: "t = \"Кот\" (пробелы убраны), n = 3, u = \"КОТ\". <code>u[1:]</code> — с номера 1 до конца: \"ОТ\". Печать: <code>К 3 ОТ</code>. Сама s после strip не изменилась — strip вернул новую строку в t.",
+        w_w12a: "Программа читает слово и печатает его первую букву, последнюю букву и длину. Пример: <code>Душанбе</code> → <code>Д е 7</code>.",
+        w_w12b: "Имя ввели как попало: <code>aLI</code>, <code>ZARINA</code>. Напечатай его правильно: первая буква большая, остальные маленькие. Пример: <code>aLI</code> → <code>Ali</code>. Подсказка: <code>name[0]</code> и срез <code>name[1:]</code>.",
+        w_w12c: "Номер телефона вводят с пробелами и дефисами: <code>+992 900-12-34-56</code>. Напечатай номер без пробелов и дефисов, а на второй строке — сколько в нём символов и начинается ли он с <code>+992</code> (True / False). Пример → <code>+992900123456</code>, потом <code>13 True</code>.",
+        w_w12d: "Палиндром — слово, которое читается одинаково с обеих сторон: «шалаш». Программа читает слово и печатает его маленькими буквами и True / False — палиндром ли оно. Большие и маленькие буквы не различать. Пример: <code>Шалаш</code> → <code>шалаш True</code>. Подсказка: срез <code>word[::-1]</code> — слово задом наперёд.",
+        w_w12e: "Программа читает строку из слов, потом число <code>n</code>. Напечатай слова длиннее n букв — каждое на своей строке, а в конце <code>слов: 2</code> — сколько их. Пример: <code>мама мыла раму утром</code> и <code>4</code> → <code>утром</code>, <code>слов: 1</code>. Сначала на бумаге: что на входе, что на выходе, какое слово ровно из n букв — подходит?",
+        w_w12f: "Чек: сначала <code>n</code> — сколько покупок, потом n строк «товар цена количество», цена бывает с точкой. Напечатай для каждой покупки <code>хлеб: 9.00</code> (сумма с двумя знаками), а в конце <code>Итого: 21.00</code>. Пример: 2, <code>хлеб 4.5 2</code>, <code>молоко 12 1</code>. Сначала на бумаге: как из строки достать цену и количество и что из них <code>float</code>, а что <code>int</code>?",
+        chk_b12_split: "разрезать строку на части: <code>.split()</code>",
+        chk_b12_replace: "замена: <code>.replace(...)</code>",
+        chk_b12_case: "регистр: <code>.lower()</code> или <code>.upper()</code>",
+        chk_b12_fstr: "f-строка: <code>f\"...{...}...\"</code>",
+        chk_b12_f2: "два знака после точки: <code>:.2f</code>",
+        howTitle: "Как это работает",
+        howBody: "<ol>" +
+          "<li><b>Номера букв.</b> Счёт с нуля: <code>word[0]</code> — первая буква, <code>word[len(word) - 1]</code> или короче <code>word[-1]</code> — последняя. Номера за концом нет: IndexError.</li>" +
+          "<li><b>Срезы.</b> <code>word[a:b]</code> — с номера a до b, <b>b не входит</b>. Без числа — до края: <code>word[:3]</code> — первые три, <code>word[3:]</code> — всё с номера 3. <code>word[::-1]</code> — задом наперёд (шаг −1).</li>" +
+          "<li><b>Строку нельзя изменить.</b> <code>word[0] = \"п\"</code> — TypeError. Методы <code>strip</code>, <code>replace</code>, <code>lower</code>, <code>upper</code> возвращают <b>новую</b> строку: <code>s = s.strip()</code>, а не просто <code>s.strip()</code>.</li>" +
+          "<li><b>Поиск и подсчёт.</b> <code>\"ма\" in text</code> — есть ли кусок (True / False), <code>text.count(\"ма\")</code> — сколько раз. Большие и маленькие буквы разные: сравнивают после <code>lower()</code>. Цикл <code>for ch in word</code> проходит по буквам.</li>" +
+          "<li><b>Разрезать и склеить, красиво напечатать.</b> <code>line.split()</code> режет по пробелам на части (это список — Б 13), <code>\"-\".join(части)</code> склеивает. <code>f\"Итого: {total:.2f}\"</code> подставляет значение и печатает два знака после точки.</li>" +
+          "</ol>",
+        mlTitle: "Где это пригодится",
+        mlBody: "<ul><li>Любой ввод от человека — строка: имя, телефон, адрес. Сначала <code>strip</code> и <code>lower</code>, потом сравнение.</li><li>Таблицы CSV — строки, которые режут по запятой (<code>split(\",\")</code>); так pandas читает файлы (урок 2).</li><li>Тексты для нейросетей (уроки 17–18): разбить на слова, привести к маленьким буквам, посчитать слова — это токены.</li></ul>",
+        tryTitle: "Попробуй сам",
+        tryBody: "<ol>" +
+          "<li>В примере «Номера и срезы» что напечатают <code>word[-3:]</code> и <code>word[1:-1]</code>? Проверь в Thonny.</li>" +
+          "<li>Почему в примере «Методы строк» после <code>phone.strip()</code> стоит <code>phone = </code>? Что будет, если это убрать?</li>" +
+          "<li>Как узнать, есть ли в слове буква «а», не различая большие и маленькие буквы?</li>" +
+          "<li>В примере «split, f-строки, join» поставь <code>:.1f</code> вместо <code>:.2f</code>. Что напечатается и почему?</li>" +
+          "</ol>",
+        teacherTitle: "Для учителя",
+        teacherBody: "<p><b>Главная мысль.</b> Строка — последовательность букв с номерами от нуля; её читают по номерам и срезам, а «изменить» строку — значит собрать новую.</p>" +
+          "<p><b>Данные.</b> Три пошаговых примера (номера и срезы на слове «Душанбе», методы на номере телефона, split и f-строки на строке чека), 10 заданий игры (среди них ловушки: конец среза не входит, большая и маленькая буква — разные, строку нельзя менять по номеру) и 6 задач «Напиши сам» с вводом строк. <code>split</code> даёт список — здесь только берём части по номеру, сами списки — в Б 13.</p>" +
+          "<p><b>Как использовать.</b> 0–10 мин: написать на доске «КОТ» по клеткам, подписать номера 0, 1, 2 и −3, −2, −1; класс называет <code>word[1]</code>, <code>word[-1]</code>, <code>word[0:2]</code>. 10–25: примеры по шагам — перед каждым шагом класс говорит, что будет в переменной. 25–40: игра и задачи ★ и ★★. Дома — ★★★: сначала на бумаге — что на входе, что на выходе.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Почему у последней буквы номер на 1 меньше длины?</b><br>Счёт идёт с нуля: в слове из 3 букв номера 0, 1, 2. <span class=\"err\">Ошибаются: пишут <code>word[len(word)]</code> — IndexError.</span></li>" +
+          "<li><b>Почему <code>s.strip()</code> отдельной строкой ничего не меняет?</b><br>Строку изменить нельзя: strip возвращает новую строку, и её надо положить в переменную: <code>s = s.strip()</code>. <span class=\"err\">Ошибаются: ждут, что метод поменяет строку «на месте», как у списков.</span></li>" +
+          "<li><b>Зачем перед сравнением делать <code>lower()</code>?</b><br>Для Python «A» и «a» — разные символы. Ввод «Да», «ДА», «да» сравнивают после <code>lower()</code>. <span class=\"err\">Ошибаются: проверяют <code>answer == \"да\"</code>, и ответ «Да» не засчитывается.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>word[-3:] и word[1:-1]</b><br><code>word[-3:]</code> — три последние: «нбе»; <code>word[1:-1]</code> — без первой и последней: «ушанб». <span class=\"err\">Ошибаются: думают, что −1 в срезе входит.</span></li>" +
+          "<li><b>Зачем phone =</b><br>strip возвращает новую строку; без присваивания пробелы по краям останутся, и <code>count(\" \")</code> насчитает 5, а не 3. <span class=\"err\">Ошибаются: считают, что метод сам изменил phone.</span></li>" +
+          "<li><b>Буква «а» в любом регистре</b><br><code>\"а\" in word.lower()</code>. <span class=\"err\">Ошибаются: пишут <code>\"а\" in word</code> — и не находят большую «А» в начале имени.</span></li>" +
+          "<li><b>:.1f</b><br>Один знак после точки: «С каждого из 4: 3.8» — 3.75 округлилось до десятых. <span class=\"err\">Ошибаются: ждут, что лишняя цифра просто отрежется (3.7).</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Thonny (ставится один раз, работает без интернета) или Colab (нужны интернет и Google-аккаунт).</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров, ответы заданий, таблицу трассировки и выводы «Напиши сам» пишет <code>tools/build_base.py</code> в <code>data/base.js</code> (урок — <code>tools/base_pages/b12_str.py</code>): запускает каждую программу настоящим Python, каждую задачу — со всеми наборами ввода, и проверяет, что неверные решения (номер 1 вместо 0, <code>&gt;=</code> вместо <code>&gt;</code>, замена только пробелов без дефисов, <code>int</code> вместо <code>float</code>, вывод без <code>:.2f</code>) ловятся проверкой признаков или хотя бы одним набором. План трека — <code>PYTRACK.md</code>.</p></details>",
+        footer: "Трек «Основы Python». Шаги примеров, ответы заданий и выводы задач записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

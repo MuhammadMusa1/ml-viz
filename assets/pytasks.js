@@ -20,7 +20,7 @@
       codeAria: 'Код программы с номерами строк',
       step: 'Задание {i} из {n}', next: 'Дальше', finish: 'Итог', finishTitle: 'Итог', again: 'Сыграть ещё',
       askOut: 'Что выведет программа?', askBug: 'В какой строке ошибка?', askParsons: 'Собери программу', askTrace: 'Заполни таблицу: что в переменных после каждой строки?',
-      hintTrace: 'Выполни программу сам, строка за строкой. Пустая клетка — на этой строке переменной присвоили значение (новое или то же самое): впиши его. «—» — на этой строке переменная не менялась. Текст пиши без кавычек. Enter — следующая клетка.',
+      hintTrace: 'Выполни программу сам, строка за строкой. Пустая клетка — на этой строке переменной присвоили значение (новое или то же самое): впиши его. «—» — на этой строке переменная не менялась. Отдельный текст пиши без кавычек; список или словарь — как в Python. Enter — следующая клетка.',
       traceLabel: 'Таблица значений', askErr: 'Какую ошибку напишет Python?', hintErr: 'Найди строку, на которой Python остановится, и подумай, что там не так. Типы ошибок — в «Как это работает».', traceLine: '№', traceOut: 'Вывод', traceAria: 'Строка {line}: {v}', askRecap: 'Вспомни прошлые уроки', recapOf: 'Вопрос по уроку {n}',
       hintRecap: 'Вопрос по уроку {n}. Сначала вспомни, потом выбирай.',
       hintOut: 'Сначала подумай, потом выбирай.', keysOut: 'Можно нажать A–{last} на клавиатуре, Enter — проверить.',
@@ -255,31 +255,37 @@
       box.className = 'trace-answer';
       var head = '<tr><th scope="col">' + U('traceLine') + '</th>' + t.vars.map(function (v) { return '<th scope="col"><code>' + esc(v) + '</code></th>'; }).join('') +
         (t.printed ? '<th scope="col">' + U('traceOut') + '</th>' : '') + '</tr>';
+      // Ширина поля — по самому длинному значению столбца: список или словарь не прячется за краем клетки (на телефоне таблица листается вбок)
+      var widths = [];
+      t.rows.forEach(function (r) { r.cells.concat(t.printed ? [r.out] : []).forEach(function (c, ci) { if (c) widths[ci] = Math.max(widths[ci] || 0, traceNorm(c.v).length); }); });
       var body = t.rows.map(function (r, ri) {
         var cells = r.cells.concat(t.printed ? [r.out] : []);
         return '<tr><th scope="row">' + r.line + '</th>' + cells.map(function (c, ci) {
           if (c == null) return '<td class="same">—</td>';
           if (c.given) return '<td class="given">' + esc(traceNorm(c.v)) + '</td>';
           var name = ci < t.vars.length ? t.vars[ci] : U('traceOut');
-          return '<td><input type="text" class="trace-in" data-r="' + ri + '" data-c="' + ci + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
+          return '<td><input type="text" class="trace-in"' + (widths[ci] > 4 ? ' style="min-width: calc(' + (widths[ci] + 1) + 'ch + 16px)"' : '') + ' data-r="' + ri + '" data-c="' + ci + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
             U('traceAria', { line: r.line, v: esc(name) }) + '"></td>';
         }).join('') + '</tr>';
       }).join('');
       box.innerHTML = '<div class="tbl-wrap"><table class="trace-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
         '<div class="row check-row"><button type="button" class="primary" id="checkBtn">' + U('check') + '</button></div>';
       inputs = [].slice.call(box.querySelectorAll('.trace-in'));
+      if (MLViz.scrollHint) MLViz.scrollHint(box.querySelector('.tbl-wrap'));   // «листай её вбок», если таблица шире экрана
       function want(inp) { var r = t.rows[+inp.dataset.r], c = +inp.dataset.c; return c < t.vars.length ? r.cells[c].v : r.out.v; }
       function check() {
         if (done) return;
         done = true;
         var ok = true;
         inputs.forEach(function (inp) {
-          var w = traceNorm(want(inp)), good = traceNorm(inp.value) === w;
+          // Сравнение терпит пробелы у запятых и скобок и вид кавычек: [1,2] = [1, 2], ["а"] = ['а'] (списки, блок 5)
+          var cmpNorm = function (s) { return traceNorm(s).replace(/"/g, "'").replace(/\s*([,:\[\]\(\)\{\}])\s*/g, '$1'); };
+          var w = cmpNorm(want(inp)), good = cmpNorm(inp.value) === w;
           if (!good) ok = false;
           inp.disabled = true;
           var td = inp.parentNode;
           td.classList.add(good ? 'right' : 'wrong');
-          if (!good) td.insertAdjacentHTML('beforeend', '<span class="trace-want">' + MLViz.icon('check') + esc(w) + '</span>');
+          if (!good) td.insertAdjacentHTML('beforeend', '<span class="trace-want">' + MLViz.icon('check') + esc(traceNorm(want(inp))) + '</span>');
         });
         el('checkBtn').parentNode.hidden = true;   // после ответа главная кнопка — «Дальше»
         q.data.res[q.i] = ok;
