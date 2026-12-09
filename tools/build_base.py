@@ -46,7 +46,9 @@ PAGES, WRITES = {}, {}
 for _f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'base_pages', 'b*.py'))):
     _m = importlib.import_module('base_pages.' + os.path.basename(_f)[:-3])
     assert _m.PAGE not in PAGES, f'страница {_m.PAGE} в двух модулях'
-    PAGES[_m.PAGE] = dict(demos=getattr(_m, 'DEMOS', []), tasks=getattr(_m, 'TASKS', []), project=getattr(_m, 'PROJECT', False))
+    # KIND: 'lesson' (урок), 'exam' (итоговый экзамен), 'entry' (входной тест); PROJECT = True — проект
+    PAGES[_m.PAGE] = dict(demos=getattr(_m, 'DEMOS', []), tasks=getattr(_m, 'TASKS', []), project=getattr(_m, 'PROJECT', False),
+                          kind=getattr(_m, 'KIND', 'lesson'), entry=getattr(_m, 'ENTRY', None))
     WRITES[_m.PAGE] = _m.WRITES
     for _k, _v in getattr(_m, 'CHECKS', {}).items():
         assert CHECKS.get(_k, _v) == _v, f'проверка {_k} в {_f} отличается от уже заданной'
@@ -217,11 +219,21 @@ def main(write=True):
         ws = WRITES.get(page, [])
         if spec['project']:
             assert not spec['demos'] and not spec['tasks'] and len(ws) >= 3, f'{page}: у проекта только шаги, не меньше 3'
+        elif spec['kind'] == 'exam':
+            # экзамен: без примеров, 20 заданий по всем блокам (трассировка тоже) и 3 задачи «Напиши сам»
+            assert not spec['demos'] and len(tasks) >= 20 and len(ws) == 3, f'{page}: экзамен — 20 заданий и 3 задачи'
+        elif spec['kind'] == 'entry':
+            # входной тест: тема задания = блок трека; первый блок с ошибкой — урок, с которого начинать
+            e = spec['entry']
+            assert not spec['demos'] and not ws and 12 <= len(tasks) <= 20, f'{page}: входной тест — 12–20 заданий, без задач'
+            assert {t['topic'] for t in tasks} <= set(e['order']) and set(e['pages']) == set(e['order']), f'{page}: темы теста = блоки ENTRY'
         else:
             assert len(spec['demos']) == 3, f'{page}: примеров должно быть 3'
             assert len(tasks) >= 9 and any(t['type'] == 'trace' for t in tasks), f'{page}: игра — 8 заданий + трассировка'
             assert [w.get('level') for w in ws] == [1, 1, 2, 2, 3, 3], f'{page}: 6 задач уровней 1, 1, 2, 2, 3, 3'
         data[page] = dict(demos=demos, tasks=tasks, writes=[build_write(w) for w in WRITES.get(page, [])])
+        if spec['entry']:
+            data[page]['entry'] = spec['entry']
 
     ids = [d['id'] for s in PAGES.values() for d in s['demos'] + s['tasks']] + [w['id'] for ws in WRITES.values() for w in ws]
     assert len(ids) == len(set(ids)), 'повтор id'

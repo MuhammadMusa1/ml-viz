@@ -414,7 +414,9 @@
       var link = o.finalLink ? o.finalLink(q) : null;
       var linkHtml = function (cls) { return '<a class="btn' + cls + '" href="' + link.href + '">' + esc(link.text) + '</a>'; };
       var again = function (cls) { return '<button type="button" class="again' + cls + '">' + MLViz.icon('retry') + U('again') + '</button>'; };
-      var acts = missed.length
+      var acts = missed.length && link && o.linkFirst
+        ? linkHtml(' primary') + '<button type="button" id="retryBtn">' + MLViz.icon('retry') + U('retry') + '</button>'
+        : missed.length
         ? '<button type="button" class="primary" id="retryBtn">' + MLViz.icon('retry') + U('retry') + '</button>' + (link ? linkHtml('') : again(''))
         : link ? linkHtml(' primary') + again('') : again(' primary');
       return '<div class="final"><div class="final-main">' +
@@ -429,7 +431,7 @@
     }
 
     var g = MLViz.quiz({
-      box: el('game'),
+      box: el('game'), pass: o.pass, passRule: o.passRule,
       rounds: function () { return tasks().length; },
       text: {
         step: function (q) { return U('step', { i: q.i + 1, n: q.n }); },
@@ -607,7 +609,7 @@
   function nameIssues(code) {
     var lines = code.split('\n').map(function (raw) {
       var s = stripStrings(raw), ind = raw.match(/^\s*/)[0].length, t = s.trim(), defs = [], bind = [], uses = [], m;
-      var L = { ind: ind, code: !!t, defs: defs, bind: bind, uses: uses, fn: null, params: [], glob: [] };
+      var L = { ind: ind, code: !!t, defs: defs, bind: bind, uses: uses, fn: null, params: [], glob: [], loop: /^(for|while)\b/.test(t) };
       if (!t) return L;
       if ((m = /^def\s+(\w+)\s*\(([^)]*)\)?/.exec(t))) { defs.push(m[1]); L.fn = m[1]; L.params = namesOf(m[2] || ''); return L; }
       if ((m = /^class\s+(\w+)/.exec(t))) { defs.push(m[1]); return L; }
@@ -645,6 +647,21 @@
     function fnAt(i) { var r = null; fns.forEach(function (f) { if (i >= f.from && i <= f.to && (!r || f.ind > r.ind)) r = f; }); return r; }
     var globals = {};
     lines.forEach(function (L, i) { if (!fnAt(i)) L.defs.concat(L.bind).forEach(function (x) { globals[x] = 1; }); });
+    // Внутри цикла имя может получить значение ниже по тексту, но на прошлом круге: if i == 0 or t > best: best = t (Б 20)
+    var loops = [];
+    lines.forEach(function (L, i) {
+      if (!L.loop) return;
+      var g = { from: i, to: i };
+      for (var j = i + 1; j < lines.length; j++) { if (!lines[j].code) continue; if (lines[j].ind <= L.ind) break; g.to = j; }
+      loops.push(g);
+    });
+    function laterInLoop(w, i) {
+      return loops.some(function (g) {
+        if (i < g.from || i > g.to) return false;
+        for (var j = i + 1; j <= g.to; j++) if (lines[j].defs.indexOf(w) !== -1 || lines[j].bind.indexOf(w) !== -1) return true;
+        return false;
+      });
+    }
     var top = {}, out = [], told = {};
     lines.forEach(function (L, i) {
       var f = fnAt(i), here = {};
@@ -656,7 +673,7 @@
         else if (f.params.indexOf(w) !== -1 || f.seen[w]) ok = true;
         else if (f.locals[w]) ok = false;   // задана в функции, но ниже — Python считает её локальной (UnboundLocalError)
         else ok = !!globals[w] || fns.some(function (g) { return g !== f && i >= g.from && i <= g.to && (g.params.indexOf(w) !== -1 || g.locals[w]); });
-        if (ok) return;
+        if (ok || laterInLoop(w, i)) return;
         told[w] = 1;
         var low = { 'true': 'True', 'false': 'False', 'none': 'None' }[w];
         out.push({ n: i + 1, key: low ? 'bool' : f && f.method && f.locals[w] ? 'self' : 'name', v: { w: w, W: low || w } });
@@ -850,10 +867,30 @@
     if (T('gameRules') !== 'gameRules' && el('gameRules')) el('gameRules').textContent = T('gameRules');
     if (data.files && el('files')) filesBox(data.files);
     var st = data.demos.length ? stepper({ T: T, demos: data.demos }) : null;
+    // Входной тест (data.entry): тема задания = блок трека; первый по порядку блок с ошибкой — урок, с которого начинать
+    var entry = data.entry, item = function (pid) { return (window.CATALOG || []).reduce(function (f, ph) { return f || ph.items.filter(function (x) { return x.id === pid; })[0]; }, null); };
+    function entryPage(q) {
+      var bad = {};
+      data.tasks.forEach(function (t, i) { if (!q.data.res[i]) bad[t.topic] = true; });
+      for (var k = 0; k < entry.order.length; k++) if (bad[entry.order[k]]) return entry.pages[entry.order[k]];
+      return entry.all;
+    }
     var g = data.tasks.length ? game({
       T: T, rand: MLViz.rng(Date.now()), finishTitle: U('pyFinish'),
       list: function () { return data.tasks; },
-      finalMsg: function (q) { return U(q.score === q.n ? 'pyAll' : q.score >= q.n / 2 ? 'pySome' : 'pyFew', { n: q.n }); /* «Все 5» после «Пройти ошибки ещё раз» (REVIEW5 X8) */ }
+      finalMsg: entry ? function (q) {
+        var it = item(entryPage(q));
+        return T(q.score === q.n ? 'entryAll' : 'entryStart', { l: it ? MLViz.lessonLabel(it) : '', t: it ? it.title.ru : '' });
+      } : function (q) {
+        var k = q.score === q.n ? 'pyAll' : q.score >= q.n / 2 ? 'pySome' : 'pyFew';   // «Все 5» после «Пройти ошибки ещё раз» (REVIEW5 X8)
+        return T(k) !== k ? T(k, { n: q.n }) : U(k, { n: q.n });   // экзамен — свои слова в STR страницы
+      },
+      linkFirst: !!entry,
+      pass: entry ? function () { return true; } : null,   // входной тест — не оценка: засчитан, как только пройден
+      passRule: entry ? function () { return T('entryPass'); } : null,
+      // главная кнопка итога теста — на рекомендованный урок; темы с ошибками ведут на первый урок своего блока
+      finalLink: entry ? function (q) { var it = item(entryPage(q)); return it ? { href: '../' + it.id + '/index.html', text: T('entryGo', { l: MLViz.lessonLabel(it) }) } : null; } : null,
+      topicHref: entry ? function (t) { return '../' + entry.pages[t.topic] + '/index.html'; } : null
     }) : null;
     if (g) g.start();
     // Сверенные задачи помним (mlviz.wsolved): у проекта без игры урок засчитывается, когда сверены все его шаги

@@ -116,7 +116,7 @@
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
           pyDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Python с нуля».',
-          baseLabel: 'Б {n}', baseEyebrow: 'Б {n} · Основы Python', projLabel: 'Проект {n}', projEyebrow: 'Проект {n} · Основы Python', baseHome: 'К треку «Основы Python» на главной ›',
+          baseLabel: 'Б {n}', baseEyebrow: 'Б {n} · Основы Python', baseTest_entry: 'Входной тест', baseDeeper: 'Подробно: {l} · {t}', baseTest_exam: 'Экзамен', baseTrack: 'Основы Python', projLabel: 'Проект {n}', projEyebrow: 'Проект {n} · Основы Python', baseHome: 'К треку «Основы Python» на главной ›',
           baseDone: 'Урок пройден: игра доиграна до конца. Отметка видна на главной.', baseNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — урок отметится на главной в треке «Основы Python». Задачи «Напиши сам» — главная практика урока: решай их все.',
           baseProjDone: 'Проект сделан: все шаги сверены с настоящим Python. Отметка видна на главной.', baseProjNotDone: 'Проект отметится на главной, когда вывод каждого шага совпадёт с выводом настоящего Python.',
           pyFor: 'Python к уроку: {t}', pyBefore: 'Сначала Py {n} · {t}', scrollHint: '← Таблица шире экрана: листай её вбок →', nbCaution: 'В ноутбуке урока осторожно:' },
@@ -135,7 +135,7 @@
     if (isProItem(it)) return t(UI, 'proLabel', { n: pad2(it.pro) });   // раздел «Для профи»: «П 03»
     if (isMathItem(it)) return t(UI, 'mathLabel', { n: pad2(it.math) });   // раздел «Математика для ML»: «М 02»
     if (isPyItem(it)) return t(UI, 'pyLabel', { n: pad2(it.py) });   // раздел «Python с нуля»: «Py 03»
-    if (isBaseItem(it)) return it.proj ? t(UI, 'projLabel', { n: it.proj }) : t(UI, 'baseLabel', { n: pad2(it.base) });   // трек «Основы Python»: «Б 03»
+    if (isBaseItem(it)) return it.test ? t(UI, 'baseTest_' + it.test) : it.proj ? t(UI, 'projLabel', { n: it.proj }) : t(UI, 'baseLabel', { n: pad2(it.base) });   // трек «Основы Python»: «Б 03»
     var p = lessonPart(it);
     return p.m > 1 ? t(UI, short ? 'lessonShort' : 'lessonPart', p) : t(UI, 'lesson', p);
   }
@@ -305,7 +305,7 @@
     var it = ready[i], next = ready[i + 1];
     // «Урок 5 · Классические алгоритмы» — из каталога, чтобы номер и фаза не расходились со страницами
     var eb = main.querySelector('.eyebrow');
-    var lbl = isProItem(it) ? t(UI, 'proEyebrow', { n: pad2(it.pro) }) : isMathItem(it) ? t(UI, 'mathEyebrow', { n: pad2(it.math) }) : isPyItem(it) ? t(UI, 'pyEyebrow', { n: pad2(it.py) }) : isBaseItem(it) ? (it.proj ? t(UI, 'projEyebrow', { n: it.proj }) : t(UI, 'baseEyebrow', { n: pad2(it.base) })) : lessonLabel(it) + ' · ' + phaseName(it);
+    var lbl = isProItem(it) ? t(UI, 'proEyebrow', { n: pad2(it.pro) }) : isMathItem(it) ? t(UI, 'mathEyebrow', { n: pad2(it.math) }) : isPyItem(it) ? t(UI, 'pyEyebrow', { n: pad2(it.py) }) : isBaseItem(it) ? (it.test ? t(UI, 'baseTest_' + it.test) + ' · ' + t(UI, 'baseTrack') : it.proj ? t(UI, 'projEyebrow', { n: it.proj }) : t(UI, 'baseEyebrow', { n: pad2(it.base) })) : lessonLabel(it) + ' · ' + phaseName(it);
     setBar(lbl, tx(it.title));
     if (eb) eb.textContent = lbl;
     // Перевода мифов может не быть (пары из undefined) — тогда показываем русские
@@ -541,6 +541,11 @@
       // ?from= — с какого урока пришли: с file:// браузер не передаёт referrer, а «Вернуться к уроку» без него не работает
       if (!isExtraItem(it) && (isMathItem(x) || isPyItem(x)) && (x.forLessons || []).indexOf(it.lesson) !== -1)
         out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html' + (isMathItem(x) ? '?from=' + it.id : '') + '">' + icon(isPyItem(x) ? 'code' : 'flask') + t(UI, isPyItem(x) ? 'pyFor' : 'mathFor', { t: tx(x.title) }) + '</a>';
+    });
+    // Py 01–05 — короткий мостик; глубже та же тема — в треке «Основы Python» (поле deeper в catalog.js)
+    (it.deeper || []).forEach(function (id) {
+      var x = byId(id);
+      if (x) out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon('book') + t(UI, 'baseDeeper', { l: lessonLabel(x), t: tx(x.title) }) + '</a>';
     });
     return out;
   }
