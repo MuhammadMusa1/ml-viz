@@ -78,6 +78,9 @@
       syn_quotes: 'кавычки “ ” из Word или мессенджера Python не понимает — набери обычные <code>"</code>',
       syn_open: 'не хватает закрывающей скобки <code>{c}</code>', syn_close: 'лишняя закрывающая скобка <code>{c}</code>',
       syn_string: 'текст в кавычках не закрыт',
+      syn_name: 'имени <code>{w}</code> Python не знает: опечатка, забыты кавычки (<code>"{w}"</code>) или переменная заводится только ниже',
+      syn_bool: 'пиши <code>{W}</code> с большой буквы: <code>True</code>, <code>False</code>, <code>None</code>',
+      syn_self: 'внутри метода пиши <code>self.{w}</code>: просто <code>{w}</code> здесь — новая переменная, которой ещё нет',
       chk_assign: 'переменная: <code>имя = значение</code>', chk_print: 'печать: <code>print(...)</code>', chk_plus: 'сложение <code>+</code>',
       chk_if: 'условие <code>if ...:</code>', chk_elif: 'ещё одно условие <code>elif ...:</code>', chk_else: 'ветка <code>else:</code>',
       chk_list: 'список в квадратных скобках', chk_len: '<code>len(...)</code> — сколько элементов', chk_max: '<code>max(...)</code> — самое большое',
@@ -91,7 +94,12 @@
       ban_sum: 'без готовой <code>sum()</code> — посчитай циклом', ban_manyprint: 'один <code>print</code> внутри цикла, а не пять',
       ban_literal: 'ответ посчитан, а не напечатан готовым текстом',
       chk_text: 'текст — в кавычках: <code>name = "Gentoo"</code>', chk_range2: '<code>range(1, 6)</code> — два числа: с чего начать и где остановиться (не включая)',
-      ban_printInLoop: '<code>print(total)</code> — после цикла, без отступа: иначе он напечатает сумму на каждом шаге'
+      ban_printInLoop: '<code>print(total)</code> — после цикла, без отступа: иначе он напечатает сумму на каждом шаге',
+      chk_range16: '<code>range(1, 6)</code>: с 1 до 6, сама 6 не входит — так напечатается и 5',
+      ban_totalInLoop: 'копилка <code>total = 0</code> — до цикла: внутри она обнуляется на каждом шаге',
+      chk_printTotal: 'после цикла, без отступа, — <code>print(total)</code>: печатаем копилку, а не последнюю массу',
+      ban_quotedName: 'имя переменной в <code>print</code> — без кавычек: <code>print("name")</code> напечатает слово name',
+      ban_objInClass: 'объект и <code>print</code> — после класса, без отступа: иначе они окажутся внутри класса'
     }
   };
   function U(k, v) { return MLViz.t(UI, k, v); }
@@ -507,6 +515,86 @@
   // Ветка, которая продолжает блок: под каким словом она должна стоять (с тем же отступом)
   var OPENS = { 'else': /^(if|elif|for|while|try|except)\b/, 'elif': /^(if|elif)\b/, 'except': /^(try|except)\b/, 'finally': /^(try|except|else)\b/ };
   var KEYWORDS = ['print', 'if', 'elif', 'else', 'for', 'while', 'def', 'return', 'class', 'import', 'from', 'try', 'except', 'in', 'len', 'range'];
+  // Имя, которого Python не знает (REVIEW5 W1): print(name, mas), prnt(...), print(крупный), return true, p[species],
+  // mass = mass + grams в методе без self. Код вне функций выполняется сразу — имя должно быть задано выше.
+  // В функции: параметр или переменная, заданная в ней раньше; если функция имя не задаёт — имя программы
+  // (функцию вызывают позже, поэтому порядок там не важен).
+  var KNOWN = ('print len max min sum range int float str list dict set tuple bool abs round sorted reversed enumerate zip open input type ' +
+    'isinstance map filter any all super object id hash format repr chr ord pow divmod iter next vars dir help exit ' +
+    'True False None Exception ValueError TypeError KeyError IndexError ZeroDivisionError FileNotFoundError NameError AttributeError ' +
+    'RuntimeError StopIteration ImportError ModuleNotFoundError OSError ConnectionError TimeoutError __name__ __file__ ' +
+    'and or not in is if elif else for while def return class import from as try except finally with pass break continue lambda ' +
+    'global nonlocal yield del assert raise async await').split(' ');
+  var ID = '[A-Za-z_\\u0400-\\u04FF][\\w\\u0400-\\u04FF]*';
+  function namesOf(list) {   // «a, (b, c)» / «x as y» / «b=2» / «*args» → имена
+    return list.split(',').map(function (x) {
+      x = x.replace(/[()*]/g, '').split('=')[0].split(':')[0].trim();
+      var m = /\bas\s+(\S+)$/.exec(x);
+      return m ? m[1] : x.split('.')[0].trim();
+    }).filter(function (x) { return new RegExp('^' + ID + '$').test(x); });
+  }
+  function nameIssues(code) {
+    var lines = code.split('\n').map(function (raw) {
+      var s = stripStrings(raw), ind = raw.match(/^\s*/)[0].length, t = s.trim(), defs = [], bind = [], uses = [], m;
+      var L = { ind: ind, code: !!t, defs: defs, bind: bind, uses: uses, fn: null, params: [], glob: [] };
+      if (!t) return L;
+      if ((m = /^def\s+(\w+)\s*\(([^)]*)\)?/.exec(t))) { defs.push(m[1]); L.fn = m[1]; L.params = namesOf(m[2] || ''); return L; }
+      if ((m = /^class\s+(\w+)/.exec(t))) { defs.push(m[1]); return L; }
+      if ((m = /^import\s+(.+)$/.exec(t))) { namesOf(m[1]).forEach(function (x) { defs.push(x); }); return L; }
+      if ((m = /^from\s+\S+\s+import\s+(.+)$/.exec(t))) { namesOf(m[1]).forEach(function (x) { defs.push(x); }); return L; }
+      if ((m = /^(global|nonlocal)\s+(.+)$/.exec(t))) { L.glob = namesOf(m[2]); return L; }
+      // for / with … as / except … as / lambda — имя задаётся в этой же строке (и в генераторе списка)
+      var re = /\bfor\s+(.+?)\s+in\b/g;
+      while ((m = re.exec(t))) namesOf(m[1]).forEach(function (x) { bind.push(x); });
+      re = new RegExp('\\bas\\s+(' + ID + ')', 'g');
+      while ((m = re.exec(t))) bind.push(m[1]);
+      re = /\blambda\s*([^:]*):/g;
+      while ((m = re.exec(t))) namesOf(m[1]).forEach(function (x) { bind.push(x); });
+      var body = t, a = new RegExp('^((?:' + ID + ')(?:\\s*,\\s*' + ID + ')*)\\s*(?::[^=]*)?=(?!=)').exec(t);
+      if (a) { namesOf(a[1]).forEach(function (x) { defs.push(x); }); body = t.slice(a[0].length); }
+      re = new RegExp(ID, 'g');
+      while ((m = re.exec(body))) {
+        var before = body.charAt(m.index - 1), after = body.slice(m.index + m[0].length);
+        if (/[\wЀ-ӿ.]/.test(before)) continue;              // атрибут .mean, часть числа 1e3
+        if (/^["']/.test(after) || /^\s*=(?!=)/.test(after)) continue;  // f"…", именованный аргумент sep=""
+        uses.push(m[0]);
+      }
+      return L;
+    });
+    // Тело функции — строки ниже def с отступом больше; что функция задаёт сама — её локальные имена
+    var fns = [];
+    lines.forEach(function (L, i) {
+      if (!L.fn) return;
+      var f = { from: i + 1, to: i, ind: L.ind, params: L.params, locals: {}, seen: {}, glob: {}, method: L.params[0] === 'self' };
+      for (var j = i + 1; j < lines.length; j++) { if (!lines[j].code) continue; if (lines[j].ind <= L.ind) break; f.to = j; }
+      for (j = f.from; j <= f.to; j++) lines[j].glob.forEach(function (x) { f.glob[x] = 1; });
+      for (j = f.from; j <= f.to; j++) lines[j].defs.concat(lines[j].bind).forEach(function (x) { if (!f.glob[x]) f.locals[x] = 1; });
+      fns.push(f);
+    });
+    function fnAt(i) { var r = null; fns.forEach(function (f) { if (i >= f.from && i <= f.to && (!r || f.ind > r.ind)) r = f; }); return r; }
+    var globals = {};
+    lines.forEach(function (L, i) { if (!fnAt(i)) L.defs.concat(L.bind).forEach(function (x) { globals[x] = 1; }); });
+    var top = {}, out = [], told = {};
+    lines.forEach(function (L, i) {
+      var f = fnAt(i), here = {};
+      L.bind.forEach(function (x) { here[x] = 1; });
+      L.uses.forEach(function (w) {
+        if (told[w] || here[w] || KNOWN.indexOf(w) !== -1) return;
+        var ok;
+        if (!f) ok = !!top[w];
+        else if (f.params.indexOf(w) !== -1 || f.seen[w]) ok = true;
+        else if (f.locals[w]) ok = false;   // задана в функции, но ниже — Python считает её локальной (UnboundLocalError)
+        else ok = !!globals[w] || fns.some(function (g) { return g !== f && i >= g.from && i <= g.to && (g.params.indexOf(w) !== -1 || g.locals[w]); });
+        if (ok) return;
+        told[w] = 1;
+        var low = { 'true': 'True', 'false': 'False', 'none': 'None' }[w];
+        out.push({ n: i + 1, key: low ? 'bool' : f && f.method && f.locals[w] ? 'self' : 'name', v: { w: w, W: low || w } });
+      });
+      L.defs.concat(L.bind).forEach(function (x) { if (f) f.seen[x] = 1; else top[x] = 1; });
+      if (L.fn && f) f.seen[L.fn] = 1;
+    });
+    return out;
+  }
   function syntaxIssues(code) {
     var lines = code.split('\n'), out = [], stack = [], pairs = { ')': '(', ']': '[', '}': '{' }, close = { '(': ')', '[': ']', '{': '}' };
     function add(n, key, v) { out.push(U('writeSyntax', { n: n, msg: U('syn_' + key, v) })); }
@@ -555,6 +643,8 @@
       });
     });
     stack.forEach(function (x) { add(x.n, 'open', { c: close[x.c] }); });
+    // Неизвестные имена ищем, только когда скобки и кавычки в порядке: иначе разбор строк ненадёжен
+    if (!out.length) nameIssues(code).forEach(function (x) { add(x.n, x.key, x.v); });
     return out;
   }
   function copyText(text, btn) {
