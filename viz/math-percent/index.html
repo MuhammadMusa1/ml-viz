@@ -103,11 +103,12 @@
         hintGame: 'Посчитай в уме или на бумаге, потом выбери ответ. Калькулятор тоже можно — важно понять, что на что делить.',
         gameStep: 'Раунд {i} из {n}', next: 'Следующий вопрос →', finish: 'Итог', again: 'Сыграть ещё ↺',
         gameRight: 'Верно!', gameWrong: 'Не так.',
-        qPct: 'Модель верно назвала вид <b>{k}</b> из <b>{n}</b> пингвинов. Какая точность (доля верных ответов) в процентах?',
+        qPct: 'Модель верно назвала вид <b>{k}</b> из <b>{n}</b> пингвинов. Какая точность (доля верных ответов) в процентах (округли до целого)?',
         qPart: 'Пингвинов в группе: <b>{n}</b>. Вид Chinstrap — <b>{p}%</b> из них. Сколько это пингвинов (округли до целого)?',
         qCmp: 'Модель А угадала <b>{a}</b> из <b>{an}</b>, модель Б — <b>{b}</b> из <b>{bn}</b>. У кого доля верных ответов больше?',
         cmpA: 'У модели А', cmpB: 'У модели Б',
         aPct: '{verdict} {k} : {n} = {f}, это <b>{p}%</b>.',
+        aPctRound: '{verdict} {k} : {n} = {f}, это {p}%, округляем — <b>{r}%</b>.',
         aPart: '{verdict} {n} × {p} : 100 = {x}, округляем — <b>{r}</b>.',
         aCmp: '{verdict} А: {a} : {an} = <b>{pa}%</b>, Б: {b} : {bn} = <b>{pb}%</b>. Сравнивать можно только доли — сами числа верных ответов здесь обманывают.',
         gameOver: 'Итог: <b>{s} из {n}</b>. Главное: процент = часть : целое × 100. И сравнивают проценты, а не «сколько угадала» — у моделей может быть разное число вопросов.',
@@ -265,7 +266,8 @@
         draw();
         q.choices(el('gameChoices'), o.labels, function (i) { return i === o.right; }, function (i, ok) {
           var v = T(ok ? 'gameRight' : 'gameWrong'), html;
-          if (r.t === 'pct') { html = T('aPct', { verdict: v, k: r.k, n: r.n, f: fmt(r.k / r.n, 3), p: fmt(pct(r.k, r.n), 1) }); state.k = r.k; }
+          // Варианты целые — если процент дробный, в разборе видно округление (REVIEW5 M2)
+          if (r.t === 'pct') { var pp = fmt(pct(r.k, r.n), 1), rr = Math.round(pct(r.k, r.n)); html = T(Math.abs(pct(r.k, r.n) - rr) < 0.05 ? 'aPct' : 'aPctRound', { verdict: v, k: r.k, n: r.n, f: fmt(r.k / r.n, 3), p: pp, r: rr }); state.k = r.k; }
           else if (r.t === 'part') { var x = r.n * r.p / 100; html = T('aPart', { verdict: v, n: r.n, p: r.p, x: fmt(x, 1), r: Math.round(x) }); state.k = Math.round(x); }
           else { html = T('aCmp', { verdict: v, a: r.a, an: r.an, b: r.b, bn: r.bn, pa: fmt(pct(r.a, r.an), 1), pb: fmt(pct(r.b, r.bn), 1) }); state.k = r.a; }
           q.answer(ok ? 1 : 0, html);

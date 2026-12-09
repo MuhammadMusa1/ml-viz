@@ -49,7 +49,7 @@
 
         <div id="gamePanel" class="game-box" hidden>
           <h2 id="gameStep"></h2>
-          <p style="margin:6px 0 0" data-i18n-html="gameAsk"></p>
+          <p style="margin:6px 0 0" id="gameAsk" data-i18n-html="gameAsk"></p>
           <div class="choices" id="gameChoices"></div>
           <p id="gameResult" role="status" style="margin:10px 0 0"></p>
           <button type="button" id="nextBtn" class="primary" hidden></button>
@@ -100,10 +100,12 @@
         hintExplore: 'Тяни точки A и B мышью или пальцем — или двигай ползунки в панели. Пунктир — путь по клеткам, жирный светлый отрезок — расстояние напрямую.',
         hintGame: 'Какая точка ближе всего к ★ — напрямую, а не по клеткам? Прикинь на глаз, кто короче на графике, или посчитай по шагам из «Как это работает». Корень можно не считать: у кого сумма квадратов меньше, тот и ближе. Глаз иногда обманывает.',
         gameAsk: 'Какая точка — <b>ближайший сосед</b> звезды ★?',
+        gameAskAt: 'Какая точка — <b>ближайший сосед</b> звезды ★ ({x}; {y})?',
+        distLine: 'точка {i}: ({px} − {qx})² + ({py} − {qy})² = {a} + {b} = {s}, √{s} = {d}',
         choice: 'Точка {i} ({x}; {y})',
         gameStep: 'Раунд {i} из {n}', next: 'Следующий раунд →', finish: 'Итог', again: 'Сыграть ещё ↺',
         gameRight: 'Верно!', gameWrong: 'Не она.',
-        gameLine: '{verdict} Расстояния напрямую (корень из суммы квадратов): {list}. Ближе всех — <b>точка {best}</b>.{trap}',
+        gameLine: '{verdict} Расстояния напрямую (корень из суммы квадратов):<br>{list}.<br>Ближе всех — <b>точка {best}</b>.{trap}',
         trapNote: ' По клеткам ближе была бы точка {m} — но KNN меряет напрямую.',
         gameOver: 'Итог: <b>{s} из {n}</b>. Так и работает KNN: считает расстояние от нового пингвина до всех известных и смотрит, кто ближе.',
         howTitle: 'Как это работает',
@@ -251,10 +253,14 @@
         var r = ROUNDS[q.i], d = r[1].map(function (p) { return dist(r[0], p); }), m = r[1].map(function (p) { return manh(r[0], p); });
         var best = argmin(d), mbest = argmin(m);
         state.game = { r: r, best: best, answered: false };
+        el('gameAsk').innerHTML = T('gameAskAt', { x: r[0][0], y: r[0][1] });
         draw();
         q.choices(el('gameChoices'), r[1].map(function (p, i) { return T('choice', { i: i + 1, x: p[0], y: p[1] }); }), function (i) { return i === best; }, function (i, ok) {
           state.game.answered = true;
-          var list = d.map(function (v, i) { return (i + 1) + ' — √' + fix(v * v) + ' = ' + fix(v); }).join(', ');
+          var list = r[1].map(function (p, i) {
+            var a = (p[0] - r[0][0]) * (p[0] - r[0][0]), b = (p[1] - r[0][1]) * (p[1] - r[0][1]);
+            return T('distLine', { i: i + 1, px: p[0], qx: r[0][0], py: p[1], qy: r[0][1], a: a, b: b, s: a + b, d: fix(d[i]) });
+          }).join(';<br>');
           // Ловушка: если по клеткам ближе другая точка — говорим об этом
           var trap = mbest !== best && m[mbest] < m[best] ? T('trapNote', { m: mbest + 1 }) : '';
           q.answer(ok ? 1 : 0, T('gameLine', { verdict: T(ok ? 'gameRight' : 'gameWrong'), list: list, best: best + 1, trap: trap }));

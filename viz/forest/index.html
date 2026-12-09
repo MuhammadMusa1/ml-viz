@@ -178,7 +178,7 @@
         legUnseen: 'дерево их не видело',
         legTree: 'одно дерево',
         legForest: 'весь лес',
-        chartHint: 'Пробный экзамен (validation): каждая точка — одно дерево «учебного» леса, линия — весь лес. Кликни по точке — на карте появится дерево с тем же номером.',
+        chartHint: 'Пробный экзамен (validation): каждая точка — одно дерево «учебного» леса, линия — весь лес. «Учебный» лес выращен без validation, поэтому дерево №5 здесь и дерево №5 на карте — разные деревья, общий у них только номер. Кликни по точке — на карте появится дерево основного леса с тем же номером.',
         votesTitle: 'Голоса деревьев',
         verdictForest: 'Лес отвечает: <b style="color:{c}">{sp}</b> · за него {v} из {n} деревьев',
         verdictTree: 'Дерево №{k} отвечает: <b style="color:{c}">{sp}</b>',
@@ -192,7 +192,8 @@
         right: 'верно',
         wrong: 'ошибка',
         gameLine: 'На самом деле: <b>{truth}</b>.<br>Ты: {you} ({youOk}) · Лес: {forest} ({forestOk}) · Дерево №{k}: {tree} ({treeOk})',
-        whyLine: '<br><b>Почему:</b> из {n} деревьев за Adelie — {a}, за Chinstrap — {c}, за Gentoo — {g}. Лес усредняет ответы всех деревьев, поэтому одно ошибшееся дерево его не сбивает.',
+        whyLine: '<br><b>Почему:</b> из {n} деревьев за Adelie — {a}, за Chinstrap — {c}, за Gentoo — {g}.',
+        whySplit: ' Лес усредняет ответы всех деревьев, поэтому ошибшиеся деревья его не сбили.',
         roundNote: 'Раунд {i} из 10',
         gameOver: 'Итог: ты <b>{you}</b> · лес <b>{forest}</b> · дерево №{k} <b>{tree}</b> из 10.',
         gameSame: 'Лес и дерево разошлись не больше чем на 1 пингвина — на 10 раундах это случайность.',
@@ -777,12 +778,14 @@
           q.answer(ok ? 1 : 0, T('gameLine', {
             truth: SPECIES[truth], you: SPECIES[si], youOk: okText(si), forest: SPECIES[f], forestOk: okText(f),
             k: state.k, tree: SPECIES[t], treeOk: okText(t)
-          }) + T('whyLine', (function () {
+          }) + (function () {
             // Почему лес так ответил: сколько деревьев за каждый вид (E10)
             var cnt = [0, 0, 0];
             for (var i = 0; i < state.n; i++) cnt[argmax(treeProba(i, cur.v))]++;
-            return { n: state.n, a: cnt[0], c: cnt[1], g: cnt[2] };
-          })()));
+            var w = { n: state.n, a: cnt[0], c: cnt[1], g: cnt[2] };
+            // «Не сбили» — только если голоса разделились, а лес всё равно прав (REVIEW5 K8)
+            return T('whyLine', w) + (cnt[truth] < state.n && f === truth ? T('whySplit') : '');
+          })());
           scores(q.data, q.score);
           refresh();
         });

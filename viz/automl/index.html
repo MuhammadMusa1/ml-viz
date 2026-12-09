@@ -120,6 +120,7 @@
         sumEmpty: 'Нажми «Запустить AutoML»: он переберёт модели и настройки и выберет лучшую по кросс-валидации.',
         sumRun: 'Перебираю… {i} из {n}',
         sumDone: '<b>Победитель:</b> {model}.<br>Кросс-валидация: <b>{cv}%</b>. Baseline («ленивая» модель): {b}%.<br>Экзамен победителя на test (один раз): <b>{t} из 69</b>.<br><span class="note">Перебрал {n} моделей × 5 проверок = {fits} обучений за {ms} мс.</span>',
+        sumLeak8: '<br><span class="note">Моделей {n}, а не 16: со столбцом «номер вида» AutoML пробует одну пару признаков — «длина клюва + номер вида» — вместо двух.</span>',
         sumLeak: '<br><b>Подозрительно!</b> 100% — так не бывает в настоящих задачах. Столбец «номер вида» — это сам ответ. AutoML этого не заметил: он честно нашёл самый простой способ угадать.',
         hintExplore: 'Каждая строка — модель, которую попробовал AutoML. Полоска — средняя точность (accuracy) по 5 проверкам; точность — доля верных ответов.',
         hintGame: 'Подбери модель сам: у тебя 3 попытки проверить по кросс-валидации. Потом сдай экзамен лучшей попыткой.',
@@ -136,7 +137,7 @@
         exam: 'Сдать экзамен лучшей попыткой',
         gameLine: 'Твоя лучшая попытка — {you}: на test <b>{yt} из 69</b>.<br>AutoML выбрал {auto}: на test <b>{at} из 69</b>.<br>{verdict}',
         vTie: 'Ничья: разница в 0–1 пингвина из 69 — это случайность. У тебя вышло не хуже, чем у автопилота за 3 попытки вместо 16.',
-        vLose: 'AutoML оказался точнее — он перебрал все 16 вариантов.',
+        vLose: 'AutoML оказался точнее — он перебрал все 16 вариантов.<br><b>Подсказка:</b> лучшую модель он нашёл с парой «{pair}». Сыграй ещё: начни с неё, а оставшиеся попытки потрать на соседние K или глубину.',
         again: 'Сыграть ещё ↺',
         howTitle: 'Как это работает',
         howBody:
@@ -409,6 +410,7 @@
       if (!run.done) { s.innerHTML = T('sumRun', { i: run.shown, n: run.rows.length }); return; }
       s.innerHTML = T('sumDone', { model: name(run.win.cfg), cv: pct(run.win.cv), b: pct(BASE), t: run.win.t,
                                    n: run.rows.length, fits: run.rows.length * 5, ms: run.ms }) +
+        (run.leak ? T('sumLeak8', { n: run.rows.length }) : '') +   // с утечкой перебор меньше — объясняем (REVIEW5 F12)
         (run.leak && run.win.cv > 0.999 ? T('sumLeak') : '');
     }
     function refresh() { if (state.mode === 'explore') updateSummary(); else updateGame(); draw(); }
@@ -449,7 +451,7 @@
       var yt = testOf(gm.best.cfg), at = testOf(win.cfg), d = yt - at;
       gm.done = true;
       quiz.answer(d >= -1 ? 1 : 0, T('gameLine', { you: name(gm.best.cfg), yt: yt, auto: name(win.cfg), at: at,
-        verdict: T(d >= -1 ? 'vTie' : 'vLose') }));   // обогнать нельзя: AutoML перебирает те же 16 вариантов, его выбор — 68 из 69, максимум на test (tools/check_automl.py)
+        verdict: d >= -1 ? T('vTie') : T('vLose', { pair: T('pair' + win.cfg.pair) }) }));   // обогнать нельзя: AutoML перебирает те же 16 вариантов, его выбор — 68 из 69, максимум на test (tools/check_automl.py)
       refresh();
     });
     el('pairBtns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { pick.pair = +b.dataset.p; refresh(); } });

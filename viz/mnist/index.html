@@ -143,7 +143,7 @@
         gameLine: 'На самом деле: <b>{y}</b>. Ты: {you} ({youOk}) · Сеть: {net} на {p}% ({netOk})',
         right: 'верно', wrong: 'ошибка',
         next: 'Следующая цифра →', finish: 'Итог', again: 'Сыграть ещё ↺',
-        gameOver: 'Итог: ты <b>{a}</b> : <b>{b}</b> сеть. {v} В игре были и 3 картинки, где сеть ошиблась увереннее всего, — ты их узнал?',
+        gameOver: 'Итог: ты <b>{a}</b> : <b>{b}</b> сеть. {v} В игре были и 3 картинки, где сеть ошиблась увереннее всего, — удалось их узнать?',
         gWin: 'Ты точнее сети!', gTie: 'Ничья!', gLose: 'Сеть оказалась точнее.',
         accTitle: 'Точность на 300 картинках test',
         cmpNet: 'Нейросеть',
@@ -328,7 +328,7 @@
       ctx.clearRect(0, 0, gi.w, gi.h);
       var top = fs + 10, sz = Math.min(gi.h - top - 6, gi.w * 0.46), c = sz / 28;
       ctx.fillStyle = '#C9C3E6'; ctx.font = fs + 'px Lato, Calibri, system-ui, sans-serif'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-      ctx.fillText(T('insideIn'), 0, 0);
+      ctx.fillText(T('insideIn'), 4, 2);   // отступ: у холста скруглённые углы, первая цифра обрезалась (REVIEW5 D8)
       ctx.fillStyle = '#17132E'; ctx.fillRect(0, top, sz, sz);
       for (var i = 0; i < 784; i++) if (x[i]) grayRect(ctx, (i % 28) * c, top + Math.floor(i / 28) * c, c + 0.5, x[i]);
       if (state.cell !== null) {

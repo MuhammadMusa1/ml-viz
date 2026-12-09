@@ -493,7 +493,7 @@
         var best = MERGES[state.m];
         // Правильный ответ + три других частых пары, перемешанные
         var opts = MLViz.shuffle([best.top[0]].concat(MLViz.shuffle(best.top.slice(1), rand).slice(0, 3)), rand);
-        var labels = opts.map(function (o) { return show(o.a) + ' + ' + show(o.b) + '<small></small>'; });
+        var labels = opts.map(function (o) { return '<span style="white-space:nowrap">' + show(o.a) + ' + ' + show(o.b) + '</span><small></small>'; });   // «▁ + п» не переносим (REVIEW5 D8)
         // Пара с тем же числом повторов — тоже верный ответ
         q.choices(el('choices'), labels, function (j) { return opts[j].n === best.n; }, function (j, ok) {
           var exact = opts[j].a === best.a && opts[j].b === best.b;

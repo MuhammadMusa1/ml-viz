@@ -162,7 +162,7 @@
         colWord: 'на кого',
         colHas: 'что в нём есть',
         colScore: 'совпадение q·k',
-        colScaled: '÷ √8 × резкость',
+        colScaled: '÷ 2.83 (чтобы числа не раздувались) × резкость',
         colW: 'внимание',
         masked: 'не видно',
         f_masc: 'мужской род',
@@ -177,11 +177,12 @@
         gameAsk: 'На какое слово сильнее всего смотрит «<b>{w}</b>»?',
         gameAskCausal: 'На какое слово сильнее всего смотрит «<b>{w}</b>», если смотреть <b>только назад</b>, как GPT?',
         gameRight: '<b>✓ Верно!</b> {p} внимания — на «{to}».',
-        gameWrong: '<b>✕ Сильнее всего — на «{to}»: {p}.</b>',
+        gameWrong: '<b>✕ Сильнее всего — на «{to}»: {p}.</b> «{w}» ищет: {seek}. У «{to}» из этого есть: {has}.',
+        gameHasNone: 'ничего — просто остальные совпадают ещё хуже',
         next: 'Следующий раунд',
         finish: 'Итог',
         again: 'Сыграть ещё ↺',
-        final: '<b>Итог: {s} из {n}.</b> Ты угадывал, как работает внимание: каждое слово ищет слова с подходящими признаками. В настоящих моделях таких «голов» внимания десятки, и признаки они выучивают сами.',
+        final: '<b>Итог: {s} из {n}.</b> Так работает внимание: каждое слово ищет слова с подходящими признаками. В настоящих моделях таких «голов» внимания десятки, и признаки они выучивают сами.',
         howTitle: 'Как это работает',
         howBody:
           '<ol>' +
@@ -545,7 +546,10 @@
         q.choices(el('choices'), tokens.map(function (t) { return t.t; }), gr.right,
           function (k, ok) {
             state.game.answered = true;
-            q.answer(ok ? 1 : 0, T(ok ? 'gameRight' : 'gameWrong', { to: tokens[best].t, p: pct(row.w[best]) }));
+            // После ошибки — почему: что ищет слово и какие из этих признаков есть у победителя (REVIEW5 D7)
+            var seek = featList(row.q, false), has = featList(row.q.map(function (v, k) { return v && tokens[best].x[k] ? v : 0; }), false);
+            q.answer(ok ? 1 : 0, T(ok ? 'gameRight' : 'gameWrong', { to: tokens[best].t, p: pct(row.w[best]), w: tokens[state.game.w].t,
+              seek: seek.length ? seek.join(', ') : T('seeksNone'), has: has.length ? has.join(', ') : T('gameHasNone') }));
             refresh();
           });
         resize(); refresh();

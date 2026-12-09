@@ -133,6 +133,7 @@
         modeGame: 'Игра: угадай r',
         legLine: 'линия тренда — куда в среднем идёт облако',
         axX: 'По горизонтали', axY: 'По вертикали',
+        axisH: 'первое число', axisV: 'второе число',
         hintPenguins: 'Каждая точка — пингвин. Выбери в панели два признака или нажми на клетку таблицы под графиком.',
         hintSandbox: 'Тащи точки мышью или пальцем. Клик по пустому месту добавляет точку, а точку, вытащенную за край графика, мы убираем.',
         hintGame: 'Посмотри на облако точек и угадай r. За раунд до 100 очков: за каждую сотую ошибки минус 1. Всего 8 раундов, максимум 800.',
@@ -351,7 +352,8 @@
     };
 
     // ======================= Состояние =======================
-    var state = { mode: 'penguins', a: 'bill_depth_mm', b: 'body_mass_g', bySpecies: false, sand: PRESETS.line(), preset: 'line', game: null };
+    // Сначала — пара из аналогии «у длинных пингвинов и масса больше»; ловушка «глубина клюва × масса» — задание 2 «Попробуй сам» (REVIEW5 L2)
+    var state = { mode: 'penguins', a: 'flipper_length_mm', b: 'body_mass_g', bySpecies: false, sand: PRESETS.line(), preset: 'line', game: null };
 
     // ======================= График =======================
     var cv = document.getElementById('cv'), g, PAD, sx, sy, dom;
@@ -401,7 +403,7 @@
         w: g.w, h: g.h, pad: PAD, sx: sx, sy: sy,
         xTicks: MLViz.range(Math.ceil(dom.x0 / stx) * stx, dom.x1, stx), yTicks: MLViz.range(Math.ceil(dom.y0 / sty) * sty, dom.y1, sty),
         xFmt: peng ? String : function () { return ''; }, yFmt: peng ? String : function () { return ''; },
-        xLabel: peng ? T('f_' + state.a) : 'X', yLabel: peng ? T('f_' + state.b) : 'Y'
+        xLabel: peng ? T('f_' + state.a) : T('axisH'), yLabel: peng ? T('f_' + state.b) : T('axisV')
       });
       ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, PAD.t, g.w - PAD.l - PAD.r, g.h - PAD.t - PAD.b); ctx.clip();
       // Линии тренда

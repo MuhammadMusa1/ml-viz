@@ -130,6 +130,7 @@
         </div>
         <div class="compare" id="lazyCmp"></div>
         <p class="note" id="baseline"></p>
+        <p class="note" data-i18n="featNote"></p>
 
       </aside>
     </div>
@@ -211,6 +212,7 @@
         cellFP: '✕ ложная тревога',
         cellFN: '✕ пропустили',
         cellTP: '✓ нашли',
+        featNote: 'Признаки здесь не как на уроке 5: глубина клюва, длина крыла и масса — без длины клюва, по которой Chinstrap легче всего отличить от Adelie. Поэтому модель ошибается чаще, чем на уроке 5: дело в признаках, а не в том, что KNN «стал плохим».',
         cmNote: 'Строки — правда, столбцы — ответ модели. Такой же порядок печатает sklearn: [[TN, FP], [FN, TP]]. Нажми на клетку — эти пингвины подсветятся.',
         cellAria: '{name}: {c}. Подсветить этих пингвинов',
         cmpModel: 'Модель',
@@ -236,6 +238,8 @@
         result1: 'Лучший порог по validation: {bt} из 10 (нашли {btp} из {p}, ложных тревог {bfp}).',
         result2: 'Лучший порог по validation: {bt} из 10 (ложных тревог {bfp}, нашли {btp} из {p}).',
         verdictBest: '<b>★ Ты нашёл лучший порог!</b>',
+        examMiss1: 'На экзамене нашли {tp} из {p} — меньше 90%, хотя на validation условие выполнено. Validation маленький, и на новых пингвинах модель ошибается по-другому. Поэтому в жизни условие ставят с запасом: берут порог, где на validation recall заметно выше нужного.',
+        examMiss2: 'На экзамене ложных тревог {fp} — больше {maxFp}, хотя на validation условие выполнено. Validation маленький, и на новых пингвинах тревог бывает больше. Поэтому в жизни условие ставят с запасом: берут порог, где на validation тревог заметно меньше предела.',
         verdictOk: '<b>✓ Условие выполнено</b>, но был порог ещё лучше.',
         verdictNo: '<b>✕ Условие не выполнено.</b>',
         examLine: 'Экзамен (test, порог {t}): нашли <b>{tp} из {p}</b> Chinstrap, ложных тревог <b>{fp}</b>.<br><small style="color:var(--muted)">На test всего {p} Chinstrap, поэтому 1 пингвин меняет recall на {step}%. Числа на экзамене и на пробном экзамене могут заметно отличаться.</small>',
@@ -471,9 +475,11 @@
     var TASKS = [
       { text: 'task1', status: 'status1', result: 'result1',
         ok: function (m) { return m.tp >= NEED; },
+        okTest: function (m) { return m.tp >= Math.ceil(0.9 * P_TEST); }, miss: 'examMiss1',
         better: function (a, b) { return a.fp < b.fp; } },        // меньше ложных тревог
       { text: 'task2', status: 'status2', result: 'result2',
         ok: function (m) { return m.fp <= MAX_FP; },
+        okTest: function (m) { return m.fp <= MAX_FP; }, miss: 'examMiss2',
         better: function (a, b) { return a.tp > b.tp; } }         // больше найденных
     ];
     TASKS.forEach(function (task) {
@@ -784,7 +790,9 @@
       el('hint').textContent = T('hintResult');
       quiz.answer(best, verdict + '<br>' +
         T(task.result, { bt: task.best, btp: bv.tp, bfp: bv.fp, p: P_VAL }) + '<br><br>' +
-        T('examLine', { t: t, tp: mt.tp, p: P_TEST, fp: mt.fp, step: Math.round(100 / P_TEST) }));
+        T('examLine', { t: t, tp: mt.tp, p: P_TEST, fp: mt.fp, step: Math.round(100 / P_TEST) }) +
+        // На validation условие выполнено, а на test — нет: почему так бывает (REVIEW5 K7)
+        (task.ok(mv) && !task.okTest(mt) ? '<br><br>' + T(task.miss, { fp: mt.fp, maxFp: MAX_FP, tp: mt.tp, p: P_TEST }) : ''));
       refresh();
     }
 

@@ -47,7 +47,7 @@
         projectsLink: 'Свои проекты',
         roadmapLink: 'Дорога в ML-инженеры',
         done: 'Пройден',
-        current: 'Продолжить',
+        current: 'Продолжить', currentStart: 'Начать',
         pagesN: '· {n} страницы',
         optional: 'по желанию — урок засчитывается и без этой страницы',
         progress: 'Пройдено уроков: <b>{d} из {n}</b>',
@@ -237,7 +237,7 @@
       return s;
     }
     // Одна карточка на урок: у урока из нескольких страниц (13, 17) внизу строка «13.1 13.2 · 2 страницы».
-    // Метки только три: «Пройден», «Продолжить», «Скоро»; открытый урок — без метки
+    // Метки только три: «Пройден», «Продолжить» (или «Начать», пока ничего не пройдено), «Скоро»; открытый урок — без метки
     function card(group, next, span) {
       var it = group[0], ready = group.every(function (g) { return g.status === 'ready'; });
       var done = ready && group.filter(req).every(function (g) { return isDone(g.id); });
@@ -246,7 +246,8 @@
       var target = group.filter(function (g) { return req(g) && !isDone(g.id); })[0] || it;
       var status = !ready ? MLViz.icon('clock') + MLViz.t(STR, 'planned')
         : done ? MLViz.icon('check') + MLViz.t(STR, 'done')
-        : cur ? MLViz.icon('arrow') + MLViz.t(STR, 'current') : '';
+        // Ещё ничего не пройдено — «Начать», а не «Продолжить» (REVIEW5 L6)
+        : cur ? MLViz.icon('arrow') + MLViz.t(STR, mainDone() ? 'current' : 'currentStart') : '';
       var num = group.length > 1 ? numLabel(it).replace(/\.\d+$/, '') : numLabel(it);
       var pages = group.length > 1
         ? '<div class="card-meta"><span class="pages">' + group.map(function (g) {
