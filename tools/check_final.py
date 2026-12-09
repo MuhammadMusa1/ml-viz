@@ -166,14 +166,14 @@ share = (df['species'].value_counts(normalize=True) * 100).round().astype(int).t
 expect('final-build, игра: Adelie 44%, Gentoo 36%, Chinstrap 20%', share, {'Adelie': 44, 'Gentoo': 36, 'Chinstrap': 20})
 
 # computer: ответы к «Попробуй сам», «Для разработчика», таблица «Для любопытных»
-expect('computer: «Игра» при 4 ГБ едет с диска 12 с (6 ÷ 0,5)', GAME4[0], 12)
-expect('computer: 2,5 + 6 = 8,5 ГБ больше 4', (OS_GB + APP_GB['game'], OS_GB + APP_GB['game'] > 4), (8.5, True))
+expect('computer: «Игра» при 4 ГБ едет с диска 12 с (6 ÷ 0.5)', GAME4[0], 12)
+expect('computer: 2.5 + 6 = 8.5 ГБ больше 4', (OS_GB + APP_GB['game'], OS_GB + APP_GB['game'] > 4), (8.5, True))
 expect('computer: 8 ГБ — возврат в браузер 3 с', TABS['ssd'][3][0], 3)
 expect('computer: при «Игре» убрали браузер и фоторедактор', TABS['ssd'][2][1], ['browser', 'photo'])
 expect('computer: при возврате в браузер убрали «Игру»', TABS['ssd'][3][1], ['game'])
 expect('computer: жёсткий диск в 5 раз дольше', SPEED['ssd'] / SPEED['hdd'], 5)
 expect('computer: жёсткий диск — браузер 15 с, «Игра» 60 с', (TABS['hdd'][3][0], GAME_HDD[0]), (15, 60))
-expect('computer: SSD ≈ 0,1 мс против 0,0001 мс — «≈ 17 минут»', round(0.1 / 0.0001 / 60), 17)
+expect('computer: SSD ≈ 0.1 мс против 0.0001 мс — «≈ 17 минут»', round(0.1 / 0.0001 / 60), 17)
 expect('computer: жёсткий диск ≈ 10 мс — «больше суток»', 10 / 0.0001 / 3600 > 24, True)
 expect('computer: 3 абзаца, сохранить, ещё 2, выключить — пропало 2', (3 + 2) - 3, 2)
 
