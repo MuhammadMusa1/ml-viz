@@ -1106,7 +1106,21 @@ details.dev > summary { cursor: pointer; font-weight: 700; color: var(--text-2);
 }
 .write-task .write-level { margin-left: var(--s-2); letter-spacing: 2px; }
 .write-run { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
-.write-task { margin-top: var(--s-6); padding: var(--s-5); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-l); }
+.write-task { margin-top: var(--s-4); padding: var(--s-5); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-l); }
+/* Свёрнутая задача: условие и «Решать»; сверенная — «✓ Сверено» */
+.write-head { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.write-done { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); font-weight: 700; font-size: var(--fs-label); }
+.write-done[hidden] { display: none; }
+.write-done svg { width: 16px; height: 16px; }
+.write-task.is-solved { border-color: var(--line-strong); }
+.write-body { margin-top: var(--s-4); }
+/* Оглавление длинной страницы урока (Python): ссылки-разделы, на телефоне листаются вбок */
+.page-toc { display: flex; gap: var(--s-2); overflow-x: auto; margin: var(--s-4) 0 0; padding-bottom: 4px; }
+.page-toc a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 4px 14px; border: 1px solid var(--control-line);
+  border-radius: 99px; color: var(--text-strong); text-decoration: none; font-weight: 700; font-size: var(--fs-label); }
+.page-toc a:hover { background: var(--surface-2); }
+@media (max-width: 600px) { .page-toc a { min-height: 44px; } }
+#demo, #how, #game, #write { scroll-margin-top: 80px; }   /* шапка на телефоне закреплена сверху */
 .write-task .task-tag { display: inline-block; margin: 0; background: var(--paper); color: var(--ink); border-radius: var(--r-xs);
   font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 700; padding: 5px 12px; }
 .write-goal { margin: var(--s-3) 0; }

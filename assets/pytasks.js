@@ -58,7 +58,9 @@
       // «Напиши сам» (H6)
       writeTitle: 'Напиши сам',
       writeRules: 'Здесь код пишешь ты. Сайт не запускает Python, поэтому проверяет похожие ошибки и нужные части программы, а настоящую проверку делает твой Python: запусти код в Thonny или Colab и сравни вывод с тем, что напечатал Python у нас. Thonny — простая программа для Python на компьютере (thonny.org, ставится один раз, работает без интернета); Colab — Python прямо в браузере (нужны интернет и Google-аккаунт).',
-      writeTag: 'Задание {i} из {n}', writeLevel: 'Уровень', writeLevelNote: '★ — по образцу из урока, ★★ — нужно сообразить, ★★★ — сначала реши на бумаге: что на входе, что на выходе, какие шаги.',
+      writeTag: 'Задание {i} из {n}', writeOpen: 'Решать', writeGoOn: 'Продолжить', writeAgain: 'Открыть', writeClose: 'Свернуть', writeDone: 'Сверено',
+      tocAria: 'Разделы страницы', tocDemo: 'Пример', tocHow: 'Объяснение', tocGame: 'Игра', tocWrite: 'Напиши сам', tocWriteN: 'Напиши сам {d}/{n}',
+      writeLevel: 'Уровень', writeLevelNote: '★ — по образцу из урока, ★★ — нужно сообразить, ★★★ — сначала реши на бумаге: что на входе, что на выходе, какие шаги.',
       writeRunsOk: 'Похоже на решение! Теперь главная проверка: запусти программу в Thonny или Colab {n} раза — с каждым набором чисел ниже (вводи их по одному, после каждого — Enter) — и вставь, что напечатал Python. Строки с тем, что ты вводил, можно не стирать: сайт сравнит последние строки.',
       writeRun: 'Запуск {i}: введи {inp}', writeRunWant: 'Python должен напечатать:', writeRunsAll: '✓ Все {n} запуска совпали с настоящим Python. Задание решено!',
       writeRunsOut: 'Вывод эталона (записан настоящим Python) для каждого набора чисел:', writeRunIn: 'Ввод: {inp}', writeCheck: 'Проверить', writeCopy: 'Скопировать код', writeCopied: 'Скопировано',
@@ -773,14 +775,21 @@
     box.innerHTML = '<h2>' + L('writeTitle') + '</h2><p class="note">' + L('writeRules') + '</p>' +
       (list.some(function (w) { return w.level; }) ? '<p class="note">' + U('writeLevelNote') + '</p>' : '');
     after.insertAdjacentElement('afterend', box);
+    // Задачи свёрнуты: видно условие и уровень, поле кода открывает «Решать» — так 6 задач не занимают полстраницы.
+    // Сверенная задача (mlviz.wsolved) — с отметкой «Сверено»
+    var done = [];
+    try { done = JSON.parse(localStorage.getItem('mlviz.wsolved') || '[]') || []; } catch (e) {}
     list.forEach(function (w, i) {
       var key = 'mlviz.write.' + w.id, saved = null;
       try { saved = localStorage.getItem(key); } catch (e) {}
       var card = document.createElement('div');
       card.className = 'write-task';
       var lvl = w.level ? ' <span class="write-level" title="' + U('writeLevel') + '">' + new Array(w.level + 1).join('★') + '</span>' : '';
-      card.innerHTML = '<p class="task-tag">' + L('writeTag', { i: i + 1, n: list.length }) + lvl + '</p>' +
+      card.innerHTML = '<div class="write-head"><p class="task-tag">' + L('writeTag', { i: i + 1, n: list.length }) + lvl + '</p>' +
+        '<span class="write-done" hidden>' + MLViz.icon('check') + U('writeDone') + '</span></div>' +
         '<p class="write-goal">' + T('w_' + w.id) + '</p>' +
+        '<button type="button" class="w-open" aria-expanded="false" aria-controls="wb_' + w.id + '"></button>' +
+        '<div class="write-body" id="wb_' + w.id + '" hidden>' +
         '<textarea class="write-code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + U('writeAria', { i: i + 1 }) + '"></textarea>' +
         '<p class="note mt-2">' + U('writeKeys') + '</p>' +
         '<div class="row mt-2"><button type="button" class="w-check">' + U('writeCheck') + '</button><button type="button" class="w-copy">' + U('writeCopy') + '</button></div>' +
@@ -788,8 +797,23 @@
         '<details class="write-sol mt-3"><summary>' + U('writeSolution') + '</summary><p class="note">' + U('writeSolutionNote') + '</p>' +
         '<pre class="code">' + codeHtml(w.solution) + '</pre>' + (w.runs
           ? '<p class="sub mt-3">' + U('writeRunsOut') + '</p>' + w.runs.map(function (r) { return '<p class="note">' + U('writeRunIn', { inp: runInp(r) }) + '</p><pre class="py-out">' + esc(r.out) + '</pre>'; }).join('')
-          : '<p class="sub mt-3">' + U('writeOut') + '</p><pre class="py-out">' + esc(w.out) + '</pre>') + '</details>';
+          : '<p class="sub mt-3">' + U('writeOut') + '</p><pre class="py-out">' + esc(w.out) + '</pre>') + '</details></div>';
       box.appendChild(card);
+      var body = card.querySelector('.write-body'), open = card.querySelector('.w-open');
+      var draft = saved != null && saved !== w.starter;
+      function openLabel() {
+        open.textContent = !body.hidden ? U('writeClose') : U(card.classList.contains('is-solved') ? 'writeAgain' : draft ? 'writeGoOn' : 'writeOpen');
+      }
+      function solvedMark() { card.classList.add('is-solved'); card.querySelector('.write-done').hidden = false; }
+      if (done.indexOf(w.id) !== -1) solvedMark();
+      open.addEventListener('click', function () {
+        body.hidden = !body.hidden;
+        open.setAttribute('aria-expanded', String(!body.hidden));
+        openLabel();
+        if (!body.hidden) card.querySelector('textarea').focus({ preventScroll: true });
+      });
+      openLabel();
+      var solvedNow = function (wid) { solvedMark(); box.dispatchEvent(new Event('change')); if (onSolved) onSolved(wid); };
       var ta = card.querySelector('textarea'), res = card.querySelector('.write-result'), escNext = false;
       ta.value = saved != null ? saved : w.starter;
       ta.addEventListener('input', function () { try { localStorage.setItem(key, ta.value); } catch (e) {} });
@@ -850,7 +874,7 @@
             if (m) { all = false; msgs.push('<li>' + U('writeRun', { i: k + 1, inp: runInp(r) }) + ': ' + m + '</li>'); }
           });
           res.querySelector('.write-cmp').innerHTML = all ? '<p>' + U('writeRunsAll', { n: w.runs.length }) + '</p>' : '<ul class="write-syn">' + msgs.join('') + '</ul>';
-          if (all && onSolved) onSolved(w.id);
+          if (all) solvedNow(w.id);
         });
         if (cmp && !w.runs) cmp.addEventListener('click', function () {
           var norm = function (s) { return s.replace(/\r/g, '').split('\n').map(function (l) { return l.replace(/\s+$/, ''); }).filter(function (l, k, all) { return l || k < all.length - 1; }); };
@@ -858,7 +882,7 @@
           if (want.length !== got.length) msg = U('writeDiffLen', { a: want.length, b: got.length });
           else for (var k = 0; k < want.length; k++) if (want[k] !== got[k]) { msg = U('writeDiff', { n: k + 1, a: esc(want[k]), b: esc(got[k]) }); break; }
           res.querySelector('.write-cmp').innerHTML = msg;
-          if (msg === U('writeSame') && onSolved) onSolved(w.id);
+          if (msg === U('writeSame')) solvedNow(w.id);
         });
       });
     });
@@ -920,6 +944,32 @@
       if (!g && data.writes.every(function (w) { return s.indexOf(w.id) !== -1; })) MLViz.markDone(id);
     }
     if (data.writes && data.writes.length) writer(T, data.writes, el('game') || el('writeAnchor'), solved);
+    toc();
+    // Оглавление под заголовком: длинная страница урока — «Пример · Объяснение · Игра · Напиши сам 2/6».
+    // Порядок — как разделы стоят на странице; меньше трёх разделов (проект) — без оглавления
+    function toc() {
+      var how = document.querySelector('[data-i18n="howTitle"]'), layout = el('demoCode') && el('demoCode').closest('.viz-layout');
+      var parts = [[layout, 'tocDemo', 'demo'], [how && how.closest('section'), 'tocHow', 'how'], [el('game'), 'tocGame', 'game'], [el('write'), 'tocWrite', 'write']]
+        .filter(function (x) { return x[0]; });
+      if (parts.length < 3) return;
+      parts.sort(function (a, b) { return a[0].compareDocumentPosition(b[0]) & 4 ? -1 : 1; });
+      var nav = document.createElement('nav');
+      nav.className = 'page-toc'; nav.setAttribute('aria-label', U('tocAria'));
+      parts.forEach(function (x) {
+        if (!x[0].id) x[0].id = x[2];
+        var a = document.createElement('a');
+        a.href = '#' + x[0].id; a.textContent = U(x[1]);
+        if (x[2] === 'write') a.id = 'tocWrite';
+        nav.appendChild(a);
+      });
+      document.querySelector('.analogy-box').insertAdjacentElement('afterend', nav);
+      function count() {
+        var a = el('tocWrite'); if (!a) return;
+        var n = el('write').querySelectorAll('.write-task').length, d = el('write').querySelectorAll('.write-task.is-solved').length;
+        a.textContent = U('tocWriteN', { d: d, n: n });
+      }
+      if (el('write')) { count(); el('write').addEventListener('change', count); }
+    }
     window.PY_PAGE = { data: data, stepper: st, game: g };   // для проверки в браузере
   }
 
