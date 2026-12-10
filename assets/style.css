@@ -1114,13 +1114,19 @@ details.dev > summary { cursor: pointer; font-weight: 700; color: var(--text-2);
 .write-done svg { width: 16px; height: 16px; }
 .write-task.is-solved { border-color: var(--line-strong); }
 .write-body { margin-top: var(--s-4); }
-/* Оглавление длинной страницы урока (Python): ссылки-разделы, на телефоне листаются вбок */
-.page-toc { display: flex; gap: var(--s-2); overflow-x: auto; margin: var(--s-4) 0 0; padding-bottom: 4px; }
-.page-toc a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 4px 14px; border: 1px solid var(--control-line);
-  border-radius: 99px; color: var(--text-strong); text-decoration: none; font-weight: 700; font-size: var(--fs-label); }
-.page-toc a:hover { background: var(--surface-2); }
-@media (max-width: 600px) { .page-toc a { min-height: 44px; } }
-#demo, #how, #game, #write { scroll-margin-top: 80px; }   /* шапка на телефоне закреплена сверху */
+/* Полоса разделов под шапкой (MLViz.secbar: главная, уроки Python): не уезжает, текущий раздел подсвечен,
+   на телефоне листается вбок. Переход по ссылке учитывает высоту шапки и полосы */
+.secbar { position: sticky; top: var(--header-h, 64px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--line); }
+.secbar .wrap { display: flex; gap: var(--s-2); overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: none; }
+.secbar .wrap::-webkit-scrollbar { display: none; }
+.secbar a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 4px 14px; border: 1px solid var(--control-line);
+  border-radius: 99px; color: var(--text); text-decoration: none; font-weight: 700; font-size: var(--fs-label); }
+.secbar a:hover { background: var(--surface-2); }
+.secbar a.is-on { background: var(--surface-3); border-color: var(--accent); color: var(--text-strong); }
+@media (max-width: 600px) { .secbar a { min-height: 44px; } }
+html.has-secbar { scroll-padding-top: calc(var(--header-h, 72px) + var(--secbar-h, 57px) + 16px); }
+.projector .secbar { display: none; }
+html.projector.has-secbar { scroll-padding-top: calc(var(--header-h, 72px) + 16px); }
 .write-task .task-tag { display: inline-block; margin: 0; background: var(--paper); color: var(--ink); border-radius: var(--r-xs);
   font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 700; padding: 5px 12px; }
 .write-goal { margin: var(--s-3) 0; }

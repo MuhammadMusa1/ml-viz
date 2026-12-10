@@ -1120,6 +1120,38 @@
     return q;
   }
 
+  // Полоса разделов под шапкой — для длинных страниц (главная, уроки Python): ссылки на разделы, не уезжает при
+  // прокрутке, текущий раздел подсвечен. items — [{ id, label }]; элементы ищутся по id при каждой прокрутке
+  // (главная перерисовывает каталог). На проекторе полосы нет: там экран нужен графику и коду
+  function secbar(items, aria) {
+    var bar = document.createElement('nav'), root = document.documentElement, cur = null, raf = 0;
+    bar.className = 'secbar'; bar.setAttribute('aria-label', aria);
+    bar.innerHTML = '<div class="wrap">' + items.map(function (x) { return '<a href="#' + x.id + '" data-id="' + x.id + '">' + x.label + '</a>'; }).join('') + '</div>';
+    document.getElementById('site-header').insertAdjacentElement('afterend', bar);
+    root.classList.add('has-secbar');
+    var row = bar.firstChild;
+    function spy() {
+      raf = 0;
+      root.style.setProperty('--secbar-h', bar.offsetHeight + 'px');
+      var line = (parseFloat(root.style.getPropertyValue('--header-h')) || 64) + bar.offsetHeight + 24, on = null;
+      items.forEach(function (x) { var e = document.getElementById(x.id); if (e && e.getBoundingClientRect().top <= line) on = x.id; });
+      if (on === cur) return;
+      cur = on;
+      [].forEach.call(row.children, function (a) {
+        var y = a.getAttribute('data-id') === on;
+        a.classList.toggle('is-on', y);
+        if (y) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        // на телефоне полоса листается вбок: текущая ссылка должна быть видна (без прокрутки страницы)
+        if (y && (a.offsetLeft < row.scrollLeft || a.offsetLeft + a.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = a.offsetLeft - 16;
+      });
+    }
+    function later() { if (!raf) raf = requestAnimationFrame(spy); }
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    spy();
+    return { label: function (id, text) { var a = row.querySelector('[data-id="' + id + '"]'); if (a) a.textContent = text; }, update: later };
+  }
+
   // Таблица шире экрана (REVIEW5 D5): под ней подсказка «← листай таблицу →», пока что-то спрятано за краем.
   // wrap — блок с overflow-x: auto вокруг таблицы; звать после каждой перерисовки и при resize
   function scrollHint(wrap) {
@@ -1135,6 +1167,6 @@
     lang: lang, t: t, applyI18n: applyI18n, renderHeader: renderHeader, setBar: setBar, lessonLabel: lessonLabel, icon: icon, lessonPart: lessonPart, doneList: doneList, resetDone: resetDone, resetAll: resetAll, hasStudentData: function () { return studentKeys().length > 0; }, renderBook: renderBook,
     isPro: function () { return isProItem(currentItem()); }, isProItem: isProItem, isMathItem: isMathItem, isPyItem: isPyItem, isBaseItem: isBaseItem, markDone: markDone, addSteppers: addSteppers, pad2: pad2,
     fitCanvas: fitCanvas, scale: scale, pointer: pointer, rng: rng, shuffle: shuffle, cssVar: cssVar,
-    fontPx: fontPx, isProjector: isProjector, zoom: zoom, range: range, drawAxes: drawAxes, plotPad: plotPad, setPressed: setPressed, compare: compare, quiz: quiz, scrollHint: scrollHint
+    fontPx: fontPx, isProjector: isProjector, zoom: zoom, range: range, drawAxes: drawAxes, plotPad: plotPad, setPressed: setPressed, compare: compare, quiz: quiz, scrollHint: scrollHint, secbar: secbar
   };
 })();

@@ -953,20 +953,11 @@
         .filter(function (x) { return x[0]; });
       if (parts.length < 3) return;
       parts.sort(function (a, b) { return a[0].compareDocumentPosition(b[0]) & 4 ? -1 : 1; });
-      var nav = document.createElement('nav');
-      nav.className = 'page-toc'; nav.setAttribute('aria-label', U('tocAria'));
-      parts.forEach(function (x) {
-        if (!x[0].id) x[0].id = x[2];
-        var a = document.createElement('a');
-        a.href = '#' + x[0].id; a.textContent = U(x[1]);
-        if (x[2] === 'write') a.id = 'tocWrite';
-        nav.appendChild(a);
-      });
-      document.querySelector('.analogy-box').insertAdjacentElement('afterend', nav);
+      // Полоса под шапкой (MLViz.secbar): не уезжает при прокрутке, текущий раздел подсвечен
+      var bar = MLViz.secbar(parts.map(function (x) { if (!x[0].id) x[0].id = x[2]; return { id: x[0].id, label: U(x[1]) }; }), U('tocAria'));
       function count() {
-        var a = el('tocWrite'); if (!a) return;
         var n = el('write').querySelectorAll('.write-task').length, d = el('write').querySelectorAll('.write-task.is-solved').length;
-        a.textContent = U('tocWriteN', { d: d, n: n });
+        bar.label('write', U('tocWriteN', { d: d, n: n }));
       }
       if (el('write')) { count(); el('write').addEventListener('change', count); }
     }

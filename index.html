@@ -37,6 +37,7 @@
   <script>
     var STR = {
       ru: {
+        secAria: 'Разделы главной', secCourse: 'Курс ML', secBase: 'Основы Python', secPy: 'Python с нуля', secMath: 'Математика', secPro: 'Для профи',
         baseReport: 'Отчёт для учителя: что пройдено и где ошибки →',
         eyebrow: 'Курс Machine Learning',
         title: 'Машинное обучение, которое можно потрогать',
@@ -292,7 +293,7 @@
         var cards = groups.map(function (g, i) { return card(g, next, sp[i]); }).join('');
         var P = phaseParts(ph), id = 'ph' + pi;
         var nDone = groups.filter(function (g) { return g.filter(req).every(function (x) { return x.status === 'ready' && isDone(x.id); }); }).length;
-        var anchor = ph.pro != null ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : ph.base ? ' id="base"' : '';
+        var anchor = ph.pro != null ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : ph.base ? ' id="base"' : pi === 0 ? ' id="course"' : '';
         // Трек «Основы Python» — ссылка на отчёт для учителя (видна и у свёрнутой фазы: отчёт нужнее всего в конце)
         var report = ph.base ? '<p class="phase-note"><a href="report/index.html">' + MLViz.t(STR, 'baseReport') + '</a></p>' : '';
         // Пройденная фаза сворачивается в одну строку; нажатие (или Enter) раскрывает её
@@ -343,6 +344,10 @@
     document.getElementById('roadmapBtn').insertAdjacentHTML('afterbegin', MLViz.icon('map'));
     renderProgress();
     renderCatalog();
+    // Полоса разделов под шапкой: главная — 11 экранов на телефоне, к нужному разделу — одним нажатием
+    MLViz.secbar([['course', 'secCourse'], ['base', 'secBase'], ['python', 'secPy'], ['math', 'secMath'], ['pro', 'secPro']]
+      .filter(function (x) { return document.getElementById(x[0]); })
+      .map(function (x) { return { id: x[0], label: MLViz.t(STR, x[1]) }; }), MLViz.t(STR, 'secAria'));
     // Ссылка «К разделу Для профи» (index.html#pro): каталог рисуется скриптом, поэтому прокручиваем сами
     var anchor = /^#(pro|math|python|base)$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
     if (anchor) anchor.scrollIntoView();
