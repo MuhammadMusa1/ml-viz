@@ -45,6 +45,25 @@ print(len(anyone))
 ]
 
 TASKS = [
+    # Повторение прошлых уроков трека (сначала — предыдущий)
+    dict(id='r14a', type='out', topic='-', recap='base-list', code='''
+nums = [3, 1, 2]
+nums.append(5)
+print(nums[1:3], len(nums))
+''', wrong=['[1, 2, 5] 4', '[3, 1] 4', '[1, 2] 3']),
+    dict(id='r14b', type='bug', topic='-', recap='base-str', code='''
+name = "Али"
+print(name.upper())
+print(name + 5)
+'''),
+    dict(id='r14c', type='out', topic='-', recap='base-patterns', code='''
+total = 0
+count = 0
+for n in range(1, 6):
+    total = total + n
+    count = count + 1
+print(total / count)
+''', wrong=['3', '15', '2.5']),
     dict(id='t14a', type='out', topic='unpack', code='''
 a, b = 10, 20
 a, b = b, a + b

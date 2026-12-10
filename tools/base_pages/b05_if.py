@@ -35,6 +35,19 @@ print("к оплате", total)
 ]
 
 TASKS = [
+    # Повторение: Б 04 — ValueError; Б 03 — / и //; Б 02 — текст + число
+    dict(id='r5a', type='errname', topic='-', recap='base-errors', code='''
+x = int("пять")
+print(x + 1)
+''', wrong=['NameError', 'TypeError', 'SyntaxError']),
+    dict(id='r5b', type='out', topic='-', recap='base-arith', code='''
+print(7 / 2, 7 // 2)
+''', wrong=['3 3', '3.5 3.5', '3 1']),
+    dict(id='r5c', type='bug', topic='-', recap='base-types', code='''
+price = 50
+print("Цена: " + price)
+print("сомони")
+'''),
     dict(id='a5a', type='out', topic='always', code='''
 x = 7
 if x > 5:

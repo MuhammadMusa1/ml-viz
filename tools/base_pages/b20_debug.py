@@ -38,6 +38,26 @@ print(first_two([5, 2, 4]))
 ]
 
 TASKS = [
+    # Повторение: Б 19 (функция модуля и тип), Б 05 (elif), Б 17 (функция без return)
+    dict(id='r20a', type='errname', topic='-', recap='base-modules', code='''
+import math
+print(math.sqrt("16"))
+''', wrong=['ValueError', 'NameError', 'AttributeError']),
+    dict(id='r20b', type='out', topic='-', recap='base-if', code='''
+t = 25
+if t > 20:
+    print("тепло")
+elif t > 10:
+    print("прохладно")
+else:
+    print("холодно")
+''', wrong=['тепло\nпрохладно', 'прохладно', 'тепло\nпрохладно\nхолодно']),
+    dict(id='r20c', type='bug', topic='-', recap='base-func', code='''
+def area(w, h):
+    s = w * h
+
+print(area(3, 4) + 1)
+'''),
     dict(id='a20a', type='out', topic='range', code='''
 n = 5
 total = 0

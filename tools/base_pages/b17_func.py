@@ -38,6 +38,22 @@ print(a, b)
 ]
 
 TASKS = [
+    # Повторение: Б 16 (словарь со списками), Б 12 (срез), Б 10 (копилка внутри цикла)
+    dict(id='r17a', type='out', topic='-', recap='base-nested-data', code='''
+marks = {"Али": [5, 4], "Зара": [3]}
+print(len(marks["Али"]) + len(marks))
+''', wrong=['3', '5', '6']),
+    dict(id='r17b', type='out', topic='-', recap='base-str', code='''
+s = "Python"
+print(s[1:4])
+''', wrong=['Pyt', 'ytho', 'Pyth']),
+    dict(id='r17c', type='out', topic='-', recap='base-patterns', code='''
+total = 0
+for x in range(1, 4):
+    total = 0
+    total += x
+print(total)
+''', wrong=['6', '0', '1']),
     dict(id='f17a', type='out', topic='return', code='''
 def square(n):
     return n * n

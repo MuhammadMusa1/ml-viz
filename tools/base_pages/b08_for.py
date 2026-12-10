@@ -27,6 +27,27 @@ print("Старт!")
 ]
 
 TASKS = [
+    # Повторение: Б 07 — сколько коробок (вверх); Б 06 — or "ага" всегда истина; Б 04 — IndentationError
+    dict(id='r8a', type='out', topic='-', recap='base-solve', code='''
+eggs = 25
+box = 10
+boxes = eggs // box
+if eggs % box > 0:
+    boxes = boxes + 1
+print(boxes)
+''', wrong=['2', '2.5', '5']),
+    dict(id='r8b', type='out', topic='-', recap='base-logic', code='''
+answer = "нет"
+if answer == "да" or "ага":
+    print("согласен")
+else:
+    print("отказ")
+''', wrong=['отказ', 'согласен\nотказ', 'нет']),
+    dict(id='r8c', type='errname', topic='-', recap='base-errors', code='''
+x = 5
+if x > 3:
+print("больше")
+''', wrong=['SyntaxError', 'NameError', 'TypeError']),
     dict(id='f8a', type='out', topic='range', code='''
 for i in range(1, 5):
     print(i)

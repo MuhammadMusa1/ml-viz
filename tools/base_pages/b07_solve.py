@@ -34,6 +34,24 @@ else:
 ]
 
 TASKS = [
+    # Повторение: Б 06 — and; Б 05 — два отдельных if; Б 03 — цифра десятков
+    dict(id='r7a', type='out', topic='-', recap='base-logic', code='''
+age = 15
+print(age > 12 and age < 14)
+''', wrong=['True', '15', 'true']),
+    dict(id='r7b', type='out', topic='-', recap='base-if', code='''
+x = 15
+if x > 10:
+    print("A")
+if x > 5:
+    print("B")
+else:
+    print("C")
+''', wrong=['A', 'A\nC', 'B']),
+    dict(id='r7c', type='out', topic='-', recap='base-arith', code='''
+n = 472
+print(n // 10 % 10)
+''', wrong=['2', '47', '4']),
     dict(id='s7a', type='out', topic='edge', code='''
 students = 40
 seats = 20

@@ -29,6 +29,26 @@ print("пар:", count)
 ]
 
 TASKS = [
+    # Повторение прошлых уроков трека (сначала — предыдущий)
+    dict(id='r11a', type='out', topic='-', recap='base-patterns', code='''
+count = 0
+for n in range(1, 11):
+    if n % 3 == 0:
+        count = count + 1
+print(count)
+''', wrong=['4', '10', '18']),
+    dict(id='r11b', type='out', topic='-', recap='base-while', code='''
+n = 0
+while True:
+    n = n + 2
+    if n > 7:
+        break
+print(n)
+''', wrong=['7', '6', '10']),
+    dict(id='r11c', type='out', topic='-', recap='base-logic', code='''
+x = 5
+print(x > 3 and x < 5, x > 3 or x < 5)
+''', wrong=['True True', 'True False', 'False False']),
     dict(id='n1a', type='out', topic='order', code='''
 for i in range(1, 3):
     for j in range(1, 3):

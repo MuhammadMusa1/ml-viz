@@ -39,6 +39,15 @@ print("Тебе " + str(n) + " лет")
 ]
 
 TASKS = [
+    # Повторение: Б 01 — запятая в print и порядок строк
+    dict(id='r2a', type='out', topic='-', recap='base-run', code='''
+print("Итого:", 2 + 3, "шт")
+''', wrong=['Итого: 2 + 3 шт', 'Итого:5шт', 'Итого: 23 шт']),
+    dict(id='r2b', type='bug', topic='-', recap='base-run', code='''
+print("Привет")
+print("Как дела?)
+print("Пока")
+'''),
     dict(id='a2a', type='out', topic='concat', code='''
 print("3" + "4")
 ''', wrong=['7', '3 4', '"34"']),

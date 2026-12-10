@@ -44,6 +44,22 @@ print(a, b)
 ]
 
 TASKS = [
+    # Повторение прошлых уроков трека (сначала — предыдущий)
+    dict(id='r10a', type='out', topic='-', recap='base-while', code='''
+n = 10
+while n > 0:
+    n = n - 3
+print(n)
+''', wrong=['1', '0', '-3']),
+    dict(id='r10b', type='bug', topic='-', recap='base-for', code='''
+total = 0
+for i in range(3)
+    total = total + i
+print(total)
+'''),
+    dict(id='r10c', type='out', topic='-', recap='base-arith', code='''
+print(17 // 5, 17 % 5)
+''', wrong=['3.4 2', '2 3', '3 0.4']),
     dict(id='a10a', type='out', topic='sum', code='''
 total = 0
 for i in range(1, 4):

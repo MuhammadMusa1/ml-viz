@@ -39,6 +39,22 @@ print(counts)
 ]
 
 TASKS = [
+    # Повторение: Б 14 (множество), Б 13 (два имени одного списка), Б 12 (индекс строки)
+    dict(id='r15a', type='out', topic='-', recap='base-tuple-set', code='''
+a = {3, 1, 3, 2}
+print(len(a))
+''', wrong=['4', '2', '6']),
+    dict(id='r15b', type='out', topic='-', recap='base-list', code='''
+a = [1, 2]
+b = a
+b.append(3)
+print(a)
+''', wrong=['[1, 2]', '[1, 2, 3, 3]', '[3]']),
+    dict(id='r15c', type='bug', topic='-', recap='base-str', code='''
+s = "кот"
+for i in range(4):
+    print(s[i])
+'''),
     dict(id='d15a', type='out', topic='dict', code='''
 ages = {"Аня": 14, "Олим": 15}
 ages["Аня"] = 15

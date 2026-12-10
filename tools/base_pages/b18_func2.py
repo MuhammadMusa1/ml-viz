@@ -44,6 +44,23 @@ print(total)
 ]
 
 TASKS = [
+    # Повторение: Б 17 (print вместо return), Б 13 (sort), Б 04 (ValueError)
+    dict(id='r18a', type='out', topic='-', recap='base-func', code='''
+def double(x):
+    print(x * 2)
+
+r = double(4)
+print(r)
+''', wrong=['8\n8', '8', 'None']),
+    dict(id='r18b', type='out', topic='-', recap='base-list', code='''
+nums = [4, 1, 3]
+nums.sort()
+print(nums[-1])
+''', wrong=['3', '1', '[1, 3, 4]']),
+    dict(id='r18c', type='errname', topic='-', recap='base-errors', code='''
+age = int("12.5")
+print(age)
+''', wrong=['TypeError', 'SyntaxError', 'NameError']),
     dict(id='g18a', type='out', topic='default', code='''
 def greet(name, word="Привет"):
     return word + ", " + name

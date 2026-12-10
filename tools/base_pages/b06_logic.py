@@ -36,6 +36,26 @@ if day == 6 or 7:
 ]
 
 TASKS = [
+    # Повторение: Б 05 — elif проверяет по порядку; Б 03 — скобки и порядок действий; Б 04 — деление на ноль
+    dict(id='r6a', type='out', topic='-', recap='base-if', code='''
+t = 25
+if t > 30:
+    print("жарко")
+elif t > 20:
+    print("тепло")
+elif t > 10:
+    print("прохладно")
+else:
+    print("холодно")
+''', wrong=['тепло\nпрохладно', 'прохладно', 'холодно']),
+    dict(id='r6b', type='out', topic='-', recap='base-arith', code='''
+print(2 + 3 * 4, (2 + 3) * 4)
+''', wrong=['20 20', '14 14', '20 14']),
+    dict(id='r6c', type='errname', topic='-', recap='base-errors', code='''
+total = 100
+people = 0
+print(total / people)
+''', wrong=['ValueError', 'TypeError', 'NameError']),
     dict(id='l6a', type='out', topic='andor', code='''
 print(5 > 3 and 2 > 4, not 5 > 3)
 ''', wrong=['True False', 'False True', 'True True']),

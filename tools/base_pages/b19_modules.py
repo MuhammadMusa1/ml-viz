@@ -49,6 +49,23 @@ print(m.sqrt(49))
 ]
 
 TASKS = [
+    # Повторение: Б 18 (значение по умолчанию), Б 15 (get), Б 06 (and)
+    dict(id='r19a', type='out', topic='-', recap='base-func2', code='''
+def greet(name, text="Привет"):
+    return text + ", " + name
+
+print(greet("Али", "Салом"))
+''', wrong=['Привет, Али', 'Али, Салом', 'Салом Али']),
+    dict(id='r19b', type='out', topic='-', recap='base-dict', code='''
+d = {"a": 1}
+d["a"] += 1
+d["b"] = d.get("b", 0) + 1
+print(d)
+''', wrong=["{'a': 1, 'b': 1}", "{'a': 2, 'b': 0}", "{'a': 2}"]),
+    dict(id='r19c', type='out', topic='-', recap='base-logic', code='''
+x = 7
+print(x > 5 and x % 2 == 0)
+''', wrong=['True', '7', '1']),
     dict(id='m19a', type='out', topic='math', code='''
 import math
 print(math.sqrt(25), math.floor(3.9))

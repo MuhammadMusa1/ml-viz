@@ -39,6 +39,30 @@ print(c)
 ]
 
 TASKS = [
+    # Повторение прошлых уроков трека (сначала — предыдущий)
+    dict(id='r13a', type='out', topic='-', recap='base-str', code='''
+s = "Душанбе"
+print(s[0], s[-1], len(s))
+''', wrong=['Д б 7', 'Д е 6', 'у е 7']),
+    dict(id='r13b', type='out', topic='-', recap='base-while', code='''
+n = 0
+total = 0
+while n < 5:
+    n = n + 1
+    if n == 3:
+        continue
+    total = total + n
+print(total)
+''', wrong=['15', '10', '9']),
+    dict(id='r13c', type='out', topic='-', recap='base-if', code='''
+score = 85
+if score >= 90:
+    print("5")
+elif score >= 75:
+    print("4")
+elif score >= 60:
+    print("3")
+''', wrong=['5', '4\n3', '3']),
     dict(id='l13a', type='out', topic='slice', code='''
 nums = [10, 20, 30, 40, 50]
 print(nums[1:3], nums[-2:])

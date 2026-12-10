@@ -32,7 +32,7 @@
       poolLabel: 'Строки (нажми, чтобы добавить)', slot: '— нажми строку —', undo: '← Убрать последнюю', check: 'Проверить',
       rightOrder: 'Правильная программа:', right: 'Верно', wrong: 'Не так',
       finalScore: '<b>{s}</b> из {n}',
-      repeatTitle: 'Повтори', repeatItem: 'Задание {i}', repeatLinks: 'Тема-ссылка открывает страницу, где её объясняют.', tip: 'Новый приём:', okTopics: 'Верно: {t}.', retry: 'Пройти ошибки ещё раз',
+      recapTag: 'Повторение', recapType: 'повторение', repeatItem: 'Задание {i}', repeatLinks: 'Тема-ссылка открывает страницу, где её объясняют.', tip: 'Новый приём:', okTopics: 'Верно: {t}.', retry: 'Пройти ошибки ещё раз',
       // Пошаговый показ («Python с нуля»)
       stepStart: 'Python ещё ничего не выполнил. Стрелка ▶ — строка, которую он выполнит следующей.',
       stepNext: 'Шаг {k} из {n}. Следующей Python выполнит строку {line}.',
@@ -155,10 +155,18 @@
       var all = o.list();
       return retryIdx ? retryIdx.map(function (i) { return all[i]; }) : all;
     }
+    // Вопрос-повторение (трек «Основы Python», поле recap): тема — его урок, «Повтори» ведёт на него
+    function recapItem(t) {
+      return t.recap ? (window.CATALOG || []).reduce(function (f, ph) { return f || ph.items.filter(function (x) { return x.id === t.recap; })[0]; }, null) : null;
+    }
+    function topicName(t) {
+      var it = recapItem(t);
+      return it ? MLViz.lessonLabel(it) + ' · ' + (it.title[MLViz.lang] || it.title.ru) : T('topic_' + t.topic);
+    }
     function topicsOf(list) {
-      var seen = [];
-      list.forEach(function (t) { if (seen.indexOf(t.topic) === -1) seen.push(t.topic); });
-      return seen.map(function (k) { return T('topic_' + k); }).join(', ');
+      var seen = [], names = [];
+      list.forEach(function (t) { if (seen.indexOf(t.topic) === -1) { seen.push(t.topic); names.push(topicName(t)); } });
+      return names.join(', ');
     }
     function layout() { el('taskGrid').classList.remove('wide'); el('code').hidden = false; pick = null; }
 
@@ -239,7 +247,8 @@
     // Текст — tip_<id> в STR страницы, по желанию; нет ключа — нет строки
     function tipHtml(t) {
       var k = 'tip_' + t.id, s = T(k);
-      return s && s !== k ? '<span class="task-tip"><b>' + U('tip') + '</b> ' + s + '</span>' : '';
+      var rc = recapItem(t) ? '<span class="task-tip"><b>' + U('recapTag') + '</b> ' + esc(topicName(t)) + '</span>' : '';
+      return rc + (s && s !== k ? '<span class="task-tip"><b>' + U('tip') + '</b> ' + s + '</span>' : '');
     }
     // «Трассировка» (трек «Основы Python»): ученик сам заполняет таблицу — что лежит в переменных после каждой строки.
     // Строки таблицы и значения записал настоящий Python (tools/build_base.py). Пустая клетка — переменная изменилась
@@ -394,6 +403,7 @@
     // Итог: счёт, «Повтори» с заданиями, где ошибся, и кнопки. Главная кнопка одна:
     // есть ошибки — «Пройти ошибки ещё раз», нет — «К уроку N» (или «Сыграть ещё», если урока нет)
     function typeLabel(t) {
+      if (t.recap) return U('recapType');
       return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'errname' ? 'askErr' : t.type === 'bug' ? 'askBug' : t.type === 'trace' ? 'traceLabel' : 'askParsons');
     }
     function finalHtml(q) {
@@ -402,7 +412,7 @@
         if (q.data.res[i]) { good.push(t); return ''; }
         missed.push(i);
         // o.topicHref(t) — куда идти повторять тему (разминка: страница «Python с нуля» или урок); нет — просто название
-        var href = o.topicHref ? o.topicHref(t) : '', name = T('topic_' + t.topic);
+        var href = recapItem(t) ? '../' + t.recap + '/index.html' : o.topicHref ? o.topicHref(t) : '', name = esc(topicName(t));
         if (href) links++;
         return '<li><span class="n">' + missed.length + '</span><div><b>' + (href ? '<a href="' + href + '">' + name + '</a>' : name) + '</b>' +
           '<small>' + U('repeatItem', { i: i + 1 }) + ' · ' + typeLabel(t) + '</small></div></li>';
@@ -411,7 +421,7 @@
       // «Верно» — только темы, где не было ни одной ошибки (иначе тема окажется и в «Повтори», и в «Верно»)
       var missedTopics = missed.map(function (i) { return list[i].topic; });
       // Итог полной игры (не «Пройти ошибки ещё раз») — для отчёта учителю: счёт и названия тем с ошибками
-      if (o.onResult && !retryIdx) o.onResult({ s: q.score, n: q.n, miss: missedTopics.filter(function (k, j, a) { return a.indexOf(k) === j; }).map(function (k) { return T('topic_' + k); }) });
+      if (o.onResult && !retryIdx) o.onResult({ s: q.score, n: q.n, miss: missed.map(function (i) { return list[i]; }).filter(function (t, j, a) { return a.map(function (x) { return x.topic; }).indexOf(t.topic) === j; }).map(topicName) });
       var goodOnly = good.filter(function (t) { return missedTopics.indexOf(t.topic) === -1; });
       var link = o.finalLink ? o.finalLink(q) : null;
       var linkHtml = function (cls) { return '<a class="btn' + cls + '" href="' + link.href + '">' + esc(link.text) + '</a>'; };

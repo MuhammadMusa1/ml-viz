@@ -34,6 +34,19 @@ print(first + middle + last)
 ]
 
 TASKS = [
+    # Повторение: Б 02 — текст * число; Б 01 — имя без кавычек, запятая в print
+    dict(id='r3a', type='out', topic='-', recap='base-types', code='''
+a = "5"
+b = 2
+print(a * b)
+''', wrong=['10', '5 5', '52']),
+    dict(id='r3b', type='bug', topic='-', recap='base-run', code='''
+print("Сумма:", 2 + 3)
+print(Сумма)
+'''),
+    dict(id='r3c', type='out', topic='-', recap='base-run', code='''
+print("2 + 2 =", 2 + 2)
+''', wrong=['4 = 4', '2 + 2 = 2 + 2', '2 + 2 =4']),
     dict(id='a3a', type='out', topic='floordiv', code='''
 print(17 // 5, 17 % 5)
 ''', wrong=['3.4 2', '3 0.4', '2 3']),

@@ -53,6 +53,9 @@ for _f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__
     for _k, _v in getattr(_m, 'CHECKS', {}).items():
         assert CHECKS.get(_k, _v) == _v, f'проверка {_k} в {_f} отличается от уже заданной'
         CHECKS[_k] = _v
+# Уроки трека по порядку (без теста, экзамена и проектов) — из catalog.js: повторение только по прошлым урокам
+with open(os.path.join(ROOT, 'assets', 'catalog.js'), encoding='utf-8') as _f:
+    LESSONS = re.findall(r"id: '(base-[a-z0-9-]+)', lesson: null, base: \d+, status", _f.read())
 # BASE_ONLY=base-run,base-types — собрать и проверить только эти уроки (файл данных не пишется): так уроки проверяют по одному
 ONLY = [x for x in os.environ.get('BASE_ONLY', '').split(',') if x]
 if ONLY:
@@ -214,6 +217,11 @@ def main(write=True):
     for page, spec in PAGES.items():
         demos = [dict(id=d['id'], code=d['code'].strip('\n'), steps=trace(d['code'].strip('\n'))) for d in spec['demos']]
         tasks = [build_trace(t) if t['type'] == 'trace' else build_errname(t) if t['type'] == 'errname' else build(t) for t in spec['tasks']]
+        # Повторение (PYTRACK.md, «Как устроен урок» п. 6): задание с полем recap='base-…' — по прошлому уроку трека.
+        # Своя тема (topic_<…>) ему не нужна: в «Повтори» оно называет свой урок и ведёт на него
+        for t, src in zip(tasks, spec['tasks']):
+            if src.get('recap'):
+                t['recap'] = t['topic'] = src['recap']
         # Устройство урока (PYTRACK.md): 3 примера, игра из 8 заданий + трассировка, 6 задач ★★ ★★ ★★★.
         # Проект (PROJECT = True) — только шаги «Напиши сам», не меньше трёх
         ws = WRITES.get(page, [])
@@ -231,6 +239,14 @@ def main(write=True):
             assert len(spec['demos']) == 3, f'{page}: примеров должно быть 3'
             assert len(tasks) >= 9 and any(t['type'] == 'trace' for t in tasks), f'{page}: игра — 8 заданий + трассировка'
             assert [w.get('level') for w in ws] == [1, 1, 2, 2, 3, 3], f'{page}: 6 задач уровней 1, 1, 2, 2, 3, 3'
+            # С Б 02 игра начинается с 2–3 вопросов-повторений по прошлым урокам трека (не по этому и не по проектам)
+            rc = [t for t in tasks if t.get('recap')]
+            if LESSONS.index(page) > 0:
+                assert 2 <= len(rc) <= 3 and tasks[:len(rc)] == rc, f'{page}: в начале игры 2–3 вопроса-повторения'
+                assert len(tasks) - len(rc) >= 9, f'{page}: кроме повторения — 8 заданий + трассировка'
+            for t in rc:
+                assert t['type'] in ('out', 'bug', 'errname'), f"{t['id']}: повторение — «что выведет?», «где ошибка?» или «какую ошибку»"
+                assert t['recap'] in LESSONS and LESSONS.index(t['recap']) < LESSONS.index(page), f"{t['id']}: recap — прошлый урок трека"
         data[page] = dict(demos=demos, tasks=tasks, writes=[build_write(w) for w in WRITES.get(page, [])])
         if spec['entry']:
             data[page]['entry'] = spec['entry']
@@ -254,7 +270,7 @@ def main(write=True):
         for d in spec['demos']:
             need += ['ex_' + d['id'], 'exb_' + d['id']]
         for t in spec['tasks']:
-            need += ['x_' + t['id'], 'topic_' + t['topic']] + (['g_' + t['id']] if t['type'] == 'parsons' else [])
+            need += ['x_' + t['id']] + ([] if t.get('recap') else ['topic_' + t['topic']]) + (['g_' + t['id']] if t['type'] == 'parsons' else [])
         need += ['w_' + w['id'] for w in WRITES.get(page, [])]
         for k in need:
             assert re.search(r'\b' + k + r':', ru), f'в STR.ru страницы {page} нет ключа {k}'

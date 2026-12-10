@@ -32,6 +32,19 @@ print("после молока:", total)
 ]
 
 TASKS = [
+    # Повторение: Б 03 — минуты в часы; Б 02 — текст и число; Б 01 — несколько print
+    dict(id='r4a', type='out', topic='-', recap='base-arith', code='''
+m = 135
+print(m // 60, "ч", m % 60, "мин")
+''', wrong=['2.25 ч 15 мин', '2 ч 25 мин', '15 ч 2 мин']),
+    dict(id='r4b', type='out', topic='-', recap='base-types', code='''
+x = "3"
+print(x * 3, int(x) * 3)
+''', wrong=['9 9', '333 333', '3 3 3 9']),
+    dict(id='r4c', type='out', topic='-', recap='base-run', code='''
+print("раз")
+print("два", "три")
+''', wrong=['раз два три', 'раз\nдватри', 'раздватри']),
     dict(id='a4a', type='errname', topic='syntax', code='''
 print("Привет"
 ''', wrong=['NameError', 'TypeError', 'IndentationError']),

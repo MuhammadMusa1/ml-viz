@@ -42,6 +42,25 @@ print(" / ".join(parts))
 ]
 
 TASKS = [
+    # Повторение прошлых уроков трека (сначала — предыдущий)
+    dict(id='r12a', type='out', topic='-', recap='base-nested', code='''
+count = 0
+for i in range(3):
+    for j in range(4):
+        count = count + 1
+print(count)
+''', wrong=['7', '4', '16']),
+    dict(id='r12b', type='out', topic='-', recap='base-patterns', code='''
+best = 0
+for t in range(-5, -1):
+    if t > best:
+        best = t
+print(best)
+''', wrong=['-2', '-5', '-1']),
+    dict(id='r12c', type='errname', topic='-', recap='base-errors', code='''
+x = int("2.5")
+print(x)
+''', wrong=['TypeError', 'SyntaxError', 'NameError']),
     dict(id='s12a', type='out', topic='index', code='''
 city = "Худжанд"
 print(city[1], city[-2])

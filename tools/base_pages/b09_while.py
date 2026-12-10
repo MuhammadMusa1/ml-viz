@@ -37,6 +37,25 @@ print("шестёрка на броске", throws)
 ]
 
 TASKS = [
+    # Повторение прошлых уроков трека (сначала — предыдущий)
+    dict(id='r9a', type='out', topic='-', recap='base-for', code='''
+total = 0
+for i in range(1, 5):
+    total = total + i
+print(total)
+''', wrong=['15', '6', '4']),
+    dict(id='r9b', type='out', topic='-', recap='base-if', code='''
+t = 30
+if t > 10:
+    print("тепло")
+elif t > 25:
+    print("жарко")
+else:
+    print("холодно")
+''', wrong=['жарко', 'тепло\nжарко', 'холодно']),
+    dict(id='r9c', type='errname', topic='-', recap='base-types', code='''
+print("Лет: " + 15)
+''', wrong=['ValueError', 'NameError', 'SyntaxError']),
     dict(id='a9a', type='out', topic='cond', code='''
 n = 1
 while n < 10:

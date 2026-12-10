@@ -37,6 +37,24 @@ print(h)
 ]
 
 TASKS = [
+    # Повторение: Б 15 (нет ключа), Б 14 (обмен через кортеж), Б 09 (while)
+    dict(id='r16a', type='errname', topic='-', recap='base-dict', code='''
+prices = {"хлеб": 5}
+print(prices["молоко"])
+''', wrong=['IndexError', 'NameError', 'ValueError']),
+    dict(id='r16b', type='out', topic='-', recap='base-tuple-set', code='''
+x, y = 3, 5
+x, y = y, x
+print(x, y)
+''', wrong=['3 5', '5 5', '3 3']),
+    dict(id='r16c', type='out', topic='-', recap='base-while', code='''
+n = 10
+k = 0
+while n > 1:
+    n = n // 2
+    k += 1
+print(k)
+''', wrong=['4', '5', '2']),
     dict(id='a16a', type='out', topic='grid', code='''
 t = [[1, 2, 3], [4, 5, 6]]
 print(t[1][0])
