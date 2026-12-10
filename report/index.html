@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отчёт для учителя · Основы Python · Лаборатория ML</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .rep-top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: end; }
+    @media (max-width: 900px) { .rep-top { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+    .rep-name label { display: block; font-weight: 700; color: var(--text-strong); margin-bottom: 6px; }
+    .rep-name input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--r-s); border: 1px solid var(--control-line); background: var(--surface-1); color: var(--text-strong); font: inherit; }
+    .rep-tbl { min-width: 640px; }
+    .rep-tbl td:first-child { min-width: 190px; }
+    .rep-tbl td .when { display: block; color: var(--text-muted); white-space: nowrap; }
+    .rep-tbl td.ok { color: var(--accent-text); white-space: nowrap; }
+    .rep-tbl td.no { color: var(--text-muted); white-space: nowrap; }
+    .rep-tbl td a { color: var(--text-strong); }
+    .rep-tbl tr.blk td { background: var(--surface-2); color: var(--text-2); font-weight: 700; }
+    .rep-miss { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+    .rep-miss li { display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface-1); }
+    .rep-miss b { font-variant-numeric: tabular-nums; color: var(--text-strong); min-width: 2.5em; }
+    .rep-text { white-space: pre-wrap; max-height: 320px; overflow: auto; margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface-1); font-family: var(--mono, 'JetBrains Mono', Consolas, monospace); font-size: var(--fs-label); line-height: var(--lh-label); }
+    @media print {
+      #site-header, .no-print, details.teacher, footer { display: none !important; }
+      body { background: #fff; color: #000; }
+      .ptab th, .ptab td, .kpi, .rep-miss li { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+      .tbl-wrap { overflow: visible; width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <div class="rep-top">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow"></p>
+        <h1 data-i18n="title"></h1>
+        <div class="analogy-box" data-i18n-html="analogy" style="margin-bottom:0"></div>
+      </div>
+      <div class="rep-name no-print">
+        <label for="name" data-i18n="nameLabel"></label>
+        <input type="text" id="name" autocomplete="off" maxlength="60">
+        <p class="note mt-2" data-i18n="nameNote"></p>
+      </div>
+    </div>
+
+    <div class="kpis mt-4" id="kpis"></div>
+
+    <section class="section" id="lessons">
+      <h2 data-i18n="tblTitle"></h2>
+      <p data-i18n-html="tblLead"></p>
+      <div class="tbl-wrap"><table class="ptab rep-tbl" id="tbl"></table></div>
+    </section>
+
+    <section class="section" id="miss">
+      <h2 data-i18n="missTitle"></h2>
+      <p data-i18n-html="missLead"></p>
+      <ol class="rep-miss" id="missList"></ol>
+    </section>
+
+    <section class="section no-print" id="send">
+      <h2 data-i18n="sendTitle"></h2>
+      <p data-i18n-html="sendLead"></p>
+      <div class="row">
+        <button type="button" class="primary" id="copyBtn"></button>
+        <button type="button" id="saveBtn"></button>
+        <button type="button" id="printBtn"></button>
+      </div>
+      <p class="note" id="copyNote" role="status"></p>
+      <pre class="rep-text" id="text"></pre>
+    </section>
+
+    <details class="teacher">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="wrap"><p class="note" data-i18n="footer"></p></footer>
+
+  <script src="../assets/core.js"></script>
+  <script src="../assets/catalog.js"></script>
+  <script src="../data/base.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    var STR = {
+      ru: {
+        eyebrow: 'Основы Python',
+        title: 'Отчёт для учителя',
+        analogy: '<b>Отчёт — как дневник тренировок.</b> Тренер не видит, как ты занимаешься дома, но по дневнику понимает, что получилось и над чем работать. Здесь собрано всё, что ты сделал в треке «Основы Python» на этом компьютере.',
+        nameLabel: 'Имя и класс',
+        nameNote: 'Попадут только в текст отчёта. Хранятся в этом браузере.',
+        namePh: 'Например: Фарида, 8 «Б»',
+        kLessons: 'Уроки пройдены', kProj: 'Проекты сделаны', kWrites: 'Задачи «Напиши сам» сверены',
+        kEntry: 'Входной тест', kExam: 'Экзамен', kOf: 'из {n}', kNone: '—', kNotYet: 'ещё не пройден',
+        tblTitle: 'По урокам',
+        tblLead: '<b>Игра</b> — счёт последней полной игры (повтор только ошибок не считается), в скобках — лучший и сколько раз играл. <b>Задачи</b> — сколько задач «Напиши сам» сверено с выводом своего Python.',
+        thPage: 'Урок', thDone: 'Пройден', thGame: 'Игра', thWrites: 'Задачи', thMiss: 'Темы с ошибками',
+        doneYes: '✓ да', doneNo: 'нет',
+        gameCell: '{s} из {n}', gameMore: 'лучший {b}, игр {k}', gameNone: '—',
+        blk_entry: 'Перед треком', blk_1: 'Блок 1 · типы, арифметика, ошибки', blk_2: 'Блок 2 · условия и логика', blk_3: 'Блок 3 · циклы',
+        blk_4: 'Блок 4 · строки и коллекции', blk_5: 'Блок 5 · функции и модули', blk_6: 'Финал',
+        missTitle: 'Где чаще ошибается',
+        missLead: 'Темы из последних игр, где был неверный ответ, — чаще всего сверху. С них стоит начать повторение.',
+        missNone: 'Пока нет ошибок в сыгранных играх — или игр ещё не было.',
+        missCount: '{k} ×',
+        sendTitle: 'Отправить учителю',
+        sendLead: 'Скопируй текст и отправь учителю в мессенджер или почту, либо сохрани файл. Отчёт собирается из этого браузера: если занимался на другом компьютере, там будет свой.',
+        copy: 'Скопировать отчёт', save: 'Скачать файл (.txt)', print: 'Печать',
+        copied: 'Скопировано — вставь текст в сообщение учителю.',
+        copyFail: 'Не получилось скопировать: выдели текст ниже и скопируй сам (Ctrl+C).',
+        txtHead: 'Отчёт «Основы Python» — {name}',
+        txtNoName: 'имя не указано',
+        txtDate: 'Дата: {d}',
+        txtSum: 'Уроки: {l} из {L} · проекты: {p} из {P} · задачи «Напиши сам»: {w} из {W}',
+        txtEntry: 'Входной тест: {v}', txtExam: 'Экзамен: {v}',
+        txtLessons: 'По урокам:',
+        txtRow: '{l} {t}: {d}; игра {g}; задачи {w}',
+        txtRowMiss: '   ошибки: {m}',
+        txtMiss: 'Чаще всего ошибки в темах:',
+        txtMissNone: 'Ошибок в последних играх нет.',
+        teacherTitle: 'Для учителя',
+        teacherBody: '<p><b>Главная мысль.</b> Отчёт показывает не оценку, а где ученику нужна помощь: какие уроки пройдены, сколько задач сверено с настоящим Python и в каких темах ошибки.</p>' +
+          '<p><b>Откуда числа.</b> Всё хранится в браузере ученика (как отметки «Пройден» на главной): итог каждой полной игры урока, сверенные задачи «Напиши сам», входной тест и экзамен. Сервера нет, поэтому отчёт ученик присылает сам — текстом или файлом. Если ученик чистил браузер или занимался на разных компьютерах, отчёт неполный.</p>' +
+          '<p><b>Как использовать.</b> Раз в 1–2 недели попросите прислать отчёт. Смотрите прежде всего на «Задачи» (умеет ли писать сам) и «Темы с ошибками» — с них начните консультацию. Игра засчитывается от половины верных ответов, поэтому «Пройден» без сверенных задач значит: читать код умеет, писать — ещё нет.</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Почему в отчёте нет оценки?</b><br>Счёт игры зависит от попыток: ученик может переиграть урок. Важнее, какие темы повторяются в ошибках и сколько задач он написал сам. <span class="err">Ошибаются: считают «лучший счёт» итоговой оценкой.</span></li>' +
+          '<li><b>Можно ли подделать отчёт?</b><br>Текст можно отредактировать, а отметки — поставить, сыграв наугад. Отчёт — повод для разговора: попросите ученика при вас решить одну задачу из темы с ошибками. <span class="err">Ошибаются: доверяют числам без проверки на занятии.</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Итоги игр — <code>localStorage</code> <code>mlviz.base.res</code> (пишет <code>pytasks.js</code>, <code>onResult</code>: счёт последней полной игры, лучший, число игр, названия тем с ошибками), сверенные задачи — <code>mlviz.wsolved</code>, пройденные — <code>mlviz.done</code>, имя — <code>mlviz.base.name</code>. Список уроков и задач — из <code>catalog.js</code> (фаза <code>base</code>) и <code>data/base.js</code>.</p></details>',
+        footer: 'Отчёт собирается только из этого браузера и никуда не отправляется сам.'
+      }
+    };
+    var T = function (k, v) { return MLViz.t(STR, k, v); };
+    var el = function (id) { return document.getElementById(id); };
+    var tx = function (o) { return (o && (o[MLViz.lang] || o.ru)) || ''; };
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    MLViz.renderHeader('../');
+    MLViz.applyI18n(STR);
+
+    // ======================= Данные ученика =======================
+    function read(k, def) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
+    var phase = (window.CATALOG || []).filter(function (ph) { return ph.base; })[0] || { items: [] };
+    var items = phase.items.filter(function (it) { return it.status === 'ready'; });
+    var BASE = window.PYBASE || {};
+    // Блок урока — по номеру Б (как в PYTRACK.md): 1–4, 5–6, 7–11, 12–16, 17–19, 20 и финал
+    function blockOf(it) {
+      if (it.test === 'entry') return 'entry';
+      var n = it.base;
+      return n <= 4 ? '1' : n <= 6 ? '2' : n <= 11 ? '3' : n <= 16 ? '4' : n <= 19 ? '5' : '6';
+    }
+
+    function collect() {
+      var done = MLViz.doneList(), res = read('mlviz.base.res', {}), ws = read('mlviz.wsolved', []);
+      var rows = items.map(function (it) {
+        var w = (BASE[it.id] && BASE[it.id].writes) || [];
+        return {
+          it: it, blk: blockOf(it), done: done.indexOf(it.id) !== -1, r: res[it.id] || null,
+          wN: w.length, wD: w.filter(function (x) { return ws.indexOf(x.id) !== -1; }).length
+        };
+      });
+      var miss = {};
+      rows.forEach(function (r) { ((r.r && r.r.miss) || []).forEach(function (m) { miss[m] = (miss[m] || 0) + 1; }); });
+      var top = Object.keys(miss).sort(function (a, b) { return miss[b] - miss[a] || a.localeCompare(b); }).slice(0, 8).map(function (k) { return { t: k, k: miss[k] }; });
+      function sum(f) { return rows.filter(f).length; }
+      var lesson = function (r) { return !r.it.test && !r.it.proj; }, proj = function (r) { return !!r.it.proj; };
+      var test = function (kind) { return rows.filter(function (r) { return r.it.test === kind; })[0]; };
+      return {
+        rows: rows, top: top, entry: test('entry'), exam: test('exam'),
+        l: sum(function (r) { return lesson(r) && r.done; }), L: sum(lesson),
+        p: sum(function (r) { return proj(r) && r.done; }), P: sum(proj),
+        w: rows.reduce(function (a, r) { return a + r.wD; }, 0), W: rows.reduce(function (a, r) { return a + r.wN; }, 0)
+      };
+    }
+
+    // ======================= Вывод =======================
+    function testVal(r) { return r && r.r ? T('gameCell', { s: r.r.s, n: r.r.n }) : T('kNotYet'); }
+    function gameTxt(r) { return r.r ? T('gameCell', { s: r.r.s, n: r.r.n }) + ' (' + T('gameMore', { b: r.r.best, k: r.r.tries }) + ')' : T('gameNone'); }
+    function render() {
+      var d = collect();
+      function kpi(label, val, base) { return '<div class="kpi"><small>' + label + '</small><b>' + val + '</b><span class="base">' + base + '</span></div>'; }
+      el('kpis').innerHTML =
+        kpi(T('kLessons'), d.l, T('kOf', { n: d.L })) + kpi(T('kProj'), d.p, T('kOf', { n: d.P })) + kpi(T('kWrites'), d.w, T('kOf', { n: d.W })) +
+        kpi(T('kEntry'), d.entry && d.entry.r ? d.entry.r.s : T('kNone'), d.entry && d.entry.r ? T('kOf', { n: d.entry.r.n }) : T('kNotYet')) +
+        kpi(T('kExam'), d.exam && d.exam.r ? d.exam.r.s : T('kNone'), d.exam && d.exam.r ? T('kOf', { n: d.exam.r.n }) : T('kNotYet'));
+
+      var html = '<thead><tr><th>' + T('thPage') + '</th><th>' + T('thDone') + '</th><th class="n">' + T('thGame') + '</th><th class="n">' + T('thWrites') + '</th><th>' + T('thMiss') + '</th></tr></thead><tbody>', blk = null;
+      d.rows.forEach(function (r) {
+        if (r.blk !== blk) { blk = r.blk; html += '<tr class="blk"><td colspan="5">' + T('blk_' + blk) + '</td></tr>'; }
+        var g = r.r ? T('gameCell', { s: r.r.s, n: r.r.n }) + '<span class="when">' + T('gameMore', { b: r.r.best, k: r.r.tries }) + '</span>' : T('gameNone');
+        var hasGame = !r.it.proj;
+        html += '<tr><td><a href="../viz/' + r.it.id + '/index.html">' + esc(MLViz.lessonLabel(r.it) + ' · ' + tx(r.it.title)) + '</a></td>' +
+          '<td class="' + (r.done ? 'ok' : 'no') + '">' + T(r.done ? 'doneYes' : 'doneNo') + '</td>' +
+          '<td class="n">' + (hasGame ? g : T('gameNone')) + '</td>' +
+          '<td class="n">' + (r.wN ? r.wD + ' / ' + r.wN : T('gameNone')) + '</td>' +
+          '<td>' + esc(((r.r && r.r.miss) || []).join(', ')) + '</td></tr>';
+      });
+      el('tbl').innerHTML = html + '</tbody>';
+      MLViz.scrollHint(el('tbl').parentNode);
+
+      el('missList').innerHTML = d.top.length
+        ? d.top.map(function (m) { return '<li><b>' + T('missCount', { k: m.k }) + '</b><span>' + esc(m.t) + '</span></li>'; }).join('')
+        : '<li><span>' + T('missNone') + '</span></li>';
+
+      el('text').textContent = text(d);
+    }
+
+    function text(d) {
+      var name = el('name').value.trim(), now = new Date();
+      var L = [T('txtHead', { name: name || T('txtNoName') }), T('txtDate', { d: MLViz.pad2(now.getDate()) + '.' + MLViz.pad2(now.getMonth() + 1) + '.' + now.getFullYear() }), '',
+        T('txtSum', { l: d.l, L: d.L, p: d.p, P: d.P, w: d.w, W: d.W }), T('txtEntry', { v: testVal(d.entry) }), T('txtExam', { v: testVal(d.exam) }), '', T('txtLessons')];
+      d.rows.forEach(function (r) {
+        L.push(T('txtRow', { l: MLViz.lessonLabel(r.it), t: tx(r.it.title), d: T(r.done ? 'doneYes' : 'doneNo'), g: r.it.proj ? T('gameNone') : gameTxt(r), w: r.wN ? r.wD + '/' + r.wN : T('gameNone') }));
+        if (r.r && r.r.miss && r.r.miss.length) L.push(T('txtRowMiss', { m: r.r.miss.join(', ') }));
+      });
+      L.push('', d.top.length ? T('txtMiss') : T('txtMissNone'));
+      d.top.forEach(function (m) { L.push('- ' + m.t + ' (' + m.k + ')'); });
+      return L.join('\n');
+    }
+
+    // ======================= Кнопки =======================
+    el('copyBtn').textContent = T('copy');
+    el('saveBtn').textContent = T('save');
+    el('printBtn').textContent = T('print');
+    el('name').placeholder = T('namePh');
+    el('name').value = read('mlviz.base.name', '');
+    el('name').addEventListener('input', function () {
+      try { localStorage.setItem('mlviz.base.name', JSON.stringify(el('name').value)); } catch (e) {}
+      el('text').textContent = text(collect());
+    });
+    // Копирование: clipboard API, а если браузер не дал (file://, старый браузер) — выделение и execCommand
+    el('copyBtn').addEventListener('click', function () {
+      var s = el('text').textContent;
+      function fallback() {
+        var r = document.createRange(); r.selectNodeContents(el('text'));
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+        el('copyNote').textContent = T(ok ? 'copied' : 'copyFail');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { el('copyNote').textContent = T('copied'); }, fallback);
+      else fallback();
+    });
+    // Файл собирается в браузере (Blob) — работает и с file:// без интернета
+    el('saveBtn').addEventListener('click', function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + el('text').textContent], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'otchet-python.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+    el('printBtn').addEventListener('click', function () { window.print(); });
+    window.addEventListener('resize', function () { MLViz.scrollHint(el('tbl').parentNode); });
+    render();
+  })();
+  </script>
+</body>
+</html>

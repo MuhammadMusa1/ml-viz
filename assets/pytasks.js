@@ -410,6 +410,8 @@
       q.data.missed = missed.map(function (i) { return all.indexOf(list[i]); });
       // «Верно» — только темы, где не было ни одной ошибки (иначе тема окажется и в «Повтори», и в «Верно»)
       var missedTopics = missed.map(function (i) { return list[i].topic; });
+      // Итог полной игры (не «Пройти ошибки ещё раз») — для отчёта учителю: счёт и названия тем с ошибками
+      if (o.onResult && !retryIdx) o.onResult({ s: q.score, n: q.n, miss: missedTopics.filter(function (k, j, a) { return a.indexOf(k) === j; }).map(function (k) { return T('topic_' + k); }) });
       var goodOnly = good.filter(function (t) { return missedTopics.indexOf(t.topic) === -1; });
       var link = o.finalLink ? o.finalLink(q) : null;
       var linkHtml = function (cls) { return '<a class="btn' + cls + '" href="' + link.href + '">' + esc(link.text) + '</a>'; };
@@ -886,6 +888,13 @@
         return T(k) !== k ? T(k, { n: q.n }) : U(k, { n: q.n });   // экзамен — свои слова в STR страницы
       },
       linkFirst: !!entry,
+      onResult: (window.PYBASE || {})[id] ? function (r) {   // трек «Основы Python»: итог игры — в mlviz.base.res (страница report/)
+        var all = {};
+        try { all = JSON.parse(localStorage.getItem('mlviz.base.res') || '{}') || {}; } catch (e) {}
+        var prev = all[id] || {};
+        all[id] = { s: r.s, n: r.n, best: Math.max(r.s, prev.best || 0), tries: (prev.tries || 0) + 1, miss: r.miss, t: Date.now() };
+        try { localStorage.setItem('mlviz.base.res', JSON.stringify(all)); } catch (e) {}
+      } : null,
       pass: entry ? function () { return true; } : null,   // входной тест — не оценка: засчитан, как только пройден
       passRule: entry ? function () { return T('entryPass'); } : null,
       // главная кнопка итога теста — на рекомендованный урок; темы с ошибками ведут на первый урок своего блока

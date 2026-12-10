@@ -116,7 +116,7 @@
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
           pyDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', pyNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Python с нуля».',
-          baseLabel: 'Б {n}', baseEyebrow: 'Б {n} · Основы Python', baseTest_entry: 'Входной тест', baseDeeper: 'Подробно: {l} · {t}', baseTest_exam: 'Экзамен', baseTrack: 'Основы Python', projLabel: 'Проект {n}', projEyebrow: 'Проект {n} · Основы Python', baseHome: 'К треку «Основы Python» на главной ›',
+          baseLabel: 'Б {n}', baseEyebrow: 'Б {n} · Основы Python', baseTest_entry: 'Входной тест', baseDeeper: 'Подробно: {l} · {t}', baseReport: 'Отчёт для учителя', baseTest_exam: 'Экзамен', baseTrack: 'Основы Python', projLabel: 'Проект {n}', projEyebrow: 'Проект {n} · Основы Python', baseHome: 'К треку «Основы Python» на главной ›',
           baseDone: 'Урок пройден: игра доиграна до конца. Отметка видна на главной.', baseNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — урок отметится на главной в треке «Основы Python». Задачи «Напиши сам» — главная практика урока: решай их все.',
           baseProjDone: 'Проект сделан: все шаги сверены с настоящим Python. Отметка видна на главной.', baseProjNotDone: 'Проект отметится на главной, когда вывод каждого шага совпадёт с выводом настоящего Python.',
           pyFor: 'Python к уроку: {t}', pyBefore: 'Сначала Py {n} · {t}', scrollHint: '← Таблица шире экрана: листай её вбок →', nbCaution: 'В ноутбуке урока осторожно:' },
@@ -547,6 +547,9 @@
       var x = byId(id);
       if (x) out += '<a class="btn" href="' + root + 'viz/' + x.id + '/index.html">' + icon('book') + t(UI, 'baseDeeper', { l: lessonLabel(x), t: tx(x.title) }) + '</a>';
     });
+    // Экзамен и последний проект трека — отчёт для учителя (report/): что пройдено, что сверено, где ошибки
+    if (isBaseItem(it) && (it.test === 'exam' || it.proj === 5))
+      out += '<a class="btn" href="' + root + 'report/index.html">' + icon('book') + t(UI, 'baseReport') + '</a>';
     return out;
   }
   // Какую страницу урока x показывать со страницы-помощника it: по умолчанию первую часть урока,

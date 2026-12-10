@@ -37,6 +37,7 @@
   <script>
     var STR = {
       ru: {
+        baseReport: 'Отчёт для учителя: что пройдено и где ошибки →',
         eyebrow: 'Курс Machine Learning',
         title: 'Машинное обучение, которое можно потрогать',
         lead: 'Интерактивные визуализации к курсу из 24 уроков. Двигай точки, крути ползунки и смотри, как модель принимает решения. Без установки и без интернета.',
@@ -292,19 +293,21 @@
         var P = phaseParts(ph), id = 'ph' + pi;
         var nDone = groups.filter(function (g) { return g.filter(req).every(function (x) { return x.status === 'ready' && isDone(x.id); }); }).length;
         var anchor = ph.pro != null ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : ph.base ? ' id="base"' : '';
+        // Трек «Основы Python» — ссылка на отчёт для учителя (видна и у свёрнутой фазы: отчёт нужнее всего в конце)
+        var report = ph.base ? '<p class="phase-note"><a href="report/index.html">' + MLViz.t(STR, 'baseReport') + '</a></p>' : '';
         // Пройденная фаза сворачивается в одну строку; нажатие (или Enter) раскрывает её
         if (nDone === groups.length) {
           var open = !!OPEN[id];
           return '<section class="phase collapsed"' + anchor + '><h2 class="phase-h"><button type="button" class="phase-row" aria-expanded="' + open + '" aria-controls="' + id + '" data-ph="' + id + '">' +
             (P.n ? '<span class="phase-n">' + P.n + '</span>' : '') + '<span class="phase-t">' + P.t + '</span>' +
             '<span class="phase-done">' + nDone + '/' + groups.length + ' ' + MLViz.icon('check') + '</span>' +
-            '<span class="phase-chev">' + MLViz.icon('chevron') + '</span></button></h2>' +
+            '<span class="phase-chev">' + MLViz.icon('chevron') + '</span></button></h2>' + report +
             '<div class="grid" id="' + id + '"' + (open ? '' : ' hidden') + '>' + cards + '</div></section>';
         }
         var now = next && ph.items.indexOf(next) !== -1;   // фаза, где следующий урок (на проекторе — сразу под приветствием)
         return '<section class="phase' + (now ? ' now' : '') + '"' + anchor + '><div class="phase-head">' + (P.n ? '<span class="phase-n">' + P.n + '</span>' : '') + '<h2>' + P.t + '</h2>' +
           (tx(ph.weeks) ? '<span class="weeks">' + tx(ph.weeks) + '</span>' : '') + '</div>' +
-          (ph.note ? '<p class="phase-note">' + tx(ph.note) + '</p>' : '') +
+          (ph.note ? '<p class="phase-note">' + tx(ph.note) + '</p>' : '') + report +
           '<div class="grid" id="' + id + '">' + cards + '</div></section>';
       }).join('');
       var box = document.getElementById('catalog');
