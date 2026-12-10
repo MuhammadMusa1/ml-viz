@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Шпаргалка к олимпиаде по ИИ · Лаборатория ML</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .cs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin-top: 16px; }
+    @media (max-width: 900px) { .cs-grid { grid-template-columns: minmax(0, 1fr); } }
+    .cs-block h3 { margin: 0 0 4px; }
+    .cs-block p { margin: 0 0 8px; color: var(--text-2); font-size: var(--fs-small); }
+    .cs-block pre { margin: 0; }
+    .terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
+    @media (max-width: 900px) { .terms { grid-template-columns: minmax(0, 1fr); } }
+    .terms li { padding: 8px 12px; background: var(--surface-1); border-radius: var(--r-xs); }
+    .print-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+    /* Печать: белая бумага, чёрный текст, без шапки и кнопок, блоки не разрываются между страницами */
+    @media print {
+      @page { margin: 12mm; }
+      html, body { background: #fff !important; color: #000 !important; }
+      #site-header, .site-footer, .print-row, .pbar, .secbar, .analogy-box { display: none !important; }
+      .wrap { max-width: none; padding: 0; }
+      h1 { font-size: 20pt; margin: 0 0 4pt; color: #000; }
+      h2 { font-size: 13pt; margin: 10pt 0 4pt; color: #000; }
+      h3 { font-size: 10.5pt; color: #000; }
+      p, li { font-size: 9pt; line-height: 1.3; color: #000 !important; margin: 0; }
+      code { background: none !important; color: #000 !important; padding: 0 !important; }
+      .section { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
+      .section > h2::before { display: none; }
+      .cs-grid { grid-template-columns: minmax(0, 1fr); gap: 6pt; margin-top: 4pt; }   /* код в одну колонку: строки не переносятся */
+      .cs-block h3 { margin: 0; }
+      .cs-block p { margin: 0 0 2pt; }
+      .terms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2pt 14pt; margin: 0; }
+      .terms li { background: none; padding: 0; }
+      .cs-block, .terms li, .rules li { break-inside: avoid; }
+      .cs-block p { color: #333 !important; font-size: 8.5pt; }
+      pre.pycode { background: #fff !important; border: 1px solid #999; border-radius: 3pt; color: #000 !important; font-size: 8pt; line-height: 1.25; padding: 4pt 7pt; white-space: pre-wrap; overflow: visible; }
+      pre.pycode * { color: #000 !important; }
+      a { color: #000; text-decoration: none; }
+      button.term { border: 0 !important; background: none !important; padding: 0 !important; color: #000 !important; font: inherit; }
+      .section ol { gap: 1pt; }
+      .section ol li { padding: 0 0 0 16pt; min-height: 0; }
+      .section ol li::before { width: auto; height: auto; border: 0; font-size: 9pt; color: #000; content: counter(step) "."; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow" data-i18n="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="lead"></div>
+    <div class="print-row">
+      <button type="button" class="primary" id="printBtn" data-i18n="print"></button>
+      <a class="btn" href="index.html#express" data-i18n="back"></a>
+    </div>
+
+    <section class="section" id="code">
+      <h2 data-i18n="codeTitle"></h2>
+      <p data-i18n-html="codeLead"></p>
+      <div class="cs-grid" id="blocks"></div>
+    </section>
+
+    <section class="section" id="theory">
+      <h2 data-i18n="termsTitle"></h2>
+      <ul class="terms" id="terms"></ul>
+    </section>
+
+    <section class="section" id="rules">
+      <h2 data-i18n="rulesTitle"></h2>
+      <ol class="rules" data-i18n-html="rulesBody"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../assets/core.js"></script>
+  <script src="../assets/catalog.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    // Блок кода: cs_<id> (заголовок), cs_<id>_note (когда нужен). Понятие: строки terms через «||», «термин|объяснение».
+    var STR = {
+      ru: {
+        title: 'Шпаргалка к олимпиаде по ИИ',
+        eyebrow: 'Олимпиады · на одну-две страницы',
+        lead: '<b>Распечатай и возьми с собой — если правила олимпиады разрешают свои записи.</b> Весь код проверен на настоящем Python. Перед олимпиадой перепиши его хотя бы раз сам: шпаргалка помогает вспомнить, но не заменяет навык.',
+        print: 'Печать',
+        back: '← Подготовка к олимпиаде',
+
+        codeTitle: 'Код: от файла задачи до ответа',
+        codeLead: 'Блоки идут по порядку решения. Имена файлов и столбцов (<code>train.csv</code>, <code>id</code>, <code>target</code>) замени на те, что в условии задачи.',
+        cs_load: '1. Загрузить и посмотреть',
+        cs_load_note: 'Первые 5 минут: размер, пропуски, сколько примеров каждого класса.',
+        cs_xy: '2. Ответ и признаки',
+        cs_xy_note: 'id и ответ — не признаки: id не несёт смысла, а ответ модель должна угадать сама.',
+        cs_prep: '3. Текст и пропуски',
+        cs_prep_note: 'Столбцы test подгоняем под train, пропуски заполняем медианой train — без утечки данных.',
+        cs_models: '4. Точка отсчёта и модели',
+        cs_models_note: 'Сначала «ленивая» модель, потом лес и бустинг. Сравниваем по кросс-валидации.',
+        cs_tune: '5. Подбор параметра',
+        cs_tune_note: 'Только по кросс-валидации на train. По test и по таблице результатов не подбираем.',
+        cs_metrics: '6. Метрики и ошибки по классам',
+        cs_metrics_note: 'Если метрика в условии — f1 или другая, считай именно её.',
+        cs_reg: '7. Если ответ — число (регрессия)',
+        cs_reg_note: 'Ошибка в среднем (MAE) — в тех же единицах, что ответ. Меньше — лучше.',
+        cs_submit: '8. Записать ответ',
+        cs_submit_note: 'Лучшую модель обучаем на всём train. Сверь файл с примером ответа: столбцы, число строк.',
+
+        termsTitle: 'Понятия для теории',
+        terms: 'Переобучение (overfitting)|модель запомнила train, а на новых данных ошибается: на train точность высокая, на validation — низкая.||' +
+          'Утечка данных|модель при обучении видела то, чего не будет при настоящем ответе: test, ответ в признаках, масштаб по всем данным.||' +
+          'Train / validation / test|учёба / пробный экзамен для подбора параметров / экзамен один раз в конце.||' +
+          'Кросс-валидация|train делим на 5 частей, каждая по очереди — проверка; итог — среднее. Надёжнее одного разбиения.||' +
+          'Точность (accuracy)|доля верных ответов. Обманывает, если одного класса намного больше.||' +
+          'Precision и recall|из названных «да» сколько верных (precision) и из настоящих «да» сколько нашли (recall). F1 — их баланс.||' +
+          '«Ленивая» модель|всегда называет самый частый класс (или среднее). Модель хуже неё — не работает.||' +
+          'Градиентный спуск|шаг за шагом двигаем веса туда, где ошибка меньше. Скорость обучения — размер шага.||' +
+          'Бустинг|много маленьких деревьев, каждое исправляет ошибки прошлых. Сильный метод для таблиц.||' +
+          'Свёртка|маленький фильтр скользит по картинке и находит края и узоры.||' +
+          'Токен и эмбеддинг|кусочек текста и вектор чисел для него; у похожих по смыслу слов векторы близкие.||' +
+          'Attention|модель решает, на какие слова смотреть, чтобы понять текущее.||' +
+          'Температура|при 0 LLM всегда берёт самое вероятное слово; чем выше, тем ответы разнообразнее и чаще ошибочные.||' +
+          'Галлюцинация|LLM уверенно пишет неправду: она продолжает текст похожими словами, а не проверяет факты.',
+
+        rulesTitle: 'Правила на олимпиаде',
+        rulesBody: '<li><b>Сначала простое — и сразу сдай</b> (первые 30–45 минут).</li>' +
+          '<li><b>Одно изменение — одна проверка</b> на кросс-валидации.</li>' +
+          '<li><b>Не подгоняй под таблицу результатов</b>: итог часто считают на других данных.</li>' +
+          '<li><b>Застрял на 30 минут</b> — переходи к другой задаче.</li>' +
+          '<li><b>Формат ответа — до буквы</b>: столбцы, число строк, имя файла.</li>' +
+          '<li><b>Сохраняй рабочую версию</b> перед большим изменением.</li>' +
+          '<li><b>Только то, что разрешено</b> условием: интернет, ИИ-помощники, свои записи.</li>',
+        footer: 'Лаборатория ML · olympiad/cheatsheet.html'
+      }
+    };
+    var T = function (k, v) { return MLViz.t(STR, k, v); };
+    var el = function (id) { return document.getElementById(id); };
+    MLViz.renderHeader('../');
+    MLViz.applyI18n(STR);
+
+    // ======================= Код =======================
+    // Блоки выполняются подряд как одна программа — так их запускает tools/check_olymp.py на учебных train.csv / test.csv
+    var DATA = /* data:start */{
+      "blocks": [
+        {
+          "id": "load",
+          "code": "import pandas as pd\n\ntrain = pd.read_csv('train.csv')\ntest = pd.read_csv('test.csv')\nprint(train.shape, test.shape)      # (строк, столбцов)\nprint(train.head())                 # первые 5 строк\nprint(train.isna().sum())           # пропуски в каждом столбце\nprint(train['target'].value_counts())   # сколько примеров каждого класса"
+        },
+        {
+          "id": "xy",
+          "code": "y = train['target']\nX = train.drop(columns=['id', 'target'])     # id — не признак\nX_test = test.drop(columns=['id'])"
+        },
+        {
+          "id": "prep",
+          "code": "X = pd.get_dummies(X)                        # текст → столбцы 0/1\nX_test = pd.get_dummies(X_test).reindex(columns=X.columns, fill_value=0)\nX = X.fillna(X.median())                     # пропуски → медиана по train\nX_test = X_test.fillna(X.median())"
+        },
+        {
+          "id": "models",
+          "code": "from sklearn.model_selection import cross_val_score\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier\n\nfor name, m in [('ленивая', DummyClassifier()),\n                ('лес', RandomForestClassifier(random_state=42)),\n                ('бустинг', HistGradientBoostingClassifier(random_state=42))]:\n    print(name, round(cross_val_score(m, X, y, cv=5).mean(), 3))"
+        },
+        {
+          "id": "tune",
+          "code": "for depth in [2, 4, 8, None]:\n    m = RandomForestClassifier(max_depth=depth, random_state=42)\n    print(depth, round(cross_val_score(m, X, y, cv=5).mean(), 3))"
+        },
+        {
+          "id": "metrics",
+          "code": "from sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score, f1_score, confusion_matrix\n\nX_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)\nm = RandomForestClassifier(random_state=42).fit(X_tr, y_tr)\npred = m.predict(X_val)\nprint(accuracy_score(y_val, pred))\nprint(f1_score(y_val, pred, average='macro'))   # классы неравные — смотри и на f1\nprint(confusion_matrix(y_val, pred))            # строки — правда, столбцы — ответ модели"
+        },
+        {
+          "id": "reg",
+          "code": "from sklearn.ensemble import RandomForestRegressor\nfrom sklearn.dummy import DummyRegressor\n\ny_num = X['proline']                 # пример: ответ — число\nX_num = X.drop(columns=['proline'])\nfor name, m in [('ленивая', DummyRegressor()), ('лес', RandomForestRegressor(random_state=42))]:\n    mae = -cross_val_score(m, X_num, y_num, cv=5, scoring='neg_mean_absolute_error').mean()\n    print(name, 'ошибка в среднем:', round(mae, 1))"
+        },
+        {
+          "id": "submit",
+          "code": "best = HistGradientBoostingClassifier(random_state=42).fit(X, y)   # на ВСЁМ train\nanswer = pd.DataFrame({'id': test['id'], 'target': best.predict(X_test)})\nanswer.to_csv('submission.csv', index=False)\nprint(answer.shape, len(test))       # строк столько же, сколько в test\nprint(answer.head())"
+        }
+      ]
+    }/* data:end */;
+
+    el('blocks').innerHTML = DATA.blocks.map(function (b) {
+      return '<div class="cs-block"><h3>' + T('cs_' + b.id) + '</h3><p>' + T('cs_' + b.id + '_note') + '</p>' +
+        '<pre class="pycode" tabindex="0"><code></code></pre></div>';
+    }).join('');
+    el('blocks').querySelectorAll('code').forEach(function (c, i) { c.textContent = DATA.blocks[i].code; });
+
+    el('terms').innerHTML = T('terms').split('||').map(function (row) {
+      var p = row.split('|');
+      return '<li><b>' + p[0] + '</b> — ' + p[1] + '</li>';
+    }).join('');
+
+    el('printBtn').addEventListener('click', function () { window.print(); });
+  })();
+  </script>
+</body>
+</html>

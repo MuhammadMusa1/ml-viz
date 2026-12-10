@@ -101,7 +101,7 @@
           offCsv: 'Этот ноутбук скачивает таблицу пингвинов по ссылке. Положите рядом с ноутбуком файл <code>data/penguins.csv</code> с флешки и в ячейке с адресом прочитайте таблицу из файла: <code>pd.read_csv("penguins.csv")</code>.',
           offNeeds: 'Этому ноутбуку ещё нужно: {x}.',
           offNoPython: 'Если Python не установлен — разберите код вместе с классом по главе учебника (она открывается с флешки), а запуск перенесите на дом или на урок с интернетом.',
-          menuOpen: 'Открыть меню', menuClose: 'Закрыть меню', menu: 'Меню', langLabel: 'Язык', warmups: 'Python-разминки', projExit: 'Выйти из проектора', brandPlain: 'Лаборатория ML',
+          menuOpen: 'Открыть меню', menuClose: 'Закрыть меню', menu: 'Меню', langLabel: 'Язык', warmups: 'Python-разминки', olympiads: 'Олимпиады', projExit: 'Выйти из проектора', brandPlain: 'Лаборатория ML',
           book: 'Учебник', readChapter: 'Глава {n} учебника', colab: 'Открыть ноутбук в Colab', warmup: 'Python-разминка к уроку',
           bookLinksTitle: 'К этой главе', vizLink: 'Интерактив: {l} · {t}', copy: 'Скопировать', copied: 'Скопировано ✓',
           projector: 'Проектор', projectorTip: 'Режим проектора: всё крупнее и контрастнее', less: 'Меньше', more: 'Больше', roadmap: 'Что учить дальше: дорога в ML-инженеры ›',
@@ -111,7 +111,7 @@
           mathLabel: 'М {n}', mathEyebrow: 'М {n} · Математика для ML', mathHome: 'К разделу «Математика для ML» на главной ›', mathHomeQuiet: 'К разделу «Математика для ML» на главной',
           mathDone: 'Страница пройдена: игра доиграна до конца. Отметка видна на главной.', mathNotDone: 'Доиграй игру на этой странице до конца (что нужно для зачёта — в её итоге) — страница отметится на главной в разделе «Математика для ML».',
           mathFor: 'Математика к уроку: {t}', forLesson: 'К уроку: {l} · {t}',
-          ownProject: 'Свой проект после урока', ownFinal: 'Финальный проект: данные и идеи',
+          aiPractice: 'AI-инженер: практика', ownProject: 'Свой проект после урока', ownFinal: 'Финальный проект: данные и идеи',
           mathBack: 'Вернуться к уроку: {l} · {t} ›', mathToLesson: 'К уроку: {l} · {t} ›', mathNext: 'Следующая тема: {l} · {t}',
           mathWhen: 'Страницы математики не нужно проходить подряд: открывай следующую, когда её тема встретится на уроке.', proBase: 'Основа из курса: {l} · {t}',
           pyLabel: 'Py {n}', pyEyebrow: 'Py {n} · Python с нуля', pyHome: 'К разделу «Python с нуля» на главной ›',
@@ -344,6 +344,8 @@
           ? '<a class="btn primary" href="' + root + 'index.html#base">' + t(UI, 'baseHome') + '</a>'
           : '<a class="btn primary" href="' + root + 'roadmap/index.html">' + icon('map') + t(UI, 'roadmap') + '</a>') +
       '<div class="row">' +
+        // После Demo Day и последней страницы «Для профи» — ветка практики (ai/index.html, AITRACK.md)
+        (!next && !back && (isProItem(it) || it.lesson >= 1) ? '<a class="btn" href="' + root + 'ai/index.html">' + icon('code') + t(UI, 'aiPractice') + '</a>' : '') +
         // Урок 0 без маршрута: тому, кто не программировал, сначала «Python с нуля», а не разминка с if (REVIEW5 S1)
         (it.lesson === 0 && !rs && byId('py-print') ? '<a class="btn" href="' + root + 'viz/py-print/index.html">' + icon('code') + t(UI, 'pyFirst') + '</a>' : '') +
         // Страница «Python с нуля», которая впервые нужна на следующем уроке, — перед его разминкой:
@@ -655,7 +657,7 @@
     // На странице урока в шапке ещё кнопки «‹ Урок N · Урок N ›»: на телефоне там остаётся только пингвин
     h.className = 'site-header' + (root ? ' sub-page' : '') + (pageId() ? ' in-lesson' : '');
     // Меню телефона (≤ 600 px): шапка в одну строку «логотип + бургер», остальное — в выпадающем списке.
-    // Пункты те же, что в шапке: учебник, разминки, все уроки, соседние уроки, язык (и проектор, если он включён — чтобы выключить)
+    // Пункты те же, что в шапке: учебник, разминки, олимпиады, все уроки, соседние уроки, язык (и проектор, если он включён — чтобы выключить)
     function mItem(href, ic, label, cls) {
       return '<a class="mitem' + (cls ? ' ' + cls : '') + '" href="' + href + '">' + icon(ic) + '<span>' + label + '</span>' +
         '<span class="mchev">' + icon('chevron') + '</span></a>';
@@ -666,6 +668,7 @@
         (lnav ? '<div class="mrow mlessons">' + lnav + '</div>' : '') +
         mItem(root + 'book/index.html', 'book', t(UI, 'book')) +
         mItem(root + 'warmup/index.html', 'code', t(UI, 'warmups')) +
+        mItem(root + 'olympiad/index.html', 'flask', t(UI, 'olympiads')) +
         (root ? mItem(root + 'index.html', 'home', t(UI, 'all')) : '') +
         '<button type="button" class="mitem proj-btn" aria-pressed="' + isProjector() + '">' + icon('monitor') + '<span>' + t(UI, 'projector') + '</span></button>' +
         (langBtns ? '<div class="mrow"><span class="mlabel">' + icon('globe') + t(UI, 'langLabel') + '</span>' + langBtns + '</div>' : '') +
@@ -675,6 +678,7 @@
         '<a class="brand" href="' + root + 'index.html" aria-label="' + t(UI, 'home') + '">' + LOGO + '<span>' + t(UI, 'brand') + '</span></a>' +
         '<nav><a class="book-link" href="' + root + 'book/index.html">' + t(UI, 'book') + '</a>' +
           '<a class="warmup-link" href="' + root + 'warmup/index.html">' + t(UI, 'warmups') + '</a>' +
+          '<a class="olymp-link" href="' + root + 'olympiad/index.html">' + t(UI, 'olympiads') + '</a>' +
           (root ? '<a class="all-link" href="' + root + 'index.html">' + t(UI, 'all') + '</a>' + lnav : '') + '</nav>' +
         '<button type="button" class="proj-btn" aria-pressed="' + isProjector() + '" title="' + t(UI, 'projectorTip') + '">' +
           icon('monitor') + '<span>' + t(UI, 'projector') + '</span></button>' +

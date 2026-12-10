@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Олимпиады по ИИ: подготовка · Лаборатория ML</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .road-top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: end; }
+    @media (max-width: 900px) { .road-top { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+    @media (min-width: 601px) { .route .step { grid-template-columns: 128px minmax(0, 1fr); } }
+    .route .step .ready { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: var(--r-xs); }
+    .route .step.is-now { border-color: var(--paper); box-shadow: 0 0 0 2px var(--paper); }
+    .when { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 12px; }
+    .when label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; color: var(--text-strong); }
+    .when select, .when input { min-height: 44px; padding: 8px 12px; border-radius: var(--r-s); border: 1px solid var(--control-line);
+      background: var(--surface-2); color: var(--text-strong); font: inherit; }
+    .when-out { margin-top: 16px; padding: 14px 18px; border-left: 3px solid var(--accent); background: var(--surface-1); border-radius: var(--r-xs); }
+    .when-out p { margin: 0; }
+    .when-out p + p { margin-top: 8px; }
+    .block-h { margin: 32px 0 0; }
+    .clock { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
+    .clock li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 10px 14px; background: var(--surface-1); border-radius: var(--r-xs); }
+    .clock .t { font-family: var(--font-mono, monospace); color: var(--text-strong); font-weight: 700; }
+    @media (max-width: 600px) { .clock li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+    .res .btn.is-done::after { content: "✓"; margin-left: 6px; color: var(--accent-text); font-weight: 700; }
+    .got { color: var(--text-2); font-size: var(--fs-small); }
+    .got code { color: var(--text-strong); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <div class="road-top">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow"></p>
+        <h1 data-i18n="title"></h1>
+        <div class="analogy-box" data-i18n-html="analogy" style="margin-bottom:0"></div>
+      </div>
+      <!-- Сколько недель плана отмечено: хранится только в этом браузере -->
+      <aside class="progress-card" id="progress"></aside>
+    </div>
+
+    <section class="section" id="list">
+      <h2 data-i18n="listTitle"></h2>
+      <div data-i18n-html="listLead"></div>
+      <div class="tbl-wrap"><table class="ptab" id="olyTable"></table></div>
+      <p class="note" data-i18n-html="listNote"></p>
+    </section>
+
+    <section class="section" id="when">
+      <h2 data-i18n="whenTitle"></h2>
+      <p data-i18n-html="whenLead"></p>
+      <div class="when">
+        <label><span data-i18n="whenPick"></span><select id="olyPick"></select></label>
+        <label><span data-i18n="whenDate"></span><input type="date" id="olyDate"></label>
+      </div>
+      <div class="when-out" id="whenOut" role="status"></div>
+    </section>
+
+    <section class="section" id="express">
+      <h2 data-i18n="expressTitle"></h2>
+      <div data-i18n-html="expressBody"></div>
+      <div class="res mt-3">
+        <a class="btn primary" href="cheatsheet.html" data-i18n="cheatLink"></a>
+      </div>
+      <p class="mt-4" data-i18n-html="expressGames"></p>
+      <div class="res" id="expressLinks"></div>
+    </section>
+
+    <section class="section" id="topics">
+      <h2 data-i18n="topicsTitle"></h2>
+      <div data-i18n-html="topicsBody"></div>
+    </section>
+
+    <h2 class="mt-4" data-i18n="planTitle"></h2>
+    <p data-i18n-html="planLead"></p>
+    <div id="plan"></div>
+
+    <section class="section" id="mock">
+      <h2 data-i18n="mockTitle"></h2>
+      <div data-i18n-html="mockLead"></div>
+      <ul class="clock" id="clock"></ul>
+      <h3 class="mt-4" data-i18n="codeTitle"></h3>
+      <p data-i18n-html="codeLead"></p>
+      <pre class="pycode" tabindex="0"><code id="code"></code></pre>
+      <p class="got" id="codeOut"></p>
+    </section>
+
+    <section class="section" id="rules">
+      <h2 data-i18n="rulesTitle"></h2>
+      <div data-i18n-html="rulesBody"></div>
+    </section>
+
+    <section class="section" id="where">
+      <h2 data-i18n="whereTitle"></h2>
+      <div data-i18n-html="whereBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../assets/core.js"></script>
+  <script src="../assets/catalog.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    // Олимпиада: o_<id>_name, _where, _who. Неделя: w<n>_title, _learn (html-список), _done. Блок плана: b<k>_title.
+    var STR = {
+      ru: {
+        title: 'Олимпиады по искусственному интеллекту',
+        eyebrow: 'Подготовка',
+        analogy: '<b>Олимпиады разные, а спорт один.</b> Как у бегуна: забеги в разных городах, но тренировка одна — выносливость, скорость, техника. Олимпиады по ИИ проверяют одно и то же: Python, работу с данными, модели, честную проверку и умение решить задачу за отведённое время. Готовишься по этому плану — готов к любой из них.',
+        progressTitle: 'Пройдено недель',
+        progressCount: '<b>{d}</b> из {n}',
+        nextLine: 'Следующая — <b>неделя {n}: {t}</b>.',
+        allDone: 'Все 12 недель отмечены. Перед олимпиадой — отдых и одна лёгкая тренировка на время.',
+        progressHint: 'Отмечай неделю, когда выполнено «Готово, если». Отметки хранятся только в этом браузере.',
+        done: 'Неделя пройдена',
+        reset: 'Сбросить отметки',
+        resetAsk: 'Сбросить все отметки на этой странице?',
+        weekTag: 'Неделя {n}',
+        readyLabel: 'Готово, если:',
+
+        listTitle: 'Какие бывают олимпиады',
+        listLead: '<p>Школьные олимпиады по ИИ появились недавно, и их становится больше. Обычно путь такой: <b>отбор в своей стране → команда страны → международная олимпиада</b>. На международную едет одна команда от страны, поэтому начинать надо с отбора.</p>',
+        thName: 'Олимпиада', thWhere: 'Где и когда', thWho: 'Кто и как',
+        o_local_name: 'Отбор в своей стране',
+        o_local_where: 'Дату и формат объявляют организаторы в стране — следи за новостями министерства образования и ИИ-сообществ.',
+        o_local_who: 'Через него попадают в команду страны на международные олимпиады. Готовиться к нему — по этому же плану.',
+        o_ioai_name: 'IOAI — Международная олимпиада по ИИ',
+        o_ioai_where: '2026 — Астана, 2027 — Сингапур (по новостям).',
+        o_ioai_who: 'Самая большая: в 2026 году — около 600 школьников из более чем 100 стран. В 2026 году сборная Таджикистана впервые взяла медаль.',
+        o_iaio_name: 'IAIO — Международная олимпиада по ИИ',
+        o_iaio_where: 'Вьетнам, 25 февраля — 2 марта 2027 года (по новостям).',
+        o_iaio_who: 'Команды стран; условия — на сайте олимпиады.',
+        o_aiby_name: 'AI.BY',
+        o_aiby_where: 'Минск, 16–20 марта 2027 года.',
+        o_aiby_who: 'От страны — команда из 5 школьников младше 19 лет и 2 наставников. Регистрация команд — 4–30 января 2027 года.',
+        o_euro_name: 'EURO AI — Европейская олимпиада по ИИ',
+        o_euro_where: '27 июля — 1 августа 2027 года (по новостям).',
+        o_euro_who: 'Условия — на сайте олимпиады.',
+        listNote: 'Даты и условия — по новостям на декабрь 2026 года, они меняются. Перед подготовкой проверь их на сайте организатора.',
+
+        whenTitle: 'Сколько у тебя времени',
+        whenLead: 'Выбери олимпиаду или введи дату своего отбора — страница посчитает, сколько недель осталось и как пройти план.',
+        whenPick: 'Олимпиада',
+        whenDate: 'Или дата',
+        pickNone: '— выбери —',
+        pickOwn: 'Своя дата',
+        whenEmpty: 'Выбери олимпиаду или введи дату.',
+        whenNoDate: 'Дата этой олимпиады пока не объявлена. Узнай её у организаторов и введи в поле «Или дата».',
+        whenLeft: 'До олимпиады <b>{w}</b> {wn} ({d} {dn}).',
+        whenLeftDays: 'До олимпиады <b>{d}</b> {dn}.',
+        whenPast: 'Эта дата уже прошла. Введи дату следующей олимпиады.',
+        whenFull: '<b>Полный план.</b> Времени хватает на все 12 недель. Начни неделю 1 не позже <b>{start}</b>, а лишние недели оставь на повтор слабых тем.',
+        whenShort: '<b>Сжатый план.</b> Недели 1–8 — быстрее: знакомые темы проверь заданием «Готово, если» и пропусти, на остальные — по 2 недели плана за неделю. Последние 4 недели — всегда олимпиадный режим (недели 9–12): он важнее всего.',
+        whenSprint: '<b>Только олимпиадный режим.</b> Начинай сразу с недель 9–12: задачи на время и теория. Темы из недель 1–8 повторяй только там, где ошибаешься.',
+        wk1: 'неделя', wk2: 'недели', wk5: 'недель',
+        dy1: 'день', dy2: 'дня', dy5: 'дней',
+
+        expressTitle: 'Если осталось 2–3 дня',
+        expressBody: '<p>Новые темы учить поздно. Задача — довести до автоматизма то, что уже знаешь, и не потерять баллы на мелочах.</p>' +
+          '<h3>День 1 · Шаблон и тренировка (4–5 часов)</h3>' +
+          '<ul><li>Напиши по памяти шаблон «первые 30 минут» (раздел «Тренировка на время»): данные → «ленивая» модель → лес с кросс-валидацией → файл ответа.</li>' +
+          '<li>Одна тренировка на 3 часа по таймеру: задача прошлых лет своей олимпиады или табличная задача Kaggle.</li>' +
+          '<li>Разбор: где потерял время, что делал наугад.</li></ul>' +
+          '<h3>День 2 · Теория — можно в дороге, без интернета (2–3 часа)</h3>' +
+          '<ul><li>Сайт работает из папки на ноутбуке или с флешки — скопируй её заранее.</li>' +
+          '<li>Пройди игры уроков ниже: на них чаще всего ловят в теории.</li>' +
+          '<li>Объясни себе вслух, по минуте на понятие, всё из раздела «Понятия» шпаргалки.</li></ul>' +
+          '<h3>День 3 · Короткая тренировка и отдых</h3>' +
+          '<ul><li>Тренировка на 1.5–2 часа на другом виде данных — картинки или тексты, чтобы не растеряться.</li>' +
+          '<li>Перечитай «Правила на олимпиаде». Вечером — ничего нового, выспись.</li></ul>' +
+          '<p><b>Если только 2 дня:</b> день 1 — как выше, день 2 — теория и правила, вторую тренировку пропусти.</p>' +
+          '<h3>Что взять с собой</h3>' +
+          '<ul><li>Ноутбук и зарядку. Заранее войди в Google (Colab) и Kaggle и проверь, что Colab запускается.</li>' +
+          '<li>Распечатанную шпаргалку — если правила разрешают свои записи.</li>' +
+          '<li>Регламент олимпиады: что разрешено (интернет, ИИ-помощники, свои файлы), туры, метрика.</li></ul>',
+        cheatLink: 'Шпаргалка для печати',
+        expressGames: '<b>Игры для теории</b> — train / test, утечка данных, метрики, кросс-валидация, тексты и LLM:',
+        whenExpress: '<b>Меньше недели.</b> Смотри раздел <a href="#express">«Если осталось 2–3 дня»</a>: шаблон, одна тренировка, теория и шпаргалка.',
+        topicsTitle: 'Что проверяют',
+        topicsBody: '<p>У олимпиад разные правила, но темы почти одни и те же. Обычно есть два вида заданий:</p>' +
+          '<ul><li><b>Практика</b> — дают данные и задачу, ты пишешь код на Python (часто в Colab или похожей среде) и сдаёшь ответ. Оценивают по метрике: точность, ошибка и т. п.</li>' +
+          '<li><b>Теория</b> — вопросы на понимание: почему модель переобучилась, какую метрику выбрать, что делает attention.</li></ul>' +
+          '<p>Темы: Python и pandas → данные и признаки → классическое ML (деревья, лес, бустинг, регрессия) → честная проверка (validation, кросс-валидация, утечка данных) → нейросети → картинки → тексты и LLM. Именно в таком порядке идёт план ниже.</p>',
+
+        planTitle: 'План на 12 недель',
+        planLead: '6–8 часов в неделю: два занятия практики по 2 часа, час теории и тренировка на время в выходные (с недели 4). Кнопки ведут на уроки сайта; пройденные уроки отмечены ✓.',
+        b1_title: 'Недели 1–4 · База: Python и классическое ML',
+        b2_title: 'Недели 5–8 · Глубже: признаки, нейросети, картинки, тексты',
+        b3_title: 'Недели 9–12 · Олимпиадный режим',
+
+        w1_title: 'Python для данных',
+        w1_learn: '<ul><li>Входной тест трека «Основы Python» — и пробелы по его итогу.</li><li>Таблицы pandas: выбрать столбцы, отфильтровать строки, посчитать по группам.</li><li>Словари и JSON.</li></ul>',
+        w1_done: 'экзамен трека «Основы Python» сдан, а таблицу pandas ты фильтруешь и группируешь без подсказок.',
+        w2_title: 'Данные',
+        w2_learn: '<ul><li>Загрузка CSV, пропуски, выбросы.</li><li>Корреляция и графики: что связано с ответом.</li><li>Файлы и пути.</li></ul>',
+        w2_done: 'любую незнакомую таблицу описываешь за 20 минут: размер, пропуски, 3 вывода.',
+        w3_title: 'Модели',
+        w3_learn: '<ul><li>KNN, дерево решений, линейная регрессия, случайный лес.</li><li>Разбиение на train и test.</li><li>Классификация и регрессия — какая у тебя задача.</li></ul>',
+        w3_done: 'пишешь «данные → разбиение → модель → точность» по памяти, без шпаргалки.',
+        w4_title: 'Честная проверка',
+        w4_learn: '<ul><li>Pipeline: масштаб и модель вместе, без утечки данных.</li><li>Метрики: accuracy, precision, recall — какую выбрать.</li><li>Кросс-валидация; параметры — по validation, не по test.</li><li>Первая тренировка на время (раздел ниже).</li></ul>',
+        w4_done: 'шаблон тренировки работает, и ты можешь объяснить, почему нельзя подбирать параметры по test.',
+        w5_title: 'Признаки и бустинг',
+        w5_learn: '<ul><li>Придумывать признаки (feature engineering): из даты — день недели, из двух столбцов — их отношение.</li><li>Градиентный бустинг — сильнейший метод для таблиц.</li><li>Подбор параметров перебором по validation.</li></ul>',
+        w5_done: 'новые признаки улучшили результат на кросс-валидации, а не на test.',
+        w6_title: 'Нейросети',
+        w6_learn: '<ul><li>Нейрон, активации, градиентный спуск.</li><li>Сеть на цифрах MNIST.</li><li>Классы Python — на них построены библиотеки нейросетей (PyTorch).</li></ul>',
+        w6_done: 'своя сеть обучена на MNIST, и ты объясняешь, что такое эпоха и скорость обучения.',
+        w7_title: 'Картинки',
+        w7_learn: '<ul><li>Свёртка: как сеть видит края и формы.</li><li>Доучить готовую сеть на своих фото (перенос обучения).</li><li>Увеличение данных: повороты и отражения.</li></ul>',
+        w7_done: 'доученная сеть различает 3 класса своих фото, и ты знаешь, на каких ошибается.',
+        w8_title: 'Тексты и LLM',
+        w8_learn: '<ul><li>Токены и эмбеддинги.</li><li>Attention — на какие слова смотрит модель.</li><li>Температура и галлюцинации LLM.</li><li>Классификатор отзывов: «хороший / плохой».</li></ul>',
+        w8_done: 'классификатор текстов сравнён с «ленивой» моделью, а слова «токен», «эмбеддинг», «attention» ты объясняешь сам.',
+        w9_title: 'Задачи на время — 1',
+        w9_learn: '<ul><li>2 тренировки по 3 часа по схеме ниже: незнакомые данные, на выходе — файл ответа.</li><li>После каждой — разбор: где потерял время, что не успел.</li></ul>',
+        w9_done: 'обе задачи сданы вовремя, и первый ответ ты отправил в первые 45 минут.',
+        w10_title: 'Задачи на время — 2',
+        w10_learn: '<ul><li>Ещё 2 тренировки: одна с картинками или текстами, одна с таблицей.</li><li>Сравни свой результат с лучшими решениями задачи (Kaggle их открывает) — что они сделали иначе?</li></ul>',
+        w10_done: '4 из 5 тренировок на время сданы вовремя.',
+        w11_title: 'Теория',
+        w11_learn: '<ul><li>Объясни своими словами: переобучение, утечка данных, precision и recall, градиентный спуск, attention, температура.</li><li>Пройди игры уроков ещё раз — без ошибок.</li><li>Разбери «Типичные ошибки новичка» на страницах уроков.</li></ul>',
+        w11_done: 'объясняешь каждое понятие другу за минуту, с примером.',
+        w12_title: 'Пробная олимпиада и отдых',
+        w12_learn: '<ul><li>Пробная олимпиада в полном формате своей олимпиады.</li><li>Разбор ошибок, повтор правил ниже.</li><li>Последние 2–3 дня — отдых: ничего нового.</li></ul>',
+        w12_done: 'пробная пройдена, и у тебя есть план времени на каждую задачу.',
+
+        mockTitle: 'Тренировка на время',
+        mockLead: '<p>Главное отличие олимпиады от урока — <b>время</b>. Тренируйся так же: 3 часа, незнакомые данные, таймер. Задачи бери из раздела «Где брать задачи».</p>',
+        clock: '0:00–0:15|Прочитай условие целиком: что предсказываем, какая метрика, какой формат ответа.||0:15–0:45|Простое решение и <b>первая отправка</b>: «ленивая» модель или лес на исходных столбцах.||0:45–2:15|Улучшения по одному: признаки, другая модель, параметры. Каждое — проверка на кросс-валидации.||2:15–2:45|Финальная модель на всём train, проверка файла ответа: столбцы, число строк, имя.||2:45–3:00|Запас: сохранить ноутбук, перечитать условие.',
+        codeTitle: 'Шаблон: первые 30 минут',
+        codeLead: 'Запусти в Colab. Здесь данные — встроенный датасет вин (так шаблон работает без файлов); на олимпиаде вместо первых строк — <code>pd.read_csv</code> с файлами задачи.',
+        got: 'Что должно получиться:',
+
+        rulesTitle: 'Правила на олимпиаде',
+        rulesBody: '<ol>' +
+          '<li><b>Сначала простое — и сразу сдай.</b> Слабый ответ лучше, чем никакого.</li>' +
+          '<li><b>Проверяй честно.</b> Своя validation или кросс-валидация. Подгонять под таблицу результатов — значит упасть в конце: итог часто считают на других данных.</li>' +
+          '<li><b>Одно изменение — одна проверка.</b> Иначе не поймёшь, что помогло.</li>' +
+          '<li><b>Следи за временем.</b> Застрял на 30 минут — переходи к другой задаче и вернись потом.</li>' +
+          '<li><b>Формат ответа — до буквы.</b> Сверь с примером: столбцы, порядок строк, имя файла.</li>' +
+          '<li><b>Сохраняй рабочую версию</b> перед каждым большим изменением.</li>' +
+          '<li><b>Правила честности.</b> Пользуйся только тем, что разрешено условием: интернет, ИИ-помощники, чужой код. Нарушение — дисквалификация.</li>' +
+          '</ol>',
+
+        whereTitle: 'Где брать задачи',
+        whereBody: '<ul>' +
+          '<li><b>Задачи прошлых лет</b> своей олимпиады — на её сайте. Лучшая тренировка: формат тот же.</li>' +
+          '<li><b>Kaggle, учебные соревнования</b> (Getting Started): цифры (Digit Recognizer), цены домов (House Prices) — с открытыми решениями.</li>' +
+          '<li><b>Kaggle Playground Series</b> — новое табличное соревнование каждый месяц, как раз под тренировку на время.</li>' +
+          '<li><b>Этот сайт:</b> «Проекты» (банк идей и данные), учебник — <a href="../book/ml/app-x.html">Приложение X «Kaggle-соревнование шаг за шагом»</a> и <a href="../book/ml/ch26.html">глава 26 о признаках</a>.</li>' +
+          '</ul>',
+
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> Олимпиады по ИИ разные, но проверяют одно: Python, данные, модели, честную проверку и решение задачи на время. Поэтому план один, а под конкретную олимпиаду меняется только дата и формат пробной недели.</p>' +
+          '<p><b>Как использовать.</b> Ученик вводит дату своей олимпиады в «Сколько у тебя времени» и идёт по плану; раз в неделю — 15 минут с учителем: что не получилось в тренировке на время. Сильным ученикам — тренировки на время парами: один решает, второй следит за временем и правилами.</p>' +
+          '<p><b>Команда страны.</b> На международные олимпиады едет одна команда от страны, поэтому первая цель — отбор. Узнайте заранее, кто его проводит и в каком формате, и подстройте недели 9–12 под этот формат.</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Почему сначала сдать простое решение?</b><br>Время может кончиться раньше, чем сложное заработает; простой ответ — гарантированные баллы и точка отсчёта. <span class="err">Ошибаются: полтора часа строят сложную модель и не успевают сдать ничего.</span></li>' +
+          '<li><b>Почему результат в таблице может упасть в конце?</b><br>Таблицу во время соревнования часто считают на одной части данных, а итог — на другой. Подгонка под таблицу — та же подгонка под test. <span class="err">Ошибаются: отправляют десятки вариантов и выбирают лучший по таблице.</span></li>' +
+          '<li><b>Зачем олимпиаднику теория, если всё решает код?</b><br>Есть теоретические туры, а в практике теория подсказывает, что пробовать: утечка данных, метрика, переобучение. <span class="err">Ошибаются: перебирают модели вслепую, не понимая, почему одна лучше.</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Олимпиады, недели плана и код шаблона — JSON между метками <code>data:start</code> / <code>data:end</code>. <code>tools/check_olymp.py</code> запускает шаблон настоящим Python и сверяет «Что должно получиться», проверяет страницы-опоры в каталоге и тексты недель. Шпаргалка — <code>olympiad/cheatsheet.html</code> (её код сверка тоже запускает). Отметки — <code>localStorage</code> <code>mlviz.olymp</code> (недели) и <code>mlviz.olymp.date</code> (выбранная дата).</p></details>',
+        footer: 'Даты олимпиад — по новостям на декабрь 2026 года. Страница работает офлайн.'
+      }
+    };
+    var T = function (k, v) { return MLViz.t(STR, k, v); };
+    var el = function (id) { return document.getElementById(id); };
+    MLViz.renderHeader('../');
+    MLViz.applyI18n(STR);
+
+    // ======================= Данные =======================
+    // olympiads: date — первый день (если известен). weeks: block — 1…3, pages — уроки сайта, book — главы учебника.
+    // code: шаблон тренировки; out — что он печатает (сверяет tools/check_olymp.py)
+    var DATA = /* data:start */{
+      "olympiads": [
+        {"id": "local"},
+        {"id": "iaio", "date": "2027-02-25"},
+        {"id": "aiby", "date": "2027-03-16"},
+        {"id": "ioai"},
+        {"id": "euro", "date": "2027-07-27"}
+      ],
+      "weeks": [
+        {"n": 1, "block": 1, "pages": ["base-entry", "base-exam", "py-pandas", "py-dict"]},
+        {"n": 2, "block": 1, "pages": ["dataset", "correlation", "outliers", "py-files"]},
+        {"n": 3, "block": 1, "pages": ["knn", "train-test", "tree", "linreg", "forest"]},
+        {"n": 4, "block": 1, "pages": ["pipeline", "confusion", "project"]},
+        {"n": 5, "block": 2, "pages": ["automl"], "book": [["ch26", "Учебник, глава 26 · Признаки"]]},
+        {"n": 6, "block": 2, "pages": ["neuron", "gd", "mnist", "py-class"]},
+        {"n": 7, "block": 2, "pages": ["convolution", "my-images"]},
+        {"n": 8, "block": 2, "pages": ["tokens", "embeddings", "attention", "temperature"]},
+        {"n": 9, "block": 3, "pages": [], "book": [["app-x", "Учебник, Приложение X · Соревнование"]]},
+        {"n": 10, "block": 3, "pages": []},
+        {"n": 11, "block": 3, "pages": ["what-is-ml", "pro-metrics", "pro-llm-basics"]},
+        {"n": 12, "block": 3, "pages": []}
+      ],
+      "express": ["train-test", "pipeline", "confusion", "project", "tokens", "embeddings", "attention", "temperature"],
+      "code": "import pandas as pd\nfrom sklearn.datasets import load_wine\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.ensemble import RandomForestClassifier\n\n# На олимпиаде вместо этих трёх строк: train = pd.read_csv('train.csv'), test = pd.read_csv('test.csv')\ndf = load_wine(as_frame=True).frame\ntrain, test = train_test_split(df, test_size=0.3, random_state=42)\ntest = test.drop(columns='target')     # у test ответов нет — их предсказываешь ты\n\nX, y = train.drop(columns='target'), train['target']\n\n# 1. «Ленивая» модель — точка отсчёта\nlazy = cross_val_score(DummyClassifier(), X, y, cv=5).mean()\n# 2. Первая настоящая модель, проверка — кросс-валидацией по train\nmodel = RandomForestClassifier(random_state=42)\nforest = cross_val_score(model, X, y, cv=5).mean()\nprint('ленивая:', round(lazy, 3), '| лес:', round(forest, 3))\n\n# 3. Обучить на всём train и записать ответ\nmodel.fit(X, y)\nanswer = pd.DataFrame({'id': test.index, 'target': model.predict(test)})\nanswer.to_csv('submission.csv', index=False)\nprint(answer.shape)",
+      "out": "ленивая: 0.403 | лес: 0.968\n(54, 2)"
+    }/* data:end */;
+
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+
+    // ======================= Какие бывают олимпиады =======================
+    el('olyTable').innerHTML = '<thead><tr><th>' + T('thName') + '</th><th>' + T('thWhere') + '</th><th>' + T('thWho') + '</th></tr></thead><tbody>' +
+      DATA.olympiads.map(function (o) {
+        return '<tr><td><b>' + T('o_' + o.id + '_name') + '</b></td><td>' + T('o_' + o.id + '_where') + '</td><td>' + T('o_' + o.id + '_who') + '</td></tr>';
+      }).join('') + '</tbody>';
+
+    // ======================= Сколько у тебя времени =======================
+    var DKEY = 'mlviz.olymp.date';
+    // «2 недели», «5 недель», «21 неделя» — русские окончания
+    function plural(n, a, b, c) {
+      var m10 = n % 10, m100 = n % 100;
+      return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c;
+    }
+    function fmt(d) { return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    // Дата из поля: «2027-03-16» → полночь по местному времени (new Date('2027-03-16') дал бы полночь по UTC)
+    function parseDay(s) { var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return p ? new Date(+p[1], +p[2] - 1, +p[3]) : null; }
+    function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    // Сколько полных недель осталось и какой план подходит (то же правило — в тексте whenFull / whenShort / whenSprint)
+    function advise(day, now) {
+      var days = Math.round((day - now) / 864e5);
+      if (days < 0) return { past: true };
+      var weeks = Math.floor(days / 7);
+      var start = new Date(day.getFullYear(), day.getMonth(), day.getDate() - 12 * 7);
+      return { days: days, weeks: weeks, kind: weeks >= 12 ? 'full' : weeks >= 6 ? 'short' : weeks >= 1 ? 'sprint' : 'express', start: start, nowWeek: weeks >= 12 ? 0 : weeks >= 6 ? 1 : weeks >= 1 ? 9 : 0 };
+    }
+    var pick = el('olyPick'), dateIn = el('olyDate');
+    pick.innerHTML = '<option value="">' + T('pickNone') + '</option>' +
+      DATA.olympiads.map(function (o) { return '<option value="' + o.id + '">' + esc(T('o_' + o.id + '_name')) + '</option>'; }).join('') +
+      '<option value="own">' + T('pickOwn') + '</option>';
+    var nowWeek = 0;   // неделя плана, с которой начинать по выбранной дате (0 — нет совета)
+    function showWhen() {
+      var o = DATA.olympiads.filter(function (x) { return x.id === pick.value; })[0];
+      var out = el('whenOut'), day = parseDay(dateIn.value);
+      nowWeek = 0;
+      if (o && !o.date && !day) { out.innerHTML = '<p>' + T('whenNoDate') + '</p>'; renderPlan(); return; }
+      if (!day) { out.innerHTML = '<p>' + T('whenEmpty') + '</p>'; renderPlan(); return; }
+      var a = advise(day, today());
+      if (a.past) { out.innerHTML = '<p>' + T('whenPast') + '</p>'; renderPlan(); return; }
+      nowWeek = a.nowWeek;
+      out.innerHTML = '<p>' + (a.weeks ? T('whenLeft', { w: a.weeks, wn: plural(a.weeks, T('wk1'), T('wk2'), T('wk5')), d: a.days, dn: plural(a.days, T('dy1'), T('dy2'), T('dy5')) }) : T('whenLeftDays', { d: a.days, dn: plural(a.days, T('dy1'), T('dy2'), T('dy5')) })) + '</p>' +
+        '<p>' + (a.kind === 'full' ? T('whenFull', { start: fmt(a.start) }) : a.kind === 'short' ? T('whenShort') : a.kind === 'sprint' ? T('whenSprint') : T('whenExpress')) + '</p>';
+      renderPlan();
+    }
+    function saveWhen() { try { localStorage.setItem(DKEY, JSON.stringify({ pick: pick.value, date: dateIn.value })); } catch (e) {} }
+    pick.addEventListener('change', function () {
+      var o = DATA.olympiads.filter(function (x) { return x.id === pick.value; })[0];
+      dateIn.value = o && o.date ? o.date : pick.value === 'own' ? dateIn.value : '';
+      saveWhen(); showWhen();
+    });
+    dateIn.addEventListener('change', function () {
+      var o = DATA.olympiads.filter(function (x) { return x.id === pick.value; })[0];
+      if (!o || o.date !== dateIn.value) pick.value = dateIn.value ? 'own' : '';
+      saveWhen(); showWhen();
+    });
+    try { var sv = JSON.parse(localStorage.getItem(DKEY) || 'null'); if (sv) { pick.value = sv.pick || ''; dateIn.value = sv.date || ''; } } catch (e) {}
+
+    // ======================= План на 12 недель =======================
+    var KEY = 'mlviz.olymp';
+    function loadDone() {
+      try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function saveDone(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+    var done = loadDone();
+    function isDone(w) { return done.indexOf(w.n) !== -1; }
+    var passed = [];
+    try { passed = JSON.parse(localStorage.getItem('mlviz.done') || '[]') || []; } catch (e) {}
+    function pageItem(id) {
+      var found = null;
+      (window.CATALOG || []).forEach(function (ph) { (ph.items || []).forEach(function (it) { if (it.id === id && it.status === 'ready') found = it; }); });
+      return found;
+    }
+    function pageBtn(id) {
+      var it = pageItem(id);
+      if (!it) return '';
+      return '<a class="btn' + (passed.indexOf(id) !== -1 ? ' is-done' : '') + '" href="../viz/' + id + '/index.html">' +
+        MLViz.icon('arrow') + MLViz.lessonLabel(it) + ' · ' + (it.title[MLViz.lang] || it.title.ru) + '</a>';
+    }
+
+    function renderPlan() {
+      var next = -1;
+      DATA.weeks.forEach(function (w, i) { if (next === -1 && !isDone(w)) next = i; });
+      var html = '', block = 0;
+      DATA.weeks.forEach(function (w, i) {
+        if (w.block !== block) {
+          if (block) html += '</ol>';
+          block = w.block;
+          html += '<h3 class="block-h">' + T('b' + block + '_title') + '</h3><ol class="route">';
+        }
+        var res = w.pages.map(pageBtn).join('') + (w.book || []).map(function (b) {
+          return '<a class="btn" href="../book/ml/' + b[0] + '.html">' + MLViz.icon('book') + b[1] + '</a>';
+        }).join('');
+        if (w.n === 9 || w.n === 10) res += '<a class="btn" href="#mock">' + MLViz.icon('flask') + T('mockTitle') + '</a>';
+        html += '<li class="step' + (isDone(w) ? ' done' : i === next ? ' next' : '') + (w.n === nowWeek ? ' is-now' : '') + '" id="week-' + w.n + '">' +
+          '<span class="step-tag">' + T('weekTag', { n: w.n }) + '</span>' +
+          '<div><h3>' + T('w' + w.n + '_title') + '</h3>' + T('w' + w.n + '_learn') +
+          '<p class="ready"><b>' + T('readyLabel') + '</b> ' + T('w' + w.n + '_done') + '</p>' +
+          (res ? '<div class="res">' + res + '</div>' : '') +
+          '<label class="toggle mt-3"><input type="checkbox" data-n="' + w.n + '"' + (isDone(w) ? ' checked' : '') + '> <span>' + T('done') + '</span></label>' +
+          '</div></li>';
+      });
+      el('plan').innerHTML = html + '</ol>';
+      el('plan').querySelectorAll('input[data-n]').forEach(function (c) {
+        c.addEventListener('change', function () {
+          var n = +c.dataset.n;
+          done = done.filter(function (x) { return x !== n; });
+          if (c.checked) done.push(n);
+          saveDone(done); renderPlan();
+          var again = el('plan').querySelector('input[data-n="' + n + '"]');
+          if (again) again.focus();   // после перерисовки фокус остаётся на том же флажке
+        });
+      });
+      renderProgress(next);
+    }
+
+    function renderProgress(next) {
+      var n = DATA.weeks.length, d = DATA.weeks.filter(isDone).length, w = DATA.weeks[next];
+      el('progress').innerHTML =
+        '<div class="head"><span>' + T('progressTitle') + '</span><span class="count">' + T('progressCount', { d: d, n: n }) + '</span></div>' +
+        '<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + T('progressTitle') + ': ' + d + ' / ' + n + '">' +
+          '<div class="fill" style="width:' + (100 * d / n) + '%"></div></div>' +
+        '<p class="note">' + (w ? T('nextLine', { n: w.n, t: T('w' + w.n + '_title') }) : T('allDone')) + '</p>' +
+        '<p class="note">' + T('progressHint') + '</p>' +
+        (d ? '<button type="button" class="reset" id="resetBtn">' + T('reset') + '</button>' : '');
+      var rb = el('resetBtn');
+      if (rb) rb.addEventListener('click', function () {
+        if (!window.confirm(T('resetAsk'))) return;
+        done = []; saveDone(done); renderPlan();
+      });
+    }
+
+    // ======================= Тренировка на время =======================
+    el('clock').innerHTML = T('clock').split('||').map(function (row) {
+      var p = row.split('|');
+      return '<li><span class="t">' + p[0] + '</span><span>' + p[1] + '</span></li>';
+    }).join('');
+    el('code').textContent = DATA.code;
+    el('codeOut').innerHTML = T('got') + ' <code>' + esc(DATA.out).replace(/\n/g, '</code> · <code>') + '</code>';
+
+    el('expressLinks').innerHTML = DATA.express.map(pageBtn).join('');
+    showWhen();   // рисует и план
+    window.OLYMP = { advise: advise, plural: plural };   // для сверки tools/check_olymp.py
+    if (location.hash && el(location.hash.slice(1))) el(location.hash.slice(1)).scrollIntoView();
+  })();
+  </script>
+</body>
+</html>

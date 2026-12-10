@@ -1064,7 +1064,10 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .pytask pre.code button.ln:focus-visible { outline-offset: -3px; }
 /* Шапка урока до 900 px (планшет, масштаб 200%): без «Учебник / Все уроки», чтобы «‹ Урок N · Урок N ›» вставали в строку.
    Учебник — кнопкой «Глава N» на странице, на главную ведёт пингвин */
-@media (max-width: 900px) { .in-lesson .all-link, .in-lesson .book-link, .in-lesson .warmup-link { display: none; } }
+@media (max-width: 900px) { .in-lesson .all-link, .in-lesson .book-link, .in-lesson .warmup-link, .in-lesson .olymp-link { display: none; } }
+/* «Олимпиады» — четвёртый пункт шапки: на средних экранах он переносил шапку на вторую строку. Там он есть на главной, на телефоне — в меню */
+@media (max-width: 1180px) { .in-lesson .olymp-link { display: none; } }
+@media (max-width: 1000px) { .site-header nav .olymp-link { display: none; } }
 /* Сенсорный экран: переключатель языка и логотип — цели не меньше 44 px */
 @media (pointer: coarse) { .lang-switch button { min-height: var(--tap); } .brand { min-height: var(--tap); } }
 

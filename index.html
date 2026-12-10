@@ -20,6 +20,7 @@
           <a class="btn ghost" href="start/index.html" id="startBtn"><span data-i18n="startLink"></span></a>
           <a class="btn ghost" href="projects/index.html" id="projectsBtn"><span data-i18n="projectsLink"></span></a>
           <a class="btn ghost" href="roadmap/index.html" id="roadmapBtn"><span data-i18n="roadmapLink"></span></a>
+          <a class="btn ghost" href="olympiad/index.html" id="olympiadBtn"><span data-i18n="olympiadLink"></span></a>
         </div>
       </div>
       <!-- Прогресс ученика: сколько уроков доиграно до конца (хранится только в этом браузере) -->
@@ -50,6 +51,8 @@
         warmupLink: 'Python-разминки',
         projectsLink: 'Свои проекты',
         roadmapLink: 'Дорога в ML-инженеры',
+        olympiadLink: 'Олимпиады по ИИ',
+        aiLink: 'Дальше — практика «AI-инженер»: модель, RAG и агент своими руками в Colab',
         done: 'Пройден',
         current: 'Продолжить', currentStart: 'Начать',
         pagesN: '· {n} страницы',
@@ -326,7 +329,8 @@
         var nDone = groups.filter(function (g) { return g.filter(req).every(function (x) { return x.status === 'ready' && isDone(x.id); }); }).length;
         var anchor = ph.pro != null ? ' id="pro"' : ph.math ? ' id="math"' : ph.py ? ' id="python"' : ph.base ? ' id="base"' : pi === 0 ? ' id="course"' : '';
         // Трек «Основы Python» — ссылка на отчёт для учителя (видна и у свёрнутой фазы: отчёт нужнее всего в конце)
-        var report = ph.base ? '<p class="phase-note"><a href="report/index.html">' + MLViz.t(STR, 'baseReport') + '</a></p>' : '';
+        var report = ph.base ? '<p class="phase-note"><a href="report/index.html">' + MLViz.t(STR, 'baseReport') + '</a></p>'
+          : ph.pro != null ? '<p class="phase-note"><a href="ai/index.html">' + MLViz.t(STR, 'aiLink') + '</a></p>' : '';   // практика после раздела (AITRACK.md)
         // Пройденная фаза сворачивается в одну строку; нажатие (или Enter) раскрывает её
         if (nDone === groups.length) {
           var open = !!OPEN[id];
