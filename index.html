@@ -21,6 +21,7 @@
           <a class="btn ghost" href="projects/index.html" id="projectsBtn"><span data-i18n="projectsLink"></span></a>
           <a class="btn ghost" href="roadmap/index.html" id="roadmapBtn"><span data-i18n="roadmapLink"></span></a>
           <a class="btn ghost" href="olympiad/index.html" id="olympiadBtn"><span data-i18n="olympiadLink"></span></a>
+          <a class="btn ghost" href="ai/index.html" id="aiBtn"><span data-i18n="aiShort"></span></a>
         </div>
       </div>
       <!-- Прогресс ученика: сколько уроков доиграно до конца (хранится только в этом браузере) -->
@@ -52,6 +53,7 @@
         projectsLink: 'Свои проекты',
         roadmapLink: 'Дорога в ML-инженеры',
         olympiadLink: 'Олимпиады по ИИ',
+        aiShort: 'AI-инженер: практика',
         aiLink: 'Дальше — практика «AI-инженер»: модель, RAG и агент своими руками в Colab',
         done: 'Пройден',
         current: 'Продолжить', currentStart: 'Начать',
@@ -378,6 +380,8 @@
     document.getElementById('startBtn').insertAdjacentHTML('afterbegin', MLViz.icon('flask'));
     document.getElementById('projectsBtn').insertAdjacentHTML('afterbegin', MLViz.icon('code'));
     document.getElementById('roadmapBtn').insertAdjacentHTML('afterbegin', MLViz.icon('map'));
+    document.getElementById('olympiadBtn').insertAdjacentHTML('afterbegin', MLViz.icon('flask'));
+    document.getElementById('aiBtn').insertAdjacentHTML('afterbegin', MLViz.icon('code'));
     renderProgress();
     renderCatalog();
     // Полоса разделов под шапкой: главная — 11 экранов на телефоне, к нужному разделу — одним нажатием
