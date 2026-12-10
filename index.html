@@ -37,6 +37,8 @@
   <script>
     var STR = {
       ru: {
+        blkRange: 'Б {a}–Б {b}', blkOne: 'Б {a}', blk0: 'Входной тест: с какого урока начать', blk1: 'Блок 1 · Типы, арифметика, ошибки', blk2: 'Блок 2 · Условия и логика',
+        blk3: 'Блок 3 · Циклы', blk4: 'Блок 4 · Строки и коллекции', blk5: 'Блок 5 · Функции и модули', blk6: 'Финал · Отладка, экзамен, магазин',
         secAria: 'Разделы главной', secCourse: 'Курс ML', secBase: 'Основы Python', secPy: 'Python с нуля', secMath: 'Математика', secPro: 'Для профи',
         baseReport: 'Отчёт для учителя: что пройдено и где ошибки →',
         eyebrow: 'Курс Machine Learning',
@@ -278,6 +280,35 @@
       var full = tx(ph.phase), main = !(ph.pro != null || ph.math || ph.py || ph.base), k = full.indexOf(' · ');
       return main && k > 0 ? { n: full.slice(0, k), t: full.slice(k + 3) } : { n: '', t: full };
     }
+    // Трек «Основы Python» — 27 карточек, почти 3 экрана телефона. Блоки трека (как в PYTRACK.md) — строки
+    // «Блок 3 · Циклы · 2/6 ›»; раскрыт только блок, где первый непройденный урок трека, остальные — по нажатию
+    function baseBlock(it) {
+      if (it.test === 'entry') return 0;
+      var n = it.base;
+      return n <= 4 ? 1 : n <= 6 ? 2 : n <= 11 ? 3 : n <= 16 ? 4 : n <= 19 ? 5 : 6;
+    }
+    function baseBlocks(groups, next) {
+      var blocks = [], cur = null;
+      groups.forEach(function (g) {
+        var k = baseBlock(g[0]);
+        if (!blocks[k]) blocks[k] = [];
+        blocks[k].push(g);
+        if (cur === null && g[0].status === 'ready' && !isDone(g[0].id)) cur = k;
+      });
+      return blocks.map(function (b, k) {
+        if (!b) return '';
+        var id = 'bblk' + k, d = b.filter(function (g) { return isDone(g[0].id); }).length;
+        var open = OPEN[id] != null ? OPEN[id] : k === cur, sp = spans(b.length);
+        var nums = b.map(function (g) { return g[0].base; }).filter(function (n) { return n > 0; });
+        var lo = nums[0], hi = nums[nums.length - 1];
+        var range = !k || !nums.length ? '' : lo === hi ? MLViz.t(STR, 'blkOne', { a: MLViz.pad2(lo) }) : MLViz.t(STR, 'blkRange', { a: MLViz.pad2(lo), b: MLViz.pad2(hi) });
+        return '<div class="blk"><h3 class="phase-h"><button type="button" class="phase-row blk-row" aria-expanded="' + open + '" aria-controls="' + id + '" data-ph="' + id + '">' +
+          '<span class="blk-t">' + (range ? '<span class="phase-n">' + range + '</span>' : '') + '<span class="phase-t">' + MLViz.t(STR, 'blk' + k) + '</span></span>' +
+          '<span class="phase-done' + (d === b.length ? '' : ' part') + '">' + d + '/' + b.length + (d === b.length ? ' ' + MLViz.icon('check') : '') + '</span>' +
+          '<span class="phase-chev">' + MLViz.icon('chevron') + '</span></button></h3>' +
+          '<div class="grid" id="' + id + '"' + (open ? '' : ' hidden') + '>' + b.map(function (g, i) { return card(g, next, sp[i]); }).join('') + '</div></div>';
+      }).join('');
+    }
     var OPEN = {};   // какие свёрнутые фазы ученик раскрыл (до перезагрузки страницы)
     function renderCatalog() {
       var next = nextItem();
@@ -303,13 +334,14 @@
             (P.n ? '<span class="phase-n">' + P.n + '</span>' : '') + '<span class="phase-t">' + P.t + '</span>' +
             '<span class="phase-done">' + nDone + '/' + groups.length + ' ' + MLViz.icon('check') + '</span>' +
             '<span class="phase-chev">' + MLViz.icon('chevron') + '</span></button></h2>' + report +
-            '<div class="grid" id="' + id + '"' + (open ? '' : ' hidden') + '>' + cards + '</div></section>';
+            (ph.base ? '<div class="blks" id="' + id + '"' + (open ? '' : ' hidden') + '>' + baseBlocks(groups, next) + '</div>'
+              : '<div class="grid" id="' + id + '"' + (open ? '' : ' hidden') + '>' + cards + '</div>') + '</section>';
         }
         var now = next && ph.items.indexOf(next) !== -1;   // фаза, где следующий урок (на проекторе — сразу под приветствием)
         return '<section class="phase' + (now ? ' now' : '') + '"' + anchor + '><div class="phase-head">' + (P.n ? '<span class="phase-n">' + P.n + '</span>' : '') + '<h2>' + P.t + '</h2>' +
           (tx(ph.weeks) ? '<span class="weeks">' + tx(ph.weeks) + '</span>' : '') + '</div>' +
           (ph.note ? '<p class="phase-note">' + tx(ph.note) + '</p>' : '') + report +
-          '<div class="grid" id="' + id + '">' + cards + '</div></section>';
+          (ph.base ? '<div class="blks" id="' + id + '">' + baseBlocks(groups, next) + '</div>' : '<div class="grid" id="' + id + '">' + cards + '</div>') + '</section>';
       }).join('');
       var box = document.getElementById('catalog');
       box.innerHTML = html; moved = false;

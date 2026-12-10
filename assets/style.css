@@ -452,6 +452,15 @@ button .key { display: inline-block; margin-left: 10px; padding: 0 6px; border: 
 .phase-row .phase-done { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--accent-text); font-weight: 700; font-variant-numeric: tabular-nums; }
 .phase-row .phase-chev { display: inline-flex; color: var(--text-2); transition: transform .2s; }
 .phase-row[aria-expanded="true"] .phase-chev { transform: rotate(90deg); }
+/* Блоки трека «Основы Python» на главной: строка «Б 07–Б 11 · Блок 3 · Циклы · 2/6 ›», раскрыт текущий */
+.blks { margin-top: var(--s-4); display: grid; gap: var(--s-2); }
+.blk-row { min-height: 52px; flex-wrap: nowrap; }
+.blk-row .blk-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.blk-row .blk-t .phase-n { font-size: var(--fs-label); line-height: var(--lh-label); }
+.blk-row .phase-done { white-space: nowrap; }
+.blk-row .phase-t { font-size: var(--fs-body); line-height: var(--lh-body); }
+.phase-row .phase-done.part { color: var(--text-2); }
+.blk .grid { margin-bottom: var(--s-4); }
 /* Сетка из 12 колонок: ширину карточек считает index.html (s3 / s4 / s6), чтобы в последнем ряду не было «сирот» */
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-4); }
 .grid > .s3 { grid-column: span 3; } .grid > .s4 { grid-column: span 4; } .grid > .s6 { grid-column: span 6; }
