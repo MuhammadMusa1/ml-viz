@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-инженер: практика · Лаборатория ML</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .road-top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: end; }
+    @media (max-width: 900px) { .road-top { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+    .route .step .ready { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: var(--r-xs); }
+    .route .step:target { border-color: var(--paper); box-shadow: 0 0 0 2px var(--paper); }
+    .route .step .soon { margin: 12px 0 0; color: var(--text-muted); font-size: var(--fs-small); }
+    .before { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .before .btn.is-done::after { content: "✓"; margin-left: 6px; color: var(--accent-text); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <div class="road-top">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow"></p>
+        <h1 data-i18n="title"></h1>
+        <div class="analogy-box" data-i18n-html="analogy" style="margin-bottom:0"></div>
+      </div>
+      <!-- Сколько шагов сделано: отметки «Сделал» хранятся только в этом браузере -->
+      <aside class="progress-card" id="progress"></aside>
+    </div>
+
+    <section class="section" id="before">
+      <h2 data-i18n="beforeTitle"></h2>
+      <div data-i18n-html="beforeBody"></div>
+      <div class="before" id="beforeLinks"></div>
+    </section>
+
+    <h2 class="mt-4" data-i18n="routeTitle"></h2>
+    <p data-i18n-html="routeLead"></p>
+    <ol class="route" id="route"></ol>
+
+    <section class="section" id="need">
+      <h2 data-i18n="needTitle"></h2>
+      <div data-i18n-html="needBody"></div>
+    </section>
+
+    <section class="section" id="why">
+      <h2 data-i18n="whyTitle"></h2>
+      <div data-i18n-html="whyBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../assets/core.js"></script>
+  <script src="../assets/catalog.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    // Шаг: s<n>_title, _time, _learn (что сделаешь, html-список), _done (когда готово)
+    var STR = {
+      ru: {
+        title: 'AI-инженер: практика',
+        eyebrow: 'После курса',
+        analogy: '<b>Курс объяснил, как устроен двигатель, — здесь ты соберёшь машину.</b> Модель, эмбеддинги, RAG и агенты ты видел на схемах. В этой ветке — то же самое в настоящем коде, с настоящей моделью, которая работает у тебя. В конце — свой «Помощник по учебнику».',
+        progressTitle: 'Сделано шагов',
+        progressCount: '<b>{d}</b> из {n}',
+        nextLine: 'Следующий шаг — <b>И {n} · {t}</b>.',
+        allDone: 'Все шаги отмечены. Покажи «Помощника по учебнику» друзьям и учителю — и придумай, о каких своих документах он мог бы отвечать.',
+        progressHint: 'Отмечай шаг, когда выполнено «Готово, если». Отметки хранятся только в этом браузере.',
+        done: 'Сделал',
+        reset: 'Сбросить отметки',
+        resetAsk: 'Сбросить все отметки на этой странице?',
+        stepTag: 'И {n}',
+        readyLabel: 'Готово, если:',
+        baseLabel: 'Опора:',
+        colab: 'Открыть в Colab',
+        needNet: '(нужен интернет)',
+        nbFile: 'Файл ноутбука (.ipynb)',
+        soon: 'Ноутбук готовится.',
+        setupLink: 'Свой проект на компьютере',
+
+        beforeTitle: 'Перед веткой',
+        beforeBody: '<p>Здесь настоящий код на 30–80 строк, поэтому нужен уверенный Python и понимание, как устроены LLM. Пройди сначала:</p>' +
+          '<ul><li><b>Python:</b> трек «Основы Python» до экзамена и Py 07–Py 10 — словари и JSON, файлы, ошибки и API, классы.</li>' +
+          '<li><b>Курс:</b> уроки 17, 18 и 20 — токены, эмбеддинги, температура, приложение на Gradio.</li>' +
+          '<li><b>«Для профи»:</b> П0, П1, П2 и П7 — как устроена LLM, эмбеддинги, RAG, агенты.</li></ul>' +
+          '<p class="note">Пройденные страницы отмечены ✓.</p>',
+
+        routeTitle: 'Шаги',
+        routeLead: 'Каждый шаг — один ноутбук Colab на 1–2 часа. Делай по порядку: следующий опирается на код прошлого. Схемы к каждому шагу уже есть на сайте — кнопки «Опора» ведут на них.',
+
+        s1_title: 'Модель у себя',
+        s1_time: '1 час',
+        s1_learn: '<ul><li>Поставишь Ollama и скачаешь маленькую модель Qwen 2.5 (около 1 ГБ).</li><li>Задашь первый вопрос из кода Python.</li><li>Сравнишь ответы при температуре 0 и 1 и узнаешь, что делает <code>seed</code>.</li><li>Измеришь скорость: сколько токенов в секунду.</li></ul>',
+        s1_done: 'у тебя два ответа на один вопрос — при температуре 0 и 1, и ты можешь объяснить разницу.',
+
+        s2_title: 'Разговор',
+        s2_time: '1–2 часа',
+        s2_learn: '<ul><li>Роли <code>system</code>, <code>user</code>, <code>assistant</code>: как задать боту характер.</li><li>История диалога: бот «помнит» только то, что ты ему снова отправил.</li><li>Длина контекста и подсчёт токенов.</li></ul>',
+        s2_done: 'бот помнит, о чём говорили три реплики назад, а ты знаешь, когда кончится контекст.',
+
+        s3_title: 'Промпт как код',
+        s3_time: '2 часа',
+        s3_learn: '<ul><li>Примеры в запросе (few-shot) и ответ строго в JSON.</li><li>Проверка ответа через <code>json.loads</code> и повтор при ошибке.</li><li>Мини-проект: модель сортирует отзывы, точность считаем на 20 примерах.</li></ul>',
+        s3_done: 'точность посчитана и сравнена с «ленивым» ответом.',
+
+        s4_title: 'Эмбеддинги',
+        s4_time: '1–2 часа',
+        s4_learn: '<ul><li>Модель эмбеддингов, которая понимает русский.</li><li>Косинус между фразами — своими руками и библиотекой.</li><li>Поиск по смыслу среди 30 фраз.</li></ul>',
+        s4_done: 'поиск находит фразу по смыслу, а не по одинаковым словам.',
+
+        s5_title: 'Векторная база',
+        s5_time: '1–2 часа',
+        s5_learn: '<ul><li>Chroma: положить документы в коллекцию.</li><li>Найти k ближайших к вопросу.</li><li>Фильтр по полям: например, только глава 5.</li></ul>',
+        s5_done: 'поиск по своей коллекции работает с фильтром.',
+
+        s6_title: 'Свой RAG',
+        s6_time: '2–3 часа',
+        s6_learn: '<ul><li>Главы учебника курса → куски текста → Chroma.</li><li>Ответ модели только по найденным кускам и со ссылкой на главу.</li><li>Честное «не знаю», если ответа в учебнике нет.</li></ul>',
+        s6_done: 'ответ приходит со ссылкой на источник, а на 3 вопроса не по теме модель честно говорит «не знаю».',
+
+        s7_title: 'Агент с инструментом',
+        s7_time: '2–3 часа',
+        s7_learn: '<ul><li>Модель сама решает, позвать ли инструмент: калькулятор или поиск по учебнику из И 06.</li><li>Цикл «подумал → вызвал → посмотрел» — своими руками, без готовых библиотек.</li><li>Ограничение числа шагов, чтобы агент не зациклился.</li></ul>',
+        s7_done: 'агент сам решает, когда звать инструмент, и не зацикливается.',
+
+        s8_title: 'Итог: «Помощник по учебнику»',
+        s8_time: '3–4 часа',
+        s8_learn: '<ul><li>Приложение на Gradio из RAG и агента.</li><li>Защита от prompt injection в документах.</li><li>Проверка на 10 вопросах: где помощник прав, где ошибся.</li></ul>',
+        s8_done: 'приложение работает, а атака из документа не проходит.',
+
+        needTitle: 'Что понадобится',
+        needBody: '<ul>' +
+          '<li><b>Интернет</b> — открыть Colab и скачать модель (около 1 ГБ, 1–3 минуты). Каждый новый запуск Colab скачивает её заново.</li>' +
+          '<li><b>Аккаунт Google</b> для Colab — до 13 лет вместе с родителями.</li>' +
+          '<li><b>Видеокарта не обязательна.</b> Модель работает и на обычной среде Colab, просто медленнее. Если Colab даёт T4 — «Среда выполнения → Сменить среду → T4».</li>' +
+          '<li><b>На своём компьютере</b> — то же самое без интернета после первой установки: Ollama с сайта ollama.com и шаги со страницы «Свой проект на компьютере». Нужно 8 ГБ памяти и 3 ГБ на диске.</li>' +
+          '</ul>',
+
+        whyTitle: 'Почему Ollama, а не платный сервис',
+        whyBody: '<p>Облачные модели (ChatGPT, Claude, Gemini) просят ключ и банковскую карту, каждый запрос стоит денег. Ollama запускает модель у тебя: бесплатно, без ключа и без регистрации.</p>' +
+          '<p>Устроено всё так же: <b>сообщения с ролями</b>, температура, вызов инструментов. У Ollama тоже есть API — свой, на твоём компьютере. В компаниях так же работают с облачными моделями, и код почти тот же. Научишься здесь — разберёшься и там.</p>' +
+          '<p>Цена за бесплатность — модель маленькая (1.5 млрд параметров против сотен у больших): чаще ошибается и слабее по-русски, а по-таджикски почти не понимает. Для учёбы этого хватает, а ошибки маленькой модели хорошо видно — это тоже урок (урок 18, «галлюцинации»).</p>',
+
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> Курс и «Для профи» дают понимание, ветка — навык: ученик сам собирает модель, поиск и агента в настоящем коде. Это вторая половина пути AI-инженера.</p>' +
+          '<p><b>Как использовать.</b> Ветка — для сильных учеников после курса или параллельно с уроками 21–24: один шаг в неделю дома, обсуждение — 10 минут в начале урока. Шаги И 01–И 02 можно сделать вместе с классом на уроке: один экран, учитель запускает ячейки, класс предсказывает ответ.</p>' +
+          '<p><b>Почему бесплатная модель.</b> Платный ключ требует банковской карты и легко утекает, если ученик выложит ноутбук. Ollama не требует ни того, ни другого, а код почти тот же.</p>' +
+          '<p><b>Без интернета.</b> Colab без интернета не работает. Поставьте Ollama и модель на школьный компьютер заранее (модель — файл около 1 ГБ, переносится на флешке в папке <code>.ollama</code> пользователя) и откройте ноутбук в Jupyter или VS Code: шаги установки в начале ноутбука тогда пропускают.</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Почему при температуре 0 ответ каждый раз одинаковый?</b><br>Модель каждый раз выбирает самое вероятное следующее слово, случайности нет. <span class="err">Ошибаются: думают, что при 0 модель «самая умная», — она самая предсказуемая, а ошибиться может так же.</span></li>' +
+          '<li><b>Зачем фиксировать seed, если можно поставить температуру 0?</b><br>Иногда нужна разнообразная, но повторяемая генерация: проверить программу, сравнить две настройки на одних и тех же «случайных» выборах. <span class="err">Ошибаются: считают, что seed убирает случайность, — он делает её повторяемой.</span></li>' +
+          '<li><b>Почему маленькая модель ошибается в умножении больших чисел?</b><br>Она не считает, а продолжает текст похожими токенами. Для точных вычислений модели дают инструмент — калькулятор (И 07). <span class="err">Ошибаются: проверяют факты и числа самой же моделью.</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Ноутбуки <code>notebooks/aiNN.ipynb</code> собирает <code>tools/build_ai.py</code> — руками их не правим. Список шагов — JSON между метками <code>data:start</code> / <code>data:end</code> (<code>nb</code> — у готовых шагов). <code>tools/check_ai.py</code> сверяет шаги со сборщиком и каталогом и компилирует код ячеек; <code>--live</code> выполняет ноутбуки на локальной Ollama. План — <code>AITRACK.md</code>. Отметки — <code>localStorage</code> <code>mlviz.ai</code>.</p></details>',
+        footer: 'Ноутбукам нужен интернет: Colab и скачивание модели. Страница работает офлайн.'
+      }
+    };
+    var T = function (k, v) { return MLViz.t(STR, k, v); };
+    var el = function (id) { return document.getElementById(id); };
+    MLViz.renderHeader('../');
+    MLViz.applyI18n(STR);
+
+    // ======================= Данные =======================
+    // steps: n — номер шага, nb — имя ноутбука (только у готовых), pages — страницы-опоры из каталога, setup — кнопка «Свой проект на компьютере».
+    // before: страницы, которые нужно пройти до ветки.
+    var DATA = /* data:start */{
+      "steps": [
+        {"n": 1, "nb": "ai01", "pages": ["temperature", "pro-sampling"]},
+        {"n": 2, "pages": ["tokens", "pro-llm-basics"]},
+        {"n": 3, "pages": ["py-dict", "py-api", "confusion"]},
+        {"n": 4, "pages": ["embeddings", "pro-embeddings", "math-vector"]},
+        {"n": 5, "pages": ["pro-rag", "pro-rag-data"]},
+        {"n": 6, "pages": ["pro-rag", "pro-hallucinations", "pro-metrics"]},
+        {"n": 7, "pages": ["pro-orchestration", "pro-guardrails"]},
+        {"n": 8, "pages": ["gradio", "pro-redteam"], "setup": true}
+      ],
+      "before": ["base-exam", "py-dict", "py-files", "py-api", "py-class", "tokens", "embeddings", "temperature", "gradio",
+                 "pro-llm-basics", "pro-embeddings", "pro-rag", "pro-orchestration"]
+    }/* data:end */;
+
+    // ======================= Общее =======================
+    var KEY = 'mlviz.ai';
+    function loadDone() {
+      try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function saveDone(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+    var done = loadDone();
+    function isDone(s) { return done.indexOf(s.n) !== -1; }
+    // Пройденные страницы сайта (отметки уроков — mlviz.done, их ставит core.js)
+    var passed = [];
+    try { passed = JSON.parse(localStorage.getItem('mlviz.done') || '[]') || []; } catch (e) {}
+
+    function pageItem(id) {
+      var found = null;
+      (window.CATALOG || []).forEach(function (ph) { (ph.items || []).forEach(function (it) { if (it.id === id && it.status === 'ready') found = it; }); });
+      return found;
+    }
+    function pageBtn(id) {
+      var it = pageItem(id);
+      if (!it) return '';
+      return '<a class="btn' + (passed.indexOf(id) !== -1 ? ' is-done' : '') + '" href="../viz/' + id + '/index.html">' +
+        MLViz.icon('arrow') + MLViz.lessonLabel(it) + ' · ' + (it.title[MLViz.lang] || it.title.ru) + '</a>';
+    }
+    function nbButtons(s, isNext) {   // главная кнопка на экране одна — у следующего шага
+      if (!s.nb) return '<p class="soon">' + T('soon') + '</p>';
+      var colab = window.COURSE && window.COURSE.colab ? window.COURSE.colab + s.nb + '.ipynb' : '';
+      return '<div class="res">' +
+        (colab ? '<a class="btn' + (isNext ? ' primary' : '') + '" href="' + colab + '" target="_blank" rel="noopener">' + MLViz.icon('external') + T('colab') + ' ' + T('needNet') + '</a>' : '') +
+        '<a class="btn" href="../notebooks/' + s.nb + '.ipynb" download>' + MLViz.icon('code') + T('nbFile') + '</a></div>';
+    }
+
+    // ======================= Перед веткой =======================
+    el('beforeLinks').innerHTML = DATA.before.map(pageBtn).join('');
+
+    // ======================= Шаги =======================
+    function renderRoute() {
+      var next = -1;
+      DATA.steps.forEach(function (s, i) { if (next === -1 && !isDone(s)) next = i; });
+      el('route').innerHTML = DATA.steps.map(function (s, i) {
+        var n = s.n, res = s.pages.map(pageBtn).join('');
+        if (s.setup) res += '<a class="btn" href="../setup/index.html">' + MLViz.icon('code') + T('setupLink') + '</a>';
+        return '<li class="step' + (isDone(s) ? ' done' : i === next ? ' next' : '') + '" id="ai' + (n < 10 ? '0' : '') + n + '">' +
+          '<span class="step-tag">' + T('stepTag', { n: (n < 10 ? '0' : '') + n }) + '</span>' +
+          '<div><h3>' + T('s' + n + '_title') + '</h3><p class="time">' + T('s' + n + '_time') + '</p>' +
+          T('s' + n + '_learn') +
+          '<p class="ready"><b>' + T('readyLabel') + '</b> ' + T('s' + n + '_done') + '</p>' +
+          nbButtons(s, i === next) +
+          '<p class="link mt-3"><b>' + T('baseLabel') + '</b></p><div class="res">' + res + '</div>' +
+          (s.nb ? '<label class="toggle mt-3"><input type="checkbox" data-n="' + n + '"' + (isDone(s) ? ' checked' : '') + '> <span>' + T('done') + '</span></label>' : '') +
+          '</div></li>';
+      }).join('');
+      el('route').querySelectorAll('input[data-n]').forEach(function (c) {
+        c.addEventListener('change', function () {
+          var n = +c.dataset.n;
+          done = done.filter(function (x) { return x !== n; });
+          if (c.checked) done.push(n);
+          saveDone(done); render();
+          var again = el('route').querySelector('input[data-n="' + n + '"]');
+          if (again) again.focus();   // после перерисовки фокус остаётся на том же флажке (клавиатура)
+        });
+      });
+      return next;
+    }
+
+    function renderProgress(next) {
+      var n = DATA.steps.length, d = DATA.steps.filter(isDone).length, s = DATA.steps[next];
+      el('progress').innerHTML =
+        '<div class="head"><span>' + T('progressTitle') + '</span><span class="count">' + T('progressCount', { d: d, n: n }) + '</span></div>' +
+        '<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + T('progressTitle') + ': ' + d + ' / ' + n + '">' +
+          '<div class="fill" style="width:' + (100 * d / n) + '%"></div></div>' +
+        '<p class="note">' + (s ? T('nextLine', { n: (s.n < 10 ? '0' : '') + s.n, t: T('s' + s.n + '_title') }) : T('allDone')) + '</p>' +
+        '<p class="note">' + T('progressHint') + '</p>' +
+        (d ? '<button type="button" class="reset" id="resetBtn">' + T('reset') + '</button>' : '');
+      var rb = el('resetBtn');
+      if (rb) rb.addEventListener('click', function () {
+        if (!window.confirm(T('resetAsk'))) return;
+        done = []; saveDone(done); render();
+      });
+    }
+    function render() { renderProgress(renderRoute()); }
+
+    render();
+    // Пришли по ссылке на шаг (#ai03): прокрутить к нему после того, как список нарисован
+    if (location.hash && el(location.hash.slice(1))) el(location.hash.slice(1)).scrollIntoView();
+  })();
+  </script>
+</body>
+</html>
