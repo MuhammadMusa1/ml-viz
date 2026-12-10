@@ -15,6 +15,8 @@ server — тоже, если сервер уже работает). Модел�
 Запуск: python tools/check_ai.py [--live [ai02 ai03 …]]
 """
 import contextlib
+import pathlib
+import tempfile
 import io
 import json
 import os
@@ -69,6 +71,20 @@ OFFLINE_EXPECT = {
         ('parse_label: JSON не словарь → None', lambda ns: ns['parse_label']('["хорошо"]') is None),
         ('«ленивый» ответ — 0.4, как в тексте', lambda ns: ns['lazy'] == 0.4 and ns['most'] == 'хорошо'),
     ],
+    'ai05': [
+        ('30 фраз, 6 тем по 5', lambda ns: len(ns['TOPICS']) == 30 and all(ns['TOPICS'].count(t) == 5 for t in set(ns['TOPICS']))),
+        ('cosine: одно направление → 1', lambda ns: abs(ns['cosine']([1, 2], [2, 4]) - 1) < 1e-12),
+    ],
+    'ai06': [
+        ('chunk: новый раздел — новый кусок', lambda ns: ns['chunk']([('A', 'x'), ('A', 'y'), ('B', 'z')]) == [('A', 'x\ny'), ('B', 'z')]),
+        ('chunk: не длиннее size', lambda ns: ns['chunk']([('A', 'aaaa'), ('A', 'bbbb')], size=6) == [('A', 'aaaa'), ('A', 'bbbb')]),
+        ('куски из всех 24 глав', lambda ns: {c['chapter'] for c in ns['chunks']} == set(range(1, 25))),
+        ('около 225 кусков, как в тексте', lambda ns: 200 <= len(ns['chunks']) <= 250),
+        ('куски не длиннее 800', lambda ns: max(len(c['text']) for c in ns['chunks']) <= 800),
+        ('у кусков есть раздел', lambda ns: all(c['section'] for c in ns['chunks'])),
+        ('says_no ловит «Не знаю» с кавычками', lambda ns: ns['says_no']('«Не знаю: в учебнике этого нет»') and not ns['says_no']('Переобучение — это …')),
+        ('5 вопросов по учебнику и 3 не по теме', lambda ns: sum(1 for _, w in ns['TESTS'] if w) == 5 and len(ns['TESTS']) == 8),
+    ],
     'ai04': [
         ('cosine: перпендикулярные → 0', lambda ns: ns['cosine']([1, 0], [0, 1]) == 0),
         ('cosine: одно направление → 1', lambda ns: abs(ns['cosine']([1, 2], [2, 4]) - 1) < 1e-12),
@@ -77,6 +93,12 @@ OFFLINE_EXPECT = {
         ('у вопроса нет общих слов с нужной фразой', lambda ns: all(not (ns['words'](q) & ns['words'](ns['PHRASES'][w])) for q, w in ns['QUERIES'])),
     ],
 }
+
+
+def local(src):
+    """Учебник — из папки book/ml, а не с GitHub: сверка не зависит от интернета и видит свежие главы."""
+    book = pathlib.Path(ROOT, 'book', 'ml').resolve().as_uri() + '/'
+    return src.replace(build_ai.BOOK_URL, book)
 
 
 def check_static():
@@ -110,7 +132,7 @@ def check_static():
             if c['cell_type'] != 'code':
                 continue
             n_code += 1
-            src = code_of(c)
+            src = local(code_of(c))
             try:
                 compile(python_only(src), '%s:%s' % (name, c['id']), 'exec')
             except SyntaxError as e:
@@ -193,6 +215,22 @@ LIVE_EXPECT = {
         ('по словам — ни одного из 4', lambda ns: ns['hits_words'] == 0),
         ('«Где перекусить днём?» → столовая', lambda ns: ns['search']('Где перекусить днём?', k=1)[0][1] == 5),
     ],
+    'ai05': [
+        ('питомец → кот', lambda ns: ns['found']['documents'][0][0] == 'Кот спит на диване весь день.'),
+        ('расстояние Chroma = 1 − косинус', lambda ns: abs(ns['mine'] - ns['chroma']) < 1e-3),
+        ('фильтр: только погода', lambda ns: all(m['topic'] == 'погода' for m in ns['weather']['metadatas'][0])),
+        ('фильтр $in: еда или спорт', lambda ns: all(m['topic'] in ('еда', 'спорт') for m in ns['two']['metadatas'][0])),
+        ('после add/update/delete — 30 записей', lambda ns: ns['col'].count() == 30),
+        ('база открылась из папки', lambda ns: ns['again'].count() == 30),
+    ],
+    'ai06': [
+        ('все куски в базе', lambda ns: ns['book'].count() == len(ns['chunks'])),
+        ('порог делит вопросы: по учебнику ближе, не по теме дальше', lambda ns: all(
+            (ns['retrieve'](q, 1)[0]['dist'] <= ns['THRESHOLD']) == bool(w) for q, w in ns['TESTS'])),
+        ('по учебнику: 0.35–0.47, как в тексте', lambda ns: all(0.3 <= ns['retrieve'](q, 1)[0]['dist'] <= 0.47 for q, w in ns['TESTS'] if w)),
+        ('не по теме: 0.55–0.7, как в тексте', lambda ns: all(0.55 <= ns['retrieve'](q, 1)[0]['dist'] <= 0.72 for q, w in ns['TESTS'] if not w)),
+        ('8 из 8 на проверке', lambda ns: sum(ns['results']) == 8),
+    ],
     'ai01': [
         ('температура 0: один разный ответ из 3', lambda ns: ns['distinct'](ns['cold']) == 1),
         ('seed=42: один разный ответ из 3', lambda ns: ns['distinct'](ns['same_seed']) == 1),
@@ -219,13 +257,15 @@ def check_live():
             continue
         nb = build_ai.to_ipynb(cells)
         ns = {}
+        work = tempfile.mkdtemp(prefix='check_ai_')   # базы Chroma (baza/, book_db/) — не в репозиторий
+        os.chdir(work)
         for c in nb['cells']:
             if c['cell_type'] != 'code':
                 continue
             tags = c['metadata'].get('tags', [])
             if 'setup' in tags or 'server' in tags or 'interactive' in tags:
                 continue
-            src = code_of(c).replace("MODEL = '%s'" % build_ai.MODEL, "MODEL = '%s'" % model)
+            src = local(code_of(c)).replace("MODEL = '%s'" % build_ai.MODEL, "MODEL = '%s'" % model)
             try:
                 exec(compile(src, '%s:%s' % (name, c['id']), 'exec'), ns)
             except Exception as e:
@@ -240,6 +280,7 @@ def check_live():
             print('  %s %s: %s' % ('✓' if good else '✕', name, label))
             if not good:
                 fail('%s: %s' % (name, label))
+        os.chdir(ROOT)
         print('  %s выполнен на модели %s' % (name, model))
 
 
