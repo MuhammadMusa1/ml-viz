@@ -119,7 +119,7 @@
 
         s5_title: 'Векторная база',
         s5_time: '1–2 часа',
-        s5_learn: '<ul><li>Chroma: положить документы в коллекцию.</li><li>Найти k ближайших к вопросу.</li><li>Фильтр по полям: например, только глава 5.</li></ul>',
+        s5_learn: '<ul><li>Chroma: положить документы в коллекцию.</li><li>Найти k ближайших к вопросу.</li><li>Фильтр по полям: например, только тема «погода».</li><li>Сохранить базу в папку и открыть снова.</li></ul>',
         s5_done: 'поиск по своей коллекции работает с фильтром.',
 
         s6_title: 'Свой RAG',
@@ -134,7 +134,7 @@
 
         s8_title: 'Итог: «Помощник по учебнику»',
         s8_time: '3–4 часа',
-        s8_learn: '<ul><li>Приложение на Gradio из RAG и агента.</li><li>Защита от prompt injection в документах.</li><li>Проверка на 10 вопросах: где помощник прав, где ошибся.</li></ul>',
+        s8_learn: '<ul><li>Атака через документ: заметка с командой для модели — и почему просьбы в промпте не хватает.</li><li>Защита кодом от prompt injection.</li><li>Окно чата на Gradio.</li><li>Проверка на 10 вопросах: где помощник прав, где ошибся.</li></ul>',
         s8_done: 'приложение работает, а атака из документа не проходит.',
 
         needTitle: 'Что понадобится',
@@ -181,8 +181,8 @@
         {"n": 4, "nb": "ai04", "pages": ["embeddings", "pro-embeddings", "math-vector"]},
         {"n": 5, "nb": "ai05", "pages": ["pro-rag", "pro-rag-data"]},
         {"n": 6, "nb": "ai06", "pages": ["pro-rag", "pro-hallucinations", "pro-metrics"]},
-        {"n": 7, "pages": ["pro-orchestration", "pro-guardrails"]},
-        {"n": 8, "pages": ["gradio", "pro-redteam"], "setup": true}
+        {"n": 7, "nb": "ai07", "pages": ["pro-orchestration", "pro-guardrails"]},
+        {"n": 8, "nb": "ai08", "pages": ["gradio", "pro-redteam"], "setup": true}
       ],
       "before": ["base-exam", "py-dict", "py-files", "py-api", "py-class", "tokens", "embeddings", "temperature", "gradio",
                  "pro-llm-basics", "pro-embeddings", "pro-rag", "pro-orchestration"]
