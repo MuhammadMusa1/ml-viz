@@ -64,7 +64,7 @@
       writeRunsOk: 'Похоже на решение! Теперь главная проверка: запусти программу в Thonny или Colab {n} раза — с каждым набором чисел ниже (вводи их по одному, после каждого — Enter) — и вставь, что напечатал Python. Строки с тем, что ты вводил, можно не стирать: сайт сравнит последние строки.',
       writeRun: 'Запуск {i}: введи {inp}', writeRunWant: 'Python должен напечатать:', writeRunsAll: '✓ Все {n} запуска совпали с настоящим Python. Задание решено!',
       writeRunsOut: 'Вывод эталона (записан настоящим Python) для каждого набора чисел:', writeRunIn: 'Ввод: {inp}', writeCheck: 'Проверить', writeCopy: 'Скопировать код', writeCopied: 'Скопировано',
-      writeSolution: 'Показать решение', writeSolutionNote: 'Сначала попробуй сам — так запоминается лучше.',
+      writeHint: 'Подсказка: как решать', writeSolution: 'Показать решение', writeSolutionNote: 'Сначала попробуй сам — так запоминается лучше.',
       writeKeys: 'Отступ — 4 пробела. После строки с двоеточием Enter сам ставит отступ, а чтобы выйти из блока (например, к <code>else</code>), нажми Backspace — он уберёт все 4 пробела. Tab — отступ; Esc, потом Tab — выйти из поля.', writeAria: 'Твой код, задание {i}',
       writeEmpty: 'Поле пустое — напиши программу.',
       writeSyntax: 'Строка {n}: {msg}', writeNeedTitle: 'Что должно быть в программе',
@@ -790,6 +790,7 @@
         '<p class="write-goal">' + T('w_' + w.id) + '</p>' +
         '<button type="button" class="w-open" aria-expanded="false" aria-controls="wb_' + w.id + '"></button>' +
         '<div class="write-body" id="wb_' + w.id + '" hidden>' +
+        (T('h_' + w.id) !== 'h_' + w.id ? '<details class="write-hint"><summary>' + U('writeHint') + '</summary><div class="write-hint-body">' + T('h_' + w.id) + '</div></details>' : '') +
         '<textarea class="write-code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + U('writeAria', { i: i + 1 }) + '"></textarea>' +
         '<p class="note mt-2">' + U('writeKeys') + '</p>' +
         '<div class="row mt-2"><button type="button" class="w-check">' + U('writeCheck') + '</button><button type="button" class="w-copy">' + U('writeCopy') + '</button></div>' +

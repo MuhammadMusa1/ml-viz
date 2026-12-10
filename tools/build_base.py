@@ -272,6 +272,8 @@ def main(write=True):
         for t in spec['tasks']:
             need += ['x_' + t['id']] + ([] if t.get('recap') else ['topic_' + t['topic']]) + (['g_' + t['id']] if t['type'] == 'parsons' else [])
         need += ['w_' + w['id'] for w in WRITES.get(page, [])]
+        # Подсказка по запросу (h_<id>, схема Б 07): у задач ★★★ уроков и у каждого шага проекта
+        need += ['h_' + w['id'] for w in WRITES.get(page, []) if spec['project'] or (spec['kind'] == 'lesson' and w.get('level') == 3)]
         for k in need:
             assert re.search(r'\b' + k + r':', ru), f'в STR.ru страницы {page} нет ключа {k}'
         for w in WRITES.get(page, []):

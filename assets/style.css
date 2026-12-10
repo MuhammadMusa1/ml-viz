@@ -1114,6 +1114,11 @@ details.dev > summary { cursor: pointer; font-weight: 700; color: var(--text-2);
 .write-done svg { width: 16px; height: 16px; }
 .write-task.is-solved { border-color: var(--line-strong); }
 .write-body { margin-top: var(--s-4); }
+/* Подсказка по запросу: план решения по схеме Б 07 (вход → выход → пример руками → шаги) */
+.write-hint { margin-bottom: var(--s-3); border: 1px dashed var(--line-strong); border-radius: var(--r-m); padding: 10px 14px; }
+.write-hint summary { cursor: pointer; font-weight: 700; color: var(--text-strong); }
+.write-hint-body p { margin: var(--s-2) 0 0; }
+.write-hint-body ol { margin: var(--s-2) 0 0; padding-left: 1.4em; }
 /* Полоса разделов под шапкой (MLViz.secbar: главная, уроки Python): не уезжает, текущий раздел подсвечен,
    на телефоне листается вбок. Переход по ссылке учитывает высоту шапки и полосы */
 .secbar { position: sticky; top: var(--header-h, 64px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--line); }
