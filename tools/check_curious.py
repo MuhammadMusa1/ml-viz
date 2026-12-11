@@ -7,6 +7,8 @@
   - строки «!pip install …» (команды Colab) выкидывает;
   - «скопируй сюда учебный текст» подменяет настоящим текстом из data/lm_corpus.js и data/tok_corpus.js;
   - для Py 09 (URL сервера) поднимает учебный сервер на этом компьютере;
+  - приложение Gradio не запускает: demo.launch(...) (в Colab — с share=True) заменяет проверкой,
+    что интерфейс собрался. Иначе launch ждёт до таймаута и открывает публичную ссылку gradio.live;
   - запускает каждый блок в пустой временной папке с таймаутом, предупреждения FutureWarning и
     DeprecationWarning из кода страницы считает ошибкой (в Colab ученик увидит их красным).
 Блок, которому нужен пакет, которого здесь нет (tensorflow, transformers, tiktoken), — «пропущен», не ошибка.
@@ -76,17 +78,23 @@ def prepare(pid, code):
         code = re.sub(r'"""скопируй сюда ' + k + r'[^"]*"""', lambda m: repr(text), code)
     if 'скопируй сюда' in code:
         return code, None, 'в коде осталась заглушка «скопируй сюда» — нечем подменить'
-    mods = {m.split('.')[0] for m in re.findall(r'^\s*(?:import|from)\s+([\w.]+)', code, re.M)}
+    # «import os, shutil, psutil» — три модуля; «from x import y» — один (x)
+    mods = {m.split('.')[0] for m in re.findall(r'^\s*from\s+([\w.]+)\s+import\b', code, re.M)}
+    for names in re.findall(r'^\s*import\s+([\w.]+(?:\s+as\s+\w+)?(?:\s*,\s*[\w.]+(?:\s+as\s+\w+)?)*)', code, re.M):
+        mods |= {n.split()[0].split('.')[0] for n in names.split(',')}
     missing = sorted(m for m in mods if importlib.util.find_spec(m) is None)
     if missing:
         return code, 'нет пакета ' + ', '.join(missing), None
+    code = re.sub(r'^(\s*)(\w+)\.launch\(.*\)\s*$', lambda m: f'{m[1]}print("launch пропущен:", type({m[2]}).__name__)', code, flags=re.M)
+    if '.launch(' in code:
+        return code, None, 'launch(...) не в одну строку — сверка не может его безопасно заменить'
     if re.search(r'\bURL\b', code) and 'URL =' not in code:
         code = SERVER + code
     return code, None, None
 
 
 def run(code):
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         f = Path(tmp) / 'curious.py'
         f.write_text(code, encoding='utf-8')
         # Предупреждения — ошибка, но только из кода страницы (module=__main__), не из глубины библиотек
