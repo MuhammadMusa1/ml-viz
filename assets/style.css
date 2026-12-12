@@ -1035,6 +1035,16 @@ select:focus-visible, canvas:focus-visible, pre:focus-visible { outline: 3px sol
 .py-out { font-family: var(--font-code); font-size: calc(var(--fs-code) + 1px); line-height: 1.5; white-space: pre; overflow-x: auto; color: var(--n-100);
   background: var(--n-950); border: 1px solid var(--line); border-radius: var(--r-m); padding: 10px 14px; margin: 6px 0 0; min-height: 3em; }
 .py-out.empty { color: var(--text-muted); font-family: var(--font); white-space: normal; }
+/* Графики «Python с нуля» (Py 13): картинка matplotlib — на белом, как в Colab */
+.py-plot { display: block; width: min(100%, 480px); height: auto; background: #fff; border-radius: var(--r-s); margin: var(--s-1) 0; }
+.pytask .choices.plots { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.pytask .choices.plots button { flex-direction: column; align-items: stretch; gap: var(--s-2); padding: var(--s-2); }
+.pytask .choices.plots button .key, .pytask .choices.plots button .mark { margin-left: 0; align-self: flex-start; }
+.pytask .choices.plots .py-plot { width: 100%; margin: 0; }
+.pytask .choices.plots button.wrong .py-plot { opacity: .55; }
+.projector .pytask .task-grid.plots-row { grid-template-columns: minmax(0, 1fr); }
+.projector .pytask .choices.plots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.projector .pytask .choices.plots button { font-size: var(--fs-body); min-height: 0; }
 /* Папка программы (Py 08 «Файлы и пути» и следующие страницы с файлами): карточка на файл, подпапка — списком имён */
 .py-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 8px; }
 .py-files .file.wide { grid-column: 1 / -1; }

@@ -8,7 +8,7 @@
   • files страницы (Py 08, Py 09) — папка программы: перед каждым запуском создаётся заново во временной папке;
     свой модуль из неё (import api) после запуска выгружается.
 
-Запуск:  pip install pandas   (для страницы py-pandas)
+Запуск:  pip install pandas numpy matplotlib   (страницы py-pandas, py-csv, py-numpy, py-plot)
          python tools/build_pystart.py
 Тексты (ex_<id> подпись примера, exb_<id> кнопка примера, x_<id>, g_<id>, topic_<тема>, w_<id> условие «Напиши сам»)
 — в STR страницы viz/<page>/index.html.
@@ -28,10 +28,62 @@ import sys
 import tempfile
 import types
 
+import base64
+import hashlib
+
+import matplotlib
+matplotlib.use('Agg')                     # рисуем в файл, без окна
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_warmup import build, run  # noqa: E402  (тот же проверенный сборщик заданий)
+import build_warmup  # noqa: E402
+from build_warmup import build  # noqa: E402  (тот же проверенный сборщик заданий)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# ---------- Графики (Py 13) ----------
+# plt.show() в программе ученика = картинка в выводе, как в Colab. Сборка сохраняет её в PNG и печатает
+# в вывод метку [[img:хеш]]; страница ставит на её место картинку. Раз картинка — часть вывода,
+# «Собери программу» сверяет и её: порядок строк верный, только если график вышел тот же.
+plt.rcParams.update({'figure.figsize': (4.8, 3.2), 'font.size': 12, 'savefig.dpi': 120})
+IMGS = {}
+
+
+def _show(*args, **kw):
+    buf = io.BytesIO()
+    plt.gcf().savefig(buf, format='png', bbox_inches='tight', metadata={'Software': None})
+    plt.close('all')
+    png = buf.getvalue()
+    h = hashlib.md5(png).hexdigest()[:10]
+    IMGS[h] = png
+    print(f'[[img:{h}]]')
+
+
+plt.show = _show
+IMG_RE = re.compile(r'\[\[img:([0-9a-f]{10})\]\]')
+_run0 = build_warmup.run
+
+
+def run(src):
+    """Как build_warmup.run, но с чистым листом: незакрытый рисунок прошлой программы не попадёт в следующую."""
+    plt.close('all')
+    return _run0(src)
+
+
+build_warmup.run = run                    # build() из разминок тоже запускает программы через чистый лист
+
+# Py 11: 8 пингвинов из data/penguins.csv (настоящие строки, 5 столбцов; у четвёртого замеров нет — как в полной таблице)
+CSV_MINI = '''species,island,bill_length_mm,flipper_length_mm,body_mass_g
+Adelie,Torgersen,39.1,181,3750
+Adelie,Torgersen,39.5,186,3800
+Adelie,Torgersen,40.3,195,3250
+Adelie,Torgersen,,,
+Gentoo,Biscoe,46.1,211,4500
+Gentoo,Biscoe,50.0,230,5700
+Chinstrap,Dream,46.5,192,3500
+Chinstrap,Dream,50.0,196,3900
+'''
 
 TABLE = '''import pandas as pd
 df = pd.DataFrame({
@@ -826,7 +878,322 @@ d = Dog("Рекс")
 print(d.name)
 '''),
         ]),
+    # ---------- Py 11: pandas — таблица из файла ----------
+    'py-csv': dict(
+        files={'penguins.csv': CSV_MINI},
+        demos=[
+            dict(id='c11x', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+print(df.shape)
+print(df.head(3))
+'''),
+            dict(id='c11y', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+print(df.isnull().sum())
+df = df.dropna()
+print(df.shape)
+'''),
+            dict(id='c11z', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv").dropna()
+X = df[["bill_length_mm", "flipper_length_mm"]]
+y = df["species"]
+print(X.shape, y.shape)
+print(df.groupby("species")["body_mass_g"].mean())
+'''),
+        ],
+        tasks=[
+            dict(id='c11a', type='out', topic='csv', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+print(df.shape)
+''', wrong=['(5, 8)', '8', '40']),
+            dict(id='c11b', type='out', topic='nan', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+print(df["body_mass_g"].isnull().sum())
+''', wrong=['0', '8', 'True']),
+            dict(id='c11c', type='out', topic='nan', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+df.dropna()
+print(len(df))
+''', wrong=['7', '1', '!err']),
+            dict(id='c11d', type='out', topic='cols', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+X = df[["bill_length_mm", "body_mass_g"]]
+print(X.shape)
+''', wrong=['(2, 8)', '(8, 5)', '!err']),
+            dict(id='c11e', type='out', topic='group', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+m = df.groupby("species")["body_mass_g"].max()
+print(m["Gentoo"])
+''', wrong=['5700', '5100.0', '!err']),
+            dict(id='c11f', type='bug', topic='cols', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+X = df["bill_length_mm", "body_mass_g"]
+print(X.shape)
+'''),
+            dict(id='c11g', type='bug', topic='csv', code='''
+import pandas as pd
+df = pd.read_csv(penguins.csv)
+print(df.shape)
+'''),
+            dict(id='c11h', type='parsons', topic='cols', code='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+df = df.dropna()
+X = df[["bill_length_mm", "flipper_length_mm"]]
+print(X.shape)
+'''),
+        ]),
+    # ---------- Py 12: numpy — массивы ----------
+    'py-numpy': dict(
+        demos=[
+            dict(id='n12x', code='''
+import numpy as np
+a = np.array([3750, 3800, 3250])
+print(a * 2)
+print(a / 1000)
+print(a.mean(), a.max())
+'''),
+            dict(id='n12y', code='''
+import numpy as np
+X = np.array([[39.1, 181], [46.1, 211], [46.5, 192]])
+print(X.shape)
+print(X[0])
+print(X[:, 1])
+hours = np.array([1, 2, 3]).reshape(-1, 1)
+print(hours.shape)
+'''),
+            dict(id='n12z', code='''
+import numpy as np
+probs = np.array([0.1, 0.7, 0.2])
+names = ["Adelie", "Chinstrap", "Gentoo"]
+k = probs.argmax()
+print(k, names[k])
+print(probs > 0.15)
+'''),
+        ],
+        tasks=[
+            dict(id='n12a', type='out', topic='arr', code='''
+import numpy as np
+a = np.array([1, 2, 3])
+print(a * 2)
+''', wrong=['[1, 2, 3, 1, 2, 3]', '[2, 4, 6]', '12']),
+            dict(id='n12b', type='out', topic='list', code='''
+a = [1, 2, 3]
+print(a * 2)
+''', wrong=['[2 4 6]', '[2, 4, 6]', '!err']),
+            dict(id='n12c', type='out', topic='shape', code='''
+import numpy as np
+a = np.array([10, 20, 30, 40])
+col = a.reshape(-1, 1)
+print(col.shape)
+''', wrong=['(1, 4)', '(4,)', '(-1, 1)']),
+            dict(id='n12d', type='out', topic='argmax', code='''
+import numpy as np
+p = np.array([0.2, 0.5, 0.3])
+print(p.argmax())
+''', wrong=['0.5', '2', '0']),
+            dict(id='n12e', type='out', topic='shape', code='''
+import numpy as np
+x = np.array([5, 6, 7])
+batch = np.expand_dims(x, 0)
+print(batch.shape)
+''', wrong=['(3,)', '(3, 1)', '(1,)']),
+            dict(id='n12f', type='bug', topic='shape', code='''
+import numpy as np
+X = np.array([[1, 2], [3, 4]])
+print(X[1])
+print(X[2])
+'''),
+            dict(id='n12g', type='bug', topic='arr', code='''
+import numpy as np
+a = np.array([1, 2, 3])
+b = np.array([10, 20])
+print(a + b)
+'''),
+            dict(id='n12h', type='parsons', topic='argmax', code='''
+import numpy as np
+names = ["Adelie", "Chinstrap", "Gentoo"]
+probs = np.array([0.2, 0.1, 0.7])
+k = probs.argmax()
+print(names[k])
+'''),
+        ]),
+    # ---------- Py 13: matplotlib — графики ----------
+    # Тип plot — «Какой график нарисует программа?»: верный — картинка самой программы,
+    # неверные — картинки программ из wrong (их ученик не видит, только рисунки)
+    'py-plot': dict(
+        files={'penguins.csv': CSV_MINI},
+        demos=[
+            dict(id='g13x', code='''
+import matplotlib.pyplot as plt
+x = [0, 1, 2, 3, 4, 5]
+y = [0, 1, 4, 9, 16, 25]
+plt.plot(x, y)
+plt.xlabel("x")
+plt.ylabel("y = x · x")
+plt.show()
+'''),
+            dict(id='g13y', code='''
+import matplotlib.pyplot as plt
+bill = [39.1, 39.5, 40.3, 46.1, 50.0, 48.7]
+flipper = [181, 186, 195, 211, 230, 210]
+plt.scatter(bill, flipper)
+plt.title("Пингвины")
+plt.xlabel("длина клюва, мм")
+plt.ylabel("длина крыла, мм")
+plt.show()
+'''),
+            dict(id='g13z', code='''
+import matplotlib.pyplot as plt
+plt.scatter([39.1, 39.5, 40.3], [181, 186, 195], label="Adelie")
+plt.scatter([46.1, 50.0, 48.7], [211, 230, 210], label="Gentoo")
+plt.xlabel("длина клюва, мм")
+plt.ylabel("длина крыла, мм")
+plt.legend()
+plt.show()
+'''),
+            dict(id='g13w', code='''
+import pandas as pd
+import matplotlib.pyplot as plt
+df = pd.read_csv("penguins.csv")
+df["flipper_length_mm"].hist(bins=4)
+plt.xlabel("длина крыла, мм")
+plt.ylabel("сколько пингвинов")
+plt.show()
+df.plot.scatter(x="bill_length_mm", y="flipper_length_mm")
+plt.show()
+'''),
+        ],
+        tasks=[
+            dict(id='g13a', type='plot', topic='kind', code='''
+import matplotlib.pyplot as plt
+plt.plot([1, 2, 3], [1, 4, 9])
+plt.show()
+''', wrong=['''
+import matplotlib.pyplot as plt
+plt.plot([1, 2, 3], [9, 4, 1])
+plt.show()
+''', '''
+import matplotlib.pyplot as plt
+plt.scatter([1, 2, 3], [1, 4, 9])
+plt.show()
+''']),
+            dict(id='g13b', type='plot', topic='kind', code='''
+import matplotlib.pyplot as plt
+plt.scatter([1, 2, 3, 4], [3, 1, 4, 2])
+plt.show()
+''', wrong=['''
+import matplotlib.pyplot as plt
+plt.plot([1, 2, 3, 4], [3, 1, 4, 2])
+plt.show()
+''', '''
+import matplotlib.pyplot as plt
+plt.scatter([3, 1, 4, 2], [1, 2, 3, 4])
+plt.show()
+''']),
+            dict(id='g13c', type='plot', topic='labels', code='''
+import matplotlib.pyplot as plt
+plt.scatter([39, 46, 50], [181, 211, 230])
+plt.xlabel("клюв")
+plt.ylabel("крыло")
+plt.show()
+''', wrong=['''
+import matplotlib.pyplot as plt
+plt.scatter([39, 46, 50], [181, 211, 230])
+plt.xlabel("крыло")
+plt.ylabel("клюв")
+plt.show()
+''', '''
+import matplotlib.pyplot as plt
+plt.scatter([39, 46, 50], [181, 211, 230])
+plt.title("клюв")
+plt.ylabel("крыло")
+plt.show()
+''']),
+            dict(id='g13d', type='plot', topic='kind', code='''
+import matplotlib.pyplot as plt
+x = [1, 2, 3]
+plt.plot(x, [1, 2, 3])
+plt.plot(x, [3, 2, 1])
+plt.show()
+''', wrong=['''
+import matplotlib.pyplot as plt
+x = [1, 2, 3]
+plt.plot(x, [3, 2, 1])
+plt.show()
+''', '''
+import matplotlib.pyplot as plt
+plt.plot([1, 2, 3, 3, 2, 1])
+plt.show()
+''']),
+            dict(id='g13e', type='plot', topic='labels', code='''
+import matplotlib.pyplot as plt
+plt.scatter([39, 40], [181, 186], label="Adelie")
+plt.scatter([46, 50], [211, 230], label="Gentoo")
+plt.legend()
+plt.show()
+''', wrong=['''
+import matplotlib.pyplot as plt
+plt.scatter([39, 40], [181, 186], label="Adelie")
+plt.scatter([46, 50], [211, 230], label="Gentoo")
+plt.show()
+''', '''
+import matplotlib.pyplot as plt
+plt.scatter([39, 40], [181, 186], label="Gentoo")
+plt.scatter([46, 50], [211, 230], label="Adelie")
+plt.legend()
+plt.show()
+''']),
+            dict(id='g13f', type='bug', topic='data', code='''
+import matplotlib.pyplot as plt
+bill = [39.1, 46.1, 50.0]
+plt.scatter(bill)
+plt.show()
+'''),
+            dict(id='g13g', type='bug', topic='data', code='''
+import matplotlib.pyplot as plt
+x = [1, 2, 3]
+y = [5, 7]
+plt.plot(x, y)
+plt.show()
+'''),
+            dict(id='g13h', type='parsons', topic='labels', code='''
+import matplotlib.pyplot as plt
+x = [1, 2, 3, 4]
+y = [1, 4, 9, 16]
+plt.plot(x, y)
+plt.title("y = x · x")
+plt.show()
+'''),
+        ]),
 }
+
+
+def build_plot(t):
+    """«Какой график нарисует программа?»: каждую программу рисует настоящий matplotlib; картинки должны различаться."""
+    def picture(src):
+        out, err = run(src.strip('\n'))
+        assert err is None, f"{t['id']}: программа падает: {err}"
+        hs = IMG_RE.findall(out)
+        assert len(hs) == 1 and IMG_RE.sub('', out).strip() == '', f"{t['id']}: нужна ровно одна картинка и без текста"
+        return hs[0]
+    code = t['code'].strip('\n')
+    choices = [picture(code)] + [picture(w) for w in t['wrong']]
+    assert len(set(choices)) == len(choices), f"{t['id']}: неверный рисунок совпадает с другим"
+    return dict(id=t['id'], type='plot', topic=t['topic'], code=code, choices=choices)
+
+
+def build_task(t):
+    return build_plot(t) if t['type'] == 'plot' else build(t)
 
 
 def value(v):
@@ -844,6 +1211,11 @@ def value(v):
         return [repr(v), 'object']
     if isinstance(v, types.FunctionType):
         return ['', 'function']
+    if isinstance(v, np.generic):                 # число numpy (k = probs.argmax()) — как обычное: 1, а не np.int64(1)
+        v = v.item()
+    if isinstance(v, np.ndarray):                 # массив — так, как его печатает print, строки в одну
+        s = ' '.join(str(v).split('\n'))
+        return [s if len(s) <= 60 else s[:57] + '…', 'ndarray']
     t = type(v).__name__
     if t == 'DataFrame':
         return [f'{v.shape[0]} × {v.shape[1]}', 'DataFrame']
@@ -901,6 +1273,7 @@ def trace(src):
             step(frame, ret=r[0] if r and r[1] != 'function' else repr(arg))
         return tr
 
+    plt.close('all')
     sys.settrace(tr)
     try:
         with contextlib.redirect_stdout(out):
@@ -959,6 +1332,12 @@ CHECKS = {
     'printTotal': r'^print\s*\(\s*total\s*\)',                          # печатают копилку, а не последнюю массу
     'quotedName': r'print\s*\([^)\n]*["\'](name|mass)["\']',              # print("name") печатает слово, а не значение
     'objInClass': r'^[ \t]+(\w+\s*=\s*Penguin\s*\(|print\s*\()',        # программа осталась внутри класса
+    # Py 11–13 (подписи chk_ / ban_ — в STR своих страниц)
+    'readcsv': r'\bpd\.read_csv\s*\(', 'dropna': r'\.dropna\s*\(', 'groupby': r'\.groupby\s*\(',
+    'dropnaLost': r'^\s*\w+\.dropna\s*\(\s*\)\s*(#.*)?$',                # df.dropna() без «df =» — таблица не меняется
+    'numpy': r'^\s*import\s+numpy\s+as\s+np\s*$', 'nparray': r'\bnp\.array\s*\(', 'divide': r'/',
+    'pltImport': r'^\s*import\s+matplotlib\.pyplot\s+as\s+plt\s*$', 'scatter': r'\bplt\.scatter\s*\(',
+    'xlabel': r'\bplt\.xlabel\s*\(', 'ylabel': r'\bplt\.ylabel\s*\(', 'show': r'\bplt\.show\s*\(\s*\)',
 }
 WRITES = {
     'py-print': [
@@ -1083,6 +1462,34 @@ p.grow(200)
 print(p.name, p.mass)
 '''),
     ],
+    'py-csv': [
+        dict(id='w11a', need=['pandas', 'readcsv', 'dropna', 'groupby', 'mean', 'print'], ban=['dropnaLost'], starter='import pandas as pd\n', solution='''
+import pandas as pd
+df = pd.read_csv("penguins.csv")
+df = df.dropna()
+print(len(df))
+print(df.groupby("species")["flipper_length_mm"].mean())
+'''),
+    ],
+    'py-numpy': [
+        dict(id='w12a', need=['numpy', 'nparray', 'divide', 'mean', 'print'], ban=['for'], starter='import numpy as np\n', solution='''
+import numpy as np
+masses = np.array([3750, 3800, 3250, 4500])
+print(masses / 1000)
+print(masses.mean())
+'''),
+    ],
+    'py-plot': [
+        dict(id='w13a', need=['pltImport', 'scatter', 'xlabel', 'ylabel', 'show'], starter='import matplotlib.pyplot as plt\n', solution='''
+import matplotlib.pyplot as plt
+bill = [39.1, 46.1, 46.5, 50.0]
+mass = [3750, 4500, 3500, 5700]
+plt.scatter(bill, mass)
+plt.xlabel("длина клюва, мм")
+plt.ylabel("масса, г")
+plt.show()
+'''),
+    ],
 }
 
 
@@ -1107,17 +1514,31 @@ def build_write(w):
 
 def main():
     data = {}
+    imgs = {}
     for page, spec in PAGES.items():
         files = spec.get('files')
         demos = []
         for d in spec['demos']:
             code = d['code'].strip('\n')
             demos.append(dict(id=d['id'], code=code, steps=in_folder(files, trace, code)))
-        data[page] = dict(demos=demos, tasks=[in_folder(files, build, t) for t in spec['tasks']])
+        data[page] = dict(demos=demos, tasks=[in_folder(files, build_task, t) for t in spec['tasks']])
         if page in WRITES:
             data[page]['writes'] = [in_folder(files, build_write, w) for w in WRITES[page]]
         if files:
             data[page]['files'] = [[name, text] for name, text in files.items()]
+        # Картинки, на которые ссылается страница (вывод примеров, варианты, эталоны), — PNG в base64.
+        # Рисунки неверных порядков из «Собери программу» сюда не попадают: на них никто не ссылается
+        used = sorted(set(IMG_RE.findall(json.dumps(data[page], ensure_ascii=False)))
+                      | {h for t in data[page]['tasks'] if t['type'] == 'plot' for h in t['choices']})
+        if used:   # картинки — в свой файл data/pyimgs.js: его подключает только страница с графиками
+            imgs[page] = {h: base64.b64encode(IMGS[h]).decode() for h in used}
+
+    # Мини-таблица Py 11 — настоящие строки из data/penguins.csv (без столбцов bill_depth_mm и sex)
+    import csv
+    full = {tuple(r[k] for k in ('species', 'island', 'bill_length_mm', 'flipper_length_mm', 'body_mass_g'))
+            for r in csv.DictReader(open(os.path.join(ROOT, 'data', 'penguins.csv'), encoding='utf-8'))}
+    for row in list(csv.reader(io.StringIO(CSV_MINI)))[1:]:
+        assert tuple(row) in full, f'строки {row} нет в data/penguins.csv'
 
     ids = [d['id'] for s in PAGES.values() for d in s['demos'] + s['tasks']] + [w['id'] for ws in WRITES.values() for w in ws]
     assert set(WRITES) <= set(PAGES), 'WRITES для страницы, которой нет в PAGES'
@@ -1137,6 +1558,8 @@ def main():
             need += ['ex_' + d['id'], 'exb_' + d['id']]
         for t in spec['tasks']:
             need += ['x_' + t['id'], 'topic_' + t['topic']] + (['g_' + t['id']] if t['type'] == 'parsons' else [])
+            if t['type'] == 'plot':           # подпись каждой картинки для программ экранного доступа: a_<id>_0 — верная
+                need += [f"a_{t['id']}_{k}" for k in range(len(t['wrong']) + 1)]
         need += ['w_' + w['id'] for w in WRITES.get(page, [])]
         for k in need:
             assert re.search(r'\b' + k + r':', ru), f'в STR.ru страницы {page} нет ключа {k}'
@@ -1146,14 +1569,23 @@ def main():
           'window.PYSTART = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     with open(os.path.join(ROOT, 'data', 'pystart.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(js)
+    js_img = ('/* Картинки графиков «Python с нуля» (PNG, base64): их нарисовал настоящий matplotlib.\n'
+              '   Сгенерировано tools/build_pystart.py — руками не править. */\n'
+              'window.PYIMGS = ' + json.dumps(imgs, separators=(',', ':')) + ';\n')
+    with open(os.path.join(ROOT, 'data', 'pyimgs.js'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(js_img)
+    for page in imgs:   # страница с картинками обязана подключать data/pyimgs.js
+        src = open(os.path.join(ROOT, 'viz', page, 'index.html'), encoding='utf-8').read()
+        assert '../../data/pyimgs.js' in src, f'страница {page} не подключает data/pyimgs.js'
     for page, d in data.items():
         info = [f"{x['id']} шагов {len(x['steps'])}" for x in d['demos']]
         for t in d['tasks']:
             info.append(f"{t['id']} строка {t['line']} {t['err']}" if t['type'] == 'bug'
                         else f"{t['id']} порядков {len(t['orders'])}" if t['type'] == 'parsons'
+                        else f"{t['id']} картинок {len(t['choices'])}" if t['type'] == 'plot'
                         else f"{t['id']} = {t['choices'][0]!r}")
         print(page + ': ' + '; '.join(info))
-    print(f'data/pystart.js записан ({len(js) // 1024} КБ)')
+    print(f'data/pystart.js записан ({len(js) // 1024} КБ), data/pyimgs.js — {len(js_img) // 1024} КБ')
 
 
 if __name__ == '__main__':

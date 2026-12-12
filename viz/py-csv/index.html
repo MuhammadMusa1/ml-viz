@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pandas: таблица из файла · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <!-- Файл рядом с программой: его читают и примеры, и задания игры (заполняет pytasks.js из data/pystart.js) -->
+    <div class="stage pytask mt-4">
+      <h2 class="h3" id="filesTitle"></h2>
+      <p class="note" id="filesNote"></p>
+      <div class="py-files" id="files"></div>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/pystart.js"></script>
+  <script>
+    // Тексты страницы. Сами программы, шаги и ответы — в data/pystart.js (их записал настоящий Python: tools/build_pystart.py).
+    // ex_<id> — подпись примера, exb_<id> — кнопка примера, x_<id> — объяснение после ответа, g_<id> — условие «Собери программу».
+    // Подписи кнопок, игры и итога — общие для раздела, в assets/pytasks.js.
+    var STR = {
+      ru: {
+        title: "pandas: таблица из файла",
+        analogy: "<b>Таблицу не набирают руками — её открывают из файла</b>, как файл в Excel. <code>pd.read_csv</code> читает файл CSV (в каждой строке значения через запятую), а дальше таблицу осматривают: сколько в ней строк, что в первых строках, где пустые клетки.",
+        exb_c11x: "Файл",
+        ex_c11x: "<code>pd.read_csv(\"penguins.csv\")</code> читает файл из папки программы (он показан ниже) и делает из него таблицу. <code>df.shape</code> — размер: (строк, столбцов). <code>df.head(3)</code> — первые 3 строки: так проверяют, что файл прочитался правильно. Почему 181.0, а не 181? В столбце есть пустая клетка, pandas пишет в неё NaN («не число»), а NaN бывает только среди дробных — поэтому весь столбец стал дробным.",
+        exb_c11y: "Пропуски",
+        ex_c11y: "<code>df.isnull()</code> отмечает пустые клетки, <code>.sum()</code> считает их в каждом столбце: у четвёртого пингвина замеров нет. <code>df = df.dropna()</code> убирает строки с пропусками — осталось 7. Обрати внимание на <code>df =</code>: <code>dropna</code> делает новую таблицу, а старую не меняет.",
+        exb_c11z: "X, y и группы",
+        ex_c11z: "<code>df[[\"bill_length_mm\", \"flipper_length_mm\"]]</code> — две пары скобок: внешние значат «достань», внутренние — список столбцов. Получается таблица поменьше — это X. Один столбец <code>df[\"species\"]</code> — правильные ответы y. <code>groupby(\"species\")</code> раскладывает пингвинов по видам, а <code>[\"body_mass_g\"].mean()</code> считает среднюю массу в каждой группе.",
+        topic_csv: "файл: read_csv и shape",
+        topic_nan: "пропуски: isnull и dropna",
+        topic_cols: "несколько столбцов: df[[…]]",
+        topic_group: "группы: groupby",
+        x_c11a: "8 строк (пингвинов) и 5 столбцов: <code>(8, 5)</code> — сначала строки, потом столбцы. Строка с названиями столбцов в счёт не входит.",
+        x_c11b: "У одного пингвина (строка 3) массы нет — <code>isnull().sum()</code> насчитал в этом столбце 1 пустую клетку.",
+        x_c11c: "Ловушка: <code>df.dropna()</code> сделал новую таблицу из 7 строк — и её никуда не положили. <code>df</code> остался прежним, 8 строк. Нужно <code>df = df.dropna()</code>.",
+        x_c11d: "Взяли 2 столбца, а строк столько же — 8: <code>(8, 2)</code>. <code>[[…]]</code> выбирает столбцы и строки не убирает, пустые клетки строки 3 остались.",
+        x_c11e: "Самый тяжёлый Gentoo весит 5700 г, но печатается 5700.0: из-за пустой клетки весь столбец массы дробный. 5100.0 — это средняя масса Gentoo, а не самая большая.",
+        x_c11f: "Несколько столбцов достают двумя парами скобок: <code>df[[\"bill_length_mm\", \"body_mass_g\"]]</code>. С одной парой pandas ищет один столбец с таким двойным названием, не находит — KeyError в строке 3.",
+        x_c11g: "Имя файла — текст, его пишут в кавычках: <code>\"penguins.csv\"</code>. Без кавычек Python ищет переменную penguins и не находит — NameError в строке 2.",
+        g_c11h: "Программа читает файл, убирает строки с пропусками, берёт два столбца и печатает размер: (7, 2).",
+        x_c11h: "Порядок: подключить pandas → прочитать файл → убрать пропуски → выбрать столбцы → напечатать. Если выбрать столбцы до <code>dropna</code>, в X останется 8 строк вместе с пустой.",
+        chk_readcsv: "чтение файла: <code>pd.read_csv(...)</code>",
+        chk_dropna: "убрать пропуски: <code>.dropna()</code>",
+        chk_groupby: "группы: <code>.groupby(...)</code>",
+        ban_dropnaLost: "<code>df = df.dropna()</code> — с <code>df =</code>: без него таблица не изменится",
+        w_w11a: "Прочитай <code>penguins.csv</code>, убери строки с пропусками и напечатай, сколько строк осталось. Потом напечатай среднюю длину крыла (<code>flipper_length_mm</code>) каждого вида. Файл — в блоке «Папка программы»: сохрани его как <code>penguins.csv</code> рядом с программой (в Colab — значок папки слева, «Загрузить»).",
+        howBody: "<ol><li><b>Прочитать файл</b> — <code>df = pd.read_csv(\"penguins.csv\")</code>. В ноутбуках уроков вместо имени файла стоит ссылка на файл в интернете — работает так же.</li><li><b>Осмотреть</b> — <code>df.shape</code> (строк, столбцов), <code>df.head()</code> (первые 5 строк), <code>df.describe()</code> (для каждого числового столбца: сколько значений, среднее, минимум, максимум и стандартное отклонение — насколько пингвины обычно отличаются от среднего).</li><li><b>Найти пропуски</b> — <code>df.isnull().sum()</code>: сколько пустых клеток в каждом столбце. Убрать строки с ними — <code>df = df.dropna()</code>, обязательно с <code>df =</code>.</li><li><b>Выбрать столбцы</b> — один: <code>df[\"species\"]</code>, несколько: <code>df[[\"bill_length_mm\", \"flipper_length_mm\"]]</code>, две пары скобок.</li><li><b>Сгруппировать и упорядочить</b> — <code>df.groupby(\"species\")[\"body_mass_g\"].mean()</code> — средняя масса каждого вида; <code>df.sort_values(\"body_mass_g\")</code> — строки по возрастанию массы.</li></ol>",
+        mlBody: "<ul><li>Урок 2: <code>pd.read_csv</code>, <code>df.shape</code>, <code>df.head()</code>, <code>df.describe()</code>, средние по видам через <code>groupby</code> и самые тяжёлые пингвины через <code>sort_values</code>. В полной таблице 344 пингвина.</li><li>Урок 4: пропуски. В полной таблице у 2 пингвинов нет замеров, а у 11 не записан пол. Если убрать столбец пола и вызвать <code>dropna</code>, останется 342 строки — та самая таблица курса.</li><li>Урок 5 и дальше: <code>X = df[[…]]</code> — признаки, <code>y = df[\"species\"]</code> — правильные ответы. Эти две строки есть почти в каждом ноутбуке.</li></ul>",
+        tryBody: "<ol><li>Что напечатает <code>print(df.head(2).shape)</code> для этого файла?</li><li>Замени в примере «Пропуски» строку <code>df = df.dropna()</code> на <code>df.dropna()</code>. Что напечатает последняя строка и почему?</li><li>Как узнать среднюю длину клюва на каждом острове (столбец island)?</li><li>Открой ноутбук урока 4 и найди, где там убирают пропуски. В какую переменную кладут результат?</li></ol>",
+        teacherBody: "<p><b>Главная мысль.</b> На уроках таблицу не набирают, а читают из файла и сначала осматривают: размер, первые строки, пропуски — и только потом берут столбцы X и y.</p>" +
+          "<p><b>Данные.</b> Файл <code>penguins.csv</code> из 8 строк — настоящие пингвины из таблицы курса (5 столбцов из 7); у четвёртого замеров нет, как и в полной таблице. Три пошаговых примера, 8 заданий и задача «Напиши сам». Шаги, ответы и вывод записаны запуском настоящего Python (pandas), а не написаны руками.</p>" +
+          "<p><b>Как использовать.</b> Перед уроком 2 — после Py 06 «Таблица pandas». Покажите пример «Пропуски» и спросите класс, что будет без <code>df =</code> перед <code>dropna</code> (задание 3 игры).</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Зачем смотреть <code>head()</code>, если файл и так прочитан?</b><br>Чтобы убедиться, что прочитан правильно: те ли столбцы, нет ли сдвига, числа ли там, где ждём числа. Ошибку в файле дешевле увидеть сразу, чем после обучения модели. <span class=\"err\">Ошибаются: сразу обучают модель и потом ищут ошибку в модели, а она была в данных.</span></li>" +
+          "<li><b>Почему просто не заполнить пустые клетки нулями?</b><br>Масса 0 г — неправда: такой «пингвин» исказит средние и запутает модель. Строку убирают или заполняют правдоподобным значением — это тема урока 4. <span class=\"err\">Ошибаются: считают, что 0 — «нейтральное» значение.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b>Что напечатает <code>print(df.head(2).shape)</code>?</b><br><code>(2, 5)</code>: <code>head(2)</code> — новая таблица из 2 строк, столбцов по-прежнему 5. <span class=\"err\">Ошибаются: ждут <code>(8, 5)</code> — путают размер маленькой таблицы с размером исходной.</span></li>" +
+          "<li><b>Что будет без <code>df =</code> перед <code>dropna</code>?</b><br>Последняя строка напечатает <code>(8, 5)</code>, а не <code>(7, 5)</code>: <code>dropna()</code> сделал новую таблицу и её выбросили, <code>df</code> не изменился. <span class=\"err\">Ошибаются: думают, что <code>dropna()</code> меняет таблицу на месте.</span></li>" +
+          "<li><b>Средняя длина клюва на каждом острове</b><br><code>df.groupby(\"island\")[\"bill_length_mm\"].mean()</code>: Biscoe 48.05, Dream 48.25, Torgersen 39.633333. Пустую клетку pandas при подсчёте среднего пропускает. <span class=\"err\">Ошибаются: пишут <code>groupby(\"species\")</code> по привычке или забывают кавычки у названия столбца.</span></li>" +
+          "<li><b>Пропуски в ноутбуке урока 4</b><br>Там <code>df.isnull().sum()</code>, а потом <code>df_clean = df.dropna()</code> — результат кладут в новую переменную <code>df_clean</code>, исходная <code>df</code> остаётся с пропусками. Так тоже можно: главное, чтобы результат куда-то положили. <span class=\"err\">Ошибаются: дальше по привычке берут <code>df</code> вместо <code>df_clean</code> и удивляются, что пропуски не исчезли.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Colab (нужны интернет и Google-аккаунт) или Thonny (pandas ставится один раз через «Управление пакетами»). Файл <code>penguins.csv</code> для задачи «Напиши сам» ученик может набрать сам из блока «Папка программы» или взять полный файл курса <code>data/penguins.csv</code> — тогда числа в выводе будут другие.</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров и ответы заданий пишет <code>tools/build_pystart.py</code>: запускает каждую программу в папке с <code>penguins.csv</code> (строки сверены с <code>data/penguins.csv</code>) и сам находит вывод, строку ошибки и все верные порядки строк. Результат — <code>data/pystart.js</code>, руками его не правят.</p></details>",
+        howTitle: "Как это работает",
+        mlTitle: "Где это встретится в ML",
+        tryTitle: "Попробуй сам",
+        teacherTitle: "Для учителя",
+        footer: "Раздел «Python с нуля». Шаги примеров и ответы заданий записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

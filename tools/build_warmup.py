@@ -23,6 +23,8 @@ import os
 import re
 import traceback
 
+os.environ.setdefault('MPLBACKEND', 'Agg')   # задание с графиком (урок 3) рисует без окна
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Урок -> задания. Только то, что понадобится на этом уроке курса (ноутбук chNN).
@@ -73,6 +75,14 @@ species.append("Chinstrap")
 n = len(species)
 print(n)
 '''),
+        dict(id='l2e', type='out', topic='pandas', code='''
+import pandas as pd
+df = pd.DataFrame({
+    "species": ["Adelie", "Gentoo", "Adelie"],
+    "mass": [3750, 5000, 3800],
+})
+print(df.shape)
+''', wrong=['(2, 3)', '3', '6']),
     ],
     3: [
         dict(id='l3a', type='out', topic='loop', code='''
@@ -98,6 +108,13 @@ for m in masses:
     total = total + m
 print(total / len(masses))
 '''),
+        dict(id='l3e', type='bug', topic='plot', code='''
+import matplotlib.pyplot as plt
+flipper = [181, 186, 195]
+mass = [3750, 3800]
+plt.scatter(flipper, mass)
+plt.show()
+'''),
     ],
     4: [
         dict(id='l4a', type='out', topic='sort', code='''
@@ -122,6 +139,12 @@ for m in masses:
         total = total + m
 print(total)
 '''),
+        dict(id='l4e', type='out', topic='pandas', code='''
+import pandas as pd
+df = pd.DataFrame({"mass": [3800, None, 3600]})
+df.dropna()
+print(len(df))
+''', wrong=['2', '1', '!err']),
     ],
     5: [
         dict(id='l5a', type='out', topic='func', code='''
@@ -148,6 +171,12 @@ new = 45
 bills = [39, 47, 50]
 for b in bills:
     print(abs(b - new))
+'''),
+        dict(id='l5e', type='bug', topic='pandas', code='''
+import pandas as pd
+df = pd.DataFrame({"bill": [39.1, 46.1], "mass": [3750, 4500]})
+X = df["bill", "mass"]
+print(X.shape)
 '''),
     ],
     6: [
@@ -240,6 +269,11 @@ for e in errors:
     total = total + e ** 2
 print(total / len(errors))
 '''),
+        dict(id='l8e', type='out', topic='numpy', code='''
+import numpy as np
+hours = np.array([1, 2, 3, 4]).reshape(-1, 1)
+print(hours.shape)
+''', wrong=['(1, 4)', '(4,)', '4']),
     ],
     # Урок 9 — случайный лес: голоса деревьев, словарь моделей
     9: [
@@ -408,6 +442,11 @@ for row in image:
         flat.append(p)
 print(flat)
 '''),
+        dict(id='l14e', type='out', topic='numpy', code='''
+import numpy as np
+pred = np.array([0.1, 0.7, 0.2])
+print(np.argmax(pred))
+''', wrong=['0.7', '2', '!err']),
     ],
     # Урок 15 — свёртка: строки и столбцы картинки, фильтр, max pooling
     15: [
@@ -467,6 +506,12 @@ for i in range(len(labels)):
         right = right + 1
 print(right, "/", len(labels))
 '''),
+        dict(id='l16e', type='out', topic='numpy', code='''
+import numpy as np
+img = np.array([1, 2, 3])
+batch = np.expand_dims(img, axis=0)
+print(batch.shape)
+''', wrong=['(3,)', '(3, 1)', '(1,)']),
     ],
     # Урок 17 — токены, эмбеддинги, attention: слова → номера, похожесть векторов
     17: [

@@ -115,6 +115,18 @@ window.WARMUP = {
      3
     ]
    ]
+  },
+  {
+   "id": "l2e",
+   "type": "out",
+   "topic": "pandas",
+   "code": "import pandas as pd\ndf = pd.DataFrame({\n    \"species\": [\"Adelie\", \"Gentoo\", \"Adelie\"],\n    \"mass\": [3750, 5000, 3800],\n})\nprint(df.shape)",
+   "choices": [
+    "(3, 2)",
+    "(2, 3)",
+    "3",
+    "6"
+   ]
   }
  ],
  "3": [
@@ -184,6 +196,14 @@ window.WARMUP = {
      4
     ]
    ]
+  },
+  {
+   "id": "l3e",
+   "type": "bug",
+   "topic": "plot",
+   "code": "import matplotlib.pyplot as plt\nflipper = [181, 186, 195]\nmass = [3750, 3800]\nplt.scatter(flipper, mass)\nplt.show()",
+   "line": 4,
+   "err": "ValueError"
   }
  ],
  "4": [
@@ -255,6 +275,18 @@ window.WARMUP = {
      4,
      5
     ]
+   ]
+  },
+  {
+   "id": "l4e",
+   "type": "out",
+   "topic": "pandas",
+   "code": "import pandas as pd\ndf = pd.DataFrame({\"mass\": [3800, None, 3600]})\ndf.dropna()\nprint(len(df))",
+   "choices": [
+    "3",
+    "2",
+    "1",
+    "!err"
    ]
   }
  ],
@@ -334,6 +366,14 @@ window.WARMUP = {
      3
     ]
    ]
+  },
+  {
+   "id": "l5e",
+   "type": "bug",
+   "topic": "pandas",
+   "code": "import pandas as pd\ndf = pd.DataFrame({\"bill\": [39.1, 46.1], \"mass\": [3750, 4500]})\nX = df[\"bill\", \"mass\"]\nprint(X.shape)",
+   "line": 3,
+   "err": "KeyError"
   }
  ],
  "6": [
@@ -534,6 +574,18 @@ window.WARMUP = {
      3,
      4
     ]
+   ]
+  },
+  {
+   "id": "l8e",
+   "type": "out",
+   "topic": "numpy",
+   "code": "import numpy as np\nhours = np.array([1, 2, 3, 4]).reshape(-1, 1)\nprint(hours.shape)",
+   "choices": [
+    "(4, 1)",
+    "(1, 4)",
+    "(4,)",
+    "4"
    ]
   }
  ],
@@ -1013,6 +1065,18 @@ window.WARMUP = {
      5
     ]
    ]
+  },
+  {
+   "id": "l14e",
+   "type": "out",
+   "topic": "numpy",
+   "code": "import numpy as np\npred = np.array([0.1, 0.7, 0.2])\nprint(np.argmax(pred))",
+   "choices": [
+    "1",
+    "0.7",
+    "2",
+    "!err"
+   ]
   }
  ],
  "15": [
@@ -1192,6 +1256,18 @@ window.WARMUP = {
      5,
      6
     ]
+   ]
+  },
+  {
+   "id": "l16e",
+   "type": "out",
+   "topic": "numpy",
+   "code": "import numpy as np\nimg = np.array([1, 2, 3])\nbatch = np.expand_dims(img, axis=0)\nprint(batch.shape)",
+   "choices": [
+    "(1, 3)",
+    "(3,)",
+    "(3, 1)",
+    "(1,)"
    ]
   }
  ],

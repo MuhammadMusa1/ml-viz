@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>matplotlib: первый график · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <!-- Файл рядом с программой: его читает пример «Из таблицы» (заполняет pytasks.js из data/pystart.js) -->
+    <div class="stage pytask mt-4">
+      <h2 class="h3" id="filesTitle"></h2>
+      <p class="note" id="filesNote"></p>
+      <div class="py-files" id="files"></div>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/pystart.js"></script>
+  <script src="../../data/pyimgs.js"></script>
+  <script>
+    // Тексты страницы. Сами программы, шаги, ответы и картинки — в data/pystart.js и data/pyimgs.js
+    // (их записал настоящий Python с matplotlib: tools/build_pystart.py).
+    // ex_<id> — подпись примера, exb_<id> — кнопка примера, x_<id> — объяснение после ответа, g_<id> — условие «Собери программу»,
+    // a_<id>_<k> — описание картинки-варианта для программ экранного доступа (k = 0 — верная).
+    var STR = {
+      ru: {
+        title: "matplotlib: первый график",
+        outTitle: "Вывод: что напечатал print и нарисовал plt.show()",
+        gameRules: "8 заданий: «какой график нарисует программа?», «где ошибка?», «собери программу». За верный ответ — 1 очко, попытка одна. После ответа — объяснение, в конце — итог и темы, которые стоит повторить.",
+        analogy: "<b>matplotlib — это лист в клетку и карандаш.</b> Ты говоришь, где поставить точки или провести линию и как подписать оси, — а в конце показываешь лист: <code>plt.show()</code>. По графику сразу видно то, чего в таблице из сотни чисел не заметишь.",
+        exb_g13x: "Линия",
+        ex_g13x: "<code>import matplotlib.pyplot as plt</code> подключает рисовалку, коротко plt. <code>plt.plot(x, y)</code> соединяет точки линией: первое число x — в паре с первым числом y, второе со вторым и так далее. Подписи осей — <code>xlabel</code> и <code>ylabel</code>. Картинка появляется только на <code>plt.show()</code> — пошагай и посмотри.",
+        exb_g13y: "Точки",
+        ex_g13y: "<code>plt.scatter</code> ставит точки без линии — так рисуют пингвинов: каждая точка — один пингвин (настоящие замеры). <code>plt.title</code> — заголовок над графиком. Видно, что у пингвинов с длинным клювом крыло обычно тоже длиннее.",
+        exb_g13z: "Два вида",
+        ex_g13z: "Каждый вызов <code>scatter</code> рисует свою группу точек своим цветом — цвета matplotlib выбирает сам. <code>label=</code> — название группы, а <code>plt.legend()</code> рисует табличку с названиями. Без <code>legend()</code> названия есть, но на картинке их не видно.",
+        exb_g13w: "Из таблицы",
+        ex_g13w: "Таблица pandas умеет рисовать сама — внутри всё равно matplotlib, поэтому подписи и <code>show</code> те же. <code>df[\"flipper_length_mm\"].hist(bins=4)</code> — гистограмма: столбик показывает, сколько пингвинов попало в промежуток длин (bins — на сколько столбиков делить). <code>df.plot.scatter(x=..., y=...)</code> — точки по двум столбцам. Два <code>show</code> — две картинки.",
+        topic_kind: "линия plot или точки scatter",
+        topic_labels: "подписи, заголовок, легенда",
+        topic_data: "x и y: два списка одной длины",
+        x_g13a: "<code>plot</code> соединяет точки линией: x 1, 2, 3 и y 1, 4, 9 — линия идёт вверх, к концу круче. Точки без линии рисует <code>scatter</code>.",
+        x_g13b: "<code>scatter</code> — точки без линии. Первое число x — в паре с первым y: (1, 3), (2, 1), (3, 4), (4, 2).",
+        x_g13c: "<code>xlabel</code> — подпись под горизонтальной осью x, <code>ylabel</code> — у вертикальной оси y. Здесь x — клюв, значит, «клюв» внизу.",
+        x_g13d: "Два вызова <code>plot</code> до <code>show</code> — две линии на одном листе: одна растёт, другая падает, цвета разные.",
+        x_g13e: "Есть и <code>label=</code>, и <code>plt.legend()</code> — значит, на картинке табличка с названиями. Adelie — первая группа (слева внизу), её цвет matplotlib берёт первым — синий.",
+        x_g13f: "<code>scatter</code> нужны два списка: x и y. Здесь только один — Python не знает, где ставить точки по высоте: TypeError в строке 3.",
+        x_g13g: "У каждой точки должны быть и x, и y: в x 3 числа, в y — 2, пары не складываются. ValueError в строке 4.",
+        g_g13h: "Программа рисует линию y = x · x для x от 1 до 4, ставит заголовок и показывает график.",
+        x_g13h: "import — первым, show — последним: что нарисовано после show, попадёт уже на новый лист. Остальное гибко: x и y можно поменять местами, заголовок — поставить до линии или после.",
+        a_g13a_0: "Линия идёт вверх, к концу круче",
+        a_g13a_1: "Линия идёт вниз",
+        a_g13a_2: "Три точки без линии, идут вверх",
+        a_g13b_0: "Четыре точки без линии, слева направо: высокая, самая низкая, самая высокая, низкая",
+        a_g13b_1: "Ломаная линия через четыре точки",
+        a_g13b_2: "Четыре точки без линии, слева направо: низкая, самая высокая, самая низкая, высокая",
+        a_g13c_0: "Три точки, внизу подпись «клюв», сбоку — «крыло»",
+        a_g13c_1: "Три точки, внизу подпись «крыло», сбоку — «клюв»",
+        a_g13c_2: "Три точки, сверху заголовок «клюв», сбоку — «крыло», внизу подписи нет",
+        a_g13d_0: "Две линии разного цвета: одна идёт вверх, другая вниз, они пересекаются",
+        a_g13d_1: "Одна линия, идёт вниз",
+        a_g13d_2: "Одна ломаная линия: вверх, ровно, вниз",
+        a_g13e_0: "Две группы точек разного цвета и табличка: синие — Adelie, оранжевые — Gentoo",
+        a_g13e_1: "Две группы точек разного цвета, таблички нет",
+        a_g13e_2: "Две группы точек разного цвета и табличка: синие — Gentoo, оранжевые — Adelie",
+        chk_pltImport: "<code>import matplotlib.pyplot as plt</code>",
+        chk_scatter: "точки: <code>plt.scatter(x, y)</code>",
+        chk_xlabel: "подпись оси x: <code>plt.xlabel(...)</code>",
+        chk_ylabel: "подпись оси y: <code>plt.ylabel(...)</code>",
+        chk_show: "показать: <code>plt.show()</code>",
+        w_w13a: "Нарисуй точками четырёх пингвинов: длина клюва — 39.1, 46.1, 46.5, 50.0 мм, масса — 3750, 4500, 3500, 5700 г (по порядку). По оси x — клюв, по оси y — масса. Подпиши обе оси и покажи график.",
+        howBody: "<ol><li><b>import matplotlib.pyplot as plt</b> — подключаем, коротко plt.</li><li><b>Что рисуем</b> — <code>plt.plot(x, y)</code> — линия, <code>plt.scatter(x, y)</code> — точки. x и y — списки одной длины: первое число в паре с первым, второе со вторым.</li><li><b>Подписи</b> — <code>plt.xlabel</code>, <code>plt.ylabel</code>, <code>plt.title</code>; названия групп — <code>label=</code> и <code>plt.legend()</code>.</li><li><b>Показать</b> — <code>plt.show()</code>, последней строкой. В Colab картинка появится под ячейкой.</li><li><b>Таблица рисует сама</b> — <code>df[\"столбец\"].hist()</code>, <code>df.plot.scatter(x=..., y=...)</code>, <code>df.boxplot(column=...)</code>: внутри тот же matplotlib, поэтому <code>plt.title</code> и <code>plt.show()</code> работают и с ними.</li></ol>",
+        mlBody: "<ul><li>Урок 3: гистограмма <code>df[\"flipper_length_mm\"].hist(bins=20)</code>, точки <code>df.plot.scatter</code> и тепловая карта связей между признаками <code>sns.heatmap</code> (seaborn — надстройка над matplotlib: тот же <code>plt.title</code> и <code>plt.show()</code>).</li><li>Урок 4: «ящик с усами» <code>df.boxplot(column=\"body_mass_g\")</code> — в нём видны выбросы.</li><li>Урок 8: точки <code>plt.scatter</code> и прямая модели <code>plt.plot</code> на одном графике, с <code>label=</code> и <code>plt.legend()</code>.</li><li>Урок 14: <code>plt.imshow(...)</code> показывает картинку цифры — массив 28 × 28 чисел.</li></ul>",
+        tryBody: "<ol><li>В примере «Линия» поменяй <code>plt.plot</code> на <code>plt.scatter</code>. Что изменится на картинке?</li><li>Что нарисует программа, если в примере «Два вида» убрать строку <code>plt.legend()</code>? А если убрать <code>label=</code>, но оставить <code>legend()</code>?</li><li>В примере «Линия» поставь <code>plt.show()</code> сразу после <code>plt.plot(x, y)</code>, а подписи — после него. Где окажутся подписи?</li><li>Открой ноутбук урока 3 и найди гистограмму. Чем <code>bins=20</code> отличается от <code>bins=4</code> в примере «Из таблицы»?</li></ol>",
+        teacherBody: "<p><b>Главная мысль.</b> График строится по шагам: что рисуем (линия или точки, x и y одной длины), как подписываем и когда показываем — <code>plt.show()</code> в конце.</p>" +
+          "<p><b>Данные.</b> Четыре пошаговых примера (линия y = x · x, точки шести настоящих пингвинов, два вида с легендой, графики прямо из таблицы <code>penguins.csv</code>), 8 заданий и задача «Напиши сам». Все картинки на странице нарисовал настоящий matplotlib при сборке страницы — и в примерах, и в вариантах ответа «Какой график нарисует программа?». Неверные варианты — картинки других, похожих программ. Размер и шрифт картинок чуть крупнее, чем в Colab; цвета — те же.</p>" +
+          "<p><b>Как использовать.</b> Перед уроком 3 (первый график курса); вернуться перед уроком 8. На проекторе задания «Какой график?» удобно решать голосованием: варианты A, B, C стоят в ряд.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Когда рисовать линию, а когда точки?</b><br>Линия — когда точки идут по порядку и между ними есть смысл (y = x · x, ошибка модели шаг за шагом). Точки — когда каждая точка отдельный объект: пингвины не «перетекают» друг в друга, линия между ними ничего не значит. <span class=\"err\">Ошибаются: рисуют пингвинов через <code>plot</code> и получают запутанную ломаную.</span></li>" +
+          "<li><b>Зачем подписывать оси?</b><br>Без подписей график читает только тот, кто его рисовал: непонятно, где клюв, а где крыло, и в каких единицах. <span class=\"err\">Ошибаются: путают, какая подпись к какой оси — <code>xlabel</code> внизу, <code>ylabel</code> сбоку.</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b><code>scatter</code> вместо <code>plot</code></b><br>Останутся 6 отдельных точек, линии между ними не будет. Подписи осей те же. <span class=\"err\">Ошибаются: ждут, что точки «соединятся сами».</span></li>" +
+          "<li><b>Без <code>legend()</code> и без <code>label=</code></b><br>Без <code>legend()</code> — те же две группы точек, но без таблички с названиями. Без <code>label=</code>, но с <code>legend()</code> — табличка не появится (matplotlib напишет предупреждение, что названий нет). <span class=\"err\">Ошибаются: думают, что <code>legend()</code> сама узнает названия видов.</span></li>" +
+          "<li><b><code>show</code> до подписей</b><br>Первая картинка — линия без подписей осей. Подписи после <code>show</code> попадут на новый, пустой лист, и его никто не покажет: в Thonny не появится ничего, а в Colab — пустые оси с подписями под ячейкой. <span class=\"err\">Ошибаются: думают, что порядок строк в графике не важен.</span></li>" +
+          "<li><b><code>bins=20</code> и <code>bins=4</code></b><br><code>bins</code> — на сколько столбиков делить промежуток длин. 20 столбиков — подробнее (в полной таблице 342 пингвина, хватает на каждый столбик), 4 — грубее. У 7 пингвинов в файле 20 столбиков были бы почти пустыми. <span class=\"err\">Ошибаются: думают, что bins — это число пингвинов.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Colab (matplotlib уже есть, <code>plt.show()</code> рисует под ячейкой) или Thonny (matplotlib ставится через «Управление пакетами»; картинка открывается отдельным окном — программа ждёт, пока его закроют).</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p><code>tools/build_pystart.py</code> подменяет <code>plt.show()</code>: рисунок сохраняется в PNG, а в вывод печатается метка <code>[[img:хеш]]</code>. Страница ставит на её место картинку из <code>data/pyimgs.js</code> (его подключает только эта страница). Метка — часть вывода, поэтому «Собери программу» сверяет и картинку: порядок строк верный, только если график вышел тот же. Варианты «Какой график?» — картинки программ из <code>wrong</code>, сборка проверяет, что все картинки разные; подписи для программ экранного доступа — <code>a_&lt;id&gt;_&lt;k&gt;</code>.</p></details>",
+        howTitle: "Как это работает",
+        mlTitle: "Где это встретится в ML",
+        tryTitle: "Попробуй сам",
+        teacherTitle: "Для учителя",
+        footer: "Раздел «Python с нуля». Шаги примеров, ответы заданий и все картинки записаны настоящим Python с matplotlib — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>

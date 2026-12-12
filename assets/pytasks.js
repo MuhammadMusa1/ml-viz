@@ -52,7 +52,11 @@
       type_int: 'целое число', type_float: 'дробное число', type_str: 'текст (строка)', type_list: 'список', type_bool: 'да / нет',
       type_NoneType: 'пусто (None)', type_dict: 'словарь', type_function: 'функция', type_DataFrame: 'таблица: строк × столбцов',
       type_Series: 'столбец: сколько значений', type_tuple: 'кортеж', type_file: 'открытый файл', type_Path: 'путь к файлу (Path)',
-      type_class: 'класс — чертёж объектов', type_object: 'объект: класс и его атрибуты',
+      type_class: 'класс — чертёж объектов', type_object: 'объект: класс и его атрибуты', type_ndarray: 'массив numpy',
+      askPlot: 'Какой график нарисует программа?', hintPlot: 'Представь лист: что по оси x, что по оси y, точки или линия, есть ли подписи. Потом выбирай.',
+      plotAlt: 'График, который нарисовал Python', plotChoice: 'Вариант {l}: {alt}',
+      writeLooks: 'Мой график такой же', writeLooksDone: '✓ Отмечено: график совпал. Задание решено!', writeLooksNote: 'Картинку в поле не вставить — сравни сам: те же точки или линия, те же подписи осей? Цвета и размер могут немного отличаться.',
+      writeOkPlot: 'Похоже на решение! Теперь главная проверка: запусти код в Thonny или Colab. Python должен нарисовать:',
       filesTitle: 'Папка программы', filesNote: 'Эти файлы лежат рядом с программой — так же, как файл рядом с ноутбуком в Colab. Примеры и задания читают их.',
       fileFolder: 'папка {name}', fileImage: 'картинка',
       // «Напиши сам» (H6)
@@ -136,6 +140,17 @@
   function codeHtml(code) {
     return code.split('\n').map(function (l, i) { return '<span class="ln">' + lineHtml(l, i) + '</span>'; }).join('');
   }
+  // Вывод программы: текст + картинки графиков. Метку [[img:хеш]] сборка печатает там, где программа вызвала plt.show();
+  // сами PNG — в data/pyimgs.js (window.PYIMGS[страница])
+  var IMG_LINE = /^\[\[img:([0-9a-f]{10})\]\]$/;
+  function imgSrc(imgs, h) { return 'data:image/png;base64,' + ((imgs || {})[h] || ''); }
+  function outHtml(text, imgs) {
+    return String(text).replace(/\n$/, '').split('\n').map(function (l) {
+      var m = IMG_LINE.exec(l);
+      return m ? '<img class="py-plot" src="' + imgSrc(imgs, m[1]) + '" alt="' + U('plotAlt') + '">' : esc(l);
+    }).join('\n').replace(/\n?(<img[^>]*>)\n?/g, '$1');
+  }
+  function onlyPictures(text) { var a = String(text).trim().split('\n'); return a.length > 0 && a.every(function (l) { return IMG_LINE.test(l); }); }
   function verdict(ok, body) {
     return '<div class="verdict ' + (ok ? 'ok' : 'no') + '"><span class="mark" aria-hidden="true">' + (ok ? '✓' : '✕') + '</span>' +
       '<div><b class="v">' + U(ok ? 'right' : 'wrong') + '</b>' + body + '</div></div>';
@@ -170,7 +185,7 @@
       list.forEach(function (t) { if (seen.indexOf(t.topic) === -1) { seen.push(t.topic); names.push(topicName(t)); } });
       return names.join(', ');
     }
-    function layout() { el('taskGrid').classList.remove('wide'); el('code').hidden = false; pick = null; }
+    function layout() { el('taskGrid').classList.remove('wide', 'plots-row'); el('code').hidden = false; pick = null; }
 
     // «Что выведет?»: код слева, варианты справа. Сначала выбор (рамка .is-selected), потом «Проверить» —
     // ответ не засчитывается от случайного касания. Клавиши: A–D выбрать, Enter проверить
@@ -180,10 +195,12 @@
       layout();
       var recap = t.type === 'recap';
       var errq = t.type === 'errname';   // варианты — названия ошибок
-      el('ask').textContent = recap ? T('q_' + t.id) : U(errq ? 'askErr' : 'askOut');
+      var plot = t.type === 'plot';       // варианты — картинки графиков (нарисовал matplotlib)
+      el('ask').textContent = recap ? T('q_' + t.id) : U(errq ? 'askErr' : plot ? 'askPlot' : 'askOut');
       el('answerLabel').textContent = U('answerLabel');
       el('code').innerHTML = recap ? '' : codeHtml(t.code);
       if (recap) { el('code').hidden = true; el('taskGrid').classList.add('wide'); }
+      if (plot) el('taskGrid').classList.add('plots-row');   // на проекторе — код сверху, картинки в ряд на всю ширину
       var choices = recap ? T('c_' + t.id).split('|') : t.choices;
       var opts = MLViz.shuffle(choices.map(function (c, k) { return { v: c, ok: k === 0 }; }), rand);
       var box = el('answer');
@@ -193,15 +210,18 @@
       // На проекторе отвечает класс: «Голосуйте руками: A, B, C или D?», учитель выбирает вариант большинства
       var ls = LETTERS.slice(0, opts.length).split('');
       el('hint').innerHTML = tipHtml(t) + esc(MLViz.isProjector() ? U('hintVote', { l: ls.slice(0, -1).join(', ') + ' ' + U('or') + ' ' + ls[ls.length - 1] }) :
-        recap ? U('hintRecap', { n: t.lesson }) : U(errq ? 'hintErr' : 'hintOut'));
-      box.innerHTML = '<div class="choices mono' + (recap ? ' prose' : '') + '"></div>' +
+        recap ? U('hintRecap', { n: t.lesson }) : U(errq ? 'hintErr' : plot ? 'hintPlot' : 'hintOut'));
+      box.innerHTML = '<div class="choices mono' + (recap ? ' prose' : '') + (plot ? ' plots' : '') + '"></div>' +
         '<div class="row check-row"><button type="button" class="primary" id="checkBtn" disabled>' + U('check') + '</button></div>' +
         (keys ? '<p class="note keys-note">' + U('keysOut', { last: LETTERS[opts.length - 1] }) + '</p>' : '');
       var list = box.firstChild, checkBtn = el('checkBtn'), picked = -1, done = false;
       var btns = opts.map(function (x, k) {
         var b = document.createElement('button');
         b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-        b.innerHTML = '<span class="lbl">' + (x.v === '!err' ? esc(U('errChoice')) : esc(x.v).replace(/\n/g, '<br>')) + '</span>' +
+        // подпись картинки — a_<id>_<номер варианта до перемешивания> в STR страницы
+        var alt = plot ? T('a_' + t.id + '_' + choices.indexOf(x.v)) : '';
+        if (plot) b.setAttribute('aria-label', U('plotChoice', { l: LETTERS[k], alt: alt }));
+        b.innerHTML = '<span class="lbl">' + (plot ? '<img class="py-plot" src="' + imgSrc(o.imgs, x.v) + '" alt="">' : x.v === '!err' ? esc(U('errChoice')) : esc(x.v).replace(/\n/g, '<br>')) + '</span>' +
           '<span class="key" aria-hidden="true">' + LETTERS[k] + '</span>';
         b.addEventListener('click', function () { select(k); });
         list.appendChild(b);
@@ -406,7 +426,7 @@
     // есть ошибки — «Пройти ошибки ещё раз», нет — «К уроку N» (или «Сыграть ещё», если урока нет)
     function typeLabel(t) {
       if (t.recap) return U('recapType');
-      return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'errname' ? 'askErr' : t.type === 'bug' ? 'askBug' : t.type === 'trace' ? 'traceLabel' : 'askParsons');
+      return t.type === 'recap' ? U('recapOf', { n: t.lesson }) : U(t.type === 'out' ? 'askOut' : t.type === 'plot' ? 'askPlot' : t.type === 'errname' ? 'askErr' : t.type === 'bug' ? 'askBug' : t.type === 'trace' ? 'traceLabel' : 'askParsons');
     }
     function finalHtml(q) {
       var list = tasks(), all = o.list(), missed = [], good = [], links = 0;
@@ -462,7 +482,7 @@
         var t = tasks()[q.i];
         // Проектор: «Задание 3 из 8» и «Python-разминка · Урок 5» — в полосе вместо шапки
         if (o.subtitle) MLViz.setBar(U('step', { i: q.i + 1, n: q.n }), o.subtitle());
-        if (t.type === 'out' || t.type === 'recap' || t.type === 'errname') roundOut(q, t);
+        if (t.type === 'out' || t.type === 'recap' || t.type === 'errname' || t.type === 'plot') roundOut(q, t);
         else if (t.type === 'bug') roundBug(q, t);
         else if (t.type === 'trace') roundTrace(q, t);
         else roundParsons(q, t);
@@ -533,7 +553,7 @@
       el('vars').innerHTML = varsHtml(st.vars, prev ? prev.vars : null) +
         (st.local ? '<p class="sub py-local">' + U('localTitle', { fn: esc(st.local.fn) }) + '</p>' + varsHtml(st.local.vars, pl) : '');
       var out = el('out');
-      out.textContent = st.out ? st.out.replace(/\n$/, '') : U('outEmpty');
+      if (st.out) out.innerHTML = outHtml(st.out, o.imgs); else out.textContent = U('outEmpty');
       out.classList.toggle('empty', !st.out);
       el('backBtn').disabled = i === 0;
       el('stepBtn').disabled = el('endBtn').disabled = i === n;
@@ -556,7 +576,7 @@
     el('resetBtn').addEventListener('click', function () { i = 0; draw(); });
     el('endBtn').addEventListener('click', function () { i = demo.steps.length - 1; draw(); });
     el('varsTitle').textContent = U('varsTitle');
-    el('outTitle').textContent = U('outTitle');
+    el('outTitle').textContent = T('outTitle') !== 'outTitle' ? T('outTitle') : U('outTitle');   // страница с графиками — своя подпись
     // Телефон и планшет: кнопки «Назад / Шаг» — сразу под кодом. Иначе панель стоит под кодом,
     // и после «Шаг» стрелка ▶ в коде уходит за экран. На широком экране кнопки — в панели
     var btnRow = el('stepBtn').parentNode, home = btnRow.parentNode, homeNext = btnRow.nextSibling, codeStage = el('demoCode').parentNode;
@@ -768,7 +788,7 @@
     return a;
   }
   // after — блок, за которым встаёт «Напиши сам»; onSolved(id) — задача сверена с настоящим Python
-  function writer(T, list, after, onSolved) {
+  function writer(T, list, after, onSolved, imgs) {
     var L = function (k, v) { return T(k) !== k ? T(k, v) : U(k, v); };   // своя подпись страницы, иначе общая
     var box = document.createElement('div');
     box.className = 'py-game py-write'; box.id = 'write';
@@ -798,7 +818,7 @@
         '<details class="write-sol mt-3"><summary>' + U('writeSolution') + '</summary><p class="note">' + U('writeSolutionNote') + '</p>' +
         '<pre class="code">' + codeHtml(w.solution) + '</pre>' + (w.runs
           ? '<p class="sub mt-3">' + U('writeRunsOut') + '</p>' + w.runs.map(function (r) { return '<p class="note">' + U('writeRunIn', { inp: runInp(r) }) + '</p><pre class="py-out">' + esc(r.out) + '</pre>'; }).join('')
-          : '<p class="sub mt-3">' + U('writeOut') + '</p><pre class="py-out">' + esc(w.out) + '</pre>') + '</details></div>';
+          : '<p class="sub mt-3">' + U('writeOut') + '</p><pre class="py-out">' + outHtml(w.out, imgs) + '</pre>') + '</details></div>';
       box.appendChild(card);
       var body = card.querySelector('.write-body'), open = card.querySelector('.w-open');
       var draft = saved != null && saved !== w.starter;
@@ -858,12 +878,17 @@
               '<label class="sub mt-2" for="paste_' + w.id + '_' + k + '">' + U('writePaste') + '</label>' +
               '<textarea class="write-paste mt-2" id="paste_' + w.id + '_' + k + '" data-k="' + k + '" rows="3" spellcheck="false"></textarea></div>';
           }).join('') + '<div class="row mt-2"><button type="button" class="w-compare">' + U('writeCompare') + '</button></div><div class="write-cmp"></div>';
+        // Вывод — только график: вставить его в поле нельзя, ученик сравнивает картинку сам
+        else if (allOk && onlyPictures(w.out)) html += '<p class="mt-3">' + U('writeOkPlot') + '</p><pre class="py-out">' + outHtml(w.out, imgs) + '</pre>' +
+          '<p class="note mt-2">' + U('writeLooksNote') + '</p><div class="row mt-2"><button type="button" class="w-looks">' + U('writeLooks') + '</button></div>';
         else if (allOk) html += '<p class="mt-3">' + U('writeOk') + '</p><pre class="py-out">' + esc(w.out) + '</pre>' +
           '<label class="sub mt-3" for="paste_' + w.id + '">' + U('writePaste') + '</label>' +
           '<textarea class="write-paste mt-2" id="paste_' + w.id + '" rows="3" spellcheck="false"></textarea>' +
           '<div class="row mt-2"><button type="button" class="w-compare">' + U('writeCompare') + '</button></div><p class="write-cmp"></p>';
         else html += '<p class="mt-3">' + U('writeNotYet') + '</p>';
         res.innerHTML = html;
+        var looks = res.querySelector('.w-looks');
+        if (looks) looks.addEventListener('click', function () { looks.disabled = true; looks.insertAdjacentHTML('afterend', '<p class="write-cmp">' + U('writeLooksDone') + '</p>'); solvedNow(w.id); });
         var cmp = res.querySelector('.w-compare');
         if (cmp && w.runs) cmp.addEventListener('click', function () {
           // Сравниваем последние строки: выше в окне Thonny — числа, которые ученик вводил
@@ -903,7 +928,8 @@
     // Своё описание игры (в треке «Основы Python» есть трассировка) — gameRules в STR страницы
     if (T('gameRules') !== 'gameRules' && el('gameRules')) el('gameRules').textContent = T('gameRules');
     if (data.files && el('files')) filesBox(data.files);
-    var st = data.demos.length ? stepper({ T: T, demos: data.demos }) : null;
+    var imgs = (window.PYIMGS || {})[id];   // картинки графиков (Py 13)
+    var st = data.demos.length ? stepper({ T: T, demos: data.demos, imgs: imgs }) : null;
     // Входной тест (data.entry): тема задания = блок трека; первый по порядку блок с ошибкой — урок, с которого начинать
     var entry = data.entry, item = function (pid) { return (window.CATALOG || []).reduce(function (f, ph) { return f || ph.items.filter(function (x) { return x.id === pid; })[0]; }, null); };
     function entryPage(q) {
@@ -913,7 +939,7 @@
       return entry.all;
     }
     var g = data.tasks.length ? game({
-      T: T, rand: MLViz.rng(Date.now()), finishTitle: U('pyFinish'),
+      T: T, rand: MLViz.rng(Date.now()), finishTitle: U('pyFinish'), imgs: imgs,
       list: function () { return data.tasks; },
       finalMsg: entry ? function (q) {
         var it = item(entryPage(q));
@@ -944,7 +970,7 @@
       if (s.indexOf(wid) === -1) { s.push(wid); try { localStorage.setItem('mlviz.wsolved', JSON.stringify(s)); } catch (e) {} }
       if (!g && data.writes.every(function (w) { return s.indexOf(w.id) !== -1; })) MLViz.markDone(id);
     }
-    if (data.writes && data.writes.length) writer(T, data.writes, el('game') || el('writeAnchor'), solved);
+    if (data.writes && data.writes.length) writer(T, data.writes, el('game') || el('writeAnchor'), solved, imgs);
     toc();
     // Оглавление под заголовком: длинная страница урока — «Пример · Объяснение · Игра · Напиши сам 2/6».
     // Порядок — как разделы стоят на странице; меньше трёх разделов (проект) — без оглавления

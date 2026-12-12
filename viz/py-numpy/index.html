@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>numpy: массивы чисел · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout py-layout">
+      <div class="viz-main">
+        <!-- Код примера: стрелка ▶ — строка, которую Python выполнит следующей -->
+        <div class="stage pytask pystep">
+          <pre class="code" id="demoCode"></pre>
+          <p class="step-info" id="stepInfo" role="status"></p>
+        </div>
+        <!-- Память программы: переменные и напечатанное (на телефоне — под кнопками) -->
+        <div class="stage viz-extra">
+          <div class="py-mem">
+            <div><p class="sub" id="varsTitle"></p><div id="vars"></div></div>
+            <div><p class="sub" id="outTitle"></p><pre class="py-out" id="out"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="demoTitle"></h2>
+        <div class="seg" id="demoSeg"></div>
+        <p id="demoCap"></p>
+        <div class="row">
+          <button type="button" id="backBtn"></button>
+          <button type="button" class="primary" id="stepBtn"></button>
+          <button type="button" id="resetBtn"></button>
+          <button type="button" id="endBtn"></button>
+        </div>
+        <p class="note" id="panelNote"></p>
+      </aside>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <div class="py-game pytask" id="game">
+      <h2 id="gameTitle"></h2>
+      <p class="note" id="gameRules"></p>
+      <div class="task-head"><h3 id="gameStep"></h3><h2 id="ask"></h2></div>
+      <p class="task-hint" id="hint"></p>
+      <div class="task-grid" id="taskGrid">
+        <pre class="code" id="code"></pre>
+        <div><p class="sub" id="answerLabel"></p><div id="answer"></div></div>
+      </div>
+      <div id="gameResult"></div>
+      <button type="button" id="nextBtn" hidden></button>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="mlTitle"></h2>
+      <div data-i18n-html="mlBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/pytasks.js"></script>
+  <script src="../../data/pystart.js"></script>
+  <script>
+    // Тексты страницы. Сами программы, шаги и ответы — в data/pystart.js (их записал настоящий Python: tools/build_pystart.py).
+    // ex_<id> — подпись примера, exb_<id> — кнопка примера, x_<id> — объяснение после ответа, g_<id> — условие «Собери программу».
+    // Подписи кнопок, игры и итога — общие для раздела, в assets/pytasks.js.
+    var STR = {
+      ru: {
+        title: "numpy: массивы чисел",
+        analogy: "<b>Массив numpy — это коробка чисел, с которой работают сразу целиком.</b> «Умножь всё на 2» — одна строка, без цикла. Внутри моделей sklearn и нейросетей числа лежат именно в таких массивах.",
+        exb_n12x: "Массив",
+        ex_n12x: "<code>np.array([...])</code> делает массив из списка. Действие применяется сразу к каждому числу: <code>a * 2</code>, <code>a / 1000</code> — граммы в килограммы. Массив печатается без запятых — <code>[7500 7600 6500]</code>, так его и отличают от списка. <code>.mean()</code> и <code>.max()</code> — среднее и самое большое.",
+        exb_n12y: "Таблица чисел",
+        ex_n12y: "Массив из списков — таблица: строка — пингвин, столбец — признак (клюв, крыло). <code>X.shape</code> — (строк, столбцов), как у pandas. <code>X[0]</code> — первая строка, <code>X[:, 1]</code> — второй столбец («все строки, столбец 1»). Все числа стали дробными (<code>181.</code> — то же, что 181.0): в массиве числа одного вида, а 39.1 — дробное. <code>.reshape(-1, 1)</code> ставит числа в один столбец: «−1» значит «сколько строк получится».",
+        exb_n12z: "Самый большой",
+        ex_n12z: "Модель часто отвечает массивом чисел — по одному на каждый вид: чем больше число, тем увереннее модель. <code>argmax()</code> — номер самого большого числа, а не само число: 1. Под номером 1 в списке видов — Chinstrap. <code>probs &gt; 0.15</code> сравнивает каждое число и даёт массив True / False.",
+        topic_arr: "массив: np.array и действие сразу над всеми",
+        topic_list: "список — не массив",
+        topic_shape: "размер: shape, reshape и номера строк",
+        topic_argmax: "argmax — номер самого большого",
+        x_n12a: "Массив умножает каждое число: <code>[2 4 6]</code>. Без запятых — так numpy печатает массив. <code>[2, 4, 6]</code> с запятыми — это был бы список.",
+        x_n12b: "Это обычный список, не массив: <code>* 2</code> повторяет его два раза. Чтобы умножить каждое число, нужен <code>np.array</code> (или цикл).",
+        x_n12c: "<code>reshape(-1, 1)</code> ставит 4 числа в столбец: 4 строки по одному числу — <code>(4, 1)</code>. Так на уроке 8 часы учёбы превращают в таблицу X с одним признаком: модели sklearn нужны строки и столбцы.",
+        x_n12d: "argmax даёт номер, а не число: самое большое — 0.5, оно стоит под номером 1 (счёт с нуля).",
+        x_n12e: "<code>expand_dims(x, 0)</code> добавляет снаружи ещё одни скобки: <code>[5 6 7]</code> → <code>[[5 6 7]]</code>, 1 строка из 3 чисел. Так на уроке 16 одну картинку превращают в «пачку из одной картинки»: нейросеть принимает только пачки.",
+        x_n12f: "В массиве 2 строки — номера 0 и 1. Строки номер 2 нет: IndexError в строке 4. Строка 3 успела сработать и напечатать <code>[3 4]</code>.",
+        x_n12g: "Складывать можно массивы одной длины: 3 числа и 2 числа не складываются — ValueError в строке 4 (Python пишет, что размеры не подходят друг к другу).",
+        g_n12h: "Модель выдала по числу на каждый из трёх видов. Программа находит самое большое и печатает название вида: Gentoo.",
+        x_n12h: "Сначала import, потом список видов и массив (их можно поменять местами), потом argmax и печать. Номер 2 — третий вид в списке, Gentoo.",
+        chk_numpy: "<code>import numpy as np</code>",
+        chk_nparray: "массив <code>np.array([...])</code>",
+        chk_divide: "деление <code>/</code> — сразу всего массива",
+        ban_for: "без цикла <code>for</code>: массив делится целиком",
+        w_w12a: "Сделай массив масс 3750, 3800, 3250, 4500 (в граммах). Без цикла напечатай массы в килограммах, а потом — среднюю массу в граммах.",
+        howBody: "<ol><li><b>import numpy as np</b> — подключаем библиотеку и называем коротко: np.</li><li><b>Массив</b> — <code>np.array([...])</code>. Все числа в нём одного вида: если есть хоть одно дробное, дробными становятся все.</li><li><b>Действие сразу над всеми</b> — <code>a * 2</code>, <code>a / 1000</code>, <code>a + b</code> (у <code>b</code> та же длина), <code>a &gt; 3</code>. Со списком так нельзя: <code>* 2</code> его повторяет.</li><li><b>Размер</b> — <code>X.shape</code>: (строк, столбцов). <code>X[0]</code> — строка, <code>X[:, 1]</code> — столбец. <code>.reshape(-1, 1)</code> — все числа в один столбец, <code>np.expand_dims(x, 0)</code> — ещё одни скобки снаружи.</li><li><b>Самое большое</b> — <code>.max()</code> даёт само число, <code>.argmax()</code> — его номер.</li></ol>",
+        mlBody: "<ul><li>Урок 8: часы учёбы и оценки — массивы <code>np.array</code>, а <code>.reshape(-1, 1)</code> делает из часов таблицу X с одним столбцом.</li><li>Урок 14: картинки цифр — массивы, <code>X_train.shape</code> — (60000, 28, 28): 60000 картинок по 28 × 28 точек. <code>np.argmax(pred, axis=1)</code> для каждой картинки выбирает цифру с самым большим числом (<code>axis=1</code> — «в каждой строке»).</li><li>Урок 16: <code>np.expand_dims</code> делает из одной картинки пачку из одной картинки.</li><li>pandas внутри хранит столбцы как массивы numpy: <code>df[\"body_mass_g\"].mean()</code> считает numpy.</li></ul>",
+        tryBody: "<ol><li>Что напечатает <code>print(np.array([1, 2, 3]) + 10)</code>? А что будет со списком: <code>[1, 2, 3] + 10</code>?</li><li>Какой <code>shape</code> у массива <code>np.array([[1, 2], [3, 4], [5, 6]])</code>?</li><li>Как в примере «Таблица чисел» достать первый столбец — длины клюва?</li><li>У <code>np.array([0.3, 0.3, 0.4]).argmax()</code> ответ 2. А что будет у <code>np.array([0.4, 0.2, 0.4])</code>, где два одинаковых самых больших числа?</li></ol>",
+        teacherBody: "<p><b>Главная мысль.</b> Массив numpy — числа, с которыми действие делают сразу над всеми, без цикла; у массива есть размер <code>shape</code>, и модели ждут массивы нужного размера.</p>" +
+          "<p><b>Данные.</b> Три пошаговых примера (массив, таблица чисел, самое большое число), 8 заданий и задача «Напиши сам». В примере «Таблица чисел» — замеры трёх настоящих пингвинов (Adelie, Gentoo, Chinstrap). Числа в примере «Самый большой» придуманы для показа, это не ответ настоящей модели. Шаги и ответы записаны запуском настоящего Python.</p>" +
+          "<p><b>Как использовать.</b> Перед уроком 8 (там первый <code>np.array</code> и <code>reshape</code>); вернуться перед уроками 14 и 16. Начните с заданий 1 и 2 игры: класс голосует, что напечатает <code>* 2</code> у массива и у списка, — разница запоминается надолго.</p>" +
+          "<p class=\"qa-title\">Вопросы для обсуждения — с ответами</p><ol class=\"qa\">" +
+          "<li><b>Зачем numpy, если есть списки и циклы?</b><br>Короче и быстрее: <code>a * 2</code> вместо цикла, а считает numpy в десятки раз быстрее Python-цикла — для картинки 28 × 28 и тысяч пингвинов это важно. И все библиотеки ML принимают массивы. <span class=\"err\">Ошибаются: думают, что массив — «просто другой список», и пишут <code>* 2</code> у списка.</span></li>" +
+          "<li><b>Почему в массиве <code>[ 39.1 181. ]</code> у 181 появилась точка?</b><br>В массиве все числа одного вида. Раз 39.1 дробное, 181 тоже хранится дробным — 181.0, а numpy печатает его коротко: <code>181.</code>. <span class=\"err\">Ошибаются: принимают точку за ошибку или за «181 и что-то ещё».</span></li>" +
+          "</ol>" +
+          "<p class=\"qa-title\">Ответы к «Попробуй сам»</p><ol class=\"qa\">" +
+          "<li><b><code>np.array([1, 2, 3]) + 10</code> и <code>[1, 2, 3] + 10</code></b><br>Массив: <code>[11 12 13]</code> — 10 прибавилось к каждому. Список: ошибка TypeError — к списку можно прибавить только другой список. <span class=\"err\">Ошибаются: ждут, что список тоже прибавит 10 к каждому числу.</span></li>" +
+          "<li><b><code>shape</code> у <code>[[1, 2], [3, 4], [5, 6]]</code></b><br><code>(3, 2)</code>: 3 строки по 2 числа. <span class=\"err\">Ошибаются: пишут <code>(2, 3)</code> — сначала считают числа в строке.</span></li>" +
+          "<li><b>Первый столбец</b><br><code>X[:, 0]</code> — <code>[39.1 46.1 46.5]</code>: все строки, столбец 0. <span class=\"err\">Ошибаются: пишут <code>X[0]</code> — это первая строка (один пингвин), а не столбец.</span></li>" +
+          "<li><b>argmax при двух одинаковых самых больших</b><br><code>0</code>: argmax берёт первое из одинаковых. <span class=\"err\">Ошибаются: ждут 2 (последнее) или два ответа сразу.</span></li>" +
+          "</ol>" +
+          "<p><b>Где запускать по-настоящему:</b> Colab (numpy уже есть) или Thonny (numpy ставится один раз через «Управление пакетами»; вместе с pandas он ставится сам).</p>" +
+          "<details class=\"dev\"><summary>Для разработчика</summary><p>Шаги примеров и ответы заданий пишет <code>tools/build_pystart.py</code>: запускает каждую программу (шаги — через <code>sys.settrace</code>) и сам находит вывод, строку ошибки и все верные порядки строк. Массив в коробке переменной — так, как его печатает <code>print</code>; число numpy — как обычное число. Результат — <code>data/pystart.js</code>, руками его не правят.</p></details>",
+        howTitle: "Как это работает",
+        mlTitle: "Где это встретится в ML",
+        tryTitle: "Попробуй сам",
+        teacherTitle: "Для учителя",
+        footer: "Раздел «Python с нуля». Шаги примеров и ответы заданий записаны настоящим Python — на странице ничего не придумано."
+      }
+    };
+    MLPyTasks.pystart(STR);
+  </script>
+</body>
+</html>
