@@ -18,6 +18,7 @@
         <!-- Главная кнопка одна: «Продолжить: Урок N» (вставляет скрипт). Учебник и разминки — в шапке -->
         <div class="row home-actions" id="homeActions">
           <a class="btn ghost" href="start/index.html" id="startBtn"><span data-i18n="startLink"></span></a>
+          <a class="btn ghost" href="demo/index.html" id="demoBtn"><span data-i18n="demoLink"></span></a>
           <a class="btn ghost" href="projects/index.html" id="projectsBtn"><span data-i18n="projectsLink"></span></a>
           <a class="btn ghost" href="roadmap/index.html" id="roadmapBtn"><span data-i18n="roadmapLink"></span></a>
           <a class="btn ghost" href="olympiad/index.html" id="olympiadBtn"><span data-i18n="olympiadLink"></span></a>
@@ -48,6 +49,7 @@
         lead: 'Интерактивные визуализации к курсу из 24 уроков. Двигай точки, крути ползунки и смотри, как модель принимает решения. Без установки и без интернета.',
         planned: 'Скоро',
         startLink: 'Начинаю с нуля',
+        demoLink: 'Демо: как машина учится думать',
         bookLink: 'Учебники и Colab',
         warmupLink: 'Python-разминки',
         projectsLink: 'Свои проекты',
@@ -378,6 +380,7 @@
     window.addEventListener('resize', fitNow);
     // Значки у кнопок учебника и разминок
     document.getElementById('startBtn').insertAdjacentHTML('afterbegin', MLViz.icon('flask'));
+    document.getElementById('demoBtn').insertAdjacentHTML('afterbegin', MLViz.icon('monitor'));
     document.getElementById('projectsBtn').insertAdjacentHTML('afterbegin', MLViz.icon('code'));
     document.getElementById('roadmapBtn').insertAdjacentHTML('afterbegin', MLViz.icon('map'));
     document.getElementById('olympiadBtn').insertAdjacentHTML('afterbegin', MLViz.icon('flask'));
