@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бустинг · Лаборатория ML</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    /* Стили только этой страницы: две ошибки рядом и строки сравнения с прямой и средним */
+    .errs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .errs .big-number { margin-top: 4px; }
+    .vs { margin: 8px 0 0; padding: 0; list-style: none; color: var(--text-2); }
+    .vs li { margin: 2px 0; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <p class="eyebrow"></p>
+    <h1 data-i18n="title"></h1>
+    <div class="analogy-box" data-i18n-html="analogy"></div>
+
+    <div class="viz-layout">
+      <div class="viz-main">
+        <div class="stage">
+          <canvas id="cv" data-fill></canvas>
+          <div class="legend" style="padding:8px 4px 0">
+            <span><i style="background:var(--adelie)"></i>Adelie</span>
+            <span><i style="background:var(--chinstrap)"></i>Chinstrap</span>
+            <span><i style="background:var(--gentoo)"></i>Gentoo</span>
+            <span id="legPred"><i style="background:#fff; border-radius:2px; height:4px; vertical-align:3px"></i><span data-i18n="legPred"></span></span>
+            <span id="legLine" hidden><i class="dash"></i><span data-i18n="legLine"></span></span>
+            <span id="legTree" hidden><i style="background:var(--accent); border-radius:2px; height:4px; vertical-align:3px"></i><span data-i18n="legTree"></span></span>
+          </div>
+          <div class="hint" id="hint"></div>
+        </div>
+
+        <div class="stage viz-extra">
+          <h2 class="h3" data-i18n="chartTitle"></h2>
+          <canvas id="chart"></canvas>
+          <div class="legend" style="padding:8px 4px 0">
+            <span><i style="background:var(--c-train)"></i><span data-i18n="legLearn"></span></span>
+            <span><i style="background:var(--c-val)"></i><span data-i18n="legVal"></span></span>
+          </div>
+          <div class="hint" data-i18n="chartHint"></div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="seg modes" id="modes">
+          <button type="button" id="modeExplore" data-i18n="modeExplore"></button>
+          <button type="button" id="modeGame" data-i18n="modeGame"></button>
+        </div>
+
+        <div id="featBox">
+          <h2 data-i18n="featLabel"></h2>
+          <div class="seg" id="featBtns" style="margin-top:6px">
+            <button type="button" data-f="depth" data-i18n="featDepth"></button>
+            <button type="button" data-f="flip" data-i18n="featFlip"></button>
+          </div>
+        </div>
+
+        <div id="nBox">
+          <h2><span data-i18n="nLabel"></span> = <span id="nVal"></span></h2>
+          <input type="range" id="n" min="0" max="200" step="1" value="1">
+        </div>
+
+        <div id="lrBox">
+          <h2 data-i18n="lrLabel"></h2>
+          <div class="seg" id="lrBtns" style="margin-top:6px">
+            <button type="button" data-lr="0.1">0.1</button>
+            <button type="button" data-lr="0.3">0.3</button>
+            <button type="button" data-lr="1">1</button>
+          </div>
+        </div>
+
+        <div class="panel-group" id="explorePanel">
+          <div>
+            <h2 data-i18n="viewLabel"></h2>
+            <div class="seg" id="viewBtns" style="margin-top:6px">
+              <button type="button" data-v="pred" data-i18n="viewPred"></button>
+              <button type="button" data-v="err" data-i18n="viewErr"></button>
+            </div>
+          </div>
+          <label class="toggle mt-3"><input type="checkbox" id="showLine"> <span data-i18n="showLine"></span></label>
+        </div>
+
+        <!-- Игра «Где разрежет следующее дерево?» -->
+        <div id="gamePanel" hidden>
+          <h2 id="gameStep"></h2>
+          <p class="mt-2 mb-0" data-i18n-html="gameAsk"></p>
+          <div class="row mt-2" id="guessBtns"></div>
+          <p id="gameResult" role="status" class="mt-2"></p>
+          <button type="button" id="nextBtn" class="primary" hidden></button>
+        </div>
+
+        <div style="border-top:1px solid var(--line); padding-top:12px">
+          <div class="errs">
+            <div><h2 data-i18n="maeLearn"></h2><div class="big-number" id="vLearn"></div></div>
+            <div><h2 data-i18n="maeVal"></h2><div class="big-number" id="vVal"></div></div>
+          </div>
+          <ul class="vs" id="vs"></ul>
+          <p class="note" data-i18n="valNote"></p>
+          <!-- Экзамен (test) — один раз, после выбора по validation (как на уроке 6) -->
+          <button type="button" id="examBtn" class="primary mt-2"></button>
+          <p class="note" id="examNote" role="status"></p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section">
+      <h2 data-i18n="howTitle"></h2>
+      <div data-i18n-html="howBody"></div>
+    </section>
+
+    <section class="section">
+      <h2 data-i18n="tryTitle"></h2>
+      <div data-i18n-html="tryBody"></div>
+    </section>
+
+    <details class="box">
+      <summary data-i18n="mathTitle"></summary>
+      <div data-i18n-html="mathBody"></div>
+    </details>
+
+    <details class="box">
+      <summary data-i18n="teacherTitle"></summary>
+      <div data-i18n-html="teacherBody"></div>
+      <div class="lesson-links" style="margin-top:10px">
+        <a class="btn" id="colabLink" href="" target="_blank" rel="noopener" data-i18n="colab" hidden></a>
+      </div>
+    </details>
+  </main>
+
+  <footer class="site-footer"><div class="wrap" data-i18n-html="footer"></div></footer>
+
+  <script src="../../assets/core.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../data/penguins.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ======================= Тексты =======================
+    // Числа в текстах сверяет tools/check_boosting.py (sklearn GradientBoostingRegressor)
+    var STR = {
+      ru: {
+        title: 'Бустинг',
+        analogy: '<b>Работа над ошибками по цепочке.</b> Первый ученик решает задачу грубо. Второй смотрит только на его ошибки и немного их исправляет. Третий исправляет то, что осталось после двух, и так дальше. В бустинге так работают маленькие деревья решений: каждое следующее учится на ошибках всех предыдущих, а их поправки складываются. В случайном лесу деревья учатся каждое само по себе и голосуют — здесь они учатся по очереди.',
+        cvLabel: 'Пингвины: признак и масса тела, прогноз бустинга',
+        chartLabel: 'Ошибка MAE на учёбе и на validation в зависимости от числа деревьев',
+        modeExplore: 'Исследуй',
+        modeGame: 'Игра: где разрежет дерево',
+        featLabel: 'По какому признаку угадываем массу',
+        featDepth: 'Глубина клюва',
+        featFlip: 'Длина крыла',
+        nLabel: 'Деревьев (n_estimators)',
+        lrLabel: 'Шаг (learning_rate): какую часть поправки берём',
+        viewLabel: 'Что показать',
+        viewPred: 'Прогноз',
+        viewErr: 'Ошибки и следующее дерево',
+        showLine: 'Показать прямую (урок 8) по тому же признаку',
+        legPred: 'прогноз бустинга',
+        legLine: 'прямая',
+        legTree: 'следующее дерево',
+        legLearn: 'учёба (204 пингвина)',
+        legVal: 'validation (69)',
+        chartTitle: 'Ошибка и число деревьев',
+        chartHint: 'Белая черта — сколько деревьев сейчас, зелёный кружок — где ошибка на validation самая маленькая. На учёбе ошибка падает почти всегда, на validation — нет.',
+        maeLearn: 'MAE на учёбе, г',
+        maeVal: 'MAE на validation, г',
+        vsLine: 'Прямая по тому же признаку: {v} г',
+        vsMean: '«Ленивая»: все весят среднее — {v} г',
+        vsBest: 'Лучшее на validation при этом шаге: {v} г (деревьев — {n})',
+        valNote: 'MAE (средняя ошибка) — на сколько граммов прогноз в среднем мимо. Бустинг учится на 204 пингвинах («учёба») и проверяется на 69 отложенных (validation, «пробный экзамен»). Test — один раз, кнопкой «Сдать экзамен».',
+        examBtn: 'Сдать экзамен: деревьев — {n}, шаг {lr}',
+        examDone: 'Экзамен сдан: деревьев — {n}, шаг {lr}, признак «{f}» (учился на всех 273) — MAE на test <b>{m} г</b>. Прямая по тому же признаку — {lin} г, «все весят среднее» — {mean} г. Экзамен сдают один раз: менять настройки после него — значит подглядывать в test.',
+        examHint: 'Выбери признак, шаг и число деревьев по validation, потом сдай экзамен — один раз.',
+        hintPred: 'Белая ступенчатая линия — прогноз после всех деревьев, бледная — до последнего дерева. Двигай число деревьев и смотри, как ступеньки подстраиваются под точки.',
+        hintErr: 'Здесь по вертикали — ошибка: настоящая масса минус прогноз. Выше нуля — прогноз занижен, ниже — завышен. Бирюзовая ступенька — следующее дерево: оно учится именно на этих ошибках.',
+        hintGame: 'Три пунктирные черты A, B, C — где может разрезать пингвинов следующее дерево. Выбери ту, где оно разрежет на самом деле. 10 раундов.',
+        gameAsk: 'Где следующее дерево разрежет пингвинов? Подсказка: дерево ищет место, где ошибки слева и справа сильнее всего отличаются.',
+        gameStep: 'Раунд {i} из 10 · деревьев уже: {k} · шаг {lr}',
+        gameRight: 'Верно!',
+        gameWrong: 'Не совсем: дерево разрезало на черте {c}.',
+        gameWhy: ' Порог {t} мм: левее прогноз в среднем {lw} на {l} г, правее — {rw} на {r} г. Дерево прибавит к прогнозу шаг {lr} × эти числа.',
+        under: 'занижен',
+        over: 'завышен',
+        next: 'Следующий раунд →',
+        finish: 'Итог',
+        again: 'Сыграть ещё ↺',
+        gameOver: 'Ты угадал, где режет дерево, <b>{s} из 10</b> раз.',
+        gameGood: 'Ты видишь то же, что дерево: место, где ошибки меняют знак или резко отличаются.',
+        gameMore: 'Смотри на ошибки слева и справа от черты: дерево выбирает место, где их средние сильнее всего расходятся.',
+        howTitle: 'Как это работает',
+        howBody:
+          '<ol>' +
+          '<li><b>Старт — самый простой прогноз:</b> все пингвины весят среднее учёбы, 4170 г. Ошибка пингвина — настоящая масса минус прогноз.</li>' +
+          '<li><b>Первое дерево — один вопрос</b>, например «глубина клюва больше 16.45 мм?». Оно учится угадывать не массу, а <b>ошибку</b>: в каждой половине запоминает среднюю ошибку. Слева от порога (мелкий клюв, почти все Gentoo) прогноз занижен в среднем на 743 г, справа завышен на 388 г.</li>' +
+          '<li><b>Поправка небольшая.</b> К прогнозу прибавляем не весь ответ дерева, а шаг × ответ. Шаг 0.1 — берём 10% поправки, шаг 1 — всю.</li>' +
+          '<li><b>Следующее дерево учится на новых ошибках</b> — тех, что остались после всех прошлых деревьев. Прогноз — это среднее плюс сумма всех поправок, поэтому линия получается ступенчатой.</li>' +
+          '<li><b>Число деревьев выбирают по validation.</b> На учёбе ошибка падает почти всегда, а на validation с какого-то момента начинает расти: поздние деревья заучивают случайности учёбы (переобучение). Чем больше шаг, тем раньше это наступает.</li>' +
+          '</ol>',
+        tryTitle: 'Попробуй сам',
+        tryBody:
+          '<ul>' +
+          '<li>Признак «Глубина клюва», 0 деревьев, вид «Ошибки и следующее дерево». Где первое дерево разрежет пингвинов? Каких пингвинов слева больше и почему их прогноз занижен?</li>' +
+          '<li>Поставь 10 деревьев и сравни шаг 1 и шаг 0.1 по ошибке на validation. Какой лучше? А если при шаге 0.1 взять 140 деревьев?</li>' +
+          '<li>Шаг 1: медленно веди число деревьев от 1 до 200 и следи за нижним графиком. Что происходит с ошибкой на учёбе и на validation? Как это называется?</li>' +
+          '<li>Включи прямую и переключай признаки. Где бустинг сильно лучше прямой, а где почти так же? Почему?</li>' +
+          '<li>Выбери признак, шаг и число деревьев по validation и сдай экзамен один раз. Почему настройки не подбирают по test?</li>' +
+          '</ul>',
+        mathTitle: 'Для любопытных: формула',
+        mathBody:
+          '<p>Прогноз после <i>m</i> деревьев (<i>F</i> — прогноз, <i>h</i> — дерево, <i>ν</i> — шаг):</p>' +
+          '<p><code>F₀(x) = среднее y&nbsp;&nbsp;&nbsp;F<sub>m</sub>(x) = F<sub>m−1</sub>(x) + ν · h<sub>m</sub>(x)</code></p>' +
+          '<p>Дерево <i>h<sub>m</sub></i> учится на ошибках <code>y − F<sub>m−1</sub>(x)</code>: выбирает порог, при котором средние ошибки слева и справа сильнее всего отличаются, а в листе запоминает среднюю ошибку. На странице у деревьев один вопрос (<code>max_depth=1</code>), чтобы каждую поправку было видно. Полное название метода — градиентный бустинг: почему «градиентный», станет понятно в уроке 13.</p>' +
+          '<p>В Python это (тот же расчёт, что на странице: признак — глубина клюва, шаг 0.3):</p>' +
+          '<p><code>from palmerpenguins import load_penguins<br>' +
+          'from sklearn.model_selection import train_test_split<br>' +
+          'from sklearn.ensemble import GradientBoostingRegressor<br>' +
+          'from sklearn.linear_model import LinearRegression<br>' +
+          'from sklearn.metrics import mean_absolute_error<br><br>' +
+          'df = load_penguins().drop(columns=[\'sex\']).dropna().reset_index(drop=True)<br>' +
+          'X = df[[\'bill_depth_mm\']]&nbsp;&nbsp;# признак: глубина клюва<br>' +
+          'y = df[\'body_mass_g\']&nbsp;&nbsp;# ответ: масса<br>' +
+          'X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)<br>' +
+          '# validation — «пробный экзамен» внутри train: по нему выбираем число деревьев<br>' +
+          'X_learn, X_val, y_learn, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42)<br><br>' +
+          'model = GradientBoostingRegressor(n_estimators=200, learning_rate=0.3, max_depth=1, random_state=0)<br>' +
+          'model.fit(X_learn, y_learn)<br>' +
+          '# staged_predict — прогноз после 1, 2, 3, … деревьев<br>' +
+          'errors = [mean_absolute_error(y_val, p) for p in model.staged_predict(X_val)]<br>' +
+          'best = errors.index(min(errors)) + 1<br>' +
+          'print(\'лучшее число деревьев:\', best, \'MAE на validation:\', round(min(errors), 1))<br><br>' +
+          '# Экзамен один раз: учим на всём train с выбранным числом деревьев<br>' +
+          'final = GradientBoostingRegressor(n_estimators=best, learning_rate=0.3, max_depth=1, random_state=0)<br>' +
+          'final.fit(X_train, y_train)<br>' +
+          'print(\'MAE на test:\', round(mean_absolute_error(y_test, final.predict(X_test)), 1))<br>' +
+          'line = LinearRegression().fit(X_train, y_train)<br>' +
+          'print(\'прямая на test:\', round(mean_absolute_error(y_test, line.predict(X_test)), 1))</code></p>' +
+          '<p><b>Для настоящих таблиц</b> с десятками признаков берут <code>HistGradientBoostingClassifier</code> и <code>HistGradientBoostingRegressor</code> из sklearn или отдельные библиотеки XGBoost, LightGBM, CatBoost — идея та же: деревья по очереди исправляют ошибки. Деревья там глубже (вопросов несколько), а пропуски в данных они умеют обходить сами. Вид пингвина по четырём числовым признакам — лес против бустинга на validation:</p>' +
+          '<p><code>from palmerpenguins import load_penguins<br>' +
+          'from sklearn.model_selection import train_test_split<br>' +
+          'from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier<br><br>' +
+          'df = load_penguins().drop(columns=[\'sex\']).dropna().reset_index(drop=True)<br>' +
+          'X = df[[\'bill_length_mm\', \'bill_depth_mm\', \'flipper_length_mm\', \'body_mass_g\']]<br>' +
+          'y = df[\'species\']<br>' +
+          'X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)<br>' +
+          'X_learn, X_val, y_learn, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42)<br><br>' +
+          'for name, model in [(\'лес\', RandomForestClassifier(random_state=42)),<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(\'бустинг\', HistGradientBoostingClassifier(random_state=42))]:<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;model.fit(X_learn, y_learn)<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;right = (model.predict(X_val) == y_val).sum()<br>' +
+          '&nbsp;&nbsp;&nbsp;&nbsp;print(name, \'на validation:\', right, \'из\', len(y_val))</code></p>',
+        teacherTitle: 'Для учителя',
+        teacherBody:
+          '<p><b>Главная мысль.</b> Бустинг — маленькие деревья по очереди: каждое учится на ошибках всех предыдущих, поправки складываются с шагом; число деревьев и шаг выбирают по validation, потому что после какого-то момента бустинг переобучается.</p>' +
+          '<p><b>Данные.</b> Palmer Penguins, 342 пингвина. Угадываем массу по одному признаку — глубине клюва или длине крыла (регрессия, как в уроке 8). Бустинг учится на 204 пингвинах учёбы, ошибка на validation — по 69 отложенным; экзамен — бустинг с выбранными настройками учится на всех 273 и проверяется на 69 test. Деревья — с одним вопросом. Страница считает как sklearn <code>GradientBoostingRegressor(max_depth=1)</code>.</p>' +
+          '<p><b>Как использовать на уроке.</b> Страница по желанию, после «Случайного леса»: 10–15 минут. Вопрос классу: «Лес голосует. А как ещё можно собрать много слабых деревьев в одну модель?» Потом вид «Ошибки и следующее дерево»: 0, 1, 2, 3 дерева — класс предсказывает, где разрежет следующее; затем игра. Для табличных данных бустинг — основной рабочий инструмент: код для четырёх признаков — в «Для любопытных».</p>' +
+          '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
+          '<li><b>Чем бустинг отличается от случайного леса?</b><br>В лесу деревья растут независимо — каждое на своём рюкзаке пингвинов — и голосуют. В бустинге деревья растут по очереди, каждое учится на ошибках, которые остались после предыдущих, и их поправки складываются. <span class="err">Ошибаются: считают, что бустинг — это лес, где деревья голосуют с весами.</span></li>' +
+          '<li><b>Зачем маленький шаг, если шаг 1 сразу исправляет всю ошибку?</b><br>Шаг 1 быстро учит, но так же быстро заучивает случайности учёбы: на глубине клюва лучшее на validation — 484.1 г уже при 14 деревьях, а к 200 деревьям ошибка растёт до 514.8 г. Маленький шаг идёт медленнее и осторожнее: при шаге 0.1 ошибка на validation к 200 деревьям почти не растёт. <span class="err">Ошибаются: думают, что маленький шаг — просто медленнее, а итог тот же.</span></li>' +
+          '<li><b>Почему по длине крыла бустинг почти не лучше прямой?</b><br>Масса растёт с длиной крыла почти по прямой: прямая на validation ошибается на 309.6 г, бустинг в лучшем случае на 298.2 г — разница около 10 г при ошибке 300 г. По глубине клюва зависимость — ступенька: у Gentoo клюв мельче, а сами они тяжелее. Прямая тут почти бесполезна (634.3 г), бустинг — около 484 г. <span class="err">Ошибаются: ждут, что более сложная модель всегда сильно лучше простой.</span></li>' +
+          '</ol>' +
+          '<p class="qa-title">Ответы к «Попробуй сам»</p><ol class="qa">' +
+          '<li><b>Первое дерево на глубине клюва</b><br>Порог 16.45 мм. Слева — мелкий клюв, почти все Gentoo: они тяжелее среднего, прогноз 4170 г занижен в среднем на 743 г. Справа Adelie и Chinstrap: прогноз завышен на 388 г. <span class="err">Ошибаются: думают, что дерево угадывает массу, а оно угадывает ошибку.</span></li>' +
+          '<li><b>10 деревьев: шаг 1 и шаг 0.1</b><br>Шаг 1 — 484.9 г на validation, шаг 0.1 — 549.1 г: маленький шаг ещё не дошёл. При 140 деревьях шаг 0.1 даёт 485.3 г — почти как шаг 1 в лучшей точке. <span class="err">Ошибаются: решают, что шаг 0.1 плохой, глядя на 10 деревьев.</span></li>' +
+          '<li><b>Шаг 1, от 1 до 200 деревьев</b><br>На учёбе ошибка падает с 420.8 до 351.6 г, а на validation самая маленькая при 14 деревьях (484.1 г) и к 200 деревьям растёт до 514.8 г. Это переобучение: поздние деревья подгоняются под случайности учёбы. <span class="err">Ошибаются: выбирают число деревьев по ошибке на учёбе.</span></li>' +
+          '<li><b>Прямая и бустинг на двух признаках</b><br>Глубина клюва: прямая 634.3 г на validation, бустинг около 484 г — намного лучше. Длина крыла: прямая 309.6 г, бустинг 298–305 г — почти поровну. Где зависимость похожа на прямую, бустингу нечего добавить; где ступенька — деревья её находят, а прямая нет. <span class="err">Ошибаются: судят по одному признаку, что бустинг всегда лучше или всегда не нужен.</span></li>' +
+          '<li><b>Экзамен один раз</b><br>Например, глубина клюва, шаг 0.3, 48 деревьев (лучшее на validation): MAE на test 377.2 г, прямая — 544.1 г, «все весят среднее» — 624 г. Если подбирать настройки по test, test перестаёт быть честной проверкой: мы подгоним модель под эти 69 пингвинов. <span class="err">Ошибаются: сдают экзамен несколько раз и оставляют лучший результат.</span></li>' +
+          '</ol>' +
+          '<details class="dev"><summary>Для разработчика</summary><p>Признак <code>bill_depth_mm</code> или <code>flipper_length_mm</code> → <code>body_mass_g</code>. Учёба и validation — <code>is_val</code> / <code>val_pos</code> из <code>data/penguins.js</code>. Деревья ищут порог по правилу <code>friedman_mse</code> (как sklearn), лист — средняя ошибка, старт — среднее. Сверка <code>tools/check_boosting.py</code>: пороги и листья всех 200 деревьев, ошибки на validation и экзамен для всех шагов и признаков = <code>GradientBoostingRegressor(max_depth=1, random_state=0)</code>; варианты игры — нечестных нет.</p></details>',
+        colab: 'Открыть ноутбук урока в Colab',
+        footer: 'Данные: Palmer Penguins (Horst, Hill, Gorman, 2020). Все расчёты выполняются прямо в браузере.',
+        axisY: 'Масса тела, г',
+        axisErr: 'Ошибка: масса − прогноз, г',
+        axisDepth: 'Глубина клюва, мм',
+        axisFlip: 'Длина крыла, мм',
+        chartX: 'Число деревьев',
+        chartY: 'MAE, г',
+        opt: '{c} · {t} мм'
+      }
+    };
+
+    MLViz.renderHeader('../../');
+    MLViz.applyI18n(STR);
+    var T = function (k, v) { return MLViz.t(STR, k, v); };
+    var cv = document.getElementById('cv'), ch = document.getElementById('chart');
+    cv.setAttribute('aria-label', T('cvLabel'));
+    ch.setAttribute('aria-label', T('chartLabel'));
+
+    // ======================= Данные =======================
+    var SPECIES = ['Adelie', 'Chinstrap', 'Gentoo'];
+    var COLORS = SPECIES.map(function (s) { return MLViz.cssVar('--' + s.toLowerCase()); });
+    var C_ACC = MLViz.cssVar('--accent'), C_TRAIN = MLViz.cssVar('--c-train'), C_VAL = MLViz.cssVar('--c-val');
+
+    var all = PENGUINS.rows.map(function (r) {
+      return { si: SPECIES.indexOf(r[0]), depth: r[3], flip: r[4], y: r[5], test: r[6] === 1, pos: r[7], val: r[8] === 1, vpos: r[9] };
+    });
+    function by(k) { return function (a, b) { return a[k] - b[k]; }; }
+    var train = all.filter(function (p) { return !p.test; }).sort(by('pos'));                 // 273
+    var test = all.filter(function (p) { return p.test; }).sort(by('pos'));                   // 69
+    var learn = train.filter(function (p) { return !p.val; }).sort(by('vpos'));               // 204 «учёба»
+    var valSet = train.filter(function (p) { return p.val; }).sort(by('vpos'));               // 69 validation
+
+    var FEATS = {
+      depth: { dom: [13, 22], ticks: MLViz.range(13, 22, 1), axis: 'axisDepth', name: 'featDepth', dec: 2 },
+      flip: { dom: [168, 236], ticks: MLViz.range(170, 230, 10), axis: 'axisFlip', name: 'featFlip', dec: 1 }
+    };
+    var NMAX = 200, LRS = [0.1, 0.3, 1];
+
+    // ======================= Бустинг (как sklearn GradientBoostingRegressor, max_depth=1) =======================
+    // Порог дерева — середина между соседними разными значениями признака; из всех порогов берём тот, где
+    // средние ошибки слева и справа отличаются сильнее всего (правило friedman_mse, при равенстве — первый слева).
+    // Признак — как в sklearn, в float32 (Math.fround): иначе пингвин ровно на пороге уходит в другую сторону
+    function f32(x) { return Math.fround(x); }
+    function bestSplit(xs, res, ord) {
+      var n = ord.length, total = 0, sl = 0, best = -1, out = null;
+      for (var i = 0; i < n; i++) total += res[ord[i]];
+      for (var j = 0; j < n - 1; j++) {
+        sl += res[ord[j]];
+        if (xs[ord[j]] === xs[ord[j + 1]]) continue;
+        var nl = j + 1, nr = n - nl, d = nr * sl - nl * (total - sl);
+        var imp = d * d / (nl * nr);
+        if (imp > best) { best = imp; out = { t: xs[ord[j]] / 2 + xs[ord[j + 1]] / 2, l: sl / nl, r: (total - sl) / nr, imp: imp }; }
+      }
+      return out;
+    }
+    function order(xs) {
+      var ord = xs.map(function (_, i) { return i; });
+      return ord.sort(function (a, b) { return xs[a] - xs[b] || a - b; });
+    }
+    // Все 200 деревьев сразу: старт — среднее, каждое дерево — по ошибкам после предыдущих
+    var modelCache = {};
+    function boost(pts, f, lr) {
+      var key = (pts === learn ? 'L' : 'A') + f + lr;
+      if (modelCache[key]) return modelCache[key];
+      var xs = pts.map(function (p) { return f32(p[f]); }), ys = pts.map(function (p) { return p.y; });
+      var ord = order(xs), init = ys.reduce(function (s, v) { return s + v; }, 0) / ys.length;
+      var F = ys.map(function () { return init; }), trees = [];
+      for (var m = 0; m < NMAX; m++) {
+        var res = ys.map(function (y, i) { return y - F[i]; });
+        var tr = bestSplit(xs, res, ord);
+        trees.push(tr);
+        for (var i = 0; i < F.length; i++) F[i] += lr * (xs[i] <= tr.t ? tr.l : tr.r);
+      }
+      return (modelCache[key] = { init: init, trees: trees, lr: lr, f: f });
+    }
+    function predict(md, x, n) {
+      var v = md.init;
+      x = f32(x);
+      for (var k = 0; k < n; k++) { var tr = md.trees[k]; v += md.lr * (x <= tr.t ? tr.l : tr.r); }
+      return v;
+    }
+    function mae(pts, fn) { return pts.reduce(function (s, p) { return s + Math.abs(p.y - fn(p)); }, 0) / pts.length; }
+    // Ошибка после 0, 1, …, 200 деревьев — для графика (прибавляем деревья по одному)
+    var curveCache = {};
+    function curve(md, pts) {
+      var key = md.f + md.lr + (pts === learn ? 'L' : 'V');
+      if (curveCache[key]) return curveCache[key];
+      var F = pts.map(function () { return md.init; }), out = [];
+      for (var m = 0; m <= NMAX; m++) {
+        out.push(pts.reduce(function (s, p, i) { return s + Math.abs(p.y - F[i]); }, 0) / pts.length);
+        if (m === NMAX) break;
+        var tr = md.trees[m];
+        for (var i = 0; i < pts.length; i++) F[i] += md.lr * (f32(pts[i][md.f]) <= tr.t ? tr.l : tr.r);
+      }
+      return (curveCache[key] = out);
+    }
+    function argmin(a) { var b = 0; for (var i = 1; i < a.length; i++) if (a[i] < a[b]) b = i; return b; }
+
+    // Точки отсчёта: прямая (метод наименьших квадратов, урок 8) и «все весят среднее»
+    function ols(pts, f) {
+      var n = pts.length, mx = 0, my = 0, sxy = 0, sxx = 0;
+      pts.forEach(function (p) { mx += p[f]; my += p.y; });
+      mx /= n; my /= n;
+      pts.forEach(function (p) { sxy += (p[f] - mx) * (p.y - my); sxx += (p[f] - mx) * (p[f] - mx); });
+      var a = sxy / sxx;
+      return { a: a, b: my - a * mx };
+    }
+    function refs(fitPts, checkPts, f) {
+      var c = ols(fitPts, f), mean = fitPts.reduce(function (s, p) { return s + p.y; }, 0) / fitPts.length;
+      return {
+        line: mae(checkPts, function (p) { return c.a * p[f] + c.b; }), mean: mae(checkPts, function () { return mean; }), c: c
+      };
+    }
+    // Экзамен: бустинг с выбранными настройками учится на всех 273 и один раз проверяется на test
+    function examMae(f, lr, n) { var md = boost(train, f, lr); return mae(test, function (p) { return predict(md, p[f], n); }); }
+
+    // ======================= Состояние =======================
+    var state = { mode: 'explore', f: 'depth', lr: 0.3, n: 1, view: 'pred', line: false, game: null, exam: null };
+    function md() { return boost(learn, state.f, state.lr); }
+
+    // ======================= Главный график =======================
+    var g, sx, sy, PAD;
+    var DOM_Y = [2500, 6500], DOM_E = [-1600, 2400];
+    function errView() { return state.mode === 'game' || state.view === 'err'; }
+    function resize() {
+      g = MLViz.fitCanvas(cv, 0.62);
+      PAD = MLViz.plotPad(g.w, 5);
+      resizeChart();
+      refresh();
+    }
+    function scales() {
+      var F = FEATS[state.f], dy = errView() ? DOM_E : DOM_Y;
+      sx = MLViz.scale(F.dom[0], F.dom[1], PAD.l, g.w - PAD.r);
+      sy = MLViz.scale(dy[0], dy[1], g.h - PAD.b, PAD.t);
+    }
+    function clip(ctx) { ctx.beginPath(); ctx.rect(PAD.l, PAD.t, g.w - PAD.l - PAD.r, g.h - PAD.t - PAD.b); ctx.clip(); }
+
+    // Ступенчатая линия прогноза: значение в каждом пикселе по оси X
+    function drawCurve(ctx, fn, style) {
+      ctx.save(); clip(ctx);
+      ctx.strokeStyle = style.c; ctx.lineWidth = style.w; ctx.globalAlpha = style.a || 1;
+      if (style.dash) ctx.setLineDash(style.dash);
+      ctx.beginPath();
+      for (var px = PAD.l; px <= g.w - PAD.r; px++) {
+        var y = sy(fn(sx.invert(px)));
+        if (px === PAD.l) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    function vline(ctx, x, color, dash, w) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.setLineDash(dash || []);
+      ctx.beginPath(); ctx.moveTo(sx(x), PAD.t); ctx.lineTo(sx(x), g.h - PAD.b); ctx.stroke(); ctx.restore();
+    }
+    // Следующее дерево: порог и две ступеньки — средняя ошибка слева и справа
+    function drawTree(ctx, tr) {
+      var F = FEATS[state.f];
+      vline(ctx, tr.t, C_ACC, [6, 5], 2);
+      ctx.save(); clip(ctx);
+      ctx.strokeStyle = C_ACC; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(sx(F.dom[0]), sy(tr.l)); ctx.lineTo(sx(tr.t), sy(tr.l)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx(tr.t), sy(tr.r)); ctx.lineTo(sx(F.dom[1]), sy(tr.r)); ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw() {
+      scales();
+      var ctx = g.ctx, m = md(), n = state.n, f = state.f, err = errView();
+      ctx.clearRect(0, 0, g.w, g.h);
+      MLViz.drawAxes(ctx, {
+        w: g.w, h: g.h, pad: PAD, sx: sx, sy: sy,
+        xTicks: FEATS[f].ticks, yTicks: err ? MLViz.range(-1500, 2000, 500) : MLViz.range(3000, 6000, 500),
+        xLabel: T(FEATS[f].axis), yLabel: T(err ? 'axisErr' : 'axisY')
+      });
+      if (err) {   // ноль: прогноз точный
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(PAD.l, sy(0)); ctx.lineTo(g.w - PAD.r, sy(0)); ctx.stroke(); ctx.restore();
+      }
+      // Пингвины учёбы: масса или ошибка прогноза
+      ctx.save(); clip(ctx); ctx.globalAlpha = 0.9;
+      learn.forEach(function (p) {
+        var v = err ? p.y - predict(m, p[f], n) : p.y;
+        ctx.beginPath(); ctx.arc(sx(p[f]), sy(v), 4, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS[p.si]; ctx.fill();
+      });
+      ctx.restore();
+
+      if (err) {
+        var gm = state.game;
+        if (gm) {   // игра: три черты-варианта, после ответа — настоящее дерево
+          gm.opts.forEach(function (t, i) {
+            vline(ctx, t, gm.answered && t === gm.tree.t ? C_ACC : 'rgba(255,255,255,.75)', [5, 5], 2);
+            label(ctx, 'ABC'[i], sx(t), PAD.t + 4);
+          });
+          if (gm.answered) drawTree(ctx, gm.tree);
+        } else if (n < NMAX) drawTree(ctx, m.trees[n]);
+      } else {
+        if (state.line) {
+          var c = ols(learn, f);
+          drawCurve(ctx, function (x) { return c.a * x + c.b; }, { c: 'rgba(255,255,255,.7)', w: 2, dash: [7, 6] });
+        }
+        if (n > 0) drawCurve(ctx, function (x) { return predict(m, x, n - 1); }, { c: '#fff', w: 2, a: 0.35 });
+        drawCurve(ctx, function (x) { return predict(m, x, n); }, { c: '#fff', w: 3.5 });
+      }
+    }
+    // Буква варианта на бумажной бирке у верхнего края
+    function label(ctx, s, x, y) {
+      var fs = MLViz.fontPx(g.w) + 1;
+      ctx.save();
+      ctx.font = 'bold ' + fs + 'px Lato, Calibri, system-ui, sans-serif';
+      var w = fs * 1.6;
+      ctx.fillStyle = MLViz.cssVar('--paper'); ctx.fillRect(x - w / 2, y, w, fs * 1.5);
+      ctx.fillStyle = MLViz.cssVar('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(s, x, y + fs * 0.78);
+      ctx.restore();
+    }
+
+    // ======================= График ошибки от числа деревьев =======================
+    var cg, cx, cy, CP;
+    function resizeChart() {
+      cg = MLViz.fitCanvas(ch, 0.4);
+      CP = MLViz.plotPad(cg.w, 3);
+      cx = MLViz.scale(0, NMAX, CP.l, cg.w - CP.r);
+      cy = MLViz.scale(200, 800, cg.h - CP.b, CP.t);
+    }
+    function drawChart() {
+      var ctx = cg.ctx, m = md(), cl = curve(m, learn), cvv = curve(m, valSet), b = argmin(cvv);
+      ctx.clearRect(0, 0, cg.w, cg.h);
+      MLViz.drawAxes(ctx, {
+        w: cg.w, h: cg.h, pad: CP, sx: cx, sy: cy,
+        xTicks: MLViz.range(0, 200, 25), yTicks: MLViz.range(200, 800, 100),
+        xLabel: T('chartX'), yLabel: T('chartY')
+      });
+      [[cl, C_TRAIN], [cvv, C_VAL]].forEach(function (s) {
+        ctx.strokeStyle = s[1]; ctx.lineWidth = 3; ctx.beginPath();
+        s[0].forEach(function (v, i) { if (i) ctx.lineTo(cx(i), cy(v)); else ctx.moveTo(cx(i), cy(v)); });
+        ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(cx(b), cy(cvv[b]), 7, 0, Math.PI * 2);
+      ctx.strokeStyle = C_VAL; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx(state.n), CP.t); ctx.lineTo(cx(state.n), cg.h - CP.b); ctx.stroke();
+    }
+
+    // ======================= Панель =======================
+    function g1(v) { return v.toFixed(1); }
+    function updatePanel() {
+      var m = md(), n = state.n, f = state.f, cvv = curve(m, valSet), b = argmin(cvv), r = refs(learn, valSet, f);
+      document.getElementById('nVal').textContent = n;
+      document.getElementById('n').value = n;
+      MLViz.setPressed(document.getElementById('featBtns'), function (x) { return x.dataset.f === f; });
+      MLViz.setPressed(document.getElementById('lrBtns'), function (x) { return +x.dataset.lr === state.lr; });
+      MLViz.setPressed(document.getElementById('viewBtns'), function (x) { return x.dataset.v === state.view; });
+      document.getElementById('vLearn').textContent = g1(curve(m, learn)[n]);
+      document.getElementById('vVal').textContent = g1(cvv[n]);
+      document.getElementById('vs').innerHTML =
+        '<li>' + T('vsBest', { v: g1(cvv[b]), n: b }) + '</li>' +
+        '<li>' + T('vsLine', { v: g1(r.line) }) + '</li>' +
+        '<li>' + T('vsMean', { v: g1(r.mean) }) + '</li>';
+      var eb = document.getElementById('examBtn');
+      eb.textContent = T('examBtn', { n: n, lr: state.lr });
+      eb.hidden = !!state.exam || state.mode === 'game';   // в игре главная кнопка одна — «Дальше» раунда
+      var ex = state.exam;
+      document.getElementById('examNote').innerHTML = ex
+        ? T('examDone', { n: ex.n, lr: ex.lr, f: T(FEATS[ex.f].name).toLowerCase(), m: g1(ex.m), lin: g1(ex.lin), mean: g1(ex.mean) })
+        : T('examHint');
+      var err = errView();
+      document.getElementById('legPred').hidden = err;
+      document.getElementById('legLine').hidden = err || !state.line;
+      document.getElementById('legTree').hidden = !err;
+      document.getElementById('hint').textContent = T(state.mode === 'game' ? 'hintGame' : err ? 'hintErr' : 'hintPred');
+    }
+    function refresh() { updatePanel(); draw(); drawChart(); }
+
+    // ======================= Игра «Где разрежет следующее дерево?» =======================
+    // Варианты: настоящий порог и два «ложных», где разница ошибок слева и справа меньше половины лучшей,
+    // не ближе 1/8 ширины оси к правильному и друг к другу — чтобы честно отличались на глаз
+    function splitScores(m, k) {
+      var f = m.f, xs = learn.map(function (p) { return f32(p[f]); });
+      var res = learn.map(function (p, i) { return p.y - predict(m, xs[i], k); });
+      var ord = order(xs), n = ord.length, total = 0, sl = 0, out = [];
+      for (var i = 0; i < n; i++) total += res[ord[i]];
+      for (var j = 0; j < n - 1; j++) {
+        sl += res[ord[j]];
+        if (xs[ord[j]] === xs[ord[j + 1]]) continue;
+        var nl = j + 1, nr = n - nl, d = nr * sl - nl * (total - sl);
+        out.push({ t: xs[ord[j]] / 2 + xs[ord[j + 1]] / 2, imp: d * d / (nl * nr) });
+      }
+      return out;
+    }
+    function gameOptions(m, k, rnd) {
+      var F = FEATS[m.f], gap = (F.dom[1] - F.dom[0]) / 8, tree = m.trees[k];
+      var lo = F.dom[0] + gap / 2, hi = F.dom[1] - gap / 2;
+      var pool = MLViz.shuffle(splitScores(m, k).filter(function (s) {
+        return s.imp <= tree.imp / 2 && Math.abs(s.t - tree.t) >= gap && s.t >= lo && s.t <= hi;
+      }), rnd);
+      var opts = [tree.t];
+      for (var i = 0; i < pool.length && opts.length < 3; i++) {
+        if (opts.every(function (t) { return Math.abs(t - pool[i].t) >= gap; })) opts.push(pool[i].t);
+      }
+      return opts.length === 3 ? MLViz.shuffle(opts, rnd) : null;
+    }
+    // Раунд: случайный шаг и число уже выросших деревьев (0–15); порог дерева — не у самого края оси
+    function makeRound(rnd) {
+      for (var tries = 0; tries < 200; tries++) {
+        var lr = LRS[Math.floor(rnd() * 3)], k = Math.floor(rnd() * 16), m = boost(learn, state.f, lr);
+        var F = FEATS[state.f], gap = (F.dom[1] - F.dom[0]) / 8, t = m.trees[k].t;
+        if (t < F.dom[0] + gap / 2 || t > F.dom[1] - gap / 2) continue;
+        var opts = gameOptions(m, k, rnd);
+        if (opts) return { lr: lr, k: k, tree: m.trees[k], opts: opts };
+      }
+      return null;
+    }
+    var saved = null;   // настройки «Исследуй», чтобы вернуть их после игры
+    var quiz = MLViz.quiz({
+      box: document.getElementById('gamePanel'), rounds: 10, myths: true,
+      text: {
+        step: function (q) { var r = q.data.rounds[q.i]; return T('gameStep', { i: q.i + 1, k: r.k, lr: r.lr }); },
+        next: T('next'), finish: T('finish'), finishTitle: T('finish'), again: T('again'),
+        final: function (q) { return T('gameOver', { s: q.score }) + ' ' + T(q.score >= 7 ? 'gameGood' : 'gameMore'); }
+      },
+      start: function (q) {
+        var rounds = [];
+        for (var i = 0; i < 10; i++) rounds.push(makeRound(Math.random));
+        q.data = { rounds: rounds };
+      },
+      round: function (q) {
+        var r = q.data.rounds[q.i], dec = FEATS[state.f].dec;
+        state.game = { tree: r.tree, opts: r.opts, answered: false };
+        state.lr = r.lr; state.n = r.k;
+        q.choices(document.getElementById('guessBtns'), r.opts.map(function (t, i) { return T('opt', { c: 'ABC'[i], t: t.toFixed(dec) }); }),
+          function (i) { return r.opts[i] === r.tree.t; },
+          function (i, ok) {
+            var tr = r.tree;
+            state.game.answered = true;
+            q.answer(ok ? 1 : 0, T(ok ? 'gameRight' : 'gameWrong', { c: 'ABC'[r.opts.indexOf(tr.t)] }) + T('gameWhy', {
+              t: tr.t.toFixed(dec), lr: r.lr,
+              lw: T(tr.l >= 0 ? 'under' : 'over'), l: Math.round(Math.abs(tr.l)),
+              rw: T(tr.r >= 0 ? 'under' : 'over'), r: Math.round(Math.abs(tr.r))
+            }));
+            refresh();
+          });
+        refresh();
+      },
+      onMyth: function () { state.game = null; refresh(); },
+      onEnd: function () { state.game = null; document.getElementById('guessBtns').innerHTML = ''; refresh(); }
+    });
+
+    function setMode(m) {
+      if (m === 'game' && state.mode !== 'game') saved = { lr: state.lr, n: state.n };
+      state.mode = m;
+      MLViz.setPressed(document.getElementById('modes'), function (b) { return b.id === (m === 'explore' ? 'modeExplore' : 'modeGame'); });
+      document.getElementById('gamePanel').hidden = m !== 'game';
+      document.getElementById('explorePanel').hidden = m !== 'explore';
+      ['nBox', 'featBox', 'lrBox'].forEach(function (id) {   // в игре настройки задаёт раунд
+        document.getElementById(id).hidden = m === 'game';
+      });
+      if (m === 'game') quiz.start();
+      else {
+        state.game = null;
+        if (saved) { state.lr = saved.lr; state.n = saved.n; saved = null; }   // после игры — настройки ученика
+        refresh();
+      }
+    }
+
+    // ======================= События =======================
+    document.getElementById('n').addEventListener('input', function (e) { state.n = +e.target.value; refresh(); });
+    document.querySelectorAll('#featBtns button').forEach(function (b) {
+      b.addEventListener('click', function () { state.f = b.dataset.f; refresh(); });
+    });
+    document.querySelectorAll('#lrBtns button').forEach(function (b) {
+      b.addEventListener('click', function () { state.lr = +b.dataset.lr; refresh(); });
+    });
+    document.querySelectorAll('#viewBtns button').forEach(function (b) {
+      b.addEventListener('click', function () { state.view = b.dataset.v; refresh(); });
+    });
+    document.getElementById('showLine').addEventListener('change', function (e) { state.line = e.target.checked; refresh(); });
+    document.getElementById('examBtn').addEventListener('click', function () {
+      if (state.exam) return;   // экзамен — один раз
+      var r = refs(train, test, state.f);
+      state.exam = { f: state.f, lr: state.lr, n: state.n, m: examMae(state.f, state.lr, state.n), lin: r.line, mean: r.mean };
+      refresh();
+    });
+    document.getElementById('modeExplore').addEventListener('click', function () { setMode('explore'); });
+    document.getElementById('modeGame').addEventListener('click', function () { setMode('game'); });
+
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // Для сверки (tools/check_boosting.py): те же деревья и функции, что у графиков, панели, экзамена и игры
+    window.LESSON = {
+      trees: function (f, lr) { var m = boost(learn, f, lr); return { init: m.init, trees: m.trees }; },
+      curves: function (f, lr) { var m = boost(learn, f, lr); return { learn: curve(m, learn), val: curve(m, valSet) }; },
+      exam: function (f, lr) { var out = []; for (var n = 0; n <= NMAX; n++) out.push(examMae(f, lr, n)); return out; },
+      refs: function (f) { return { val: refs(learn, valSet, f), test: refs(train, test, f) }; },
+      // Игра: варианты для шага lr и k деревьев при заданном зерне; разница ошибок у каждого варианта / у лучшего порога
+      game: function (f, lr, k, seed) {
+        var m = boost(learn, f, lr), opts = gameOptions(m, k, MLViz.rng(seed));
+        if (!opts) return null;
+        var sc = splitScores(m, k);
+        return { tree: m.trees[k].t, opts: opts.map(function (t) { return { t: t, ratio: sc.filter(function (s) { return s.t === t; })[0].imp / m.trees[k].imp }; }) };
+      },
+      rounds: function (f, seed) {   // как в начале игры: 10 раундов, все должны собраться
+        var keep = state.f; state.f = f;
+        var rnd = MLViz.rng(seed), out = [];
+        for (var i = 0; i < 10; i++) out.push(makeRound(rnd));
+        state.f = keep;
+        return out.map(function (r) { return r && { lr: r.lr, k: r.k, t: r.tree.t, opts: r.opts }; });
+      }
+    };
+
+    resize();
+    setMode('explore');
+  })();
+  </script>
+</body>
+</html>

@@ -213,7 +213,7 @@
           '<li><b>Если нет интернета.</b> Запусти приложение на своём компьютере: <code>demo.launch()</code> без <code>share</code> откроет его по адресу http://127.0.0.1:7860 — только на этом компьютере (как поставить Python и Gradio — по ссылке ниже). Для защиты сними видео, как приложение работает, или сделай скриншоты.</li>' +
           '<li><b>Защита от глупостей.</b> Пользователь может ввести что угодно. Пределы ползунка как в данных не дают спросить модель о том, чего она не видела.</li>' +
           '</ol>',
-        setupMore: '<b>Глубже.</b> Как запустить такое приложение не в Colab, а на своём компьютере: окружение, <code>requirements.txt</code>, пароль в <code>.env</code> — пошагово на странице <a href="../../setup/index.html">«Свой проект на компьютере»</a>.',
+        setupMore: '<b>Глубже.</b> Как запустить такое приложение не в Colab, а на своём компьютере: окружение, <code>requirements.txt</code>, пароль в <code>.env</code>, модель, сохранённая в файл, — пошагово на странице <a href="../../setup/index.html">«Свой проект на компьютере»</a>.',
         tryTitle: 'Попробуй сам',
         tryBody:
           '<ul>' +
@@ -226,7 +226,21 @@
         mathTitle: 'Для любопытных: формула',
         mathBody:
           '<p>Модель внутри — линейная регрессия из урока 8: <code>масса = a × крыло + b</code>, где a и b подобраны по 273 пингвинам train методом наименьших квадратов. Вне данных формула продолжает работать как прямая — поэтому для крыла 100 мм получается отрицательная масса.</p>' +
-          '<p>Код приложения справа запускается в Colab целиком (сначала <code>!pip install gradio</code>). Слово <code>gr.Interface</code> — это Gradio; слово <code>pipeline</code> из Hugging Face (урок 19) и sklearn <code>Pipeline</code> (урок 10) — другие вещи.</p>',
+          '<p>Код приложения справа запускается в Colab целиком (сначала <code>!pip install gradio</code>). Слово <code>gr.Interface</code> — это Gradio; слово <code>pipeline</code> из Hugging Face (урок 19) и sklearn <code>Pipeline</code> (урок 10) — другие вещи.</p>' +
+          '<p><b>Модель учат один раз, а приложение её загружает.</b> Настоящее приложение не обучает модель при каждом запуске: модель сохраняют в файл (<code>joblib.dump</code>), а приложение загружает готовую (<code>joblib.load</code>) — и отвечает та же модель, которую проверили на test. Загружай файлы моделей только свои или из надёжных мест: при загрузке выполняется то, что записано в файле.</p>' +
+          '<p><code>import joblib<br>' +
+          'from palmerpenguins import load_penguins<br>' +
+          'from sklearn.model_selection import train_test_split<br>' +
+          'from sklearn.linear_model import LinearRegression<br><br>' +
+          'df = load_penguins().drop(columns=[\'sex\']).dropna().reset_index(drop=True)<br>' +
+          'X = df[[\'flipper_length_mm\']]<br>' +
+          'y = df[\'body_mass_g\']<br>' +
+          'X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)<br>' +
+          'model = LinearRegression().fit(X_train, y_train)<br>' +
+          'joblib.dump(model, \'model.joblib\')&nbsp;&nbsp;# сохранили в файл<br><br>' +
+          '# … позже, в приложении — без обучения:<br>' +
+          'loaded = joblib.load(\'model.joblib\')<br>' +
+          'print(round(loaded.predict(X_test[:1])[0]), \'г — тот же ответ, что у model:\', round(model.predict(X_test[:1])[0]))</code></p>',
         teacherTitle: 'Для учителя',
         teacherBody:
           '<p><b>Модель.</b> Линейная регрессия из урока 8: обучена на 273 пингвинах train, масса ≈ 49.85 × крыло − 5816.9. Крылья в train — от 172 до 231 мм; это светлая полоса на графике, где ответам можно верить. Ссылки *.gradio.live и huggingface.co на странице — примеры адресов, приложение здесь работает без интернета.</p>' +

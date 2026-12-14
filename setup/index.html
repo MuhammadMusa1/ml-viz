@@ -78,11 +78,12 @@
 
         folderTitle: 'Что получится',
         folderLead: '<p>Маленький проект «Какой это пингвин?»: модель ближайших соседей (KNN) учится на пингвинах, а приложение Gradio открывает в браузере окно, где можно ввести длину и глубину клюва и получить вид. Это та же модель и то же приложение, что в уроках 5 и 20, только теперь не в Colab, а в папке на твоём компьютере.</p>' +
-          '<p>Код разложен по двум файлам: <code>model.py</code> учит модель, <code>app.py</code> показывает окно и берёт модель из <code>model.py</code> командой <code>import</code> — как будто это библиотека. Остальные файлы — не код, а «паспорт» проекта: какие пакеты нужны, какие секреты и что не отправлять на GitHub.</p>',
+          '<p>Код разложен по двум файлам: <code>model.py</code> учит модель и сохраняет её в файл <code>model.joblib</code>, <code>app.py</code> загружает готовую модель из этого файла и показывает окно. Имя файла модели и список признаков <code>app.py</code> берёт из <code>model.py</code> командой <code>import</code> — как будто это библиотека. Остальные файлы — не код, а «паспорт» проекта: какие пакеты нужны, какие секреты и что не отправлять на GitHub.</p>',
         folderNote: 'Таблицу пингвинов возьми с этого сайта: <a href="../data/penguins.csv">data/penguins.csv</a> (тот же файл читают ноутбуки Colab) и положи в папку <code>data</code> проекта. Файлы с точкой в начале имени (<code>.env</code>, <code>.gitignore</code>) проводник Windows может не показывать — в VS Code они видны.',
         fileFolder: 'папка {name}',
         fileCsv: 'таблица пингвинов: 344 строки',
         fileVenv: 'окружение — появится на шаге 3, руками не трогаем',
+        fileModel: 'обученная модель — появится на шаге 5',
         fileWhat_app: 'приложение: окно в браузере',
         fileWhat_model: 'свой модуль: учит модель',
         fileWhat_req: 'какие пакеты нужны проекту',
@@ -116,26 +117,27 @@
           '<div class="tbl-wrap"><table class="ptab"><thead><tr><th>Ставим (pip install)</th><th>Пишем в коде (import)</th></tr></thead><tbody>' +
           '<tr><td><code>scikit-learn</code></td><td><code>import sklearn</code></td></tr>' +
           '<tr><td><code>python-dotenv</code></td><td><code>from dotenv import load_dotenv</code></td></tr>' +
-          '<tr><td><code>pandas</code>, <code>gradio</code></td><td><code>import pandas</code>, <code>import gradio</code></td></tr>' +
+          '<tr><td><code>pandas</code>, <code>gradio</code>, <code>joblib</code></td><td><code>import pandas</code>, <code>import gradio</code>, <code>import joblib</code></td></tr>' +
           '</tbody></table></div>',
         s4_cmd: 'pip install -r requirements.txt',
-        s4_out: '<p>Пара минут строк <code>Collecting …</code> и <code>Downloading …</code>, в конце — строка <code>Successfully installed …</code> со списком пакетов. Пакетов в ней больше четырёх: pip ставит и то, без чего не работают наши четыре.</p>',
+        s4_out: '<p>Пара минут строк <code>Collecting …</code> и <code>Downloading …</code>, в конце — строка <code>Successfully installed …</code> со списком пакетов. Пакетов в ней больше пяти: pip ставит и то, без чего не работают наши пять.</p>',
         s4_fix: '<p>Нет <code>(.venv)</code> в начале строки — пакеты встанут не в окружение, а в общий Python: вернись к шагу 3. Ошибки соединения — pip нужен интернет (без интернета — см. «Для учителя»).</p>',
-        s5_title: 'Запусти свой модуль',
-        s5_text: '<p><code>model.py</code> можно запустить как программу, а можно взять из другого файла: <code>from model import train</code>. Python ищет <code>model.py</code> в папке запущенной программы — поэтому имя файла без <code>.py</code> и есть имя модуля. Блок <code>if __name__ == "__main__":</code> срабатывает, только когда файл запустили сам по себе, а при <code>import</code> молчит.</p>',
+        s5_title: 'Обучи модель и сохрани её в файл',
+        s5_text: '<p><code>model.py</code> можно запустить как программу, а можно взять из другого файла: <code>from model import train</code>. Python ищет <code>model.py</code> в папке запущенной программы — поэтому имя файла без <code>.py</code> и есть имя модуля. Блок <code>if __name__ == "__main__":</code> срабатывает, только когда файл запустили сам по себе, а при <code>import</code> молчит.</p>' +
+          '<p>В этом блоке модель учится, проверяется на test и <b>сохраняется в файл</b>: <code>joblib.dump(model, MODEL_FILE)</code>. Учить модель при каждом запуске приложения незачем: большие модели учатся часами, а приложение должно отвечать сразу. Поэтому приложение только загружает готовую модель — <code>joblib.load(MODEL_FILE)</code> — и отвечает так же, как модель, которую мы проверили. Загружай файлы моделей только свои или из надёжных мест: при загрузке выполняется то, что записано в файле.</p>',
         s5_cmd: 'python model.py',
-        s5_out: '<pre class="pycode">Верно на test: 67 из 69</pre><p>Это точность (accuracy) — доля верных ответов: 67 из 69 пингвинов, которых модель не видела при обучении. «Ленивая» модель, которая всегда называет самый частый вид, угадала бы 35 из 69 (51%).</p>',
+        s5_out: '<pre class="pycode">Верно на test: 67 из 69\nМодель сохранена: model.joblib</pre><p>Это точность (accuracy) — доля верных ответов: 67 из 69 пингвинов, которых модель не видела при обучении. «Ленивая» модель, которая всегда называет самый частый вид, угадала бы 35 из 69 (51%). В папке проекта появился файл <code>model.joblib</code> — обученная модель.</p>',
         s5_fix: '<p><code>ModuleNotFoundError: No module named \'pandas\'</code> (или про другой пакет) — окружение не включено (нет <code>(.venv)</code>) или пакеты не поставлены: шаги 3 и 4. А если ошибка про <code>pandas</code> вида «module \'pandas\' has no attribute \'read_csv\'» — в папке лежит твой файл <code>pandas.py</code>: Python берёт его вместо библиотеки. Не называй свои файлы как библиотеки.</p>',
         s6_title: 'Спрячь секреты: .env и .gitignore',
         s6_text: '<p>Пароли и ключи API (например, <code>HF_TOKEN</code> или ключ к нейросети) <b>не пишут в коде</b>: код уходит на GitHub, его видят все, а боты собирают оттуда ключи за минуты. Секреты кладут в файл <code>.env</code>, а код читает их через <code>load_dotenv()</code> и <code>os.environ["ИМЯ"]</code>. Чтобы <code>.env</code> не ушёл на GitHub, его имя пишут в <code>.gitignore</code>. Остальным оставляют шаблон <code>.env.example</code> — без значений.</p>',
         s6_cmd: 'git init\ngit status',
-        s6_out: '<p>В списке «Untracked files» есть <code>app.py</code>, <code>model.py</code>, <code>requirements.txt</code>, <code>.env.example</code>, <code>.gitignore</code> и <code>data/</code>, но <b>нет</b> <code>.env</code>, <code>.venv/</code> и <code>__pycache__/</code>.</p>',
+        s6_out: '<p>В списке «Untracked files» есть <code>app.py</code>, <code>model.py</code>, <code>requirements.txt</code>, <code>.env.example</code>, <code>.gitignore</code> и <code>data/</code>, но <b>нет</b> <code>.env</code>, <code>.venv/</code>, <code>__pycache__/</code> и <code>model.joblib</code>.</p>',
         s6_fix: '<p><code>.env</code> в списке есть — проверь, что файл называется именно <code>.gitignore</code> (с точкой, без <code>.txt</code> в конце) и лежит в корне проекта. А если ключ уже ушёл на GitHub, удалить файл мало: он остался в истории коммитов. Ключ надо сразу <b>отозвать</b> на сайте, где его выдали, и сделать новый.</p>',
         s7_title: 'Запусти приложение',
         s7_text: '<p>Если ты не делал шаг 6 — открой <code>.env</code> и впиши свой пароль. Запусти приложение и открой адрес из терминала в браузере. Логин — <code>class</code>, пароль — из <code>.env</code>. Приложение работает, пока открыт терминал; остановить — <b>Ctrl+C</b>.</p>',
         s7_cmd: 'python app.py',
-        s7_out: '<pre class="pycode">Верно на test: 67 из 69\n* Running on local URL:  http://127.0.0.1:7860</pre><p>Адрес 127.0.0.1 — это «этот компьютер»: приложение видно только тебе. Ссылку для других даёт <code>demo.launch(share=True)</code> или Hugging Face Spaces (урок 20).</p>',
-        s7_fix: '<p><code>KeyError: \'APP_PASSWORD\'</code> — нет файла <code>.env</code> или в нём нет этой строки. Так бывает у каждого, кто скачал проект с GitHub: скопируй шаблон (<code>copy .env.example .env</code>) и впиши пароль.</p>',
+        s7_out: '<pre class="pycode">* Running on local URL:  http://127.0.0.1:7860</pre><p>Строки «Верно на test» нет: приложение не учит модель, а загружает готовую из <code>model.joblib</code>. Адрес 127.0.0.1 — это «этот компьютер»: приложение видно только тебе. Ссылку для других даёт <code>demo.launch(share=True)</code> или Hugging Face Spaces (урок 20).</p>',
+        s7_fix: '<p><code>KeyError: \'APP_PASSWORD\'</code> — нет файла <code>.env</code> или в нём нет этой строки. Так бывает у каждого, кто скачал проект с GitHub: скопируй шаблон (<code>copy .env.example .env</code>) и впиши пароль. А <code>FileNotFoundError: [Errno 2] No such file or directory</code> про <code>model.joblib</code> — модели ещё нет: сначала <code>python model.py</code> (шаг 5). После <code>git clone</code> так будет у всех: файл модели на GitHub не отправляем, каждый обучает модель у себя.</p>',
 
         gameTitle: 'Игра: что пошло не так?',
         gameLead: '8 ситуаций, которые случаются у всех в первый раз. В каждой — что написал терминал или что сделал ученик. Выбери причину или что делать. 1 очко за верный ответ; урок засчитан, если верно хотя бы 4.',
@@ -157,7 +159,7 @@
         g3_1: 'import sklearn',
         g3_2: 'scikit-learn',
         gx3: 'В requirements.txt — имена пакетов для pip, а не для import. Пакет называется scikit-learn, а модуль в нём — sklearn. Так же python-dotenv → dotenv.',
-        g4: 'Друг скачал проект с GitHub (git clone), поставил пакеты и запустил app.py:',
+        g4: 'Друг скачал проект с GitHub (git clone), поставил пакеты, обучил модель и запустил app.py:',
         g4_0: 'У друга нет файла .env — его и не должно быть на GitHub. Скопировать .env.example в .env и вписать пароль',
         g4_1: 'Надо вписать пароль прямо в app.py, чтобы у всех работало',
         g4_2: 'Сломался gradio — переустановить пакеты',
@@ -181,22 +183,22 @@
         g8_0: 'requirements.txt и .env.example',
         g8_1: '.env и папку .venv',
         g8_2: 'app.py и model.py',
-        gx8: '.env — секреты, .venv — сотни мегабайт, которые каждый пересоздаст сам командами из шага 3 и 4. А requirements.txt и .env.example как раз нужны другим, чтобы повторить проект.',
+        gx8: '.env — секреты, .venv — сотни мегабайт, которые каждый пересоздаст сам командами из шага 3 и 4. Файл model.joblib тоже не отправляют: каждый получит его командой python model.py. А requirements.txt и .env.example как раз нужны другим, чтобы повторить проект.',
         scoreLabel: 'Верных ответов', scoreOf: 'из {n}',
         winGood: 'Ты знаешь, что делать с самыми частыми ошибками. Теперь собери проект по шагам — у себя.',
         winMore: 'Перечитай «Если не так» у шагов 3, 5 и 6 — там почти все ответы — и сыграй ещё.',
 
         howTitle: 'Как это работает',
         howBody: '<ol>' +
-          '<li><b>Код делят на модули.</b> Каждый файл <code>.py</code> — модуль; <code>from model import train</code> берёт функцию из своего файла так же, как из библиотеки.</li>' +
+          '<li><b>Код делят на модули, модель учат один раз.</b> Каждый файл <code>.py</code> — модуль; <code>from model import FEATURES, MODEL_FILE</code> берёт имена из своего файла так же, как из библиотеки. <code>model.py</code> сохраняет обученную модель в файл (<code>joblib.dump</code>), <code>app.py</code> загружает её (<code>joblib.load</code>).</li>' +
           '<li><b>У проекта своё окружение.</b> <code>python -m venv .venv</code> делает отдельный Python, а <code>pip install</code> ставит пакеты только в него.</li>' +
           '<li><b>Рецепт записан.</b> В <code>requirements.txt</code> — что поставить. Точные версии записывает <code>pip freeze &gt; requirements.txt</code>: тогда у друга будет то же, что у тебя.</li>' +
           '<li><b>Секреты отдельно от кода.</b> Пароли и ключи — в <code>.env</code>, код читает их из <code>os.environ</code>, <code>.gitignore</code> не пускает <code>.env</code> и <code>.venv</code> на GitHub.</li>' +
-          '<li><b>Повторить проект на другом компьютере</b> — пять команд: <code>git clone …</code> → <code>python -m venv .venv</code> → <code>.venv\\Scripts\\activate</code> → <code>pip install -r requirements.txt</code> → <code>copy .env.example .env</code> (и вписать свои секреты).</li>' +
+          '<li><b>Повторить проект на другом компьютере</b> — шесть команд: <code>git clone …</code> → <code>python -m venv .venv</code> → <code>.venv\\Scripts\\activate</code> → <code>pip install -r requirements.txt</code> → <code>copy .env.example .env</code> (и вписать свои секреты) → <code>python model.py</code> (обучить и сохранить модель).</li>' +
           '</ol>',
         tryTitle: 'Попробуй сам',
         tryBody: '<ol>' +
-          '<li>Запусти <code>python model.py</code> и <code>python app.py</code>. Почему строка «Верно на test» напечаталась в обоих случаях, а окно Gradio — только во втором?</li>' +
+          '<li>Запусти <code>python model.py</code>, потом <code>python app.py</code>. Почему строка «Верно на test» напечаталась только в первый раз, а окно Gradio — только во второй?</li>' +
           '<li>Временно переименуй <code>model.py</code> в <code>my_model.py</code> и запусти <code>app.py</code>. Что сломалось и какую строку в <code>app.py</code> нужно поменять?</li>' +
           '<li>Выключи окружение командой <code>deactivate</code> и снова запусти <code>python model.py</code>. Что изменилось и почему?</li>' +
           '<li>Набери <code>pip freeze</code>. Чем этот список отличается от твоего <code>requirements.txt</code> и когда полезнее каждый из них?</li>' +
@@ -210,16 +212,17 @@
           '<p class="qa-title">Вопросы для обсуждения — с ответами</p><ol class="qa">' +
           '<li>Зачем отдельное окружение, если можно поставить всё в общий Python? <span class="ans">Разным проектам нужны разные версии пакетов; в окружении они не мешают друг другу, а сломанное окружение удаляют и создают заново за минуту.</span> <span class="err">Ошибаются: думают, что окружение нужно «для скорости» или «для безопасности от вирусов».</span></li>' +
           '<li>Почему ключ, который был на GitHub пять минут, уже нельзя использовать? <span class="ans">Git хранит историю, а боты постоянно сканируют публичные репозитории; удаление файла не стирает старый коммит.</span> <span class="err">Ошибаются: «я же удалил» или «репозиторий никто не смотрит».</span></li>' +
+          '<li>Зачем сохранять модель в файл, если можно учить её при каждом запуске приложения? <span class="ans">Большие модели учатся часами, а приложение должно отвечать сразу. И отвечает та самая модель, которую проверили на test, а не новая.</span> <span class="err">Ошибаются: отправляют model.joblib на GitHub вместе с кодом или загружают чужие файлы моделей из интернета — при загрузке выполняется то, что в них записано.</span></li>' +
           '<li>Чем <code>.env.example</code> отличается от <code>.env</code>? <span class="ans">Те же имена переменных, но без значений; он уходит на GitHub и подсказывает, какие секреты нужны проекту.</span> <span class="err">Ошибаются: кладут в .env.example настоящий ключ «для примера».</span></li>' +
           '</ol>' +
           '<p class="qa-title">Ответы к «Попробуй сам»</p><ol class="qa">' +
-          '<li><span class="ans">app.py импортирует model.py и вызывает train() — она печатает строку. Окно поднимает только app.py, а блок if __name__ == "__main__" в model.py при import не выполняется.</span> <span class="err">Ошибаются: думают, что import запускает весь файл вместе с блоком __main__.</span></li>' +
-          '<li><span class="ans">ModuleNotFoundError: No module named \'model\'. Имя модуля — это имя файла: строку нужно поменять на from my_model import FEATURES, train.</span> <span class="err">Ошибаются: ищут ошибку в самом model.py или переустанавливают пакеты.</span></li>' +
+          '<li><span class="ans">model.py учит модель, печатает результат на test и сохраняет модель в model.joblib. app.py берёт из model.py только имена FEATURES и MODEL_FILE и загружает готовую модель: train() он не вызывает, а блок if __name__ == "__main__" в model.py при import не выполняется. Окно поднимает только app.py.</span> <span class="err">Ошибаются: думают, что import запускает весь файл вместе с блоком __main__ и модель учится заново.</span></li>' +
+          '<li><span class="ans">ModuleNotFoundError: No module named \'model\'. Имя модуля — это имя файла: строку нужно поменять на from my_model import FEATURES, MODEL_FILE.</span> <span class="err">Ошибаются: ищут ошибку в самом model.py или переустанавливают пакеты.</span></li>' +
           '<li><span class="ans">Появится ModuleNotFoundError про pandas (первый пакет, который импортирует model.py): без окружения работает общий Python, а пакеты стоят только в .venv. Исключение — если их когда-то ставили и в общий Python.</span> <span class="err">Ошибаются: решают, что pip install «слетел», и ставят пакеты в общий Python.</span></li>' +
           '<li><span class="ans">pip freeze — все пакеты окружения с точными версиями (и зависимости наших четырёх). Короткий список удобно читать и писать руками; freeze — чтобы через год собрать ровно то же самое.</span> <span class="err">Ошибаются: считают лишние строки во freeze мусором и удаляют их.</span></li>' +
           '<li><span class="ans">KeyError: \'APP_PASSWORD\'. Помогает шаблон .env.example на GitHub и строчка в README: «скопируй .env.example в .env и впиши пароль».</span> <span class="err">Ошибаются: выкладывают .env «чтобы у всех работало».</span></li>' +
           '</ol>' +
-          '<details class="dev"><summary>Для разработчика</summary><p>Проект из блока «Что получится» собирает и запускает <code>tools/check_setup.py</code>: число верных ответов на test, ответы приложения, адрес Gradio, ошибки без .env и без пакетов, .gitignore через <code>git check-ignore</code>, сообщения русской Windows. Файлы проекта — JSON между метками <code>data:start</code> / <code>data:end</code> в этой странице.</p></details>',
+          '<details class="dev"><summary>Для разработчика</summary><p>Проект из блока «Что получится» собирает и запускает <code>tools/check_setup.py</code>: число верных ответов на test, сохранение модели в model.joblib и ответы приложения с загруженной моделью, ошибку без model.joblib, адрес Gradio, ошибки без .env и без пакетов, .gitignore через <code>git check-ignore</code>, сообщения русской Windows. Файлы проекта — JSON между метками <code>data:start</code> / <code>data:end</code> в этой странице.</p></details>',
         footer: 'Сайт работает офлайн. Для pip install и git push нужен интернет.'
       }
     };
@@ -235,15 +238,15 @@
  "files": [
   [
    "app.py",
-   "\"\"\"Приложение: окно в браузере, где можно спросить модель.\"\"\"\nimport os\n\nimport gradio as gr\nimport pandas as pd\nfrom dotenv import load_dotenv\n\nfrom model import FEATURES, train  # свой файл model.py из этой же папки\n\nload_dotenv()  # читает файл .env и кладёт значения в os.environ\nmodel = train()\n\n\ndef guess(bill_length, bill_depth):\n    X = pd.DataFrame([[bill_length, bill_depth]], columns=FEATURES)\n    return model.predict(X)[0]\n\n\ndemo = gr.Interface(\n    guess,\n    [gr.Number(label=\"Длина клюва, мм\"), gr.Number(label=\"Глубина клюва, мм\")],\n    gr.Textbox(label=\"Вид пингвина\"),\n)\n\nif __name__ == \"__main__\":\n    # Пароль — из .env, а не в коде: код уйдёт на GitHub, .env — нет\n    demo.launch(auth=(\"class\", os.environ[\"APP_PASSWORD\"]))\n"
+   "\"\"\"Приложение: окно в браузере, где можно спросить модель.\"\"\"\nimport os\n\nimport gradio as gr\nimport joblib\nimport pandas as pd\nfrom dotenv import load_dotenv\n\nfrom model import FEATURES, MODEL_FILE  # свой файл model.py из этой же папки\n\nload_dotenv()  # читает файл .env и кладёт значения в os.environ\n# Модель уже обучена и сохранена командой python model.py — здесь только загружаем её:\n# приложение стартует за секунду и не учится заново при каждом запуске\nmodel = joblib.load(MODEL_FILE)\n\n\ndef guess(bill_length, bill_depth):\n    X = pd.DataFrame([[bill_length, bill_depth]], columns=FEATURES)\n    return model.predict(X)[0]\n\n\ndemo = gr.Interface(\n    guess,\n    [gr.Number(label=\"Длина клюва, мм\"), gr.Number(label=\"Глубина клюва, мм\")],\n    gr.Textbox(label=\"Вид пингвина\"),\n)\n\nif __name__ == \"__main__\":\n    # Пароль — из .env, а не в коде: код уйдёт на GitHub, .env — нет\n    demo.launch(auth=(\"class\", os.environ[\"APP_PASSWORD\"]))\n"
   ],
   [
    "model.py",
-   "\"\"\"Модель: учится на пингвинах и говорит, какой это вид.\"\"\"\nfrom pathlib import Path\n\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n# Путь от самого файла model.py: так данные найдутся,\n# из какой бы папки ни запустили программу\nDATA = Path(__file__).parent / \"data\" / \"penguins.csv\"\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\"]\n\n\ndef train():\n    df = pd.read_csv(DATA).drop(columns=[\"sex\"]).dropna()\n    X, y = df[FEATURES], df[\"species\"]\n    X_train, X_test, y_train, y_test = train_test_split(\n        X, y, test_size=0.2, random_state=42)\n    # K = 5 выбран заранее, test смотрим один раз\n    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))\n    model.fit(X_train, y_train)\n    right = (model.predict(X_test) == y_test).sum()\n    print(f\"Верно на test: {right} из {len(y_test)}\")\n    return model\n\n\n# Запустили сам файл (python model.py) — учим и печатаем результат.\n# Импортировали (from model import train) — этот блок не выполняется\nif __name__ == \"__main__\":\n    train()\n"
+   "\"\"\"Модель: учится на пингвинах, сохраняется в файл и говорит, какой это вид.\"\"\"\nfrom pathlib import Path\n\nimport pandas as pd\nimport joblib\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n# Путь от самого файла model.py: так данные найдутся,\n# из какой бы папки ни запустили программу\nDATA = Path(__file__).parent / \"data\" / \"penguins.csv\"\n# Сюда сохраняем обученную модель\nMODEL_FILE = Path(__file__).parent / \"model.joblib\"\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\"]\n\n\ndef train():\n    df = pd.read_csv(DATA).drop(columns=[\"sex\"]).dropna()\n    X, y = df[FEATURES], df[\"species\"]\n    X_train, X_test, y_train, y_test = train_test_split(\n        X, y, test_size=0.2, random_state=42)\n    # K = 5 выбран заранее, test смотрим один раз\n    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))\n    model.fit(X_train, y_train)\n    right = (model.predict(X_test) == y_test).sum()\n    print(f\"Верно на test: {right} из {len(y_test)}\")\n    return model\n\n\n# Запустили сам файл (python model.py) — учим, проверяем и сохраняем модель в файл.\n# Импортировали (from model import ...) — этот блок не выполняется\nif __name__ == \"__main__\":\n    model = train()\n    joblib.dump(model, MODEL_FILE)\n    print(f\"Модель сохранена: {MODEL_FILE.name}\")\n"
   ],
   [
    "requirements.txt",
-   "scikit-learn\npandas\ngradio\npython-dotenv\n"
+   "scikit-learn\npandas\ngradio\npython-dotenv\njoblib\n"
   ],
   [
    ".env",
@@ -255,7 +258,7 @@
   ],
   [
    ".gitignore",
-   "# Секреты\n.env\n# Окружение: пересоздаётся командой pip install -r requirements.txt\n.venv/\n# Кеш Python: появляется сам после import\n__pycache__/\n"
+   "# Секреты\n.env\n# Окружение: пересоздаётся командой pip install -r requirements.txt\n.venv/\n# Кеш Python: появляется сам после import\n__pycache__/\n# Обученная модель: каждый получает её командой python model.py\nmodel.joblib\n"
   ]
  ]
 }/* data:end */;
@@ -268,7 +271,8 @@
       return card(f[0], T('fileWhat_' + WHAT[f[0]]), py ? text.split('\n').map(MLPyTasks.hl).join('\n') : esc(text), py);
     }).join('') +
       card(T('fileFolder', { name: 'data/' }), '', esc('penguins.csv') + '   # ' + T('fileCsv')) +
-      card(T('fileFolder', { name: '.venv/' }), '', '# ' + T('fileVenv'));
+      card(T('fileFolder', { name: '.venv/' }), '', '# ' + T('fileVenv')) +
+      card('model.joblib', '', '# ' + T('fileModel'));
 
     // ======================= Шаги =======================
     var NSTEPS = 7;
@@ -289,7 +293,7 @@
       { term: 'C:\\projects\\penguin-app>python --version\n"python" не является внутренней или внешней\nкомандой, исполняемой программой или пакетным файлом.', right: 0 },
       { term: 'C:\\projects\\penguin-app>python model.py\nTraceback (most recent call last):\n  File "C:\\projects\\penguin-app\\model.py", line 4, in <module>\n    import pandas as pd\nModuleNotFoundError: No module named \'pandas\'', right: 1 },
       { term: 'from sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier', right: 2 },
-      { term: '(.venv) C:\\friend\\penguin-app>python app.py\nВерно на test: 67 из 69\nTraceback (most recent call last):\n  File "C:\\friend\\penguin-app\\app.py", line 27, in <module>\n    demo.launch(auth=("class", os.environ["APP_PASSWORD"]))\n…\nKeyError: \'APP_PASSWORD\'', right: 0 },
+      { term: '(.venv) C:\\friend\\penguin-app>python model.py\nВерно на test: 67 из 69\nМодель сохранена: model.joblib\n\n(.venv) C:\\friend\\penguin-app>python app.py\nTraceback (most recent call last):\n  File "C:\\friend\\penguin-app\\app.py", line 30, in <module>\n    demo.launch(auth=("class", os.environ["APP_PASSWORD"]))\n…\nKeyError: \'APP_PASSWORD\'', right: 0 },
       { term: 'PS C:\\projects\\penguin-app> .venv\\Scripts\\activate\n.venv\\Scripts\\activate : Невозможно загрузить файл\nC:\\projects\\penguin-app\\.venv\\Scripts\\Activate.ps1,\nтак как выполнение сценариев отключено в этой системе.', right: 1 },
       { term: 'git add .env\ngit commit -m "проект"\ngit push\ngit rm .env\ngit commit -m "убрал ключ"\ngit push', right: 2 },
       { term: '(.venv) C:\\projects\\penguin-app>python model.py\n…\nAttributeError: module \'pandas\' has no attribute \'read_csv\'', right: 0 },
