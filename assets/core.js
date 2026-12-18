@@ -199,10 +199,29 @@
   function markDone(id) {
     if (!id || isProjector()) return;
     var d = doneList();
-    if (d.indexOf(id) === -1) { d.push(id); try { localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) {} }
+    if (d.indexOf(id) === -1) { d.push(id); try { localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) {} count('done/' + id, true); }
     updateDoneNote();
   }
   function resetDone() { try { localStorage.removeItem(DONE_KEY); } catch (e) {} }
+
+  // ---------- Счётчик посещений (GoatCounter) ----------
+  // Только на опубликованном сайте (github.io): с флешки (file://) и с localhost запросов нет — офлайн ничего не ломается.
+  // Без чужого JavaScript и cookies: одна невидимая картинка с адресом страницы. Имён, ответов и прогресса ученика не шлём.
+  // Пустое имя — счётчик выключен.
+  var STATS = 'mlviz';   // имя сайта на goatcounter.com: https://<STATS>.goatcounter.com
+  function statsOn() {
+    if (!STATS || !/\.github\.io$/.test(location.hostname)) return false;
+    return navigator.doNotTrack !== '1' && window.doNotTrack !== '1';   // запрет на отслеживание уважаем
+  }
+  // path — адрес страницы или событие ('done/knn' — урок пройден); event — это событие, а не посещение
+  function count(path, event) {
+    if (!statsOn()) return;
+    var q = 'p=' + encodeURIComponent(path) + (event ? '&e=true' : '&t=' + encodeURIComponent(document.title)) +
+      (!event && document.referrer ? '&r=' + encodeURIComponent(document.referrer) : '') + '&rnd=' + Math.random().toString(36).slice(2);
+    new Image().src = 'https://' + STATS + '.goatcounter.com/count?' + q;
+  }
+  // Адрес без имени репозитория (/ml-viz/viz/knn/ → /viz/knn/) и с ?lesson / ?from: разминки различаются по ?lesson
+  if (statsOn()) count(location.pathname.replace(/^\/ml-viz/, '') + location.search);
   // Общий компьютер в классе (C11): всё, что оставил ученик, — отметки, маршрут из теста, питч, README, чек-лист,
   // дорога, последняя разминка. Язык и режим проектора — настройки класса, их не трогаем
   var KEEP_KEYS = ['mlviz.lang', PROJ_KEY];
