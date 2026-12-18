@@ -220,8 +220,12 @@
       (!event && document.referrer ? '&r=' + encodeURIComponent(document.referrer) : '') + '&rnd=' + Math.random().toString(36).slice(2);
     new Image().src = 'https://' + STATS + '.goatcounter.com/count?' + q;
   }
-  // Адрес без имени репозитория (/ml-viz/viz/knn/ → /viz/knn/) и с ?lesson / ?from: разминки различаются по ?lesson
-  if (statsOn()) count(location.pathname.replace(/^\/ml-viz/, '') + location.search);
+  // Адрес без имени репозитория (/ml-viz/viz/knn/ → /viz/knn/). Из ?… оставляем только ?lesson=N — по нему различаются
+  // разминки; ?from=knn и прочее одну страницу на несколько строк статистики не дробят
+  if (statsOn()) {
+    var les = location.search.match(/[?&]lesson=(\d+)/);
+    count(location.pathname.replace(/^\/ml-viz/, '') + (les ? '?lesson=' + les[1] : ''));
+  }
   // Общий компьютер в классе (C11): всё, что оставил ученик, — отметки, маршрут из теста, питч, README, чек-лист,
   // дорога, последняя разминка. Язык и режим проектора — настройки класса, их не трогаем
   var KEEP_KEYS = ['mlviz.lang', PROJ_KEY];
