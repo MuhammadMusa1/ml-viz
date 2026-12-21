@@ -1,0 +1,151 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Lato;src:url('../../../assets/fonts/lato-normal.woff2');font-weight:400}
+@font-face{font-family:Lato;src:url('../../../assets/fonts/lato-bold.woff2');font-weight:700}
+html,body{margin:0;background:#17132E}canvas{display:block;width:1920px;height:1080px}
+</style></head><body><canvas id="cv"></canvas>
+<script src="lib.js"></script>
+<script>
+// Ролик 1. Компьютер — это кухня: повар = процессор, стол = память, холодильник = диск
+var DURATION = 57;
+var CW = 200, CH = 112;
+var SHELF = [296, 446, 596], FX = 1480;          // полки холодильника (верх карточки), левый край карточки
+var SLOT = [625, 860, 1095], SY = 486;           // места на столе
+
+// Карточка файла: название и строки «текста»; новые строки — акцентом
+function card(label, x, y, o) {
+  o = o || {}; var a = o.alpha == null ? 1 : o.alpha; if (a <= 0) return;
+  var s = o.scale == null ? 1 : o.scale, cx = x + CW / 2, cy = y + CH / 2;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy);
+  box(x, y, CW, CH, { fill: C.paper, r: 12 });
+  text(label, x + 16, y + 40, { px: 30, bold: true, color: C.ink });
+  (o.lines || []).forEach(function (l, i) {
+    var w = (l.w || 1) * (CW - 32);
+    ctx.fillStyle = l.c || '#B9B2A0'; ctx.fillRect(x + 16, y + 58 + i * 15, w, 8);
+  });
+  ctx.restore();
+}
+function fly(x0, y0, x1, y1, k) { return [lerp(x0, x1, ease(k)), lerp(y0, y1, ease(k)) - Math.sin(Math.PI * clamp(k, 0, 1)) * 140]; }
+function label2(cx, a, big, small) {
+  text(big, cx, 845, { px: 58, bold: true, color: C.accT, align: 'center', alpha: a });
+  text(small, cx, 900, { px: 40, color: C.t3, align: 'center', alpha: a });
+}
+
+function chef(cx, a, work, t) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  box(cx - 115, 540, 230, 225, { fill: C.s3, stroke: C.line2, lw: 4, r: 40 });           // фартук
+  box(cx - 60, 600, 120, 90, { fill: C.s2, r: 14 });                                     // карман
+  ctx.fillStyle = C.paper; ctx.beginPath(); ctx.arc(cx, 455, 72, 0, 7); ctx.fill();      // голова
+  ctx.fillStyle = C.ink; [-24, 24].forEach(function (d) { ctx.beginPath(); ctx.arc(cx + d, 450, 8, 0, 7); ctx.fill(); });
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, 468, 26, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  ctx.fillStyle = C.t1; ctx.fillRect(cx - 62, 330, 124, 62);                             // колпак
+  [[-46, 330, 42], [0, 300, 50], [46, 330, 42]].forEach(function (c) { ctx.beginPath(); ctx.arc(cx + c[0], c[1], c[2], 0, 7); ctx.fill(); });
+  if (work > 0) {                                                                        // «считает»: вращающиеся дуги
+    ctx.globalAlpha *= work; ctx.strokeStyle = C.acc; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    for (var i = 0; i < 3; i++) {
+      var st = t * 4 + i * 2.094;
+      ctx.beginPath(); ctx.arc(cx, 440, 165, st, st + 1.1); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function table(a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  box(600, 600, 720, 34, { fill: C.line2, r: 8 });
+  ctx.fillStyle = C.line; ctx.fillRect(640, 634, 30, 130); ctx.fillRect(1250, 634, 30, 130);
+  ctx.restore();
+}
+function fridge(a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  box(1430, 250, 300, 515, { fill: C.s2, stroke: C.line2, lw: 4, r: 26 });
+  box(1455, 275, 250, 465, { fill: '#0F0C21', r: 14 });
+  ctx.fillStyle = C.line2; SHELF.forEach(function (y) { ctx.fillRect(1462, y + CH + 4, 236, 6); });
+  box(1742, 420, 16, 120, { fill: C.line2, r: 8 });
+  ctx.restore();
+}
+
+var L2 = [{ w: 0.9 }, { w: 0.6 }], L3 = [{ w: 0.9 }, { w: 0.6 }, { w: 0.75, c: C.acc }];
+
+function draw(t) {
+  clear();
+  titleCard(t, 0, 4, 'Урок 0 · Как устроен компьютер', 'Компьютер — это кухня', 'Где компьютер держит то, с чем работает');
+  var off = seg(t, 41, 42.2);                 // выключение
+  var dim = 1 - seg(t, 46.8, 47.6);    // итог поверх сцены
+  ctx.save(); ctx.globalAlpha = dim;
+
+  var aC = seg(t, 4.2, 5), aT = seg(t, 8, 8.8), aF = seg(t, 11.8, 12.6);
+  var work = win(t, 20.4, 24.2, 0.4) + win(t, 28, 30.6, 0.3);
+  chef(380, aC, work * (1 - off), t);
+  label2(380, aC, 'Повар', 'процессор');
+  table(aT); label2(960, aT, 'Стол', 'оперативная память');
+  fridge(aF); label2(1580, aF, 'Холодильник', 'диск');
+
+  // Холодильник: файлы лежат всегда, сочинение обновляется после Ctrl+S
+  var saved = t >= 34.6;
+  card('Сочинение', FX, SHELF[0], { alpha: aF, lines: saved ? L3 : L2 });
+  card('Игра', FX, SHELF[1], { alpha: aF, lines: [{ w: 0.8 }, { w: 0.5 }] });
+  card('Музыка', FX, SHELF[2], { alpha: aF, lines: [{ w: 0.7 }, { w: 0.85 }] });
+
+  var gone = 1 - seg(t, 42, 43.4);            // при выключении стол пустеет
+  // Открыли игру: копия едет на стол
+  var kG = (t - 16.6) / 2;
+  if (kG > 0) { var p = fly(FX, SHELF[1], SLOT[0], SY, kG); card('Игра', p[0], p[1], { alpha: gone, lines: [{ w: 0.8 }, { w: 0.5 }] }); }
+  // Открыли сочинение, дописали строку
+  var kS = (t - 24.6) / 2;
+  if (kS > 0) {
+    var q = fly(FX, SHELF[0], SLOT[1], SY, kS), grow = seg(t, 28.4, 30);
+    var lines = grow > 0 ? [{ w: 0.9 }, { w: 0.6 }, { w: 0.75 * grow, c: C.acc }] : L2;
+    card('Сочинение', q[0], q[1], { alpha: gone, lines: lines });
+  }
+  // Ctrl+S: копия со стола в холодильник
+  var kC = (t - 32.8) / 1.8;
+  if (kC > 0 && kC < 1) { var c2 = fly(SLOT[1], SY, FX, SHELF[0], kC); card('Сочинение', c2[0], c2[1], { lines: L3 }); }
+  var ks = win(t, 32, 36.4, 0.3);
+  if (ks > 0) tag('Ctrl + S', 640, 395, { px: 40, alpha: ks, fill: C.acc, color: C.accInk });
+  // Рисунок: появился на столе и не сохранён
+  var aR = seg(t, 37, 37.7);
+  if (aR > 0) card('Рисунок', SLOT[2], SY, { alpha: aR * gone, scale: 0.6 + 0.4 * aR, lines: [{ w: 0.5, c: C.ad }, { w: 0.8, c: C.ge }] });
+  var lost = seg(t, 43, 43.8) * (1 - seg(t, 46.6, 47.4));
+  if (lost > 0) {
+    box(SLOT[2], SY, CW, CH, { stroke: C.muted, dash: [10, 8], r: 12, alpha: lost });
+    text('пропал', SLOT[2] + CW / 2, SY + CH / 2 + 2, { px: 32, color: C.t3, align: 'center', base: 'middle', alpha: lost });
+  }
+  // Выключено: бирка сверху
+  var ao = win(t, 41, 46.8, 0.4);
+  if (ao > 0) {
+    ctx.save(); ctx.globalAlpha = ao; ctx.strokeStyle = C.t1; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(760, 150, 30, -1.1, 4.25); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(760, 108); ctx.lineTo(760, 148); ctx.stroke(); ctx.restore();
+    text('Компьютер выключен', 815, 150, { px: 52, bold: true, color: C.t1, base: 'middle', alpha: ao });
+  }
+  ctx.restore();
+
+  captions(t, [
+    [4.4, 8, 'Процессор — повар: считает и выполняет команды'],
+    [8.2, 11.8, 'Оперативная память — стол: то, с чем работаем сейчас'],
+    [12, 16.2, 'Диск — холодильник: хранит файлы надолго'],
+    [16.4, 20.3, 'Открыли игру — её копия переехала на стол'],
+    [20.5, 24.3, 'Повар работает только с тем, что лежит на столе'],
+    [24.5, 28.1, 'Открыли сочинение — оно тоже легло на стол'],
+    [28.3, 31.9, 'Дописали абзац. Новый текст пока только на столе'],
+    [32.1, 36.6, 'Ctrl + S — свежая копия ушла в холодильник'],
+    [36.8, 40.8, 'Нарисовали рисунок, но не сохранили'],
+    [41.2, 46.6, 'Стол пустой, рисунок пропал. Сочинение — в холодильнике']
+  ]);
+
+  // Итог
+  var aS = seg(t, 47.4, 48.4); if (aS <= 0) return;
+  text('Запомним', W / 2, 250, { px: 64, bold: true, color: C.t1, align: 'center', alpha: aS });
+  [['Процессор', 'повар', 'делает прямо сейчас'],
+   ['Оперативная память', 'стол', 'пока компьютер включён'],
+   ['Диск', 'холодильник', 'надолго, даже без электричества']].forEach(function (r, i) {
+    var a = aS * seg(t, 48 + i * 0.9, 48.8 + i * 0.9), y = 320 + i * 180;
+    box(360, y, 1200, 155, { fill: C.s2, r: 20, alpha: a });
+    var x = 410; text(r[0], x, y + 66, { px: 52, bold: true, color: C.t1, alpha: a });
+    text(' = ' + r[1], x + tw(r[0], 52, true), y + 66, { px: 52, bold: true, color: C.accT, alpha: a });
+    text(r[2], x, y + 122, { px: 40, color: C.t3, alpha: a });
+  });
+}
+</script></body></html>

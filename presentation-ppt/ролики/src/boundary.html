@@ -1,0 +1,176 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Lato;src:url('../../../assets/fonts/lato-normal.woff2');font-weight:400}
+@font-face{font-family:Lato;src:url('../../../assets/fonts/lato-bold.woff2');font-weight:700}
+html,body{margin:0;background:#17132E}canvas{display:block;width:1920px;height:1080px}
+</style></head><body><canvas id="cv"></canvas>
+<script src="../../../data/penguins.js"></script>
+<script src="lib.js"></script>
+<script>
+// Ролик 3. Как компьютер ищет границу: настоящие пингвины, расчёт как на странице урока 1
+var DURATION = 62.5;
+var SPC = { Adelie: C.ad, Chinstrap: C.ch, Gentoo: C.ge };
+var all = PENGUINS.rows.map(function (r) { return { sp: r[0], g: r[0] === 'Gentoo', v: r[4], test: r[6] === 1, pos: r[7] }; });
+var byPos = function (a, b) { return a.pos - b.pos; };
+var train = all.filter(function (p) { return !p.test; }).sort(byPos);
+var test = all.filter(function (p) { return p.test; }).sort(byPos);
+// Одно правило «если…, то…», как DecisionTreeClassifier(max_depth=1) (копия fitRule со страницы урока 1)
+function gini(a, b) { var n = a + b; return n ? 1 - (a * a + b * b) / (n * n) : 0; }
+function fitRule(pts) {
+  var yes = pts.filter(function (p) { return p.g; }).length, no = pts.length - yes;
+  if (!yes || !no) return { leaf: true, g: yes > 0 };
+  var s = pts.map(function (p) { return { v: Math.fround(p.v), g: p.g }; }).sort(function (a, b) { return a.v - b.v; });
+  var best = -Infinity, rule = null, lY = 0, lN = 0;
+  for (var i = 0; i < s.length - 1; i++) {
+    if (s[i].g) lY++; else lN++;
+    if (s[i + 1].v <= s[i].v + 1e-7) continue;
+    var rY = yes - lY, rN = no - lN, sc = -(rY + rN) * gini(rN, rY) - (lY + lN) * gini(lN, lY);
+    if (sc > best) { best = sc; var thr = s[i].v / 2 + s[i + 1].v / 2; if (thr === s[i + 1].v) thr = s[i].v;
+      rule = { leaf: false, thr: thr, left: lY > lN, right: rY > rN }; }
+  }
+  return rule || { leaf: true, g: yes > no };
+}
+function predict(r, v) { return r.leaf ? r.g : (Math.fround(v) <= r.thr ? r.left : r.right); }
+var RULES = []; for (var n = 0; n <= train.length; n++) RULES.push(fitRule(train.slice(0, n)));
+var FINAL = RULES[train.length];
+var RIGHT = test.filter(function (p) { return predict(FINAL, p.v) === p.g; }).length;
+var LAZY = test.filter(function (p) { return !p.g; }).length;
+var WRONG = test.filter(function (p) { return predict(FINAL, p.v) !== p.g; });
+
+// Когда появляется каждый пингвин: первые медленно (там вся история), потом быстрее
+var ARR = [];
+train.forEach(function (p, i) {
+  var k = i + 1, t;
+  if (k <= 8) t = 6.8 + 0.75 * (k - 1);
+  else t = { 9: 15.5, 10: 19.6, 11: 20.2, 12: 20.8, 13: 21.6, 14: 23.4 }[k] ||
+           26.5 + 12.5 * Math.pow((k - 14) / (train.length - 14), 1 / 1.6);
+  ARR.push(t);
+});
+function nAt(t) { var n = 0; while (n < ARR.length && ARR[n] <= t) n++; return n; }
+
+// Разметка: стопки по 2 мм, по два пингвина в ряд
+var LO = 170, HI = 234, X0 = 160, X1 = 1760, BIN = 2, D = 24;
+function sx(v) { return X0 + (v - LO) / (HI - LO) * (X1 - X0); }
+var TB = 640, EB = 905;      // низ стопок учёбы и экзамена
+function place(list) {
+  var h = {};
+  return list.map(function (p) {
+    var b = Math.floor((p.v - LO) / BIN), k = h[b] || 0; h[b] = k + 1;
+    return { p: p, x: sx(LO + b * BIN) + 1 + (k % 2) * D + D / 2, dy: Math.floor(k / 2) * D + D / 2 };
+  });
+}
+var TP = place(train), EP = place(test);
+function dot(x, y, col, a, ring) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.arc(x, y, D / 2 - 2, 0, 7);
+  if (ring) { ctx.lineWidth = 4; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(x, y, D / 2 - 4, 0, 7); ctx.stroke(); }
+  else { ctx.fillStyle = col; ctx.fill(); }
+  ctx.restore();
+}
+// Граница плавно доезжает до нового места: среднее по последним 0.3 с
+function thrAt(t) {
+  var s = 0, c = 0;
+  for (var j = 0; j < 10; j++) { var r = RULES[nAt(t - j * 0.03)]; if (!r.leaf) { s += r.thr; c++; } }
+  return c ? s / c : null;
+}
+
+function draw(t) {
+  clear();
+  titleCard(t, 0, 4.5, 'Урок 1 · Что такое машинное обучение', 'Как компьютер ищет границу', 'Gentoo или нет? Смотрим только на длину крыла');
+  var chart = seg(t, 4.6, 5.4) * (1 - seg(t, 50.5, 51.3));
+  if (chart > 0) drawChart(t, chart);
+  drawRest(t);
+}
+function drawChart(t, chart) {
+  ctx.save(); ctx.globalAlpha = chart;
+  var exam = seg(t, 40.4, 41.2);
+
+  var n = nAt(t), rule = RULES[n], thr = thrAt(t);
+  // Сторона «Gentoo» и граница
+  if (thr != null) {
+    var lx = sx(thr), la = seg(t, 15.5, 16);
+    ctx.save(); ctx.globalAlpha *= la; ctx.fillStyle = 'rgba(251,191,36,0.08)';
+    ctx.fillRect(lx, 230, X1 - lx, (exam > 0 ? EB : TB) + 8 - 230); ctx.restore();
+    text('сторона Gentoo', X1 - 10, 268, { px: 32, bold: true, color: C.ge, align: 'right', alpha: la });
+    ctx.save(); ctx.globalAlpha *= la; ctx.strokeStyle = C.acc; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(lx, 236); ctx.lineTo(lx, (exam > 0 ? EB : TB) + 10); ctx.stroke(); ctx.restore();
+    tag((rule.leaf ? '' : rule.thr) + ' мм', lx, 182, { align: 'center', alpha: la, fill: C.acc, color: C.accInk, px: 32 });
+  }
+  // Ось
+  ctx.fillStyle = C.line2; ctx.fillRect(X0, TB + 4, X1 - X0, 3);
+  for (var v = 170; v <= 230; v += 10) text(String(v), sx(v), TB + 50, { px: 34, color: C.t3, align: 'center' });
+  text('Длина крыла, мм', X0, TB + 96, { px: 34, bold: true, color: C.t3 });
+  // Пингвины учёбы: падают сверху по одному
+  TP.forEach(function (q, i) {
+    var k = (t - ARR[i]) / 0.35; if (k < 0) return;
+    dot(q.x, TB - q.dy - (1 - ease(k)) * 90, SPC[q.p.sp], ease(k * 3));
+  });
+  // Шапка: сколько видел и какое правило
+  text('Компьютер видел: ' + n + ' из ' + train.length, X0, 92, { px: 50, bold: true, color: C.t1 });
+  var rt = n === 0 ? '' : rule.leaf ? 'Правило: всегда «не Gentoo»' : 'Правило: крыло > ' + rule.thr + ' мм → Gentoo';
+  text(rt, X0, 146, { px: 40, color: C.accT });
+  // Легенда
+  dot(1220, 80, C.ad, 1); dot(1246, 80, C.ch, 1);
+  text('не Gentoo', 1270, 80 + 2, { px: 34, color: C.t2, base: 'middle' });
+  dot(1490, 80, C.ge, 1); text('Gentoo', 1514, 80 + 2, { px: 34, color: C.t2, base: 'middle' });
+
+  // Экзамен: новые пингвины кольцами, потом проверка слева направо
+  if (exam > 0) {
+    ctx.save(); ctx.globalAlpha *= exam;
+    text('Экзамен: новые пингвины', X0, 790, { px: 36, bold: true, color: C.t1 });
+    ctx.fillStyle = C.line2; ctx.fillRect(X0, EB + 4, X1 - X0, 3);
+    var sweep = lerp(X0 - 30, X1 + 30, seg(t, 44.8, 46.6)), right = 0;
+    EP.forEach(function (q) {
+      var shown = q.x < sweep, ok = predict(FINAL, q.p.v) === q.p.g;
+      if (shown && ok) right++;
+      dot(q.x, EB - q.dy, shown ? SPC[q.p.sp] : C.muted, 1, true);
+      if (shown && !ok) {
+        ctx.save(); ctx.strokeStyle = C.t1; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.arc(q.x, EB - q.dy, D, 0, 7); ctx.stroke(); ctx.restore();
+      }
+    });
+    var cnt = seg(t, 44.6, 45);
+    if (cnt > 0) {
+      var lab = 'Угадано: ' + right + ' из ' + test.length;
+      tag(lab, X1 - tw(lab, 38, true) - 36, 745, { alpha: cnt, px: 38 });
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawRest(t) {
+  // Сравнение с «ленивой» моделью
+  var cb = win(t, 50.9, 56.9, 0.5);
+  if (cb > 0) {
+    text('Сколько угадано на экзамене', W / 2, 340, { px: 60, bold: true, color: C.t1, align: 'center', alpha: cb });
+    [['Модель компьютера', RIGHT, C.acc], ['«Ленивая» модель: всегда «не Gentoo»', LAZY, C.line2]].forEach(function (r, i) {
+      var y = 470 + i * 200, k = seg(t, 51.4 + i * 0.8, 52.6 + i * 0.8);
+      text(r[0], 360, y, { px: 42, bold: i === 0, color: C.t2, alpha: cb });
+      box(360, y + 30, 1200, 70, { fill: C.s2, r: 12, alpha: cb });
+      box(360, y + 30, 1200 * r[1] / test.length * k, 70, { fill: r[2], r: 12, alpha: cb });
+      text(r[1] + ' из ' + test.length, 1560, y, { px: 42, bold: true, color: C.t1, align: 'right', alpha: cb * k });
+    });
+  }
+  var fin = seg(t, 57.1, 57.9);
+  if (fin > 0) {
+    text('Больше примеров — устойчивее правило', W / 2, 470, { px: 72, bold: true, color: C.t1, align: 'center', alpha: fin });
+    text('А проверяем его на новых пингвинах — на экзамене', W / 2, 570, { px: 46, color: C.t3, align: 'center', alpha: fin });
+  }
+  captionsAll(t);
+}
+function captionsAll(t) {
+  var w = WRONG[0];
+  captions(t, [
+    [4.8, 8.6, 'Каждая точка — пингвин. Чем правее, тем длиннее крыло'],
+    [8.8, 15.3, 'Gentoo пока не попадался. Правило: всегда «не Gentoo»'],
+    [15.6, 19.4, 'Первый Gentoo! Компьютер провёл границу'],
+    [19.6, 26.3, 'Новый пример — и граница прыгает. Примеров мало'],
+    [26.6, 33, 'Примеров всё больше — граница почти не двигается'],
+    [33.2, 40.2, 'Компьютер видел ' + train.length + ' пингвина. Граница ' + FINAL.thr + ' мм'],
+    [40.6, 44.6, 'Экзамен: ' + test.length + ' новых пингвинов, которых компьютер не видел'],
+    [44.8, 46.7, 'Проверяем каждого нового пингвина'],
+    [46.9, 50.6, 'Угадано ' + RIGHT + ' из ' + test.length + '. Ошибка: Gentoo с крылом ' + w.v + ' мм у самой границы'],
+    [51.1, 56.8, '«Ленивая» модель всегда отвечает «не Gentoo» — и угадывает ' + LAZY + ' из ' + test.length]
+  ]);
+}
+window.CHECK = { right: RIGHT, lazy: LAZY, thr: FINAL.thr, wrong: WRONG.map(function (p) { return p.sp + ' ' + p.v; }) };
+</script></body></html>
