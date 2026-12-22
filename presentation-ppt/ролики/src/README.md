@@ -5,7 +5,8 @@
 
 | Файл | Ролик |
 |---|---|
-| `kitchen.html` | 1. Компьютер — это кухня |
+| `kitchen-paper.html` | 1. Компьютер — это кухня (бумага и карандаш, с голосом) |
+| `kitchen.html` | старая плоская версия «Кухни» без звука (готового ролика больше нет) |
 | `rule.html` | 2. Кто пишет правило? |
 | `boundary.html` | 3. Как компьютер ищет границу |
 | `lib.js` | общее: цвета курса, плавность, подписи, бирки |
@@ -17,8 +18,9 @@
 
 Нужны Python с `playwright` (`python -m playwright install chromium`) и `ffmpeg` в PATH. Из этой папки:
 
+Ролики без голоса (голос и звук — разделы ниже):
+
 ```
-python render.py kitchen.html "../1. Компьютер — это кухня.mp4"
 python render.py rule.html "../2. Кто пишет правило.mp4"
 python render.py boundary.html "../3. Как компьютер ищет границу.mp4"
 ```
