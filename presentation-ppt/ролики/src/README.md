@@ -30,3 +30,35 @@ python render.py boundary.html shots 15.5,22,46.9
 ```
 
 Время каждой сцены и подписи — в начале `draw(t)` и в списке `captions(...)` каждой страницы.
+
+## «Кухня» в стиле «бумага и карандаш» (со звуком и голосом)
+
+- `sketch.js` — карандашные линии с «кипением» (дрожь 8 раз в секунду), штриховка, рукописный текст (Segoe Print из Windows), тетрадный лист, камера.
+- `kitchen-paper.html` — ролик; список звуков `CUES` и громкость музыки `MUSIC` лежат там же.
+- `audio.py` — синтезирует музыку («шкатулка», C–Am–F–G) и эффекты (карандаш, страница, клавиши, ластик) по `CUES`, чужих файлов нет.
+
+- Голос: `narration.json` (фраза, время сцены `at`, где держать кадр `hold`) → `voice.py` озвучивает, обрезает тишину и пишет `voice.js`: паузы кадра `HOLDS` там, где фраза длиннее сцены. Под голосом музыка тише.
+- В ролике голос **Руслан** из Piper (открытый офлайн-синтез речи): `piper_say.py`. Piper ставится один раз в отдельное окружение, путь — переменная `PIPER` (по умолчанию `C:/Users/user/piper`):
+  ```
+  python -m venv C:/Users/user/piper/venv
+  C:/Users/user/piper/venv/Scripts/python -m pip install piper-tts
+  cd C:/Users/user/piper && venv/Scripts/python -m piper.download_voices --download-dir voices ru_RU-ruslan-medium
+  ```
+  Запасной вариант без установки — голос Windows: `python voice.py Irina 1.05` (`tts.ps1`).
+
+```
+python voice.py ruslan 1.0
+python render.py kitchen-paper.html video.mp4
+python audio.py kitchen-paper.html sound.wav
+ffmpeg -i video.mp4 -i sound.wav -c:v copy -af loudnorm=I=-16:TP=-1.5 -c:a aac -b:a 192k -shortest "out.mp4"
+```
+
+## Голос в роликах 2 и 3
+
+Тексты — `narration-rule.json`, `narration-boundary.json` (числа в словах сверены с `THR`, `N`, `window.CHECK`). Паузы кадра ставит `lib.js` (`installHolds`) по `voice-<ролик>.js`.
+
+```
+python voice.py ruslan 1.0 rule
+python audio.py rule.html sound-rule.wav
+python render.py rule.html video.mp4
+```

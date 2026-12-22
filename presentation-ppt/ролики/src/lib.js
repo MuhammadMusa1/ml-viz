@@ -63,6 +63,17 @@ function arrow(x1, y1, x2, y2, k, color, lw) {
   ctx.lineTo(x - hs * Math.cos(a + 0.5), y - hs * Math.sin(a + 0.5)); ctx.stroke(); ctx.restore();
 }
 // Ждём шрифт Lato, иначе первые кадры будут другим шрифтом
+// Паузы кадра под голос (window.HOLDS из voice-<ролик>.js): draw(реальное время) рисует сцену в её времени
+function unwarp(st) { var add = 0; (window.HOLDS || []).forEach(function (h) { if (st > h[0]) add += h[1]; }); return st + add; }
+function installHolds() {
+  var HS = window.HOLDS || []; if (!HS.length) return;
+  var scene = draw; DURATION += HS.reduce(function (a, h) { return a + h[1]; }, 0);
+  draw = function (rt) {
+    var t = rt;
+    for (var i = 0; i < HS.length; i++) { if (t <= HS[i][0]) break; t = Math.max(HS[i][0], t - HS[i][1]); }
+    scene(t);
+  };
+}
 Promise.all([document.fonts.load(font(40)), document.fonts.load(font(40, true))]).then(function () {
-  draw(0); window.READY = true;
+  installHolds(); draw(0); window.READY = true;
 });

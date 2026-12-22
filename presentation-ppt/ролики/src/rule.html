@@ -5,9 +5,16 @@ html,body{margin:0;background:#17132E}canvas{display:block;width:1920px;height:1
 </style></head><body><canvas id="cv"></canvas>
 <script src="../../../data/penguins.js"></script>
 <script src="lib.js"></script>
+<script src="voice-rule.js"></script>
 <script>
 // Ролик 2. Обычная программа и машинное обучение: кто пишет правило
 var DURATION = 39;
+// Звуки (время сцены) и громкость музыки — их собирает audio.py
+var CUES = [{ t: 4.3, k: 'pop', v: 0.6 }, { t: 8.4, k: 'pop', v: 0.6 }, { t: 11.4, k: 'whoosh' }, { t: 12.0, k: 'pop' },
+  { t: 15.6, k: 'pop', v: 0.6 }, { t: 16.2, k: 'pop', v: 0.6 }, { t: 20.2, k: 'whoosh' }, { t: 20.6, k: 'pop', v: 0.6 },
+  { t: 25.0, k: 'pop' }, { t: 25.4, k: 'swish', v: 0.5 }];
+for (var ci = 0; ci < 13; ci++) CUES.push({ t: 21 + ci * 0.3, k: 'click', v: 0.6 });   // перебор границ
+var MUSIC = [[0, 0], [1.5, 1], [36, 1], [39, 0]];
 // Настоящие пингвины учёбы (train) в порядке sklearn; правило — как DecisionTreeClassifier(max_depth=1) на странице урока 1
 var train = PENGUINS.rows.filter(function (r) { return r[6] !== 1; }).sort(function (a, b) { return a[7] - b[7]; })
   .map(function (r) { return { v: r[4], g: r[0] === 'Gentoo' }; });

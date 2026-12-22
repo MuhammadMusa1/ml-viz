@@ -5,6 +5,7 @@ html,body{margin:0;background:#17132E}canvas{display:block;width:1920px;height:1
 </style></head><body><canvas id="cv"></canvas>
 <script src="../../../data/penguins.js"></script>
 <script src="lib.js"></script>
+<script src="voice-boundary.js"></script>
 <script>
 // Ролик 3. Как компьютер ищет границу: настоящие пингвины, расчёт как на странице урока 1
 var DURATION = 62.5;
@@ -45,6 +46,12 @@ train.forEach(function (p, i) {
            26.5 + 12.5 * Math.pow((k - 14) / (train.length - 14), 1 / 1.6);
   ARR.push(t);
 });
+// Звуки (время сцены): первые пингвины — щелчок, первый Gentoo — громче; экзамен, проверка, полоски
+var CUES = [];
+ARR.slice(0, 14).forEach(function (t, i) { CUES.push({ t: t + 0.3, k: 'pop', v: train[i].g ? 1 : 0.45 }); });
+CUES.push({ t: 40.4, k: 'whoosh' }, { t: 44.8, k: 'swish', v: 0.6 }, { t: 46.7, k: 'pop' },
+  { t: 51.4, k: 'whoosh', v: 0.7 }, { t: 52.2, k: 'whoosh', v: 0.7 }, { t: 57.1, k: 'swish', v: 0.5 });
+var MUSIC = [[0, 0], [1.5, 1], [59.5, 1], [62.5, 0]];
 function nAt(t) { var n = 0; while (n < ARR.length && ARR[n] <= t) n++; return n; }
 
 // Разметка: стопки по 2 мм, по два пингвина в ряд

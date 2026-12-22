@@ -1,0 +1,268 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Hand;src:url('file:///C:/Windows/Fonts/segoepr.ttf');font-weight:400}
+@font-face{font-family:Hand;src:url('file:///C:/Windows/Fonts/segoeprb.ttf');font-weight:700}
+html,body{margin:0;background:#F5F0E3}canvas{display:block;width:1920px;height:1080px}
+</style></head><body><canvas id="cv"></canvas>
+<script src="sketch.js"></script>
+<script src="voice.js"></script>
+<script>
+// Ролик 1 (вариант «бумага и карандаш»). Кухня в тетради: процессор = повар, память = стол, диск = холодильник
+var SCENE = 62;
+// Паузы кадра под голос: [время сцены, длительность]. Их пишет voice.py; без voice.js пауз нет
+var HOLDS = window.HOLDS || [];
+var DURATION = SCENE + HOLDS.reduce(function (a, h) { return a + h[1]; }, 0);
+function warp(rt) {                                  // реальное время → время сцены
+  var t = rt;
+  for (var i = 0; i < HOLDS.length; i++) { var h = HOLDS[i]; if (t <= h[0]) break; t = Math.max(h[0], t - h[1]); }
+  return t;
+}
+function unwarp(st) {                                // время сцены → реальное (для звука)
+  var add = 0; HOLDS.forEach(function (h) { if (st > h[0]) add += h[1]; }); return st + add;
+}
+var CW = 200, CH = 112, SHELF = [296, 446, 596], FX = 1480, SLOT = [625, 860, 1095], SY = 486;
+
+// ---------- Звуки: время → вид; аудио собирает audio.py по этому списку ----------
+var CUES = [
+  { t: 0.4, k: 'scribble', d: 2.2 }, { t: 2.6, k: 'scribble', d: 0.5 }, { t: 3.0, k: 'scribble', d: 1.1, v: 0.5 },
+  { t: 5.0, k: 'swish' },
+  { t: 6.2, k: 'scribble', d: 2.6 }, { t: 8.4, k: 'scribble', d: 1.2, v: 0.5 },
+  { t: 10.2, k: 'scribble', d: 2.2 }, { t: 12.0, k: 'scribble', d: 1.2, v: 0.5 },
+  { t: 14.2, k: 'scribble', d: 2.4 }, { t: 16.2, k: 'scribble', d: 1.2, v: 0.5 },
+  { t: 19.6, k: 'door' },
+  { t: 23.0, k: 'whoosh' }, { t: 24.8, k: 'pop' }, { t: 25.0, k: 'whoosh' }, { t: 26.6, k: 'pop' },
+  { t: 27.5, k: 'scribble', d: 2.5 },
+  { t: 31.2, k: 'scribble', d: 0.6, v: 0.5 }, { t: 32.0, k: 'click' }, { t: 32.3, k: 'click' },
+  { t: 32.6, k: 'whoosh' }, { t: 34.2, k: 'pop' },
+  { t: 36.6, k: 'scribble', d: 3.0 },
+  { t: 40.4, k: 'scribble', d: 0.6, v: 0.5 }, { t: 41.2, k: 'thunk' },
+  { t: 44.0, k: 'erase', d: 3.5 },
+  { t: 47.6, k: 'scribble', d: 1.0 },
+  { t: 49.6, k: 'swish' },
+  { t: 50.8, k: 'scribble', d: 1.0 }, { t: 51.8, k: 'scribble', d: 1.6 }, { t: 53.6, k: 'scribble', d: 1.6 }, { t: 55.4, k: 'scribble', d: 1.6 },
+  { t: 57.4, k: 'scribble', d: 1.4 }
+];
+// Музыка стихает, пока компьютер выключен, и возвращается на итоге
+var MUSIC = [[0, 0], [1.5, 1], [41, 1], [41.6, 0.25], [49.4, 0.25], [50.4, 1], [59, 1], [62, 0]];
+
+// ---------- Герои ----------
+function chef(t, o) {
+  o = o || {}; var p = o.p == null ? 1 : o.p, cx = 380, sleep = o.sleep || 0;
+  var k = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+  // тело и фартук
+  var body = [[292, 770], [312, 548], [448, 548], [468, 770]];
+  fill(pathPoly(body), PAPER, 0.9 * k(0, 0.3));
+  poly(body, { p: k(0.25, 0.55), seed: 11 });
+  shade(pathRect(332, 600, 116, 150), [332, 600, 116, 150], { color: PEN.teal, p: o.hatch == null ? 1 : o.hatch, seed: 12 });
+  rect(332, 600, 116, 150, { p: k(0.5, 0.65), seed: 13, w: 2.6 });
+  // голова
+  fill(pathEll(cx, 455, 68, 68), PEN.skin, 0.45 * k(0.05, 0.25));
+  ellipse(cx, 455, 68, 68, { p: k(0, 0.22), seed: 14 });
+  // колпак
+  ellipse(334, 332, 44, 40, { p: k(0.2, 0.32), seed: 15 }); ellipse(380, 304, 52, 46, { p: k(0.25, 0.38), seed: 16 }); ellipse(426, 332, 44, 40, { p: k(0.3, 0.42), seed: 17 });
+  fill(function () { ctx.beginPath(); ctx.ellipse(334, 332, 39, 35, 0, 0, 7); ctx.ellipse(380, 304, 47, 41, 0, 0, 7); ctx.ellipse(426, 332, 39, 35, 0, 0, 7); ctx.rect(322, 330, 116, 34); }, '#FFFFFF', k(0.32, 0.45));
+  rect(318, 362, 124, 30, { p: k(0.38, 0.48), seed: 18 });
+  // лицо: глаза открыты или спит
+  var fa = k(0.55, 0.7);
+  if (sleep < 0.5) { fill(pathEll(356, 450, 7, 9), INK, fa); fill(pathEll(404, 450, 7, 9), INK, fa); }
+  else { line(345, 452, 367, 452, { seed: 19, p: fa }); line(393, 452, 415, 452, { seed: 20, p: fa }); }
+  stroke([[352, 480], [366, 492], [380, 495], [394, 492], [408, 480]], { p: k(0.6, 0.75), seed: 21, w: 3 });
+  // руки: правая держит карандаш и «пишет», когда повар работает
+  var wk = o.work || 0, hx = 540 + Math.sin(t * 9) * 16 * wk, hy = 600 + Math.cos(t * 13) * 10 * wk;
+  line(306, 580, 248, 690, { p: k(0.65, 0.78), seed: 22 });
+  line(454, 580, hx, hy, { p: k(0.7, 0.85), seed: 23 });
+  ellipse(hx, hy, 14, 14, { p: k(0.8, 0.9), seed: 24, w: 3 });
+  line(hx + 6, hy - 10, hx + 40, hy - 52, { p: k(0.85, 1), seed: 25, w: 5, color: PEN.yellow });
+  line(hx + 40, hy - 52, hx + 46, hy - 60, { p: k(0.95, 1), seed: 26, w: 4 });
+  if (sleep > 0) {                                          // «з-з-з»: процессор отдыхает
+    ['з', 'з', 'з'].forEach(function (z, i) { hand(z, 478 + i * 38, 440 - i * 42, { px: 34 + i * 8, bold: true, color: INK2, p: clamp(sleep * 3 - i, 0, 1) }); });
+  }
+}
+function table(p, hatch) {
+  var k = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+  shade(pathRect(600, 600, 720, 30), [600, 600, 720, 30], { color: PEN.brown, p: hatch, seed: 31, gap: 10, ang: -0.3 });
+  rect(600, 600, 720, 30, { p: k(0, 0.5), seed: 32 });
+  shade(pathRect(640, 630, 30, 140), [640, 630, 30, 140], { color: PEN.brown, p: hatch, seed: 33, gap: 9 });
+  shade(pathRect(1250, 630, 30, 140), [1250, 630, 30, 140], { color: PEN.brown, p: hatch, seed: 34, gap: 9 });
+  rect(640, 630, 30, 140, { p: k(0.45, 0.75), seed: 35 }); rect(1250, 630, 30, 140, { p: k(0.7, 1), seed: 36 });
+}
+function fridgeBody(p) {
+  var k = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+  fill(pathRect(1452, 252, 256, 496), PEN.blue, 0.12 * k(0.3, 0.6));
+  rect(1430, 230, 300, 540, { p: k(0, 0.45), seed: 41 });
+  rect(1452, 252, 256, 496, { p: k(0.4, 0.65), seed: 42, w: 2.4, color: INK2 });
+  SHELF.forEach(function (y, i) { line(1458, y + CH + 6, 1702, y + CH + 6, { p: k(0.6 + i * 0.1, 0.75 + i * 0.1), seed: 43 + i, w: 3 }); });
+}
+function fridgeDoor(o, p, hatch) {
+  var a = o * 1.9, fx = 1730 - 300 * Math.cos(a), dy = 46 * Math.sin(a);
+  var pts = [[fx, 230 - dy], [1730, 230], [1730, 770], [fx, 770 + dy]];
+  fill(pathPoly(pts), PAPER, 1);
+  shade(pathPoly(pts), [Math.min(fx, 1730), 180, Math.abs(1730 - fx) + 1, 640], { color: PEN.blue, p: hatch, seed: 47, gap: 14, alpha: 0.45 });
+  poly(pts, { p: p, seed: 48 });
+  var hx = lerp(fx, 1730, 0.1);                               // ручка у свободного края
+  line(hx, 420 - dy * 0.5, hx, 540 + dy * 0.5, { p: p, seed: 49, w: 6 });
+}
+// Листок файла: название и строчки; edit — новая строчка бирюзовым
+function note(label, x, y, o) {
+  o = o || {}; var a = o.alpha == null ? 1 : o.alpha; if (a <= 0) return;
+  var s = o.seed || label.length, rot = ((s * 37) % 7 - 3) * 0.006;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x + CW / 2, y + CH / 2); ctx.rotate(rot); ctx.scale(o.scale || 1, o.scale || 1); ctx.translate(-x - CW / 2, -y - CH / 2);
+  ctx.save(); ctx.shadowColor = 'rgba(60,40,20,0.22)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+  fill(pathRect(x, y, CW, CH), PEN.note, 1); ctx.restore();
+  rect(x, y, CW, CH, { seed: s, w: 2.6, p: o.p });
+  hand(label, x + 14, y + 38, { px: 28, bold: true, p: o.p });
+  var ls = o.lines || 2;
+  for (var i = 0; i < ls; i++) stroke([[x + 16, y + 60 + i * 16], [x + 16 + (CW - 40) * (i % 2 ? 0.6 : 0.85), y + 60 + i * 16]], { seed: s * 3 + i, w: 2.2, color: INK2, wob: 2.5, p: o.p });
+  if (o.edit) stroke([[x + 16, y + 60 + ls * 16], [x + 16 + (CW - 40) * 0.75 * o.edit, y + 60 + ls * 16]], { seed: s * 5, w: 3.2, color: PEN.teal, wob: 2.5 });
+  if (o.sun) {                                                 // рисунок: солнце и домик
+    ellipse(x + 150, y + 70, 18 * o.sun, 18 * o.sun, { seed: 71, color: PEN.yellow, w: 3.4 });
+    poly([[x + 30, y + 98], [x + 30, y + 74], [x + 55, y + 56], [x + 80, y + 74], [x + 80, y + 98]], { seed: 72, color: PEN.purple, w: 3, p: o.sun });
+  }
+  ctx.restore();
+}
+function fly(x0, y0, x1, y1, k) { var e = ease(k); return [lerp(x0, x1, e), lerp(y0, y1, e) - Math.sin(Math.PI * clamp(k, 0, 1)) * 150]; }
+function label2(cx, big, small, p) {
+  hand(big, cx, 852, { px: 58, bold: true, color: PEN.teal, align: 'center', p: clamp(p * 1.6, 0, 1) });
+  hand(small, cx, 908, { px: 38, color: INK2, align: 'center', p: clamp(p * 1.6 - 0.6, 0, 1) });
+}
+function key(x, y, s, down, p) {
+  var dy = down * 8, w = s.length > 1 ? 120 : 80;
+  fill(pathRect(x, y + dy, w, 70), '#FFFFFF', 0.85 * p);
+  rect(x, y + dy, w, 70, { p: p, seed: s.length + 80, w: 3 });
+  if (down < 0.5) line(x + 4, y + 74, x + w + 4, y + 74, { p: p, seed: s.length + 81, w: 2.4, color: INK2 });
+  hand(s, x + w / 2, y + 48 + dy, { px: 34, bold: true, align: 'center', p: p });
+}
+
+// ---------- Камера: где смотрим ----------
+var CAM = [[0, 960, -620, 1], [5.0, 960, -620, 1], [6.2, 470, 640, 1.32], [9.8, 470, 640, 1.32], [10.6, 960, 650, 1.32], [13.6, 960, 650, 1.32],
+  [14.4, 1560, 620, 1.32], [18.4, 1560, 620, 1.32], [19.4, 960, 540, 1], [22.6, 960, 540, 1], [23.6, 1040, 600, 1.12], [31.0, 1040, 600, 1.12],
+  [31.8, 960, 540, 1], [36.2, 960, 540, 1], [37, 760, 620, 1.18], [40, 760, 620, 1.18], [40.8, 960, 520, 1], [62, 960, 520, 1]];
+
+var REALT = 0;
+function draw(rt) { REALT = rt; drawScene(warp(rt)); }
+function drawScene(t) {
+  setBoil(REALT);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  var c = camAt(t, CAM); applyCam(c); paper();
+
+  // Заголовок наверху страницы (камера потом съезжает вниз)
+  hand('Компьютер — это кухня', 960, -600, { px: 112, bold: true, align: 'center', p: seg(t, 0.4, 2.6) });
+  stroke([[560, -560], [900, -548], [1360, -556]], { p: seg(t, 2.6, 3.1), color: PEN.teal, w: 7, seed: 3 });
+  hand('Урок 0 · как устроен компьютер', 960, -480, { px: 46, color: INK2, align: 'center', p: seg(t, 3.0, 4.1) });
+  // набросок: кастрюля с паром
+  var pk = seg(t, 3.6, 4.9);
+  fill(pathPoly([[860, -330], [1060, -330], [1040, -200], [880, -200]]), PEN.teal, 0.18 * pk);
+  poly([[860, -330], [1060, -330], [1040, -200], [880, -200]], { p: pk, seed: 101 });
+  line(840, -330, 1080, -330, { p: pk, seed: 102, w: 5 });
+  line(830, -310, 860, -310, { p: pk, seed: 103 }); line(1060, -310, 1090, -310, { p: pk, seed: 104 });
+  [0, 1, 2].forEach(function (i) { var x = 915 + i * 45, w = Math.sin(t * 3 + i) * 8;
+    stroke([[x, -350], [x + 12 + w, -380], [x - 8 + w, -410], [x + 6, -440]], { p: seg(t, 4.3 + i * 0.15, 4.9 + i * 0.15), seed: 105 + i, color: INK2, w: 3 }); });
+
+  var off = eseg(t, 41.2, 41.8);
+  var eraseX = lerp(560, 1400, seg(t, 44, 47.5));        // где сейчас ластик
+  // Повар, стол, холодильник: рисуются по очереди
+  chef(t, { p: seg(t, 6.2, 8.4), hatch: seg(t, 7.8, 8.8), work: Math.max(win(t, 27.4, 30.2, 0.3), win(t, 36.6, 39.6, 0.3)) * (1 - off), sleep: seg(t, 41.4, 43) });
+  label2(380, 'Повар', 'процессор', seg(t, 8.4, 9.8));
+  table(seg(t, 10.2, 11.8), seg(t, 11.4, 12.4));
+  label2(960, 'Стол', 'оперативная память', seg(t, 12.0, 13.4));
+  fridgeBody(seg(t, 14.2, 15.4));
+  // Файлы в холодильнике (видны, когда дверь открыта)
+  var saved = t >= 34.2;
+  note('Сочинение', FX, SHELF[0], { lines: 2, edit: saved ? 1 : 0, seed: 5 });
+  note('Игра', FX, SHELF[1], { lines: 2, seed: 6 });
+  note('Музыка', FX, SHELF[2], { lines: 2, seed: 7 });
+  fridgeDoor(eseg(t, 19.6, 20.6), seg(t, 15.0, 16.0), seg(t, 15.6, 16.6));
+  label2(1580, 'Холодильник', 'диск', seg(t, 16.2, 17.6));
+
+  // Стол: всё, что на нём, стирает ластик слева направо
+  ctx.save(); ctx.beginPath(); ctx.rect(t >= 44 ? eraseX : -9999, -9999, 99999, 99999); ctx.clip();
+  var kS = (t - 23) / 1.8;
+  if (kS > 0) { var q = fly(FX, SHELF[0], SLOT[1], SY, kS); note('Сочинение', q[0], q[1], { lines: 2, edit: seg(t, 27.6, 30), seed: 5 }); }
+  var kG = (t - 25) / 1.6;
+  if (kG > 0) { var g = fly(FX, SHELF[1], SLOT[0], SY, kG); note('Игра', g[0], g[1], { lines: 2, seed: 6 }); }
+  var aR = seg(t, 36.6, 37.6);
+  if (aR > 0) note('Рисунок', SLOT[2], SY, { lines: 0, sun: seg(t, 37.4, 39.4), p: aR, seed: 8 });
+  ctx.restore();
+  // Ctrl+S: клавиши и копия, летящая в холодильник
+  var ka = win(t, 31.2, 36.2, 0.4);
+  if (ka > 0) {
+    ctx.save(); ctx.globalAlpha = ka;
+    key(640, 330, 'Ctrl', t > 32 && t < 33.4 ? 1 : 0, seg(t, 31.2, 31.8));
+    hand('+', 790, 380, { px: 48, bold: true, p: seg(t, 31.5, 31.8) });
+    key(830, 330, 'S', t > 32.3 && t < 33.4 ? 1 : 0, seg(t, 31.5, 31.9));
+    ctx.restore();
+  }
+  var kC = (t - 32.6) / 1.6;
+  if (kC > 0 && kC < 1) { var cc = fly(SLOT[1], SY, FX, SHELF[0], kC); note('Сочинение', cc[0], cc[1], { lines: 2, edit: 1, seed: 5 }); }
+
+  // Выключатель и «ночь»
+  var sw = seg(t, 40.4, 41);
+  if (sw > 0 && t < 49.6) {
+    fill(pathRect(900, 100, 120, 150), '#FFFFFF', 0.8 * sw);
+    rect(900, 100, 120, 150, { p: sw, seed: 91 });
+    var lv = t < 41.2 ? -1 : 1, kx = 960, ky = 175 + 46 * lv;
+    line(960, 175, kx, ky, { p: sw, seed: 92, w: 8 });
+    fill(pathEll(kx, ky, 15, 15), INK, sw); ellipse(960, 175, 10, 10, { p: sw, seed: 93, w: 3 });
+    hand(t < 41.2 ? 'вкл' : 'выкл', 1040, 190, { px: 40, bold: true, color: INK2, p: sw });
+  }
+  if (off > 0) { ctx.save(); ctx.globalAlpha = 0.13 * off; ctx.fillStyle = '#2E2D3B'; ctx.fillRect(-500, -500, 3000, 2200); ctx.restore(); }
+  // Ластик и крошки
+  if (t >= 44 && t < 48.2) {
+    var ey = 560 + Math.sin(t * 22) * 50, ea = win(t, 44, 48.2, 0.3);
+    var r = rng(7);
+    ctx.save(); ctx.globalAlpha = ea * 0.5; ctx.fillStyle = '#B9A999';
+    for (var i = 0; i < 40; i++) { var cx2 = 580 + r() * 800; if (cx2 < eraseX - 20) ctx.fillRect(cx2, 600 - r() * 20, 4 + r() * 4, 3 + r() * 3); }
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = ea; ctx.translate(eraseX + 40, ey); ctx.rotate(-0.35 + Math.sin(t * 22) * 0.08);
+    fill(pathRect(-70, -40, 90, 80), PEN.pink, 0.95); fill(pathRect(20, -40, 60, 80), PEN.blue, 0.95);
+    rect(-70, -40, 150, 80, { seed: 95, w: 3 }); line(20, -40, 20, 40, { seed: 96, w: 2.4 });
+    ctx.restore();
+  }
+  // Обвести сохранённое сочинение
+  ellipse(FX + CW / 2, SHELF[0] + CH / 2, 150, 92, { p: seg(t, 47.6, 48.6), color: PEN.teal, w: 6, seed: 99 });
+
+  // Перелистываем страницу: итог на новом листе
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  var turn = eseg(t, 49.6, 50.6);
+  if (turn > 0) {
+    var sx = W * (1 - turn);
+    ctx.save(); ctx.beginPath(); ctx.rect(sx, 0, W, H); ctx.clip();
+    ctx.translate(sx, 0); ctx.drawImage(PAPERIMG, PX0, PY0 + 1200);
+    summary(t);
+    ctx.restore();
+    if (turn < 1) { var gs = ctx.createLinearGradient(sx - 40, 0, sx, 0); gs.addColorStop(0, 'rgba(60,40,20,0)'); gs.addColorStop(1, 'rgba(60,40,20,0.3)'); ctx.fillStyle = gs; ctx.fillRect(sx - 40, 0, 40, H); }
+  }
+  vignette();
+  captions(t, [
+    [6.4, 10.4, 'Процессор — повар: считает и выполняет команды'],
+    [10.3, 14, 'Оперативная память — стол: то, с чем работаем сейчас'],
+    [14.3, 18.8, 'Диск — холодильник: хранит файлы надолго'],
+    [19.5, 22.8, 'В холодильнике лежат файлы'],
+    [23, 27, 'Открыли сочинение и игру — их копии легли на стол'],
+    [27.3, 31, 'Повар дописывает абзац. Новое — пока только на столе'],
+    [31.3, 36.2, 'Ctrl + S — свежая копия ушла в холодильник'],
+    [36.6, 40.3, 'Нарисовали рисунок, но не сохранили'],
+    [40.6, 43.8, 'Выключили компьютер'],
+    [44, 49.3, 'Стол стёрт. Рисунок пропал, сочинение — в холодильнике']
+  ]);
+}
+// Итог: пишем от руки на новой странице
+function summary(t) {
+  hand('Запомним', 960, 200, { px: 96, bold: true, align: 'center', p: seg(t, 50.8, 51.8) });
+  stroke([[780, 232], [960, 240], [1140, 230]], { p: seg(t, 51.4, 51.8), color: PEN.teal, w: 6, seed: 4 });
+  [['Процессор = повар', 'считает прямо сейчас'], ['Память = стол', 'пока компьютер включён'], ['Диск = холодильник', 'хранит надолго']].forEach(function (r, i) {
+    var a = 51.8 + i * 1.8, y = 370 + i * 170;
+    stroke([[420, y - 14], [436, y + 4], [470, y - 34]], { p: seg(t, a, a + 0.3), color: PEN.teal, w: 6, seed: 60 + i });
+    hand(r[0], 510, y, { px: 62, bold: true, p: seg(t, a + 0.2, a + 1.0) });
+    hand(r[1], 510, y + 60, { px: 42, color: INK2, p: seg(t, a + 0.9, a + 1.6) });
+  });
+  mini(t, 1560, 330, 0.38, 0, 380, 540, function (q) { chef(t, { p: q, hatch: q }); }, seg(t, 52, 53.4));
+  mini(t, 1560, 520, 0.42, 960, 690, 0, function (q) { table(q, q); }, seg(t, 53.8, 55));
+  mini(t, 1560, 690, 0.3, 1580, 500, 0, function (q) { fridgeBody(q); fridgeDoor(0, q, q); }, seg(t, 55.6, 56.8));
+  hand('Не забывай: Ctrl + S', 960, 930, { px: 64, bold: true, color: PEN.teal, align: 'center', p: seg(t, 57.4, 58.6) });
+}
+// Маленький рисунок героя на странице итога: (x, y) на экране, масштаб, центр героя в его координатах
+function mini(t, x, y, sc, ox, oy, _, fn, q) {
+  if (q <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-ox, -oy); fn(q); ctx.restore();
+}
+Promise.all([document.fonts.load(font(40)), document.fonts.load(font(40, true))]).then(function () { draw(0); window.READY = true; });
+</script></body></html>
