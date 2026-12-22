@@ -59,7 +59,7 @@ function shot(s, file, x, y, w, h, ratio) {   // скриншот в рамке,
   let iw = w, ih = w / ratio; if (ih > h) { ih = h; iw = h * ratio; }
   const ix = x + (w - iw) / 2;
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ix - 0.06, y: y - 0.06, w: iw + 0.12, h: ih + 0.12, fill: { color: SURF }, line: { color: SURF }, rectRadius: 0.1, objectName: nm('frame') });
-  s.addImage({ path: SHOTS + file, x: ix, y, w: iw, h: ih, objectName: nm('shot') });
+  s.addImage({ path: SHOTS + file, altText: 'Скриншот страницы сайта «Лаборатория ML»', x: ix, y, w: iw, h: ih, objectName: nm('shot') });
 }
 function qnum(s, k, y = 0.5) {
   s.addShape(pres.shapes.OVAL, { x: MX, y, w: 0.5, h: 0.5, fill: { color: TEAL }, line: { type: 'none' }, objectName: nm('qnum') });

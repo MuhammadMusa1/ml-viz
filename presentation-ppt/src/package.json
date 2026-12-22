@@ -2,6 +2,13 @@
   "name": "laboratoriya-ml-presentation",
   "private": true,
   "description": "Сборка презентаций курса (PowerPoint). К сайту не относится: сайт работает без npm.",
-  "scripts": { "lesson1": "node build-lesson1.js" },
-  "dependencies": { "pptxgenjs": "4.0.1" }
+  "scripts": { "lesson1": "node build-lesson1.js", "course": "node build-course.js" },
+  "dependencies": {
+    "pptxgenjs": "4.0.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "sharp": "^0.35.6"
+  }
 }
