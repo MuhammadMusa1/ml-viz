@@ -64,3 +64,14 @@ python voice.py ruslan 1.0 rule
 python audio.py rule.html sound-rule.wav
 python render.py rule.html video.mp4
 ```
+
+## Ролик к уроку 2 «Таблица — это анкеты пингвинов»
+
+`dataset-paper.html` (стиль «бумага и карандаш», `sketch.js`), текст голоса — `narration-dataset.json`. Анкета и строки таблицы — настоящие пингвины из `data/penguins.js` (№ — как на странице урока 2, с нуля), счётчик — `PENGUINS.rows.length` = 342. Стоп-кадр «Какой столбец модель будет угадывать?» держится 5 секунд без голоса — время для ответа класса.
+
+```
+python voice.py ruslan 1.0 dataset
+python audio.py dataset-paper.html sound-dataset.wav
+python render.py dataset-paper.html video.mp4
+ffmpeg -i video.mp4 -i sound-dataset.wav -c:v copy -af loudnorm=I=-16:TP=-1.5 -c:a aac -b:a 192k -shortest "../4. Таблица — это анкеты пингвинов (урок 2).mp4"
+```

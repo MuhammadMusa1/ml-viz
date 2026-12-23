@@ -1,0 +1,277 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Hand;src:url('file:///C:/Windows/Fonts/segoepr.ttf');font-weight:400}
+@font-face{font-family:Hand;src:url('file:///C:/Windows/Fonts/segoeprb.ttf');font-weight:700}
+html,body{margin:0;background:#F5F0E3}canvas{display:block;width:1920px;height:1080px}
+</style></head><body><canvas id="cv"></canvas>
+<script src="../../../data/penguins.js"></script>
+<script>window.PAPER_Y0 = -1800; window.PAPER_H = 3000;</script>
+<script src="sketch.js"></script>
+<script src="voice-dataset.js"></script>
+<script>
+// Ролик 4 (урок 2). «Таблица — это анкеты пингвинов»: строка, признак, ответ y, тип задачи. Данные — настоящие из data/penguins.js
+var SCENE = 72;
+var HOLDS = window.HOLDS || [];
+var DURATION = SCENE + HOLDS.reduce(function (a, h) { return a + h[1]; }, 0);
+function warp(rt) { var t = rt; for (var i = 0; i < HOLDS.length; i++) { var h = HOLDS[i]; if (t <= h[0]) break; t = Math.max(h[0], t - h[1]); } return t; }
+function unwarp(st) { var add = 0; HOLDS.forEach(function (h) { if (st > h[0]) add += h[1]; }); return st + add; }
+PEN.orange = '#E07B39'; PEN.cyan = '#3BB8CF';
+
+// ---------- Данные: таблица урока (342 строки), № — как на странице урока (с нуля) ----------
+var PR = PENGUINS.rows, NROWS = PR.length;   // не R: так в sketch.js называется генератор дрожи
+function fly(x0, y0, x1, y1, k) { var e = ease(k); return [lerp(x0, x1, e), lerp(y0, y1, e) - Math.sin(Math.PI * clamp(k, 0, 1)) * 150]; }
+var pick = [0, 1, 2, 3];
+['Gentoo', 'Chinstrap'].forEach(function (sp) { var k = 0; PR.forEach(function (r, i) { if (r[0] === sp && k < 2) { pick.push(i); k++; } }); });
+pick.sort(function (a, b) { return a - b; });
+var FIRST = PR[0];
+// Столбцы в ролике: ответ «Вид» — последним, как последний вопрос анкеты
+var COLS = [
+  { h: ['№', ''], w: 80, get: function (r, i) { return String(i); }, idx: true },
+  { h: ['Остров', ''], w: 200, get: function (r) { return r[1]; }, cat: true },
+  { h: ['Длина', 'клюва, мм'], w: 190, get: function (r) { return r[2].toFixed(1); } },
+  { h: ['Глубина', 'клюва, мм'], w: 190, get: function (r) { return r[3].toFixed(1); } },
+  { h: ['Длина', 'крыла, мм'], w: 190, get: function (r) { return String(r[4]); } },
+  { h: ['Масса,', 'г'], w: 150, get: function (r) { return String(r[5]); } },
+  { h: ['Вид', ''], w: 190, get: function (r) { return r[0]; }, cat: true }
+];
+var TX = 110, TY = 230, HH = 96, RH = 56;
+var CX = []; (function () { var x = TX; COLS.forEach(function (c) { CX.push(x); x += c.w; }); CX.push(x); })();
+var TW = CX[CX.length - 1] - TX, TB = TY + HH + RH * pick.length;
+var SPCOL = { Adelie: PEN.purple, Chinstrap: PEN.cyan, Gentoo: PEN.yellow };
+
+// ---------- Звуки и музыка (время сцены) ----------
+var CUES = [
+  { t: 0.4, k: 'scribble', d: 2.0 }, { t: 2.5, k: 'scribble', d: 1.0, v: 0.5 }, { t: 5.0, k: 'swish' },
+  { t: 5.8, k: 'scribble', d: 2.4 }, { t: 8.4, k: 'scribble', d: 5.0, v: 0.7 },
+  { t: 14.0, k: 'whoosh' }, { t: 14.6, k: 'whoosh', v: 0.6 }, { t: 15.2, k: 'whoosh', v: 0.5 }, { t: 17.4, k: 'pop' },
+  { t: 18.6, k: 'swish' }, { t: 19.3, k: 'scribble', d: 4.6 }, { t: 24.2, k: 'scribble', d: 0.8 },
+  { t: 27.4, k: 'scribble', d: 0.9 }, { t: 32.0, k: 'scribble', d: 2.0, v: 0.6 }, { t: 35.0, k: 'scribble', d: 1.6 },
+  { t: 39.0, k: 'thunk' }
+];
+for (var ck = 0; ck < 5; ck++) CUES.push({ t: 41 + ck, k: 'click' });
+CUES.push({ t: 46.0, k: 'pop' }, { t: 46.8, k: 'scribble', d: 1.0 }, { t: 48.5, k: 'scribble', d: 1.2, v: 0.6 },
+  { t: 54.0, k: 'whoosh' }, { t: 55.4, k: 'scribble', d: 1.4, v: 0.6 }, { t: 57.0, k: 'scribble', d: 1.4, v: 0.6 },
+  { t: 60.4, k: 'swish' }, { t: 61.0, k: 'scribble', d: 0.9 }, { t: 62.0, k: 'scribble', d: 1.2 }, { t: 63.5, k: 'scribble', d: 1.2 },
+  { t: 65.0, k: 'scribble', d: 1.2 }, { t: 66.8, k: 'scribble', d: 1.6 });
+var MUSIC = [[0, 0], [1.5, 1], [38.8, 1], [39.3, 0.2], [46.2, 0.2], [46.8, 1], [69, 1], [72, 0]];
+
+// ---------- Герои ----------
+var DY = -890;   // сцена на острове выше таблицы: камера потом «листает» вниз
+function penguin(x, y, s, p, col, seed) {
+  var k = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  var body = [[-58, 120], [-70, 20], [-50, -70], [0, -100], [50, -70], [70, 20], [58, 120]];
+  fill(pathPoly(body), INK2, 0.25 * k(0.35, 0.55));
+  shade(pathPoly(body), [-70, -100, 140, 220], { color: col, p: k(0.3, 0.7), seed: seed + 1, gap: 12 });
+  fill(pathEll(0, 40, 40, 70), '#FFFFFF', 0.95 * k(0.3, 0.5));
+  poly(body, { p: k(0, 0.4), seed: seed + 2 });
+  ellipse(0, 40, 40, 70, { p: k(0.3, 0.55), seed: seed + 3, w: 2.6 });
+  fill(pathEll(-16, -58, 7, 8), INK, k(0.5, 0.6)); 
+  fill(pathPoly([[8, -60], [52, -50], [8, -40]]), PEN.orange, 0.85 * k(0.55, 0.7));
+  poly([[8, -60], [52, -50], [8, -40]], { p: k(0.55, 0.75), seed: seed + 4, w: 2.6 });
+  line(-60, 10, -95, 70, { p: k(0.6, 0.8), seed: seed + 5, w: 5 });       // крыло
+  line(-30, 122, -48, 132, { p: k(0.8, 1), seed: seed + 6, w: 4, color: PEN.orange });
+  line(30, 122, 48, 132, { p: k(0.8, 1), seed: seed + 7, w: 4, color: PEN.orange });
+  ctx.restore();
+}
+function scientist(t, p) {
+  var k = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+  var cx = 330, hy = -480;
+  fill(pathEll(cx, hy, 55, 55), PEN.skin, 0.45 * k(0, 0.2));
+  ellipse(cx, hy, 55, 55, { p: k(0, 0.2), seed: 201 });
+  ellipse(cx - 20, hy - 5, 14, 12, { p: k(0.15, 0.3), seed: 202, w: 2.6 }); ellipse(cx + 20, hy - 5, 14, 12, { p: k(0.18, 0.32), seed: 203, w: 2.6 });
+  line(cx - 6, hy - 5, cx + 6, hy - 5, { p: k(0.3, 0.35), seed: 204, w: 2.4 });
+  stroke([[cx - 18, hy + 25], [cx, hy + 32], [cx + 18, hy + 25]], { p: k(0.3, 0.4), seed: 205, w: 2.8 });
+  fill(pathPoly([[cx - 60, hy - 40], [cx - 40, hy - 80], [cx + 40, hy - 80], [cx + 60, hy - 40]]), PEN.teal, 0.3 * k(0.2, 0.4));
+  poly([[cx - 60, hy - 40], [cx - 40, hy - 80], [cx + 40, hy - 80], [cx + 60, hy - 40]], { p: k(0.2, 0.4), seed: 206 });
+  line(cx, hy + 55, cx, hy + 230, { p: k(0.4, 0.55), seed: 207, w: 4 });
+  line(cx, hy + 230, cx - 50, hy + 340, { p: k(0.55, 0.65), seed: 208, w: 4 }); line(cx, hy + 230, cx + 50, hy + 340, { p: k(0.58, 0.68), seed: 209, w: 4 });
+  line(cx, hy + 100, cx - 70, hy + 190, { p: k(0.6, 0.7), seed: 210, w: 4 });
+  var sw = Math.sin(t * 3) * 6;                                   // рука с линейкой у пингвина
+  line(cx, hy + 100, cx + 120, hy + 140 + sw, { p: k(0.65, 0.75), seed: 211, w: 4 });
+  fill(pathPoly([[cx + 115, hy + 128 + sw], [cx + 260, hy + 150 + sw], [cx + 256, hy + 172 + sw], [cx + 111, hy + 150 + sw]]), PEN.yellow, 0.6 * k(0.75, 0.9));
+  poly([[cx + 115, hy + 128 + sw], [cx + 260, hy + 150 + sw], [cx + 256, hy + 172 + sw], [cx + 111, hy + 150 + sw]], { p: k(0.75, 0.95), seed: 212, w: 2.6 });
+  for (var m = 0; m < 6; m++) line(cx + 130 + m * 22, hy + 132 + m * 3.3 + sw, cx + 130 + m * 22, hy + 142 + m * 3.3 + sw, { p: k(0.9, 1), seed: 213 + m, w: 2 });
+}
+function island(p) {
+  stroke([[60, -110], [260, -160], [520, -175], [760, -150], [900, -110]], { p: clamp(p * 1.4, 0, 1), seed: 230, w: 4 });
+  for (var i = 0; i < 4; i++) {
+    var x0 = 60 + i * 230, pts = [];
+    for (var j = 0; j <= 8; j++) pts.push([x0 + j * 22, -80 + Math.sin(j * 1.4) * 6 + i % 2 * 14]);
+    stroke(pts, { p: clamp(p * 2 - 0.6 - i * 0.1, 0, 1), seed: 231 + i, w: 3, color: PEN.blue });
+  }
+}
+// Анкета: бумажный лист с полями; fields — сколько полей уже заполнено (дробно)
+var AF = [['Остров', FIRST[1]], ['Длина клюва', FIRST[2].toFixed(1) + ' мм'], ['Глубина клюва', FIRST[3].toFixed(1) + ' мм'],
+  ['Длина крыла', FIRST[4] + ' мм'], ['Масса', FIRST[5] + ' г'], ['Вид', FIRST[0]]];
+function form(x, y, sc, a, fields, seed, rot) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(sc, sc);
+  ctx.save(); ctx.shadowColor = 'rgba(60,40,20,0.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+  fill(pathRect(0, 0, 640, 520), '#FFFDF6', 1); ctx.restore();
+  rect(0, 0, 640, 520, { seed: seed, w: 3 });
+  fill(pathRect(250, -22, 140, 40), '#B9B4A6', 0.7); rect(250, -22, 140, 40, { seed: seed + 1, w: 2.4 });
+  hand('Анкета пингвина № 0', 320, 70, { px: 38, bold: true, align: 'center' });
+  AF.forEach(function (f, i) {
+    var y2 = 140 + i * 62, q = clamp(fields - i, 0, 1);
+    hand(f[0] + ':', 40, y2, { px: 30, color: INK2 });
+    line(300, y2 + 8, 600, y2 + 8, { seed: seed + 10 + i, w: 1.8, color: INK2, alpha: 0.6 });
+    if (q > 0) hand(f[1], 310, y2, { px: 32, bold: true, p: q, color: i === 5 ? PEN.teal : PEN.blue.replace('6E9CC4', '3E6E9E') });
+  });
+  ctx.restore();
+}
+
+// ---------- Таблица ----------
+function table(t, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  var g = seg(t, 19.2, 20.6);
+  fill(pathRect(TX, TY, TW, TB - TY), '#FFFDF6', 0.75 * g);
+  // подсветка ответа: сначала «Вид», потом переезжает на «Массу»
+  var mv = eseg(t, 54, 55), hl = seg(t, 46.8, 47.4) * (1 - seg(t, 60.2, 60.4));
+  if (hl > 0) {
+    var ci = 6, cj = 5, x = lerp(CX[ci], CX[cj], mv), w = lerp(COLS[ci].w, COLS[cj].w, mv);
+    shade(pathRect(x, TY, w, TB - TY), [x, TY, w, TB - TY], { color: PEN.teal, p: hl, seed: 301, gap: 11, alpha: 0.5 });
+    hand('ответ y', x + w / 2, TY - 18, { px: 34, bold: true, color: PEN.teal, align: 'center', p: hl });
+    // скобка «признаки X» над остальными столбцами
+    var bx = seg(t, 48.5, 49.4) * (1 - seg(t, 53.8, 54.2)) + seg(t, 55, 55.6);
+    if (bx > 0) {
+      var l = CX[1], r = mv < 0.5 ? CX[6] : CX[7], skip = mv >= 0.5;
+      var pts = [[l + 6, TY - 30], [l + 10, TY - 52], [(l + r) / 2 - 10, TY - 52], [(l + r) / 2, TY - 70], [(l + r) / 2 + 10, TY - 52], [r - 10, TY - 52], [r - 6, TY - 30]];
+      if (!skip) stroke(pts, { p: bx, seed: 302, w: 3.4, color: INK2 });
+      if (!skip) hand('признаки X', (l + r) / 2, TY - 84, { px: 32, bold: true, color: INK2, align: 'center', p: bx });
+    }
+  }
+  // сетка
+  line(TX, TY + HH, TX + TW, TY + HH, { p: g, seed: 310, w: 3 });
+  rect(TX, TY, TW, TB - TY, { p: g, seed: 311, w: 3 });
+  for (var c = 1; c < COLS.length; c++) line(CX[c], TY, CX[c], TB, { p: seg(t, 19.5 + c * 0.08, 20.4 + c * 0.08), seed: 312 + c, w: 2, color: INK2 });
+  for (var rr = 1; rr < pick.length; rr++) line(TX, TY + HH + rr * RH, TX + TW, TY + HH + rr * RH, { p: g, seed: 330 + rr, w: 1.4, color: INK2, alpha: 0.5 });
+  // заголовки и строки
+  COLS.forEach(function (c, ci) {
+    var hp = seg(t, 20.2 + ci * 0.15, 20.8 + ci * 0.15), cxm = CX[ci] + c.w / 2;
+    hand(c.h[0], cxm, TY + (c.h[1] ? 40 : 58), { px: 26, bold: true, align: 'center', p: hp });
+    if (c.h[1]) hand(c.h[1], cxm, TY + 76, { px: 22, color: INK2, align: 'center', p: hp });
+  });
+  pick.forEach(function (ri, k) {
+    var rp = seg(t, 21.2 + k * 0.35, 22.0 + k * 0.35), y = TY + HH + k * RH + 39;
+    COLS.forEach(function (c, ci) {
+      var v = c.get(PR[ri], ri), cxm = CX[ci] + c.w / 2;
+      if (ci === 6) { fill(pathEll(CX[ci] + 24, y - 10, 9, 9), SPCOL[v], rp); }
+      hand(v, ci === 6 ? CX[ci] + 42 : cxm, y, { px: 26, align: ci === 6 ? 'left' : 'center', color: c.idx ? INK2 : INK, p: rp });
+    });
+  });
+  hand('… и ещё ' + (NROWS - pick.length) + ' строк — всего ' + NROWS + ' пингвинов', TX, TB + 52, { px: 28, color: INK2, p: seg(t, 24.0, 25.0) });
+  // строка — пингвин; столбец — признак
+  var y1 = TY + HH + RH / 2;
+  ellipse(TX + TW / 2, y1, TW / 2 + 30, RH / 2 + 12, { p: seg(t, 24.2, 25.0) * (1 - seg(t, 30.6, 31)), color: PEN.orange, w: 5, seed: 340 });
+  hand('строка = один пингвин', TX + TW + 46, y1 + 12, { px: 32, bold: true, color: PEN.orange, p: seg(t, 24.8, 25.6) * (1 - seg(t, 30.6, 31)) });
+  var cc = 4, ca = seg(t, 27.4, 28.2) * (1 - seg(t, 30.6, 31));
+  rect(CX[cc] - 8, TY - 8, COLS[cc].w + 16, TB - TY + 16, { p: ca, color: PEN.orange, w: 5, seed: 341 });
+  hand('столбец = признак', CX[cc] + COLS[cc].w / 2, TB + 104, { px: 32, bold: true, color: PEN.orange, align: 'center', p: ca });
+  // числа и категории: бирки над заголовками
+  var ta = seg(t, 32, 33.5) * (1 - seg(t, 38.6, 39));
+  COLS.forEach(function (c, ci) {
+    if (c.idx || ta <= 0) return;
+    hand(c.cat ? 'категория' : 'число', CX[ci] + c.w / 2, TY - 18, { px: 24, bold: true, color: c.cat ? PEN.purple : INK2, align: 'center', p: ta });
+  });
+  ctx.restore();
+}
+// Заметка справа от таблицы: строки появляются по времени
+function note(t, a, lines) {
+  if (a <= 0) return;
+  var x = 1460, y = 380, w = 410, h = 70 + lines.length * 62;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x + w / 2, y + h / 2); ctx.rotate(0.012); ctx.translate(-x - w / 2, -y - h / 2);
+  ctx.save(); ctx.shadowColor = 'rgba(60,40,20,0.22)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+  fill(pathRect(x, y, w, h), PEN.note, 1); ctx.restore(); rect(x, y, w, h, { seed: 360, w: 2.6 });
+  lines.forEach(function (l, i) { hand(l[0], x + 24, y + 62 + i * 62, { px: 28, bold: l[2], color: l[3] || INK, p: seg(t, l[1], l[1] + 0.9) }); });
+  ctx.restore();
+}
+function stopCard(t) {
+  var a = win(t, 39, 46.3, 0.3); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a * 0.55; ctx.fillStyle = PAPER; ctx.fillRect(-500, -500, 3000, 2500); ctx.restore();
+  var s = 0.92 + 0.08 * ease(seg(t, 39, 39.4)), x = 360, y = 300, w = 1200, h = 470;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(960, 535); ctx.scale(s, s); ctx.rotate(-0.01); ctx.translate(-960, -535);
+  ctx.save(); ctx.shadowColor = 'rgba(60,40,20,0.3)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+  fill(pathRect(x, y, w, h), PEN.note, 1); ctx.restore(); rect(x, y, w, h, { seed: 370, w: 3.4 });
+  hand('Стоп!', 960, y + 110, { px: 84, bold: true, color: PEN.orange, align: 'center' });
+  hand('Какой столбец модель', 960, y + 210, { px: 56, bold: true, align: 'center' });
+  hand('будет угадывать?', 960, y + 282, { px: 56, bold: true, align: 'center' });
+  var left = clamp(46 - t, 0, 5), n = Math.ceil(left);
+  ellipse(960, y + 382, 46, 46, { p: left / 5, color: PEN.teal, w: 6, seed: 371 });
+  if (t > 40.6) hand(n > 0 ? String(n) : '!', 960, y + 400, { px: 48, bold: true, color: PEN.teal, align: 'center' });
+  ctx.restore();
+}
+
+var CAM = [[0, 960, -1170, 1], [5.0, 960, -1170, 1], [6.0, 960, -350, 1], [18.4, 960, -350, 1], [19.4, 960, 540, 1], [72, 960, 540, 1]];
+var REALT = 0;
+function draw(rt) { REALT = rt; drawScene(warp(rt)); }
+function drawScene(t) {
+  setBoil(REALT);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  applyCam(camAt(t, CAM)); paper();
+
+  // Заголовок
+  hand('Таблица — это анкеты пингвинов', 960, -1150, { px: 96, bold: true, align: 'center', p: seg(t, 0.4, 2.5) });
+  stroke([[420, -1110], [900, -1098], [1500, -1106]], { p: seg(t, 2.5, 3.0), color: PEN.teal, w: 7, seed: 3 });
+  hand('Урок 2 · из чего состоит датасет', 960, -1030, { px: 46, color: INK2, align: 'center', p: seg(t, 2.8, 3.8) });
+  penguin(960, -880, 0.55, seg(t, 3.4, 4.6), PEN.purple, 400);
+
+  // Остров: учёный меряет пингвина, рядом заполняется анкета
+  ctx.save(); ctx.translate(0, 0);
+  island(seg(t, 5.8, 7.2)); scientist(t, seg(t, 6.0, 7.8)); penguin(700, -330, 1, seg(t, 6.6, 8.2), PEN.purple, 410);
+  ctx.restore();
+  var fk = (t - 14) / 1.0;                                  // анкета улетает в стопку
+  var fx = 1060, fy = -640, sx = 1500, sy = -420;
+  // стопка анкет и счётчик
+  var st = seg(t, 14.2, 17.4), nShow = Math.round(lerp(1, NROWS, Math.pow(st, 2)));
+  if (t > 14.6) {
+    for (var i = 0; i < 9; i++) {
+      var kk = (t - 14.4 - i * 0.28) / 0.6; if (kk <= 0) continue;
+      var q = fly(1960, -900 + i * 40, sx - 6 + (i % 3) * 5, sy - i * 6, Math.min(kk, 1));
+      form(q[0], q[1], 0.42, 1, 6, 500 + i, ((i * 37) % 7 - 3) * 0.01);
+    }
+  }
+  if (fk < 1) form(fx, fy, 0.92, seg(t, 7.8, 8.4), seg(t, 8.4, 13.4) * 6, 450, 0);
+  if (fk > 0) { var q2 = fly(fx, fy, sx, sy - 60, Math.min(fk, 1)); form(q2[0], q2[1], lerp(0.92, 0.42, ease(Math.min(fk, 1))), 1, 6, 450, 0.01); }
+  if (t > 14.4) {
+    hand(nShow + ' анкет' + (nShow % 10 === 2 && nShow % 100 !== 12 ? 'ы' : nShow === 1 ? 'а' : ''), sx + 135, sy + 300, { px: 54, bold: true, color: PEN.teal, align: 'center' });
+  }
+
+  // Таблица
+  table(t, seg(t, 18.8, 19.2));
+  note(t, win(t, 32.2, 38.8, 0.3), [['Числа можно', 32.6, true], ['сравнивать и усреднять', 33.2], ['Остров — название:', 35.0, true, PEN.purple], ['среднего острова', 35.6, false, PEN.purple], ['не бывает', 36.1, false, PEN.purple]]);
+  note(t, win(t, 55.2, 60.2, 0.3), [['Вид → категория', 55.4, true], ['→ классификация', 56.0, false, PEN.teal], ['Масса → число', 57.0, true], ['→ регрессия', 57.6, false, PEN.teal]]);
+  stopCard(t);
+
+  // Итог на новой странице
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  var turn = eseg(t, 60.4, 61.4);
+  if (turn > 0) {
+    var px = W * (1 - turn);
+    ctx.save(); ctx.beginPath(); ctx.rect(px, 0, W, H); ctx.clip(); ctx.translate(px, 0); ctx.drawImage(PAPERIMG, PX0, PY0 + 1600);
+    summary(t); ctx.restore();
+    if (turn < 1) { var gs = ctx.createLinearGradient(px - 40, 0, px, 0); gs.addColorStop(0, 'rgba(60,40,20,0)'); gs.addColorStop(1, 'rgba(60,40,20,0.3)'); ctx.fillStyle = gs; ctx.fillRect(px - 40, 0, 40, H); }
+  }
+  vignette();
+  captions(t, [
+    [6.0, 13.8, 'Учёные заполняли анкету на каждого пингвина'],
+    [14.2, 18.4, NROWS + ' анкеты — ' + NROWS + ' пингвина'],
+    [19.4, 26.8, 'Одна анкета = одна строка таблицы'],
+    [27.0, 31.2, 'Вопрос анкеты = столбец (признак)'],
+    [31.5, 38.7, 'Признаки бывают числами и категориями'],
+    [46.5, 53.3, 'Ответ y — то, что угадываем. Признаки X — по чему'],
+    [53.6, 60.2, 'Ответ-категория — классификация, ответ-число — регрессия']
+  ]);
+}
+function summary(t) {
+  hand('Запомним', 960, 170, { px: 96, bold: true, align: 'center', p: seg(t, 61.0, 62.0) });
+  stroke([[780, 202], [960, 210], [1140, 200]], { p: seg(t, 61.6, 62.0), color: PEN.teal, w: 6, seed: 4 });
+  [['Строка = один пингвин', 62.0], ['Столбец = признак', 63.5], ['Ответ y = то, что угадываем', 65.0], ['Категория → классификация, число → регрессия', 66.8]].forEach(function (r, i) {
+    var a = r[1], y = 330 + i * 150;
+    stroke([[300, y - 14], [316, y + 4], [350, y - 34]], { p: seg(t, a, a + 0.3), color: PEN.teal, w: 6, seed: 60 + i });
+    hand(r[0], 390, y, { px: i === 3 ? 54 : 62, bold: true, p: seg(t, a + 0.2, a + 1.2) });
+  });
+  penguin(1640, 420, 0.8, seg(t, 62.4, 63.6), PEN.purple, 420);
+}
+Promise.all([document.fonts.load(font(40)), document.fonts.load(font(40, true))]).then(function () { draw(0); window.READY = true; });
+</script></body></html>

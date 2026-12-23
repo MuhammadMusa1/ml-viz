@@ -87,7 +87,8 @@ function hand(s, x, y, o) {
 function tw(s, px, bold) { ctx.font = font(px, bold); return ctx.measureText(s).width; }
 
 // Тетрадный лист: клетка, поля, зерно бумаги — рисуется один раз
-var PAPERIMG = document.createElement('canvas'), PX0 = -400, PY0 = -1400, PW = 2720, PH = 2900;
+// Лист можно сдвинуть вверх: window.PAPER_Y0 / PAPER_H задаёт страница до подключения sketch.js
+var PAPERIMG = document.createElement('canvas'), PX0 = -400, PY0 = window.PAPER_Y0 || -1400, PW = 2720, PH = window.PAPER_H || 2900;
 (function () {
   PAPERIMG.width = PW; PAPERIMG.height = PH; var g = PAPERIMG.getContext('2d'), r = rng(42);
   g.fillStyle = PAPER; g.fillRect(0, 0, PW, PH);
