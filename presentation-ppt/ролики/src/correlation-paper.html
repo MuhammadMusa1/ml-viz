@@ -1,0 +1,315 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Hand;src:url('file:///C:/Windows/Fonts/segoepr.ttf');font-weight:400}
+@font-face{font-family:Hand;src:url('file:///C:/Windows/Fonts/segoeprb.ttf');font-weight:700}
+html,body{margin:0;background:#F5F0E3}canvas{display:block;width:1920px;height:1080px}
+</style></head><body><canvas id="cv"></canvas>
+<script src="../../../data/penguins.js"></script>
+<script>window.PAPER_Y0 = -1800; window.PAPER_H = 6800;</script>
+<script src="sketch.js"></script>
+<script src="voice-correlation.js"></script>
+<script>
+// Ролик 5 (урок 3). «Корреляция: что меняется вместе»: облако крыло × масса, шкала r, две ловушки, связь ≠ причина.
+// Все r считаются здесь из data/penguins.js (как pandas .corr()), ничего не зашито
+var SCENE = 96;
+var HOLDS = window.HOLDS || [];
+var DURATION = SCENE + HOLDS.reduce(function (a, h) { return a + h[1]; }, 0);
+function warp(rt) { var t = rt; for (var i = 0; i < HOLDS.length; i++) { var h = HOLDS[i]; if (t <= h[0]) break; t = Math.max(h[0], t - h[1]); } return t; }
+function unwarp(st) { var add = 0; HOLDS.forEach(function (h) { if (st > h[0]) add += h[1]; }); return st + add; }
+PEN.orange = '#E07B39'; PEN.cyan = '#3BB8CF'; PEN.dot = '#3E6E9E'; PEN.red = '#D2604F';
+var SPCOL = { Adelie: PEN.purple, Chinstrap: PEN.cyan, Gentoo: PEN.yellow };
+
+// ---------- Данные и расчёт ----------
+var PR = PENGUINS.rows;   // не R: так в sketch.js называется генератор дрожи
+function corr(xs, ys) {
+  var n = xs.length, mx = 0, my = 0, sxy = 0, sxx = 0, syy = 0, i;
+  for (i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; } mx /= n; my /= n;
+  for (i = 0; i < n; i++) { var dx = xs[i] - mx, dy = ys[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+  return { r: sxy / Math.sqrt(sxx * syy), k: sxy / sxx, mx: mx, my: my, lo: Math.min.apply(null, xs), hi: Math.max.apply(null, xs) };
+}
+function col(rows, j) { return rows.map(function (r) { return r[j]; }); }
+function fmt(v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2); }
+var FM = corr(col(PR, 4), col(PR, 5));                 // крыло × масса
+var BILL = corr(col(PR, 2), col(PR, 3));               // длина × глубина клюва, все вместе
+var SPEC = ['Adelie', 'Chinstrap', 'Gentoo'].map(function (s) {
+  var g = PR.filter(function (r) { return r[0] === s; }); return { s: s, c: corr(col(g, 2), col(g, 3)) };
+});
+// Учебные облака для шкалы и ловушки: случайные, но с зерном — r тоже считается
+function cloud(seed, n, f) { var g = rng(seed), out = []; for (var i = 0; i < n; i++) out.push(f(g)); return out; }
+function gauss(g) { return Math.sqrt(-2 * Math.log(g() + 1e-9)) * Math.cos(6.2832 * g()); }
+var ZERO = cloud(3, 60, function (g) { return [gauss(g), gauss(g)]; });
+var ARC = cloud(11, 70, function (g) { var x = g() * 2 - 1; return [x, 1 - x * x + gauss(g) * 0.07]; });
+var ZR = corr(col(ZERO, 0), col(ZERO, 1)).r, AR = corr(col(ARC, 0), col(ARC, 1)).r;
+window.LESSON = { FM: FM.r, BILL: BILL.r, SPEC: SPEC.map(function (s) { return [s.s, s.c.r]; }), ZR: ZR, AR: AR };
+
+// ---------- Звуки и музыка (время сцены) ----------
+var CUES = [
+  { t: 0.4, k: 'scribble', d: 2.0 }, { t: 2.8, k: 'scribble', d: 1.0, v: 0.5 }, { t: 5.0, k: 'swish' },
+  { t: 6.0, k: 'scribble', d: 1.8, v: 0.6 }, { t: 12.4, k: 'scribble', d: 1.6 }, { t: 15.0, k: 'scribble', d: 1.0 },
+  { t: 20.0, k: 'swish' }, { t: 21.0, k: 'scribble', d: 1.0, v: 0.6 }, { t: 31.0, k: 'whoosh', v: 0.6 }, { t: 32.4, k: 'pop' },
+  { t: 35.0, k: 'swish' }, { t: 36.2, k: 'scribble', d: 1.0, v: 0.6 }, { t: 40.4, k: 'scribble', d: 0.8 }, { t: 43.2, k: 'erase' },
+  { t: 43.8, k: 'scribble', d: 1.4 }, { t: 47.0, k: 'swish' }, { t: 48.2, k: 'scribble', d: 1.0, v: 0.6 }, { t: 51.6, k: 'scribble', d: 1.0 },
+  { t: 57.2, k: 'whoosh', v: 0.6 }, { t: 58.4, k: 'scribble', d: 1.6 }, { t: 64.2, k: 'swish' }, { t: 65.4, k: 'scribble', d: 2.4, v: 0.7 },
+  { t: 69.5, k: 'thunk' }, { t: 77.3, k: 'scribble', d: 1.4 }, { t: 78.6, k: 'whoosh', v: 0.5 }, { t: 79.8, k: 'erase' },
+  { t: 80.2, k: 'scribble', d: 1.2 }, { t: 82.0, k: 'swish' }
+];
+[7.6, 8.6, 9.6, 10.6, 37.0, 49.0, 50.0].forEach(function (t) { CUES.push({ t: t, k: 'pop', v: 0.5 }); });
+[22.6, 25.0, 28.0].forEach(function (t) { CUES.push({ t: t, k: 'pop' }); });
+[83.6, 86.0, 88.6, 91.2].forEach(function (t) { CUES.push({ t: t, k: 'scribble', d: 1.2 }); });
+for (var ck = 0; ck < 5; ck++) CUES.push({ t: 71.8 + ck, k: 'click' });
+var MUSIC = [[0, 0], [1.5, 1], [69.2, 1], [69.7, 0.2], [76.8, 0.2], [77.4, 1], [93, 1], [96, 0]];
+
+// ---------- Герои ----------
+function penguin(x, y, s, p, c, seed) {
+  var k = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  var body = [[-58, 120], [-70, 20], [-50, -70], [0, -100], [50, -70], [70, 20], [58, 120]];
+  fill(pathPoly(body), INK2, 0.25 * k(0.35, 0.55));
+  shade(pathPoly(body), [-70, -100, 140, 220], { color: c, p: k(0.3, 0.7), seed: seed + 1, gap: 12 });
+  fill(pathEll(0, 40, 40, 70), '#FFFFFF', 0.95 * k(0.3, 0.5));
+  poly(body, { p: k(0, 0.4), seed: seed + 2 });
+  ellipse(0, 40, 40, 70, { p: k(0.3, 0.55), seed: seed + 3, w: 2.6 });
+  fill(pathEll(-16, -58, 7, 8), INK, k(0.5, 0.6));
+  fill(pathPoly([[8, -60], [52, -50], [8, -40]]), PEN.orange, 0.85 * k(0.55, 0.7));
+  poly([[8, -60], [52, -50], [8, -40]], { p: k(0.55, 0.75), seed: seed + 4, w: 2.6 });
+  line(-60, 10, -95, 70, { p: k(0.6, 0.8), seed: seed + 5, w: 5 });
+  line(-30, 122, -48, 132, { p: k(0.8, 1), seed: seed + 6, w: 4, color: PEN.orange });
+  line(30, 122, 48, 132, { p: k(0.8, 1), seed: seed + 7, w: 4, color: PEN.orange });
+  ctx.restore();
+}
+// Оси графика от руки: box = {x, y, w, h, x0, x1, y0, y1}; X / Y переводят данные в координаты листа
+function mk(b) { b.X = function (v) { return b.x + (v - b.x0) / (b.x1 - b.x0) * b.w; }; b.Y = function (v) { return b.y + b.h - (v - b.y0) / (b.y1 - b.y0) * b.h; }; return b; }
+function axes(b, t, a, o) {
+  var p = seg(t, a, a + 1), lp = seg(t, a + 0.8, a + 1.8);
+  stroke([[b.x, b.y - 10], [b.x, b.y + b.h], [b.x + b.w + 10, b.y + b.h]], { p: p, seed: o.seed, w: 3.4 });
+  stroke([[b.x - 10, b.y + 6], [b.x, b.y - 12], [b.x + 10, b.y + 6]], { p: seg(t, a + 0.9, a + 1.1), seed: o.seed + 1, w: 3 });
+  stroke([[b.x + b.w - 6, b.y + b.h - 10], [b.x + b.w + 12, b.y + b.h], [b.x + b.w - 6, b.y + b.h + 10]], { p: seg(t, a + 0.9, a + 1.1), seed: o.seed + 2, w: 3 });
+  (o.xt || []).forEach(function (v, i) {
+    var x = b.X(v); line(x, b.y + b.h - 6, x, b.y + b.h + 6, { p: lp, seed: o.seed + 10 + i, w: 2 });
+    hand(String(v), x, b.y + b.h + 44, { px: 26, color: INK2, align: 'center', p: lp });
+  });
+  (o.yt || []).forEach(function (v, i) {
+    var y = b.Y(v); line(b.x - 6, y, b.x + 6, y, { p: lp, seed: o.seed + 30 + i, w: 2 });
+    hand(String(v), b.x - 16, y + 9, { px: 26, color: INK2, align: 'right', p: lp });
+  });
+  hand(o.xl, b.x + b.w, b.y + b.h + 92, { px: 32, bold: true, align: 'right', p: lp });
+  hand(o.yl, b.x + 20, b.y - 18, { px: 32, bold: true, p: lp });
+}
+// Точка карандашом: заливка + дрожащий кружок; появляется «щелчком»
+function dot(x, y, c, k, seed, rad) {
+  if (k <= 0) return; rad = rad || 8; var s = k < 1 ? 1 + Math.sin(k * Math.PI) * 0.6 : 1, r = R(seed);
+  x += (r() - 0.5) * 1.2; y += (r() - 0.5) * 1.2;
+  fill(pathEll(x, y, rad * s * k, rad * s * k), c, 0.55);
+  ctx.save(); ctx.globalAlpha *= 0.9; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, rad * s * k, rad * s * k, 0, 0, 7); ctx.stroke(); ctx.restore();
+}
+// Прямая тренда (наименьшие квадраты) от min до max признака
+function trend(b, c, p, o) {
+  var x1 = c.lo, x2 = c.hi;
+  line(b.X(x1), b.Y(c.my + c.k * (x1 - c.mx)), b.X(x2), b.Y(c.my + c.k * (x2 - c.mx)), Object.assign({ p: p, w: 5 }, o));
+}
+function note(x, y, w, lines, t, a, rot, seed) {
+  if (a <= 0) return; var h = 50 + lines.length * 62;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot || 0.012); ctx.translate(-x - w / 2, -y - h / 2);
+  ctx.save(); ctx.shadowColor = 'rgba(60,40,20,0.22)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+  fill(pathRect(x, y, w, h), PEN.note, 1); ctx.restore(); rect(x, y, w, h, { seed: seed || 360, w: 2.6 });
+  lines.forEach(function (l, i) { hand(l[0], x + 24, y + 58 + i * 62, { px: l[4] || 30, bold: l[2], color: l[3] || INK, p: seg(t, l[1], l[1] + 0.9) }); });
+  ctx.restore();
+}
+
+// ---------- Сцена 1: крыло × масса (центр кадра y = −100) ----------
+var B1 = mk({ x: 330, y: -560, w: 1060, h: 760, x0: 170, x1: 235, y0: 2500, y1: 6500 });
+function scene1(t) {
+  if (t > 21.5) return;
+  axes(B1, t, 6.0, { seed: 100, xt: [180, 190, 200, 210, 220, 230], yt: [3000, 4000, 5000, 6000], xl: 'Длина крыла, мм', yl: 'Масса, г' });
+  PR.forEach(function (r, i) { dot(B1.X(r[4]), B1.Y(r[5]), PEN.dot, seg(t, 7.6 + i / PR.length * 3.6, 7.9 + i / PR.length * 3.6), 1000 + i, 7); });
+  var ap = seg(t, 12.4, 13.4);
+  stroke([[B1.X(176), B1.Y(3000)], [B1.X(228), B1.Y(6000)]], { p: ap, color: PEN.orange, w: 7, seed: 120 });
+  stroke([[B1.X(228) - 40, B1.Y(6000) + 6], [B1.X(228), B1.Y(6000)], [B1.X(228) - 8, B1.Y(6000) + 40]], { p: seg(t, 13.3, 13.6), color: PEN.orange, w: 7, seed: 121 });
+  hand('длиннее крыло →', 520, -440, { px: 34, bold: true, color: PEN.orange, p: seg(t, 13.0, 13.8) });
+  hand('тяжелее пингвин', 520, -392, { px: 34, bold: true, color: PEN.orange, p: seg(t, 13.6, 14.4) });
+  note(1470, -380, 380, [['корреляция', 15.0, true, INK2, 32], ['r = ' + FM.r.toFixed(2), 15.6, true, PEN.teal, 64]], t, win(t, 14.9, 21.4, 0.3), 0.02, 130);
+}
+
+// ---------- Сцена 2: шкала r (центр y = 980) ----------
+var LX0 = 360, LX1 = 1560, LY = 1260;
+function lineX(r) { return lerp(LX0, LX1, (r + 1) / 2); }
+function mini(cx, pts, t, a, seed, lab) {
+  var b = mk({ x: cx - 150, y: 760, w: 300, h: 260, x0: -2.6, x1: 2.6, y0: -2.6, y1: 2.6 }), p = seg(t, a, a + 0.6);
+  rect(b.x - 16, b.y - 16, b.w + 32, b.h + 32, { p: p, seed: seed, w: 2.4, color: INK2 });
+  pts.forEach(function (q, i) { dot(b.X(q[0]), b.Y(q[1]), PEN.dot, seg(t, a + 0.3 + i * 0.012, a + 0.6 + i * 0.012), seed * 10 + i, 6); });
+  hand(lab, cx, 1100, { px: 36, bold: true, align: 'center', color: PEN.teal, p: seg(t, a + 0.6, a + 1.2) });
+}
+var UP = [], DN = []; for (var u = 0; u < 22; u++) { var v = -2.2 + u * 0.2095; UP.push([v, v]); DN.push([v, -v]); }
+function scene2(t) {
+  if (t < 19.5 || t > 36.5) return;
+  hand('r бывает от −1 до +1', 960, 640, { px: 52, bold: true, align: 'center', p: seg(t, 20.6, 21.8) });
+  var lp = seg(t, 21.0, 22.0);
+  line(LX0 - 40, LY, LX1 + 40, LY, { p: lp, seed: 200, w: 4 });
+  [-1, -0.5, 0, 0.5, 1].forEach(function (v, i) {
+    var x = lineX(v); line(x, LY - 14, x, LY + 14, { p: lp, seed: 201 + i, w: 3 });
+    hand(v === 0 ? '0' : (v < 0 ? '−' : '+') + Math.abs(v), x, LY + 58, { px: 34, bold: v !== 0.5 && v !== -0.5, align: 'center', color: INK2, p: lp });
+  });
+  mini(lineX(1), UP, t, 22.4, 21, 'r = +1');
+  mini(lineX(-1), DN, t, 25.0, 22, 'r = −1');
+  mini(lineX(0), ZERO.map(function (q) { return [q[0] * 0.8, q[1] * 0.8]; }), t, 28.0, 23, 'r = ' + fmt(ZR));
+  // маркер: где на шкале пингвины «крыло × масса»
+  var mk2 = eseg(t, 31.0, 32.4), mx = lerp(lineX(0), lineX(FM.r), mk2), ma = seg(t, 31.0, 31.3);
+  if (ma > 0) {
+    fill(pathPoly([[mx, LY - 22], [mx - 18, LY - 54], [mx + 18, LY - 54]]), PEN.orange, ma);
+    poly([[mx, LY - 22], [mx - 18, LY - 54], [mx + 18, LY - 54]], { p: ma, seed: 230, w: 2.6 });
+    hand('крыло и масса: ' + FM.r.toFixed(2), Math.min(mx, 1420), LY + 128, { px: 36, bold: true, color: PEN.orange, align: 'center', p: seg(t, 32.4, 33.4) });
+    hand('сильная связь', Math.min(mx, 1420), LY + 178, { px: 32, color: PEN.orange, align: 'center', p: seg(t, 33.2, 34.0) });
+  }
+}
+
+// ---------- Сцена 3: ловушка «дуга» (центр y = 2060) ----------
+var B3 = mk({ x: 380, y: 1640, w: 900, h: 640, x0: -1.15, x1: 1.15, y0: -0.25, y1: 1.25 });
+function scene3(t) {
+  if (t < 34.5 || t > 48.5) return;
+  hand('Ловушка 1: дуга', 960, 1580, { px: 56, bold: true, align: 'center', color: PEN.red, p: seg(t, 36.0, 37.0) });
+  axes(B3, t, 36.2, { seed: 300, xl: 'признак 1', yl: 'признак 2' });
+  ARC.forEach(function (q, i) { dot(B3.X(q[0]), B3.Y(q[1]), PEN.dot, seg(t, 37.0 + i * 0.022, 37.3 + i * 0.022), 3000 + i, 7); });
+  // дуга-подсказка
+  var arc = []; for (var j = 0; j <= 30; j++) { var x = -1 + j / 15; arc.push([B3.X(x), B3.Y(1 - x * x)]); }
+  stroke(arc, { p: seg(t, 38.6, 39.6), color: PEN.orange, w: 5, seed: 310, alpha: 0.8 });
+  note(1400, 1720, 450, [['r = ' + fmt(AR), 40.4, true, PEN.teal, 56], ['«связи нет»?', 41.6, true, INK2, 34]], t, win(t, 40.3, 48.4, 0.3), 0.015, 330);
+  // зачёркиваем «связи нет» и пишем правду
+  line(1420, 1891, 1700, 1882, { p: seg(t, 43.2, 43.6), color: PEN.red, w: 5, seed: 331 });
+  hand('связь есть,', 1420, 2010, { px: 36, bold: true, color: PEN.red, p: seg(t, 43.8, 44.6) });
+  hand('но не по прямой', 1420, 2058, { px: 36, bold: true, color: PEN.red, p: seg(t, 44.4, 45.2) });
+}
+
+// ---------- Сцена 4: ловушка «смешанные группы» (центр y = 3140) ----------
+var B4 = mk({ x: 330, y: 2730, w: 1060, h: 630, x0: 30, x1: 62, y0: 12.5, y1: 22.5 });
+function scene4(t) {
+  if (t < 46.5 || t > 65.5) return;
+  hand('Ловушка 2: смешанные группы', 860, 2655, { px: 50, bold: true, align: 'center', color: PEN.red, p: seg(t, 48.0, 49.0) });
+  axes(B4, t, 48.2, { seed: 400, xt: [35, 40, 45, 50, 55, 60], yt: [14, 16, 18, 20, 22], xl: 'Длина клюва, мм', yl: 'Глубина клюва, мм' });
+  var rc = seg(t, 57.2, 58.2);   // перекраска по видам
+  PR.forEach(function (r, i) {
+    var c = rc > 0 && i / PR.length < rc ? SPCOL[r[0]] : PEN.dot;
+    dot(B4.X(r[2]), B4.Y(r[3]), c, seg(t, 49.0 + i / PR.length * 1.8, 49.3 + i / PR.length * 1.8), 4000 + i, 7);
+  });
+  var allA = 1 - seg(t, 58.0, 58.6) * 0.75;
+  ctx.save(); ctx.globalAlpha *= allA; trend(B4, BILL, seg(t, 51.6, 52.6), { color: INK, seed: 410, w: 6 }); ctx.restore();
+  note(1470, 2790, 400, [['все вместе', 52.4, true, INK2, 32], ['r = ' + fmt(BILL.r), 53.0, true, INK, 56]], t, win(t, 52.3, 65.4, 0.3), 0.015, 420);
+  SPEC.forEach(function (s, i) {
+    trend(B4, s.c, seg(t, 58.4 + i * 0.4, 59.2 + i * 0.4), { color: SPCOL[s.s], seed: 430 + i, w: 7 });
+  });
+  note(1470, 3020, 400, SPEC.map(function (s, i) { return [s.s + ': r = ' + fmt(s.c.r), 59.4 + i * 0.5, true, INK, 32]; }).concat([['внутри видов — вверх!', 61.0, true, PEN.teal, 30]]),
+    t, win(t, 59.2, 65.4, 0.3), -0.01, 440);
+}
+
+// ---------- Сцена 5: мороженое и ожоги (центр y = 4220) ----------
+function cone(x, y, p) {
+  var k = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+  fill(pathPoly([[x - 60, y - 20], [x + 60, y - 20], [x, y + 170]]), PEN.yellow, 0.5 * k(0.2, 0.5));
+  poly([[x - 60, y - 20], [x + 60, y - 20], [x, y + 170]], { p: k(0, 0.4), seed: 500, w: 3.4 });
+  for (var i = 0; i < 4; i++) line(x - 50 + i * 26, y - 10, x - 10 + i * 18, y + 110, { p: k(0.4, 0.6), seed: 501 + i, w: 1.8, color: PEN.brown });
+  fill(pathEll(x, y - 60, 68, 54), PEN.pink, 0.55 * k(0.5, 0.8));
+  ellipse(x, y - 60, 68, 54, { p: k(0.5, 0.9), seed: 506, w: 3.4 });
+  fill(pathEll(x - 2, y - 122, 12, 12), PEN.red, k(0.85, 1));
+}
+function face(x, y, p) {
+  var k = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+  fill(pathEll(x, y, 90, 96), PEN.skin, 0.55 * k(0, 0.3));
+  ellipse(x, y, 90, 96, { p: k(0, 0.35), seed: 520, w: 3.4 });
+  fill(pathEll(x - 34, y - 14, 8, 10), INK, k(0.35, 0.45)); fill(pathEll(x + 34, y - 14, 8, 10), INK, k(0.38, 0.48));
+  fill(pathEll(x - 50, y + 26, 26, 16), PEN.red, 0.5 * k(0.5, 0.7)); fill(pathEll(x + 50, y + 26, 26, 16), PEN.red, 0.5 * k(0.5, 0.7));
+  fill(pathEll(x, y - 62, 50, 18), PEN.red, 0.35 * k(0.55, 0.75));
+  stroke([[x - 26, y + 46], [x, y + 36], [x + 26, y + 46]], { p: k(0.6, 0.8), seed: 521, w: 3 });
+}
+function sun(x, y, p) {
+  fill(pathEll(x, y, 80, 80), PEN.yellow, 0.6 * seg(p, 0, 0.4));
+  ellipse(x, y, 80, 80, { p: seg(p, 0, 0.4), seed: 540, w: 4, color: PEN.orange });
+  for (var i = 0; i < 12; i++) { var a = i / 12 * 6.283; line(x + Math.cos(a) * 100, y + Math.sin(a) * 100, x + Math.cos(a) * 140, y + Math.sin(a) * 140, { p: seg(p, 0.4 + i * 0.04, 0.5 + i * 0.04), seed: 541 + i, w: 4, color: PEN.orange }); }
+}
+function arrow(x1, y1, x2, y2, p, seed, c) {
+  line(x1, y1, x2, y2, { p: p, seed: seed, w: 5, color: c });
+  var a = Math.atan2(y2 - y1, x2 - x1), q = seg(p, 0.85, 1);
+  stroke([[x2 - Math.cos(a - 0.45) * 30, y2 - Math.sin(a - 0.45) * 30], [x2, y2], [x2 - Math.cos(a + 0.45) * 30, y2 - Math.sin(a + 0.45) * 30]], { p: q, seed: seed + 1, w: 5, color: c });
+}
+function scene5(t) {
+  if (t < 63.5) return;
+  cone(500, 4200, seg(t, 65.4, 66.8));
+  hand('продажи мороженого', 500, 4430, { px: 36, bold: true, align: 'center', p: seg(t, 66.2, 67.2) });
+  face(1420, 4200, seg(t, 66.6, 68.0));
+  hand('солнечные ожоги', 1420, 4380, { px: 36, bold: true, align: 'center', p: seg(t, 67.4, 68.4) });
+  // пунктир «связаны» между ними
+  for (var i = 0; i < 9; i++) line(640 + i * 66, 4200, 676 + i * 66, 4200, { p: seg(t, 68.2 + i * 0.06, 68.3 + i * 0.06), seed: 560 + i, w: 4, color: INK2 });
+  hand('растут вместе', 960, 4165, { px: 30, color: INK2, align: 'center', p: seg(t, 68.6, 69.2) });
+  // ответ: жара — причина обоих
+  sun(960, 3880, seg(t, 77.3, 78.6));
+  hand('жара', 1130, 3900, { px: 44, bold: true, color: PEN.orange, p: seg(t, 78.2, 78.8) });
+  arrow(870, 3950, 610, 4060, seg(t, 78.6, 79.3), 580, PEN.orange);
+  arrow(1050, 3950, 1310, 4060, seg(t, 78.8, 79.5), 582, PEN.orange);
+  stroke([[910, 4170], [1010, 4240]], { p: seg(t, 79.8, 80.1), color: PEN.red, w: 6, seed: 590 });
+  stroke([[1010, 4170], [910, 4240]], { p: seg(t, 80.0, 80.3), color: PEN.red, w: 6, seed: 591 });
+  hand('связь — ещё не причина', 960, 4545, { px: 52, bold: true, align: 'center', color: PEN.teal, p: seg(t, 80.2, 81.4) });
+}
+function stopCard(t) {
+  var a = win(t, 69.5, 77.1, 0.3); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a * 0.55; ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H); ctx.restore();
+  var s = 0.92 + 0.08 * ease(seg(t, 69.5, 69.9)), x = 330, y = 230, w = 1260, h = 560;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(960, 510); ctx.scale(s, s); ctx.rotate(-0.01); ctx.translate(-960, -510);
+  ctx.save(); ctx.shadowColor = 'rgba(60,40,20,0.3)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+  fill(pathRect(x, y, w, h), PEN.note, 1); ctx.restore(); rect(x, y, w, h, { seed: 370, w: 3.4 });
+  hand('Стоп!', 960, y + 110, { px: 84, bold: true, color: PEN.orange, align: 'center' });
+  hand('Мороженое и ожоги растут вместе.', 960, y + 210, { px: 50, bold: true, align: 'center' });
+  hand('Значит, мороженое', 960, y + 290, { px: 56, bold: true, align: 'center' });
+  hand('вызывает ожоги?', 960, y + 362, { px: 56, bold: true, align: 'center' });
+  var left = clamp(76.8 - t, 0, 5), n = Math.ceil(left);
+  ellipse(960, y + 466, 46, 46, { p: left / 5, color: PEN.teal, w: 6, seed: 371 });
+  if (t > 71.8) hand(n > 0 ? String(n) : '?', 960, y + 484, { px: 48, bold: true, color: PEN.teal, align: 'center' });
+  ctx.restore();
+}
+
+var CAM = [[0, 960, -1170, 1], [5.0, 960, -1170, 1], [6.0, 960, -100, 1], [20.0, 960, -100, 1], [21.0, 960, 980, 1], [35.0, 960, 980, 1],
+  [36.0, 960, 2060, 1], [47.0, 960, 2060, 1], [48.0, 960, 3140, 1], [64.2, 960, 3140, 1], [65.2, 960, 4220, 1], [96, 960, 4220, 1]];
+var REALT = 0;
+function draw(rt) { REALT = rt; drawScene(warp(rt)); }
+function drawScene(t) {
+  setBoil(REALT);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  applyCam(camAt(t, CAM)); paper();
+
+  // Заголовок
+  if (t < 7) {
+    hand('Корреляция: что меняется вместе', 960, -1150, { px: 92, bold: true, align: 'center', p: seg(t, 0.4, 2.5) });
+    stroke([[400, -1110], [900, -1098], [1520, -1106]], { p: seg(t, 2.5, 3.0), color: PEN.teal, w: 7, seed: 3 });
+    hand('Урок 3 · как признаки связаны', 960, -1030, { px: 46, color: INK2, align: 'center', p: seg(t, 2.8, 3.8) });
+    penguin(960, -880, 0.55, seg(t, 3.4, 4.6), PEN.purple, 400);
+  }
+  scene1(t); scene2(t); scene3(t); scene4(t); scene5(t);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  stopCard(t);
+  // Итог на новой странице
+  var turn = eseg(t, 82.0, 83.0);
+  if (turn > 0) {
+    var px = W * (1 - turn);
+    ctx.save(); ctx.beginPath(); ctx.rect(px, 0, W, H); ctx.clip(); ctx.translate(px, 0); ctx.drawImage(PAPERIMG, PX0, PY0 + 1600);
+    summary(t); ctx.restore();
+    if (turn < 1) { var gs = ctx.createLinearGradient(px - 40, 0, px, 0); gs.addColorStop(0, 'rgba(60,40,20,0)'); gs.addColorStop(1, 'rgba(60,40,20,0.3)'); ctx.fillStyle = gs; ctx.fillRect(px - 40, 0, 40, H); }
+  }
+  vignette();
+  captions(t, [
+    [6.0, 14.6, 'Каждый пингвин — точка: крыло и масса'],
+    [15.0, 19.8, 'Корреляция r — сила связи «по прямой»'],
+    [21.0, 30.6, 'r от −1 (вниз) через 0 (нет наклона) до +1 (вверх)'],
+    [36.0, 46.6, 'r ≈ 0 — ещё не «связи нет»: смотри на график'],
+    [48.0, 56.6, 'Все пингвины вместе: связь вниз'],
+    [57.0, 64.0, 'Внутри каждого вида — вверх (парадокс Симпсона)']
+  ]);
+}
+function summary(t) {
+  hand('Запомним', 960, 170, { px: 96, bold: true, align: 'center', p: seg(t, 83.0, 84.0) });
+  stroke([[780, 202], [960, 210], [1140, 200]], { p: seg(t, 83.6, 84.0), color: PEN.teal, w: 6, seed: 4 });
+  [['r от −1 до +1: связь «по прямой»', 83.6], ['r ≈ 0 — смотри на график', 86.0], ['Смешанные группы обманывают r', 88.6], ['Связь — ещё не причина', 91.2]].forEach(function (r, i) {
+    var a = r[1], y = 330 + i * 150;
+    stroke([[300, y - 14], [316, y + 4], [350, y - 34]], { p: seg(t, a, a + 0.3), color: PEN.teal, w: 6, seed: 60 + i });
+    hand(r[0], 390, y, { px: 62, bold: true, p: seg(t, a + 0.2, a + 1.2) });
+  });
+  penguin(1660, 420, 0.8, seg(t, 84.4, 85.6), PEN.purple, 420);
+}
+Promise.all([document.fonts.load(font(40)), document.fonts.load(font(40, true))]).then(function () { draw(0); window.READY = true; });
+</script></body></html>

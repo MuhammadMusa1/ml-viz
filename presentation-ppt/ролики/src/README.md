@@ -75,3 +75,14 @@ python audio.py dataset-paper.html sound-dataset.wav
 python render.py dataset-paper.html video.mp4
 ffmpeg -i video.mp4 -i sound-dataset.wav -c:v copy -af loudnorm=I=-16:TP=-1.5 -c:a aac -b:a 192k -shortest "../4. Таблица — это анкеты пингвинов (урок 2).mp4"
 ```
+
+## Ролик к уроку 3 «Корреляция: что меняется вместе»
+
+`correlation-paper.html`, текст голоса — `narration-correlation.json`. Все r считает страница из `data/penguins.js` (как `.corr()` в pandas; сверено: крыло × масса 0.87, длина × глубина клюва вместе −0.24, внутри видов +0.39 / +0.65 / +0.64) и выставляет их в `window.LESSON`. Учебные облака (шкала r, «дуга») — случайные с зерном, их r тоже считается и пишется на кадре. Стоп-кадр «Мороженое вызывает ожоги?» — 5 секунд на ответ класса.
+
+```
+python voice.py ruslan 1.0 correlation
+python audio.py correlation-paper.html sound-correlation.wav
+python render.py correlation-paper.html video.mp4
+ffmpeg -i video.mp4 -i sound-correlation.wav -c:v copy -af loudnorm=I=-16:TP=-1.5 -c:a aac -b:a 192k -shortest "../5. Корреляция — что меняется вместе (урок 3).mp4"
+```
