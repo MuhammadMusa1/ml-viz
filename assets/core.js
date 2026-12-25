@@ -102,7 +102,7 @@
           offNeeds: 'Этому ноутбуку ещё нужно: {x}.',
           offNoPython: 'Если Python не установлен — разберите код вместе с классом по главе учебника (она открывается с флешки), а запуск перенесите на дом или на урок с интернетом.',
           menuOpen: 'Открыть меню', menuClose: 'Закрыть меню', menu: 'Меню', langLabel: 'Язык', warmups: 'Python-разминки', olympiads: 'Олимпиады', projExit: 'Выйти из проектора', brandPlain: 'Лаборатория ML',
-          book: 'Учебник', readChapter: 'Глава {n} учебника', colab: 'Открыть ноутбук в Colab', warmup: 'Python-разминка к уроку',
+          book: 'Учебник', readChapter: 'Глава {n} учебника', colab: 'Открыть ноутбук в Colab', practice: 'Практика в Colab: задания с проверкой', warmup: 'Python-разминка к уроку',
           bookLinksTitle: 'К этой главе', vizLink: 'Интерактив: {l} · {t}', copy: 'Скопировать', copied: 'Скопировано ✓',
           projector: 'Проектор', projectorTip: 'Режим проектора: всё крупнее и контрастнее', less: 'Меньше', more: 'Больше', roadmap: 'Что учить дальше: дорога в ML-инженеры ›',
           proLabel: 'П {n}', proEyebrow: 'П {n} · Для профи', proPrev: 'Предыдущая страница: {t}', proNext: 'Следующая страница: {t}',
@@ -379,6 +379,7 @@
           ? '<a class="btn" href="' + root + 'warmup/index.html?lesson=' + next.lesson + '">' + icon('code') + t(UI, 'warmupNext', { n: next.lesson }) + '</a>' : '') +
         // Главы учебника и ноутбуки Colab — к урокам 1–24; у урока 0 (подготовка) их нет
         (it.lesson >= 1 ? '<a class="btn" href="' + chapterUrl(root, it.lesson) + '">' + icon('book') + t(UI, 'readChapter', { n: it.lesson }) + '</a>' : '') +
+        practiceLink(it) +
         (it.lesson >= 1 && colabUrl(it.lesson) ? '<a class="btn" href="' + colabUrl(it.lesson) + '" target="_blank" rel="noopener">' + icon('external') + t(UI, 'colab') + ' ' + t(UI, 'needNet') + '</a>' + notebookFile(root, it.lesson) : '') +
         // Свой проект после урока (projects/index.html): список уроков — COURSE.projects в catalog.js
         (!isExtraItem(it) && window.COURSE && (window.COURSE.projects || []).indexOf(it.lesson) !== -1 && lessonPart(it).k === 1
@@ -462,6 +463,12 @@
   function markColab() {
     var cl = document.getElementById('colabLink'), m = t(UI, 'needNet');
     if (cl && !cl.hidden && cl.textContent.indexOf(m) === -1) cl.textContent += ' ' + m;
+  }
+  // Практическая работа урока (notebooks/prNN.ipynb): список уроков — COURSE.practice в catalog.js
+  function practiceLink(it) {
+    var c = window.COURSE || {};
+    if (isExtraItem(it) || !c.colab || (c.practice || []).indexOf(it.lesson) === -1 || lessonPart(it).k !== 1) return '';
+    return '<a class="btn" href="' + c.colab + 'pr' + pad2(it.lesson) + '.ipynb" target="_blank" rel="noopener">' + icon('external') + t(UI, 'practice') + ' ' + t(UI, 'needNet') + '</a>';
   }
   // Ноутбук лежит на флешке рядом с сайтом: notebooks/chNN.ipynb
   // Что в ноутбуке урока сломается или научит нечестному (COURSE.nbCaution в catalog.js) — ученику, а не только «Для учителя»
