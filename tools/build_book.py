@@ -435,11 +435,16 @@ COURSE_CSV = 'https://raw.githubusercontent.com/MuhammadMusa1/ml-viz/main/data/p
 # (после неё в ячейке стоит print) и средняя масса по видам (после неё — второй groupby), хотя текст
 # под ячейкой объясняет именно массу. В главе 4 так же терялась таблица пропусков.
 # Выводим их явно: таблицу — display, сводки — print.
-SHOW_FIX = [(json.dumps(a)[1:-1], json.dumps(b)[1:-1]) for a, b in (
+SHOW_FIX = [(json.dumps(a, ensure_ascii=False)[1:-1], json.dumps(b, ensure_ascii=False)[1:-1]) for a, b in (
     ('adelie.head()\n', 'display(adelie.head())\n'),
     ('df.groupby("species")["body_mass_g"].mean()', 'print(df.groupby("species")["body_mass_g"].mean())'),
     ('df.groupby("island")["flipper_length_mm"].mean()', 'print(df.groupby("island")["flipper_length_mm"].mean())'),
     ('df.isnull().sum()\n', 'print(df.isnull().sum())\n'),
+    # Столбец с полом пингвина не нужен, а его английское название отвлекает класс: берём столбцы без него
+    ('df = pd.read_csv(url).drop(columns=["sex"])   # df — DataFrame; колонку sex убираем', 'df = pd.read_csv(url, usecols=range(6))   # df — DataFrame; берём первые 6 столбцов'),
+    ('df = pd.read_csv(url).drop(columns=["sex"])', 'df = pd.read_csv(url, usecols=range(6))   # берём первые 6 столбцов'),
+    ('X = df.drop(columns=["species", "sex"])', 'X = df[["island", "bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]]'),
+    ('X = df.drop(columns=["species", "sex", "island"])', 'X = df[["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]]'),
 )]
 
 
