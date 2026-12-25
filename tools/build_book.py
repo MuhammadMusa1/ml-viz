@@ -15,9 +15,9 @@
   - Списки, таблицы, жирный, курсив и `код` внутри текста сохраняются.
 Только стандартная библиотека Python: без pip, работает и без интернета.
 """
-import json
 import argparse
 import html
+import json
 import os
 import re
 import shutil
@@ -431,19 +431,21 @@ SEABORN_CSV = 'https://raw.githubusercontent.com/mwaskom/seaborn-data/master/pen
 COURSE_CSV = 'https://raw.githubusercontent.com/MuhammadMusa1/ml-viz/main/data/penguins.csv'
 
 
-# Colab показывает только последнее выражение ячейки. В главе 2 два groupby подряд — средняя масса по видам
-# не выводилась, хотя текст под ячейкой объясняет именно её. Печатаем обе сводки.
-GROUPBY_FIX = [(json.dumps(a)[1:-1], json.dumps('print(%s)' % a)[1:-1]) for a in (
-    'df.groupby("species")["body_mass_g"].mean()',
-    'df.groupby("island")["flipper_length_mm"].mean()',
+# Colab показывает только последнее выражение ячейки. В главе 2 из-за этого не выводились таблица Adelie
+# (после неё в ячейке стоит print) и средняя масса по видам (после неё — второй groupby), хотя текст
+# под ячейкой объясняет именно массу. Выводим их явно: таблицу — display, сводки — print.
+SHOW_FIX = [(json.dumps(a)[1:-1], json.dumps(b)[1:-1]) for a, b in (
+    ('adelie.head()\n', 'display(adelie.head())\n'),
+    ('df.groupby("species")["body_mass_g"].mean()', 'print(df.groupby("species")["body_mass_g"].mean())'),
+    ('df.groupby("island")["flipper_length_mm"].mean()', 'print(df.groupby("island")["flipper_length_mm"].mean())'),
 )]
 
 
 def fix_notebook(data):
     text = data.decode('utf-8').replace(SEABORN_CSV, COURSE_CSV)
-    if all(a in text for a, _ in GROUPBY_FIX) and GROUPBY_FIX[0][1] not in text:
-        for a, b in GROUPBY_FIX:
-            text = text.replace(a, b)
+    if all('"' + a in text for a, _ in SHOW_FIX):      # только глава 2, ещё не исправленная
+        for a, b in SHOW_FIX:
+            text = text.replace('"' + a, '"' + b)
     return text.encode('utf-8')
 
 
