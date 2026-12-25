@@ -433,19 +433,20 @@ COURSE_CSV = 'https://raw.githubusercontent.com/MuhammadMusa1/ml-viz/main/data/p
 
 # Colab показывает только последнее выражение ячейки. В главе 2 из-за этого не выводились таблица Adelie
 # (после неё в ячейке стоит print) и средняя масса по видам (после неё — второй groupby), хотя текст
-# под ячейкой объясняет именно массу. Выводим их явно: таблицу — display, сводки — print.
+# под ячейкой объясняет именно массу. В главе 4 так же терялась таблица пропусков.
+# Выводим их явно: таблицу — display, сводки — print.
 SHOW_FIX = [(json.dumps(a)[1:-1], json.dumps(b)[1:-1]) for a, b in (
     ('adelie.head()\n', 'display(adelie.head())\n'),
     ('df.groupby("species")["body_mass_g"].mean()', 'print(df.groupby("species")["body_mass_g"].mean())'),
     ('df.groupby("island")["flipper_length_mm"].mean()', 'print(df.groupby("island")["flipper_length_mm"].mean())'),
+    ('df.isnull().sum()\n', 'print(df.isnull().sum())\n'),
 )]
 
 
 def fix_notebook(data):
     text = data.decode('utf-8').replace(SEABORN_CSV, COURSE_CSV)
-    if all('"' + a in text for a, _ in SHOW_FIX):      # только глава 2, ещё не исправленная
-        for a, b in SHOW_FIX:
-            text = text.replace('"' + a, '"' + b)
+    for a, b in SHOW_FIX:      # кавычка — начало строки кода: уже исправленное второй раз не меняется
+        text = text.replace('"' + a, '"' + b)
     return text.encode('utf-8')
 
 
