@@ -36,7 +36,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.dummy import DummyClassifier
 
 df = pd.read_csv("https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv").dropna()   # пример: пингвины; замени на свои данные
-X = df.drop(columns=["species", "sex", "island"])   # числовые признаки
+X = df[["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]]   # числовые признаки
 y = df["species"]
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)
 

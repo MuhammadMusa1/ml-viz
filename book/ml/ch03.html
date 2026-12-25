@@ -23,7 +23,7 @@
       <pre><code># Данные о пингвинах (выполни, если открыл новый блокнот)
 import pandas as pd
 url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv"
-df = pd.read_csv(url).drop(columns=["sex"])
+df = pd.read_csv(url, usecols=range(6))   # берём первые 6 столбцов
 
 import matplotlib.pyplot as plt   # главная библиотека для графиков
 

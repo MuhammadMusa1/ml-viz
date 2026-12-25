@@ -30,7 +30,7 @@ import pandas as pd
 
 # Загружаем датасет о пингвинах Палмера прямо из интернета по ссылке
 url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv"
-df = pd.read_csv(url).drop(columns=["sex"])   # df — DataFrame; колонку sex убираем
+df = pd.read_csv(url, usecols=range(6))   # df — DataFrame; берём первые 6 столбцов
 
 # Показываем первые 5 строк таблицы
 df.head()</code></pre>

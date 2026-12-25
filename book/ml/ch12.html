@@ -32,7 +32,7 @@ from sklearn.dummy import DummyClassifier
 
 # 1. Данные (пример на пингвинах; подставь свой датасет)
 df = pd.read_csv("https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv")
-X = df.drop(columns=["species", "sex"])
+X = df[["island", "bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]]
 y = df["species"]
 
 X_train, X_test, y_train, y_test = train_test_split(

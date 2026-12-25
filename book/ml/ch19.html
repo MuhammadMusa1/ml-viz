@@ -30,7 +30,7 @@ from autogluon.tabular import TabularPredictor
 
 # Данные о пингвинах — та же задача, что решали вручную в фазе 2
 url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv"
-df = pd.read_csv(url).drop(columns=["sex"])
+df = pd.read_csv(url, usecols=range(6))   # берём первые 6 столбцов
 train = df.sample(frac=0.8, random_state=42)
 test = df.drop(train.index)
 
